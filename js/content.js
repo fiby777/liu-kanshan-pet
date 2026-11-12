@@ -1,15 +1,14 @@
 /**
- * 刘看山桌宠 - 知乎页面入口（阶段 3）
+ * 刘看山桌宠 - 知乎页面入口（阶段 4）
  *
- * 阶段 3 新增：
- * - 面板功能标签：对话、今日任务、番茄钟、知识纸条、情绪签到
- * - 今日任务使用 chrome.storage.local 保存
- * - 番茄钟使用目标结束时间校准，不依赖简单累加
- * - 知识纸条使用本地预设内容
- * - 情绪签到保存当天选择并联动姿态
+ * 阶段 4 新增：
+ * - 面板「页面辅助」标签：用户主动点击后读取当前知乎页面
+ * - 本地规则式摘要与知识卡片（不联网、不接入模型）
+ * - 读取、取消、复制、重新读取、重新生成
  *
+ * 阶段 3：今日任务、番茄钟、知识纸条、情绪签到。
  * 复用阶段 2 的 LiuKanshanState.setPetState(state) 统一切换姿态。
- * 不读取知乎页面内容，不发送网络请求，不调用 AI 接口。
+ * 不自动读取知乎正文，不发送网络请求，不调用 AI 接口。
  */
 (() => {
   "use strict";
@@ -29,8 +28,17 @@
   const STORAGE_API = window.LiuKanshanStorage;
   const REPLIES_API = window.LiuKanshanReplies;
   const POMODORO_API = window.LiuKanshanPomodoro;
+  const READER_API = window.LiuKanshanReader;
+  const SUMMARY_API = window.LiuKanshanSummary;
 
-  if (!STATE_API || !STORAGE_API || !REPLIES_API || !POMODORO_API) {
+  if (
+    !STATE_API ||
+    !STORAGE_API ||
+    !REPLIES_API ||
+    !POMODORO_API ||
+    !READER_API ||
+    !SUMMARY_API
+  ) {
     console.error(
       "[刘看山] 模块加载不完整，请检查 manifest.json 中的脚本顺序。",
       {
@@ -38,6 +46,8 @@
         storage: Boolean(STORAGE_API),
         replies: Boolean(REPLIES_API),
         pomodoro: Boolean(POMODORO_API),
+        reader: Boolean(READER_API),
+        summary: Boolean(SUMMARY_API),
       }
     );
     return;
@@ -177,6 +187,7 @@
       { id: "pomodoro", label: "番茄钟" },
       { id: "note", label: "知识纸条" },
       { id: "mood", label: "情绪签到" },
+      { id: "page", label: "页面辅助" },
     ];
 
     const tabButtons = {};
@@ -483,11 +494,139 @@
     moodView.appendChild(moodGrid);
     moodView.appendChild(moodHint);
 
+    // 页面辅助视图（阶段 4）：只在用户点击后读取当前知乎页面。
+    const pageView = createElement("div", "lks-view lks-view--page");
+    pageView.id = "lks-view-page";
+    pageView.hidden = true;
+    pageView.setAttribute("role", "tabpanel");
+    pageView.setAttribute("aria-labelledby", "lks-tab-page");
+
+    const pageIntro = createElement(
+      "p",
+      "lks-page-intro",
+      "只在你点击后读取当前页面的可见正文，并在本机生成规则式摘要。内容不会上传。"
+    );
+
+    const pageActions = createElement("div", "lks-page-actions");
+    const pageRead = createElement(
+      "button",
+      "lks-btn lks-btn--primary",
+      "帮我看看当前页面"
+    );
+    pageRead.type = "button";
+    const pageCancel = createElement("button", "lks-btn lks-btn--ghost", "取消");
+    pageCancel.type = "button";
+    pageCancel.hidden = true;
+    pageActions.appendChild(pageRead);
+    pageActions.appendChild(pageCancel);
+
+    const pageStatus = createElement(
+      "div",
+      "lks-page-status",
+      "还没有读取当前页面。"
+    );
+    pageStatus.setAttribute("role", "status");
+    pageStatus.setAttribute("aria-live", "polite");
+
+    // 知识卡片：结构与阶段 3 的知识纸条相互独立。
+    const pageCard = createElement("article", "lks-knowledge-card");
+    pageCard.hidden = true;
+
+    const pageCardHead = createElement("div", "lks-kc-head");
+    const pageCardTitleWrap = createElement("div", "lks-kc-title-wrap");
+    pageCardTitleWrap.appendChild(
+      createElement("div", "lks-kc-eyebrow", "知乎页面 · 本地规则摘要")
+    );
+    const pageCardTitle = createElement("h2", "lks-kc-title", "");
+    pageCardTitleWrap.appendChild(pageCardTitle);
+    const pageCardMeta = createElement("div", "lks-kc-meta", "");
+    pageCardTitleWrap.appendChild(pageCardMeta);
+
+    const pageCardClose = createElement("button", "lks-kc-close", "×");
+    pageCardClose.type = "button";
+    pageCardClose.setAttribute("aria-label", "关闭知识卡片");
+    pageCardHead.appendChild(pageCardTitleWrap);
+    pageCardHead.appendChild(pageCardClose);
+
+    const pageCardBody = createElement("div", "lks-kc-body");
+
+    const pageSummarySection = createElement("section", "lks-kc-section");
+    pageSummarySection.appendChild(
+      createElement("div", "lks-kc-label", "核心内容")
+    );
+    const pageSummaryParagraphs = createElement("div", "lks-kc-paragraphs");
+    pageSummarySection.appendChild(pageSummaryParagraphs);
+
+    const pagePointsSection = createElement("section", "lks-kc-section");
+    pagePointsSection.appendChild(
+      createElement("div", "lks-kc-label", "值得记住的观点")
+    );
+    const pagePoints = document.createElement("ul");
+    pagePoints.className = "lks-kc-points";
+    pagePointsSection.appendChild(pagePoints);
+
+    const pageTipSection = createElement("section", "lks-kc-section");
+    pageTipSection.appendChild(
+      createElement("div", "lks-kc-label", "一句学习提示")
+    );
+    const pageTip = createElement("p", "lks-kc-tip", "");
+    pageTipSection.appendChild(pageTip);
+
+    const pageTruncatedHint = createElement("p", "lks-kc-truncated", "");
+    pageTruncatedHint.hidden = true;
+    const pageDisclaimer = createElement(
+      "p",
+      "lks-kc-disclaimer",
+      "本地规则摘要，仅供快速浏览。"
+    );
+
+    pageCardBody.appendChild(pageSummarySection);
+    pageCardBody.appendChild(pagePointsSection);
+    pageCardBody.appendChild(pageTipSection);
+    pageCardBody.appendChild(pageTruncatedHint);
+    pageCardBody.appendChild(pageDisclaimer);
+
+    const pageCardActions = createElement("div", "lks-kc-actions");
+    const pageCopy = createElement("button", "lks-btn lks-btn--ghost", "复制摘要");
+    pageCopy.type = "button";
+    const pageRegenerate = createElement(
+      "button",
+      "lks-btn lks-btn--ghost",
+      "重新生成"
+    );
+    pageRegenerate.type = "button";
+    const pageReread = createElement(
+      "button",
+      "lks-btn lks-btn--primary",
+      "重新读取"
+    );
+    pageReread.type = "button";
+    const pageCloseAction = createElement(
+      "button",
+      "lks-btn lks-btn--ghost",
+      "关闭"
+    );
+    pageCloseAction.type = "button";
+    pageCardActions.appendChild(pageCopy);
+    pageCardActions.appendChild(pageRegenerate);
+    pageCardActions.appendChild(pageReread);
+    pageCardActions.appendChild(pageCloseAction);
+
+    pageCard.appendChild(pageCardHead);
+    pageCard.appendChild(pageCardBody);
+    pageCard.appendChild(pageCardActions);
+
+    pageView.appendChild(pageIntro);
+    pageView.appendChild(pageActions);
+    pageView.appendChild(pageStatus);
+    pageView.appendChild(pageCard);
+
     views.appendChild(chatView);
     views.appendChild(tasksView);
     views.appendChild(pomoView);
     views.appendChild(noteView);
     views.appendChild(moodView);
+    views.appendChild(pageView);
 
     panel.appendChild(header);
     panel.appendChild(tabs);
@@ -514,6 +653,14 @@
     let currentMood = { date: "", mood: "" };
     let noteIndex = 0;
     let noteDismissed = false;
+    let pageRequestId = 0;
+    let pageReadTimer = null;
+    let pageSummaryTimer = null;
+    let isReadingPage = false;
+    let pageReadUrl = "";
+    let pageExtract = null;
+    let pageCardData = null;
+    let pageCardUrl = "";
 
     function resolveImage(path) {
       try {
@@ -743,18 +890,424 @@
       }
     }
 
-    function flashPetState(stateName, duration) {
+    function flashTemporaryState(stateName, duration, fallback) {
       clearReminderTimer();
       STATE_API.setPetState(stateName);
       reminderTimer = window.setTimeout(() => {
         reminderTimer = null;
         if (STATE_API.getCurrentState() === stateName) {
-          STATE_API.setPetState(getPomodoroVisualState());
+          const nextState =
+            typeof fallback === "function" ? fallback() : fallback;
+          STATE_API.setPetState(nextState || getPomodoroVisualState());
         }
       }, duration);
     }
 
+    function flashPetState(stateName, duration) {
+      flashTemporaryState(stateName, duration, getPomodoroVisualState);
+    }
+
+    function getPanelBaseState() {
+      const snapshot = pomodoro.getSnapshot();
+      if (snapshot.status === "running") {
+        return snapshot.phase === "focus" ? "focus" : "rest";
+      }
+      return isOpen ? "observing" : "idle";
+    }
+
+    function setPageStatus(message) {
+      pageStatus.textContent = message || "";
+    }
+
+    function clearPageTimers() {
+      if (pageReadTimer !== null) {
+        window.clearTimeout(pageReadTimer);
+        pageReadTimer = null;
+      }
+      if (pageSummaryTimer !== null) {
+        window.clearTimeout(pageSummaryTimer);
+        pageSummaryTimer = null;
+      }
+    }
+
+    function clearPageResult() {
+      clearPageTimers();
+      pageCard.hidden = true;
+      pageCardTitle.textContent = "";
+      pageCardMeta.textContent = "";
+      pageSummaryParagraphs.textContent = "";
+      pagePoints.textContent = "";
+      pageTip.textContent = "";
+      pageTruncatedHint.textContent = "";
+      pageTruncatedHint.hidden = true;
+      pageExtract = null;
+      pageCardData = null;
+      pageCardUrl = "";
+    }
+
+    function resetPageReadUi() {
+      pageRead.disabled = false;
+      pageRead.textContent = "帮我看看当前页面";
+      pageReread.disabled = false;
+      pageRegenerate.disabled = false;
+      pageCancel.hidden = true;
+      pageView.removeAttribute("aria-busy");
+    }
+
+    function cancelPageRead(message) {
+      pageRequestId += 1;
+      clearPageTimers();
+
+      if (!isReadingPage) {
+        if (message) {
+          setPageStatus(message);
+        }
+        return;
+      }
+
+      isReadingPage = false;
+      resetPageReadUi();
+      setPageStatus(message || "已取消读取，本次临时内容已清除。");
+
+      const currentState = STATE_API.getCurrentState();
+      if (
+        currentState === "thinking" ||
+        currentState === "worried_hold" ||
+        currentState === "note_push"
+      ) {
+        STATE_API.setPetState(getPanelBaseState());
+      }
+    }
+
+    function finishPageReadError(message, prefix) {
+      isReadingPage = false;
+      resetPageReadUi();
+      setPageStatus(
+        (prefix || "读取失败：") +
+          (message || "无法识别当前页面正文，请稍后重试。")
+      );
+      flashTemporaryState("worried_hold", 2800, getPanelBaseState);
+    }
+
+    function formatGeneratedTime(timestamp) {
+      try {
+        return new Date(timestamp).toLocaleTimeString("zh-CN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function renderPageCard(summary) {
+      const labels = {
+        article: "文章",
+        answer: "回答",
+        question: "问题描述",
+        unknown: "页面",
+      };
+      const sourceLabel = labels[summary.sourceType] || "页面";
+      const timeLabel = formatGeneratedTime(summary.generatedAt);
+
+      pageCardTitle.textContent = summary.title || "未能识别页面标题";
+      pageCardMeta.textContent =
+        sourceLabel +
+        (timeLabel ? " · " + timeLabel : "") +
+        (summary.truncated ? " · 正文已截断" : "");
+
+      pageSummaryParagraphs.textContent = "";
+      summary.summary.forEach((paragraph) => {
+        pageSummaryParagraphs.appendChild(
+          createElement("p", "lks-kc-p", paragraph)
+        );
+      });
+
+      pagePoints.textContent = "";
+      if (summary.keyPoints.length === 0) {
+        const empty = createElement(
+          "li",
+          "lks-kc-point lks-kc-point--empty",
+          "原文中没有提取到足够突出的观点句。"
+        );
+        pagePoints.appendChild(empty);
+      } else {
+        summary.keyPoints.forEach((point) => {
+          pagePoints.appendChild(createElement("li", "lks-kc-point", point));
+        });
+      }
+
+      pageTip.textContent =
+        summary.studyTip ||
+        "尝试用自己的话复述核心观点，看看是否真正理解。";
+      pageTruncatedHint.textContent = summary.truncated
+        ? "正文超过 8000 个字符，本次只处理前 8000 个字符。"
+        : "";
+      pageTruncatedHint.hidden = !summary.truncated;
+      pageCard.hidden = false;
+      pageCardBody.scrollTop = 0;
+    }
+
+    function runPageSummary(extract, requestId) {
+      if (requestId !== pageRequestId) {
+        return;
+      }
+      if (location.href !== pageReadUrl) {
+        cancelPageRead("页面已切换，已取消本次读取。");
+        return;
+      }
+
+      let summary = null;
+      try {
+        summary = SUMMARY_API.generateLocalSummary(extract);
+      } catch (error) {
+        console.warn("[刘看山] 生成规则摘要失败：", error);
+        finishPageReadError("本地摘要处理出现异常，请重试。", "摘要生成失败：");
+        return;
+      }
+
+      if (!summary || !summary.ok) {
+        finishPageReadError(
+          (summary && summary.message) ||
+            "当前页面可提取的有效内容不足，无法生成可靠摘要。",
+          "摘要生成失败："
+        );
+        return;
+      }
+
+      isReadingPage = false;
+      resetPageReadUi();
+      pageExtract = extract;
+      pageCardData = summary;
+      pageCardUrl = extract.url || pageReadUrl;
+      renderPageCard(summary);
+      setPageStatus(
+        extract.truncated
+          ? "读取完成，正文已截断，规则摘要已生成。"
+          : "读取完成，规则摘要已生成。"
+      );
+      flashTemporaryState("note_push", 3000, getPanelBaseState);
+    }
+
+    function beginPageRead() {
+      if (isReadingPage) {
+        setPageStatus("正在读取当前页面，请稍候…");
+        return;
+      }
+
+      // 新一轮读取前清理上一轮临时数据，避免不同页面摘要混在一起。
+      pageRequestId += 1;
+      clearPageResult();
+      pageReread.disabled = true;
+      pageRegenerate.disabled = true;
+
+      const requestId = pageRequestId;
+      pageReadUrl = location.href;
+      isReadingPage = true;
+      pageRead.disabled = true;
+      pageRead.textContent = "正在读取…";
+      pageCancel.hidden = false;
+      pageView.setAttribute("aria-busy", "true");
+      setPageStatus("正在读取当前页面的可见正文…");
+      STATE_API.setPetState("thinking");
+
+      pageReadTimer = window.setTimeout(async () => {
+        pageReadTimer = null;
+        if (requestId !== pageRequestId) {
+          return;
+        }
+        if (location.href !== pageReadUrl) {
+          cancelPageRead("页面已切换，已取消本次读取。");
+          return;
+        }
+
+        let result = null;
+        try {
+          result = await READER_API.readCurrentZhihuPage();
+        } catch (error) {
+          console.warn("[刘看山] 读取当前页面失败：", error);
+          result = {
+            success: false,
+            message: "读取页面时出现异常，请刷新页面后重试。",
+          };
+        }
+
+        if (requestId !== pageRequestId) {
+          return;
+        }
+        if (location.href !== pageReadUrl) {
+          cancelPageRead("页面已切换，已取消本次读取。");
+          return;
+        }
+        if (!result || !result.success) {
+          finishPageReadError(result && result.message);
+          return;
+        }
+
+        const extract = {
+          title: result.title || "",
+          content: result.content || "",
+          sourceType: result.sourceType || "unknown",
+          truncated: Boolean(result.truncated),
+          url: result.url || pageReadUrl,
+        };
+
+        setPageStatus("已读取到正文，正在本地整理摘要…");
+        pageSummaryTimer = window.setTimeout(() => {
+          pageSummaryTimer = null;
+          runPageSummary(extract, requestId);
+        }, 220);
+      }, 220);
+    }
+
+    function regeneratePageSummary() {
+      if (isReadingPage) {
+        setPageStatus("正在读取当前页面，请稍候…");
+        return;
+      }
+      if (!pageExtract) {
+        setPageStatus("还没有可重新生成的摘要，请先读取当前页面。");
+        return;
+      }
+      if (pageCardUrl && pageCardUrl !== location.href) {
+        clearPageResult();
+        setPageStatus("页面已切换，之前的摘要已清除，请重新读取。");
+        return;
+      }
+
+      let summary = null;
+      try {
+        summary = SUMMARY_API.generateLocalSummary(pageExtract);
+      } catch (error) {
+        console.warn("[刘看山] 重新生成规则摘要失败：", error);
+        finishPageReadError("本地摘要处理出现异常，请重试。", "摘要生成失败：");
+        return;
+      }
+
+      if (!summary || !summary.ok) {
+        finishPageReadError(
+          (summary && summary.message) ||
+            "当前页面可提取的有效内容不足，无法生成可靠摘要。",
+          "摘要生成失败："
+        );
+        return;
+      }
+
+      pageCardData = summary;
+      renderPageCard(summary);
+      setPageStatus("已重新生成规则摘要。");
+    }
+
+    function buildPageCopyText(summary) {
+      const lines = [summary.title || "未能识别页面标题", "", "核心内容", ""];
+      summary.summary.forEach((paragraph) => {
+        lines.push(paragraph);
+        lines.push("");
+      });
+
+      if (summary.keyPoints.length > 0) {
+        lines.push("值得记住的观点");
+        summary.keyPoints.forEach((point) => {
+          lines.push("- " + point);
+        });
+        lines.push("");
+      }
+
+      if (summary.studyTip) {
+        lines.push("一句学习提示");
+        lines.push(summary.studyTip);
+        lines.push("");
+      }
+
+      lines.push("本地规则摘要，仅供快速浏览。");
+      return lines.join("\n").trim();
+    }
+
+    function fallbackCopyText(text) {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-9999px";
+      area.style.opacity = "0";
+      host.appendChild(area);
+      area.select();
+
+      let copied = false;
+      try {
+        copied =
+          typeof document.execCommand === "function" &&
+          document.execCommand("copy");
+      } finally {
+        if (area.parentNode) {
+          area.parentNode.removeChild(area);
+        }
+      }
+
+      if (!copied) {
+        throw new Error("复制命令不可用");
+      }
+    }
+
+    async function copyPageSummary() {
+      if (!pageCardData || pageCard.hidden) {
+        setPageStatus("还没有可复制的摘要，请先读取当前页面。");
+        return;
+      }
+
+      const text = buildPageCopyText(pageCardData);
+
+      try {
+        if (
+          navigator.clipboard &&
+          typeof navigator.clipboard.writeText === "function"
+        ) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          fallbackCopyText(text);
+        }
+        setPageStatus("摘要已复制到剪贴板。");
+      } catch (error) {
+        try {
+          fallbackCopyText(text);
+          setPageStatus("摘要已复制到剪贴板。");
+        } catch (fallbackError) {
+          console.warn("[刘看山] 复制摘要失败：", error, fallbackError);
+          setPageStatus("复制失败，请手动选择卡片中的文字复制。");
+        }
+      }
+    }
+
+    function closePageCard() {
+      clearPageResult();
+      setPageStatus("知识卡片已关闭，本次临时正文已清除。");
+
+      const currentState = STATE_API.getCurrentState();
+      if (
+        currentState === "note_push" ||
+        currentState === "thinking" ||
+        currentState === "worried_hold"
+      ) {
+        STATE_API.setPetState(getPanelBaseState());
+      }
+    }
+
+    function syncPageAssist() {
+      if (isReadingPage && pageReadUrl && pageReadUrl !== location.href) {
+        cancelPageRead("页面已切换，已取消本次读取。");
+      }
+
+      if (pageCardUrl && pageCardUrl !== location.href) {
+        clearPageResult();
+        setPageStatus("页面已切换，之前的摘要已清除，请重新读取。");
+      }
+    }
+
     function switchTab(tabId) {
+      if (tabId !== "page" && isReadingPage) {
+        cancelPageRead("");
+      }
+
       currentTab = tabId;
 
       Object.keys(tabButtons).forEach((id) => {
@@ -781,6 +1334,9 @@
       }
       if (tabId === "note" && !noteDismissed && noteCard.hidden) {
         showNote(false);
+      }
+      if (tabId === "page") {
+        syncPageAssist();
       }
     }
 
@@ -1164,6 +1720,8 @@
       panel.setAttribute("aria-hidden", "false");
       petButton.setAttribute("aria-expanded", "true");
 
+      syncPageAssist();
+
       const pomoSnapshot = pomodoro.getSnapshot();
       STATE_API.setPetState(
         pomoSnapshot.status === "running"
@@ -1193,6 +1751,10 @@
       panel.classList.remove("is-open");
       panel.setAttribute("aria-hidden", "true");
       petButton.setAttribute("aria-expanded", "false");
+
+      if (isReadingPage) {
+        cancelPageRead("");
+      }
 
       if (pomodoro.getSnapshot().status === "running") {
         STATE_API.setPetState(getPomodoroVisualState());
@@ -1268,6 +1830,7 @@
         scheduleBlink();
         scheduleInactivityTimer();
         pomodoro.sync();
+        syncPageAssist();
       }
     }
 
@@ -1394,6 +1957,16 @@
       showNote(false);
     });
 
+    pageRead.addEventListener("click", beginPageRead);
+    pageReread.addEventListener("click", beginPageRead);
+    pageRegenerate.addEventListener("click", regeneratePageSummary);
+    pageCopy.addEventListener("click", copyPageSummary);
+    pageCardClose.addEventListener("click", closePageCard);
+    pageCloseAction.addEventListener("click", closePageCard);
+    pageCancel.addEventListener("click", () => {
+      cancelPageRead("已取消读取，本次临时内容已清除。");
+    });
+
     host.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && isOpen) {
         closePanel();
@@ -1405,7 +1978,14 @@
       host.addEventListener(eventName, noteInteraction);
     });
 
+    // 用户再次操作面板时检查 URL，避免 SPA 切换页面后仍显示旧摘要。
+    host.addEventListener("pointerdown", syncPageAssist);
+    host.addEventListener("keydown", syncPageAssist);
+
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("pointerdown", syncPageAssist, true);
+    window.addEventListener("popstate", syncPageAssist);
+    window.addEventListener("hashchange", syncPageAssist);
 
     STATE_API.subscribe((stateName) => {
       renderState(stateName);

@@ -892,6 +892,231 @@
   outline-offset: 2px;
 }
 
+/* 阶段 4：页面辅助与知识卡片 */
+#liu-kanshan-pet .lks-view--page {
+  gap: 10px;
+  padding: 14px;
+}
+
+#liu-kanshan-pet .lks-page-intro {
+  margin: 0;
+  color: var(--lks-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+#liu-kanshan-pet .lks-page-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#liu-kanshan-pet .lks-page-actions .lks-btn {
+  flex: 1 1 auto;
+}
+
+#liu-kanshan-pet .lks-page-status {
+  min-height: 34px;
+  padding: 8px 10px;
+  border: 1px solid #eef2f7;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: var(--lks-muted);
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+#liu-kanshan-pet .lks-knowledge-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 330px;
+  overflow: hidden;
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  background: #f8fbff;
+  box-shadow: 0 6px 18px rgba(23, 114, 246, 0.08);
+}
+
+#liu-kanshan-pet .lks-knowledge-card[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-kc-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 10px 9px 12px;
+  border-bottom: 1px solid #e5eefb;
+  background: #ffffff;
+}
+
+#liu-kanshan-pet .lks-kc-title-wrap {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+#liu-kanshan-pet .lks-kc-eyebrow {
+  color: var(--lks-accent);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+#liu-kanshan-pet .lks-kc-title {
+  margin: 3px 0 0;
+  color: var(--lks-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+#liu-kanshan-pet .lks-kc-meta {
+  margin-top: 3px;
+  color: var(--lks-muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+#liu-kanshan-pet .lks-kc-close {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eef2f7;
+  color: var(--lks-muted);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+#liu-kanshan-pet .lks-kc-close:hover {
+  background: #e2e8f0;
+  color: var(--lks-ink);
+}
+
+#liu-kanshan-pet .lks-kc-close:focus-visible {
+  outline: 2px solid rgba(23, 114, 246, 0.45);
+  outline-offset: 1px;
+}
+
+#liu-kanshan-pet .lks-kc-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px 2px;
+  scrollbar-width: thin;
+}
+
+#liu-kanshan-pet .lks-kc-section {
+  margin-bottom: 12px;
+}
+
+#liu-kanshan-pet .lks-kc-label {
+  margin-bottom: 5px;
+  color: var(--lks-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+#liu-kanshan-pet .lks-kc-p {
+  margin: 0 0 8px;
+  color: #1f2937;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+#liu-kanshan-pet .lks-kc-p:last-child {
+  margin-bottom: 0;
+}
+
+#liu-kanshan-pet .lks-kc-points {
+  margin: 0;
+  padding-left: 16px;
+  color: #1f2937;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+#liu-kanshan-pet .lks-kc-point {
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+#liu-kanshan-pet .lks-kc-point::marker {
+  color: var(--lks-accent);
+}
+
+#liu-kanshan-pet .lks-kc-point--empty {
+  margin: 0;
+  color: var(--lks-muted);
+  font-size: 11px;
+  list-style: none;
+}
+
+#liu-kanshan-pet .lks-kc-tip {
+  margin: 0;
+  padding: 7px 9px;
+  border-left: 3px solid #93c5fd;
+  border-radius: 0 8px 8px 0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+#liu-kanshan-pet .lks-kc-truncated {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#liu-kanshan-pet .lks-kc-truncated[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-kc-disclaimer {
+  margin: 6px 0 4px;
+  padding-top: 6px;
+  border-top: 1px dashed #dbeafe;
+  color: #94a3b8;
+  font-size: 9.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+#liu-kanshan-pet .lks-kc-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid #e5eefb;
+  background: #ffffff;
+}
+
+#liu-kanshan-pet .lks-kc-actions .lks-btn {
+  flex: 1 1 0;
+  height: 30px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+
 /* 页面不可见时暂停非必要动画。 */
 #liu-kanshan-pet.lks-paused .lks-pet-float,
 #liu-kanshan-pet.lks-paused .lks-deco.is-visible {
