@@ -1,6 +1,6 @@
 # 刘看山 Agent Core（阶段六）
 
-这是刘看山 AI 桌宠的**独立后端**，只负责“接收消息 → 选择模型 → 调用知乎直答 / 讯飞 Spark → 失败自动降级 → 返回结构化回复”。
+这是刘看山 AI 桌宠的**独立后端**，只负责“接收消息 → 选择模型 → 调用智谱 GLM / 知乎直答 → 失败自动降级 → 返回结构化回复”。
 
 它**不修改**浏览器扩展的任何代码，也不直接操作桌宠、番茄钟、今日任务或 Chrome Storage。前端以后只需向 `http://127.0.0.1:3210/chat` 发 HTTP 请求即可。
 
@@ -28,8 +28,8 @@ agent-core/
 ├─ providers/
 │  ├─ errors.js          # 统一 AppError 与 9 个错误码
 │  ├─ parse.js           # 两层解析：HTTP 响应 + 模型 JSON 白名单
-│  ├─ zhihu.js           # 知乎直答 Provider + 额度查询
-│  └─ spark.js           # 讯飞 Spark Lite Provider + 队列/QPS
+│  ├─ glm.js             # 智谱 GLM Provider（主模型）+ 队列/限流
+│  └─ zhihu.js           # 知乎直答 Provider（备用模型）+ 额度查询
 └─ test/
    ├─ test-parse.js      # 24 用例
    ├─ test-providers.js  # 30 用例
@@ -99,11 +99,11 @@ notepad .env
 3. 按下面说明填写（**不要把密钥发到聊天窗口、不要截图、不要提交 Git**）：
 
 ```dotenv
-# 知乎直答的 Access Secret（在知乎开发者控制台获取）
-ZHIHU_ACCESS_SECRET=你的知乎密钥
+# 智谱 GLM 的 API Key（主模型，必填；https://bigmodel.cn/usercenter/proj-mgmt/apikeys）
+GLM_API_KEY=你的智谱密钥
 
-# 讯飞开放平台的 APIPassword（Spark Lite 免费版即可）
-SPARK_API_KEY=你的讯飞密钥
+# 知乎直答的 Access Secret（备用模型，可选；不填也能运行）
+# ZHIHU_ACCESS_SECRET=你的知乎密钥
 
 # 服务端口，默认 3210
 PORT=3210
@@ -119,14 +119,16 @@ ZHIHU_QUOTA_THRESHOLD=50
 
 | 变量 | 默认 | 用途 |
 | --- | --- | --- |
+| `GLM_TIMEOUT_MS` | 12000 | GLM 单次请求执行超时 |
+| `GLM_QUEUE_TIMEOUT_MS` | 12000 | GLM 排队等待超时 |
+| `GLM_THINKING` | `disabled` | 设为 `enabled` 开启深度思考（更慢） |
+| `GLM_JSON_MODE` | 开启 | 设为 `off` 关闭 `response_format` |
 | `ZHIHU_TIMEOUT_MS` | 5000 | 知乎单次请求超时 |
 | `ZHIHU_QUOTA_TIMEOUT_MS` | 5000 | 额度查询超时 |
 | `ZHIHU_QUOTA_CACHE_MS` | 300000 | 额度成功缓存 5 分钟 |
 | `ZHIHU_QUOTA_FAILURE_CACHE_MS` | 30000 | 额度失败短缓存 30 秒 |
-| `SPARK_TIMEOUT_MS` | 8000 | Spark 请求执行超时 |
-| `SPARK_QUEUE_TIMEOUT_MS` | 8000 | Spark 排队等待超时 |
+| `GLM_BASE_URL` / `GLM_MODEL` | 官方地址 / `glm-4-flash` | 一般不用改 |
 | `ZHIHU_BASE_URL` / `ZHIHU_MODEL` | 官方地址 / `zhida-fast-1p5` | 一般不用改 |
-| `SPARK_BASE_URL` / `SPARK_MODEL` | 官方地址 / `lite` | 一般不用改 |
 
 4. 保存并关闭记事本。
 
@@ -210,7 +212,7 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3210/chat" `
 {
   "reply": "那就先休息一会儿吧。",
   "pet_state": "tired",
-  "provider": "spark",
+  "provider": "glm",
   "fallback_level": 1
 }
 ```
@@ -221,12 +223,12 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3210/chat" `
 | --- | --- |
 | `reply` | 给用户看的中文回复 |
 | `pet_state` | 建议姿态，只能是九种之一：`idle observing thinking focus happy_wave worried_hold tired rest note_push` |
-| `provider` | 实际回答者：`zhihu` / `spark` / `preset` |
+| `provider` | 实际回答者：`glm` / `zhihu` / `preset` |
 | `fallback_level` | 1=主模型成功，2=备用模型成功，3=本地预设兜底 |
 
 ### 6.2 可用的 `scene`
 
-`emotion` `study` `zhihu` `chat` `task` `knowledge`，以及任何其它字符串（未知场景默认按 `zhihu` 主模型处理）。
+`emotion` `study` `zhihu` `chat` `task` `knowledge`，以及任何其它字符串（未知场景默认按 `glm` 主模型处理）。
 
 ### 6.3 请求限制
 
@@ -256,7 +258,7 @@ cd "C:\Users\郑铄林\Desktop\liu-kanshan-pet\agent-core"
 npm test
 ```
 
-预期：150 个用例全部 PASS，最后 `fail 0`，退出码 0。
+预期：156 个用例全部 PASS，最后 `fail 0`，退出码 0。
 
 只跑某个文件：
 
@@ -348,32 +350,34 @@ Stop-Process -Id <上面显示的进程号>
 
 请确认在 `agent-core` 目录下执行，且 Node 为 20+。测试脚本显式列出 7 个 `test-*.js` 文件（故意不包含 `real-api-test.js`，避免误调真实 API）。
 
-### 9.6 Spark 报 `11200 AppIdNoAuthError`
+### 9.6 GLM 报鉴权失败、限流或模型不存在
 
-含义是“这个 AppId 没有调用该模型的授权”，**不是网络问题，也不是代码问题**。按顺序排查：
+先看 `npm run test:real` 打印的 `code=` 和 `upstreamCode=`：
 
-1. 打开 https://console.xfyun.cn/ ，进入你的应用。
-2. 左侧「星火认知大模型」→ 确认已开通 **Spark Lite**。
-3. 在应用页找到「服务接口认证信息」，复制的是 **APIPassword**（单独一串，通常 32 位）。
-4. 不要填 `APIKey:APISecret` 这种用冒号拼起来的一对值——那是 WebSocket 的凭证，HTTP 接口不认，必然返回 11200。
-5. 确认账号已完成实名认证。
-6. 改完 `.env` 后重新运行 `npm run test:real`。
+| 现象 | 含义 | 处理 |
+| --- | --- | --- |
+| `PROVIDER_HTTP_ERROR status=401`，`upstreamCode=1000/1001` | 密钥无效或没带 | 到 https://bigmodel.cn/usercenter/proj-mgmt/apikeys 重新复制完整密钥（形如 `xxxxxxxx.yyyyyyyy`，含中间的点），填到 `GLM_API_KEY`，重启服务 |
+| `QUOTA_EXCEEDED`，`upstreamCode=1113` | 账户欠费 | 到智谱控制台检查余额；`glm-4-flash` 本身免费，但仍需账户状态正常 |
+| `QUOTA_EXCEEDED`，`upstreamCode=1302/1308` | 并发或用量受限 | 稍后重试；本服务已用队列把并发压到 1、每秒最多 2 个 |
+| `PROVIDER_HTTP_ERROR`，`upstreamCode=1305` | 平台过载（不是额度问题） | 自动重试 2 次仍失败才会降级；可稍后重试，或确认 `GLM_MODEL=glm-4-flash` |
+| `PROVIDER_HTTP_ERROR`，`upstreamCode=1211` | 模型名不存在 | 确认 `GLM_MODEL=glm-4-flash` |
+| `PROVIDER_HTTP_ERROR`，`upstreamCode=1261` | 提示词超长 | 缩短消息；本项目已限制单条 8000 字、合计 20000 字 |
+| `INVALID_RESPONSE` | 模型没按 JSON 输出 | 线上会自动降级到知乎或本地预设，不会把散文当成功 |
 
-本项目已经加了保护：`SPARK_API_KEY` 里如果带冒号，会在发请求前直接报 `PROVIDER_NOT_CONFIGURED`，并在启动日志里给出提示，不会再白跑一次网络请求。
+本项目默认给 GLM 传 `response_format: {"type":"json_object"}` 并要求关闭 thinking，能显著提高 JSON 遵循率；如果换成不支持这两个参数的模型，把 `GLM_JSON_MODE=off`、`GLM_THINKING=disabled` 写进 `.env`。
 
 ---
 
-## 十、真实 API 实测记录与已知问题（2026-11-12）
+## 十、真实 API 实测记录与已知问题（2026-11-13 更新）
 
-Mock 测试 150/150 通过，但真实 API 测试为 **PASS 0 / FAIL 2**，如实记录如下：
+架构变更：2026-11-13 起主模型改为**智谱 GLM**（免费），删除讯飞 Spark；知乎直答保留为**备用模型**。正常路径不会调用知乎。默认模型为 `glm-4-flash`；`glm-4.7-flash` 在高峰期经常返回 1305（平台过载），如要使用可通过 `GLM_MODEL` 切换。
 
-1. **知乎额度已用尽**：额度接口返回 `TotalQuota=2、TotalUsed=2、RemainingQuota=0`，再调用返回 HTTP 429 + `{"error":{"code":"insufficient_quota"}}`。代码已正确映射为 `QUOTA_EXCEEDED`。需要充值或等免费额度重置后才能继续测试。
-2. **知乎 JSON 遵循较弱**：额度用尽前的两次真实调用（都带了完整 system 提示词）返回的是自然语言（如“在。有什么可以帮你的？”），不是约定 JSON，因此被判为 `INVALID_RESPONSE`。线上会自动降级到备用模型，不会把这段文字当成功返回。`zhida-agent`、`zhida-thinking-1p5` 或 few-shot 是否更好，尚未验证。
-3. **Spark 返回 11200**：HTTP 500 + `AppIdNoAuthError`，说明密钥类型或应用授权不对（常见于误填 APIKey/APISecret，或应用未开通 Spark Lite）。需要在讯飞控制台重新获取 **APIPassword**。
-4. Spark 流控到底返回 HTTP 4xx 还是 HTTP 200 + 非 0 `code`，仍未实测。
-5. Spark Lite 对 `system` 角色的真实支持情况仍未验证（业务层已合并 system 到首条 user 消息规避）。
-6. 知乎 5 秒超时是否偏紧，需要真实网络下观察。
-7. 知乎额度耗尽的 HTTP 状态已确认为 429（此前文档未写明）。
+1. **Spark 已移除**：此前真实调用返回 `11200 AppIdNoAuthError`，原因是 HTTP 接口需要控制台的 **APIPassword**，而不是 `APIKey:APISecret`。按方案 B，相关文件与依赖配置已删除。
+2. **GLM 真实调用已通过（2026-11-13）**：`glm-4-flash` 返回 HTTP 200，`provider=glm`，JSON 解析成功；`glm-4.7-flash` 当时持续返回 1305（平台过载），因此默认模型改为 `glm-4-flash`，并对 1305 做最多 2 次自动重试。Mock 测试全部通过不代表真实 API 通过，脚本会如实标记 `PASS / FAIL / NOT TESTED`。
+3. **知乎额度已用尽**：额度接口返回 `TotalQuota=2、TotalUsed=2、RemainingQuota=0`，再调用返回 HTTP 429 + `{"error":{"code":"insufficient_quota"}}`。代码已正确映射为 `QUOTA_EXCEEDED`；额度恢复前，知乎备用会被额度监控跳过，直接进入本地预设。
+4. **知乎 JSON 遵循较弱**：额度用尽前的真实调用（带完整 system 提示词）返回自然语言（如“在。有什么可以帮你的？”），被判为 `INVALID_RESPONSE`。线上会自动降级，不会把散文当成功返回。
+5. **知乎超时**：默认 5 秒是否偏紧，需要真实网络下继续观察，可用 `ZHIHU_TIMEOUT_MS` 调整。
+6. **GLM 错误码映射**：429/1113/1302/1308 等已按官方文档实现；其中 1305（平台过载）已于 2026-11-13 真实触发并验证（不再误判为额度不足，改为自动重试），其余错误码仍待真实触发验证；`upstreamCode` 会打印在 `test:real` 输出里。
 
 ---
 

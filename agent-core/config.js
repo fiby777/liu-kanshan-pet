@@ -49,21 +49,36 @@ export const ZHIHU = Object.freeze({
   quotaFailureCacheMs: readInt("ZHIHU_QUOTA_FAILURE_CACHE_MS", 30 * 1000),
 });
 
-/** 讯飞 Spark Lite（官方文档：https://www.xfyun.cn/doc/spark/HTTP调用文档.html） */
-export const SPARK = Object.freeze({
-  baseUrl: process.env.SPARK_BASE_URL || "https://spark-api-open.xf-yun.com/v1",
+/**
+ * 智谱 GLM（官方文档：https://docs.bigmodel.cn/cn/guide/models/free/glm-4.7-flash）
+ *
+ * 默认模型用 glm-4-flash：同为免费模型，实测长期可用；
+ * glm-4.7-flash 在高峰期经常返回 1305（平台过载），可通过 GLM_MODEL 切回。
+ */
+export const GLM = Object.freeze({
+  baseUrl: process.env.GLM_BASE_URL || "https://open.bigmodel.cn/api/paas/v4",
   chatPath: "/chat/completions",
-  model: process.env.SPARK_MODEL || "lite",
+  model: process.env.GLM_MODEL || "glm-4-flash",
   /** 单次 API 请求超时：任务已开始执行后计时。 */
-  requestTimeoutMs: readInt("SPARK_TIMEOUT_MS", 8000),
+  requestTimeoutMs: readInt("GLM_TIMEOUT_MS", 12000),
   /** 队列等待超时：任务进入队列后迟迟没有开始执行时计时。 */
-  queueTimeoutMs: readInt("SPARK_QUEUE_TIMEOUT_MS", 8000),
+  queueTimeoutMs: readInt("GLM_QUEUE_TIMEOUT_MS", 12000),
   /** 并发上限：同时最多执行 1 个请求。 */
   concurrency: 1,
   /** 限流窗口内最多启动 2 个请求。 */
   intervalCap: 2,
   /** 限流窗口长度：1000ms。 */
   intervalMs: 1000,
+  /**
+   * GLM-4.7 系列默认开启思考，会明显增加延迟。
+   * 默认关闭；需要深度思考时把 GLM_THINKING 设为 enabled。
+   */
+  thinking: process.env.GLM_THINKING === "enabled" ? "enabled" : "disabled",
+  /**
+   * 要求模型输出 JSON 对象（response_format）。默认开启；
+   * 如果换成不支持该参数的模型，把 GLM_JSON_MODE 设为 off。
+   */
+  jsonMode: process.env.GLM_JSON_MODE !== "off",
 });
 
 /** 请求与上下文限制（6C 的 Express 输入校验会用到）。 */

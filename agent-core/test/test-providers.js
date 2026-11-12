@@ -2,7 +2,7 @@
  * 6A-5 Provider 测试（全部 Mock，不请求真实 API，不需要 API Key）
  *
  * 覆盖：HTTP 状态、网络错误、超时、缺密钥、响应解析、知乎时间戳、
- *       Spark 并发限制、QPS 限制、队列等待超时与取消、执行中超时。
+ *       GLM 并发限制、QPS 限制、队列等待超时与取消、执行中超时。
  *
  * 运行：npm test
  */
@@ -14,8 +14,8 @@ import PQueue from "p-queue";
 
 import { AppError, ERROR_CODES } from "../providers/errors.js";
 import { createZhihuProvider } from "../providers/zhihu.js";
-import { createSparkProvider } from "../providers/spark.js";
-import { SPARK } from "../config.js";
+import { createGlmProvider } from "../providers/glm.js";
+import { GLM } from "../config.js";
 
 /** 模型按协议应输出的文本。 */
 const MODEL_TEXT = JSON.stringify({ reply: "先休息一会儿吧。", pet_state: "tired" });
@@ -256,77 +256,148 @@ test("知乎额度：Code=20001 鉴权失败 → PROVIDER_HTTP_ERROR", async () 
   await assertRejectsCode(provider.getQuota(), ERROR_CODES.PROVIDER_HTTP_ERROR);
 });
 
-// ============================ 讯飞 Spark ============================
+// ============================ 智谱 GLM ============================
 
-test("Spark：正常请求的地址、请求头、请求体与返回结构", async () => {
+test("GLM：正常请求的地址、请求头、请求体与返回结构", async () => {
   const { fetchImpl, calls } = mockFetch(() => jsonResponse(chatBody()));
-  const provider = createSparkProvider({ fetchImpl, apiKey: "test-key" });
+  const provider = createGlmProvider({ fetchImpl, apiKey: "test-key" });
 
   const result = await provider.chat({ messages: USER_MESSAGE, scene: "emotion" });
 
-  assert.deepEqual(result, { reply: "先休息一会儿吧。", pet_state: "tired", provider: "spark" });
+  assert.deepEqual(result, { reply: "先休息一会儿吧。", pet_state: "tired", provider: "glm" });
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, "https://spark-api-open.xf-yun.com/v1/chat/completions");
+  assert.equal(calls[0].url, "https://open.bigmodel.cn/api/paas/v4/chat/completions");
+  assert.equal(calls[0].init.method, "POST");
   assert.equal(calls[0].init.headers.Authorization, "Bearer test-key");
+  assert.equal(calls[0].init.headers["Content-Type"], "application/json");
+
   const body = JSON.parse(calls[0].init.body);
-  assert.equal(body.model, "lite");
+  assert.equal(body.model, "glm-4-flash");
+  assert.equal(body.stream, false);
+  assert.deepEqual(body.thinking, { type: "disabled" }, "默认关闭 thinking 以降低延迟");
+  assert.deepEqual(body.response_format, { type: "json_object" }, "默认要求 JSON 输出");
   assert.deepEqual(body.messages, USER_MESSAGE);
 });
 
-test("Spark：缺少 API Key → PROVIDER_NOT_CONFIGURED，且不会发请求", async () => {
+test("GLM：system 消息原样透传（与知乎不同，不需要合并）", async () => {
+  const messages = [
+    { role: "system", content: "只输出 JSON" },
+    { role: "user", content: "在吗" },
+  ];
   const { fetchImpl, calls } = mockFetch(() => jsonResponse(chatBody()));
-  const provider = createSparkProvider({ fetchImpl, apiKey: "" });
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
+
+  await provider.chat({ messages });
+
+  assert.deepEqual(JSON.parse(calls[0].init.body).messages, messages);
+});
+
+test("GLM：可以关闭 JSON 模式和 thinking", async () => {
+  const { fetchImpl, calls } = mockFetch(() => jsonResponse(chatBody()));
+  const provider = createGlmProvider({
+    fetchImpl,
+    apiKey: "k",
+    jsonMode: false,
+    thinking: null,
+  });
+
+  await provider.chat({ messages: USER_MESSAGE });
+
+  const body = JSON.parse(calls[0].init.body);
+  assert.equal(body.response_format, undefined);
+  assert.equal(body.thinking, undefined);
+});
+
+test("GLM：缺少 API Key → PROVIDER_NOT_CONFIGURED，且不会发请求", async () => {
+  const { fetchImpl, calls } = mockFetch(() => jsonResponse(chatBody()));
+  const provider = createGlmProvider({ fetchImpl, apiKey: "" });
   await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.PROVIDER_NOT_CONFIGURED);
   assert.equal(calls.length, 0);
+  assert.equal(provider.isConfigured(), false);
 });
 
-test("Spark：APIKey:APISecret 形态的密钥 → PROVIDER_NOT_CONFIGURED，且不会发请求", async () => {
-  const { fetchImpl, calls } = mockFetch(() => jsonResponse(chatBody()));
-  const provider = createSparkProvider({ fetchImpl, apiKey: "0123456789abcdef0123:0123456789abcdef0123" });
-  const error = await assertRejectsCode(
-    provider.chat({ messages: USER_MESSAGE }),
-    ERROR_CODES.PROVIDER_NOT_CONFIGURED,
-  );
-  assert.equal(error.details?.reason, "invalid_key_format");
-  assert.equal(calls.length, 0);
-});
-
-test("Spark：HTTP 200 + code 11201（日额度）→ QUOTA_EXCEEDED", async () => {
+test("GLM：HTTP 200 + error.code 1302（限流）→ QUOTA_EXCEEDED", async () => {
   const { fetchImpl } = mockFetch(() =>
-    jsonResponse({ code: 11201, message: "daily limit exceeded", choices: [] }),
+    jsonResponse({ error: { code: 1302, message: "并发超限" } }),
   );
-  const provider = createSparkProvider({ fetchImpl, apiKey: "k" });
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
   await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.QUOTA_EXCEEDED);
 });
 
-test("Spark：HTTP 429 → QUOTA_EXCEEDED", async () => {
-  const { fetchImpl } = mockFetch(() => jsonResponse({ error: { message: "too many requests" } }, 429));
-  const provider = createSparkProvider({ fetchImpl, apiKey: "k" });
+test("GLM：HTTP 200 + error.code 1113（欠费）→ QUOTA_EXCEEDED", async () => {
+  const { fetchImpl } = mockFetch(() =>
+    jsonResponse({ error: { code: 1113, message: "账户欠费" } }),
+  );
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
   await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.QUOTA_EXCEEDED);
 });
 
-test("Spark：HTTP 200 + code 11202（秒级流控）→ PROVIDER_HTTP_ERROR", async () => {
+test("GLM：HTTP 429 → QUOTA_EXCEEDED", async () => {
   const { fetchImpl } = mockFetch(() =>
-    jsonResponse({ code: 11202, message: "rate limit", choices: [] }),
+    jsonResponse({ error: { code: 1302, message: "too many requests" } }, 429),
   );
-  const provider = createSparkProvider({ fetchImpl, apiKey: "k" });
-  await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.PROVIDER_HTTP_ERROR);
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
+  await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.QUOTA_EXCEEDED);
 });
 
-test("Spark：HTTP 500 → PROVIDER_HTTP_ERROR", async () => {
-  const { fetchImpl } = mockFetch(() => jsonResponse({ code: 10000, message: "server error" }, 500));
-  const provider = createSparkProvider({ fetchImpl, apiKey: "k" });
+test("GLM：HTTP 401（密钥无效）→ PROVIDER_HTTP_ERROR，带状态码", async () => {
+  const { fetchImpl } = mockFetch(() =>
+    jsonResponse({ error: { code: 1000, message: "身份验证失败" } }, 401),
+  );
+  const provider = createGlmProvider({ fetchImpl, apiKey: "bad" });
 
   await assert.rejects(provider.chat({ messages: USER_MESSAGE }), (error) => {
     assert.equal(error.code, ERROR_CODES.PROVIDER_HTTP_ERROR);
-    assert.equal(error.status, 500);
-    assert.equal(error.provider, "spark");
+    assert.equal(error.status, 401);
+    assert.equal(error.provider, "glm");
     return true;
   });
 });
 
-test("Spark：请求超时 → TIMEOUT", async () => {
-  const provider = createSparkProvider({
+test("GLM：HTTP 500 → PROVIDER_HTTP_ERROR", async () => {
+  const { fetchImpl } = mockFetch(() => jsonResponse({ error: { code: 1234, message: "内部错误" } }, 500));
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
+
+  await assert.rejects(provider.chat({ messages: USER_MESSAGE }), (error) => {
+    assert.equal(error.code, ERROR_CODES.PROVIDER_HTTP_ERROR);
+    assert.equal(error.status, 500);
+    assert.equal(error.provider, "glm");
+    return true;
+  });
+});
+
+test("GLM：1305 平台过载 → 自动重试一次后成功", async () => {
+  const { fetchImpl, calls } = mockFetch(({ index }) =>
+    index === 1
+      ? jsonResponse({ error: { code: 1305, message: "该模型当前访问量过大" } }, 429)
+      : jsonResponse(chatBody()),
+  );
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k", overloadRetryDelayMs: 0 });
+
+  const result = await provider.chat({ messages: USER_MESSAGE });
+
+  assert.equal(result.provider, "glm");
+  assert.equal(calls.length, 2, "过载后应自动重试一次");
+});
+
+test("GLM：1305 连续出现 → PROVIDER_HTTP_ERROR（可重试），不误判为额度不足", async () => {
+  const { fetchImpl, calls } = mockFetch(() =>
+    jsonResponse({ error: { code: 1305, message: "该模型当前访问量过大" } }, 429),
+  );
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k", overloadRetryDelayMs: 0 });
+
+  await assert.rejects(provider.chat({ messages: USER_MESSAGE }), (error) => {
+    assert.equal(error.code, ERROR_CODES.PROVIDER_HTTP_ERROR);
+    assert.notEqual(error.code, ERROR_CODES.QUOTA_EXCEEDED);
+    assert.equal(error.details.overload, true);
+    assert.equal(error.details.retryable, true);
+    return true;
+  });
+  assert.equal(calls.length, 3, "默认重试 2 次，共 3 次尝试");
+});
+
+test("GLM：请求超时 → TIMEOUT", async () => {
+  const provider = createGlmProvider({
     fetchImpl: hangingFetch(),
     apiKey: "k",
     requestTimeoutMs: 30,
@@ -334,32 +405,38 @@ test("Spark：请求超时 → TIMEOUT", async () => {
   await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.TIMEOUT);
 });
 
-test("Spark：网络错误 → NETWORK_ERROR", async () => {
+test("GLM：网络错误 → NETWORK_ERROR", async () => {
   const { fetchImpl } = mockFetch(() => {
     throw new TypeError("fetch failed");
   });
-  const provider = createSparkProvider({ fetchImpl, apiKey: "k" });
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
   await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.NETWORK_ERROR);
 });
 
-test("Spark：HTTP 200 但响应不是 JSON → INVALID_RESPONSE", async () => {
+test("GLM：HTTP 200 但响应不是 JSON → INVALID_RESPONSE", async () => {
   const { fetchImpl } = mockFetch(() => new Response("not json", { status: 200 }));
-  const provider = createSparkProvider({ fetchImpl, apiKey: "k" });
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
   await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.INVALID_RESPONSE);
 });
 
-test("Spark：模型输出非法 pet_state → INVALID_RESPONSE", async () => {
+test("GLM：响应缺少 choices → INVALID_RESPONSE", async () => {
+  const { fetchImpl } = mockFetch(() => jsonResponse({ id: "x", choices: [] }));
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
+  await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.INVALID_RESPONSE);
+});
+
+test("GLM：模型输出非法 pet_state → INVALID_RESPONSE（不自动改 idle）", async () => {
   const { fetchImpl } = mockFetch(() =>
     jsonResponse(chatBody(JSON.stringify({ reply: "你好", pet_state: "dance" }))),
   );
-  const provider = createSparkProvider({ fetchImpl, apiKey: "k" });
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
   await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.INVALID_RESPONSE);
 });
 
-test("Spark 队列：并发上限为 1", async () => {
+test("GLM 队列：并发上限为 1", async () => {
   const queue = new PQueue({ concurrency: 1, intervalCap: 100, interval: 10, strict: true });
   const { fetchImpl, stats } = delayedFetch(40);
-  const provider = createSparkProvider({ fetchImpl, apiKey: "k", queue });
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k", queue });
 
   const results = await Promise.all([
     provider.chat({ messages: USER_MESSAGE }),
@@ -371,10 +448,10 @@ test("Spark 队列：并发上限为 1", async () => {
   assert.equal(stats.maxActive, 1, "同时执行的请求不能超过 1 个");
 });
 
-test("Spark 队列：每秒最多启动 2 个请求（间隔窗口）", async () => {
+test("GLM 队列：每秒最多启动 2 个请求（间隔窗口）", async () => {
   const queue = new PQueue({ concurrency: 1, intervalCap: 2, interval: 150, strict: true });
   const { fetchImpl, stats } = delayedFetch(0);
-  const provider = createSparkProvider({ fetchImpl, apiKey: "k", queue });
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k", queue });
 
   await Promise.all([
     provider.chat({ messages: USER_MESSAGE }),
@@ -389,24 +466,24 @@ test("Spark 队列：每秒最多启动 2 个请求（间隔窗口）", async ()
   assert.ok(gap2 >= 120, `第三个请求必须等下一个窗口，实际间隔 ${gap2}ms`);
 });
 
-test("Spark 队列：排队等待超时 → QUEUE_TIMEOUT，且被取消的任务不会执行", async () => {
+test("GLM 队列：排队等待超时 → QUEUE_TIMEOUT，且被取消的任务不会执行", async () => {
   const queue = new PQueue({ concurrency: 1, intervalCap: 10, interval: 10, strict: true });
   const { fetchImpl, stats } = delayedFetch(150);
-  const provider = createSparkProvider({ fetchImpl, apiKey: "k", queue, queueTimeoutMs: 20 });
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k", queue, queueTimeoutMs: 20 });
 
   const first = provider.chat({ messages: USER_MESSAGE });
   await delay(10);
   const second = provider.chat({ messages: USER_MESSAGE });
 
   await assertRejectsCode(second, ERROR_CODES.QUEUE_TIMEOUT);
-  assert.equal((await first).provider, "spark");
+  assert.equal((await first).provider, "glm");
   assert.equal(stats.starts.length, 1, "被取消的排队任务不能发出请求");
 });
 
-test("Spark 队列：排队超时不会阻塞后续任务", async () => {
+test("GLM 队列：排队超时不会阻塞后续任务", async () => {
   const queue = new PQueue({ concurrency: 1, intervalCap: 10, interval: 10, strict: true });
   const { fetchImpl, stats } = delayedFetch(60);
-  const provider = createSparkProvider({ fetchImpl, apiKey: "k", queue, queueTimeoutMs: 15 });
+  const provider = createGlmProvider({ fetchImpl, apiKey: "k", queue, queueTimeoutMs: 15 });
 
   const first = provider.chat({ messages: USER_MESSAGE });
   await delay(5);
@@ -416,15 +493,15 @@ test("Spark 队列：排队超时不会阻塞后续任务", async () => {
 
   // 队列已空，后续任务必须正常执行
   const third = await provider.chat({ messages: USER_MESSAGE });
-  assert.equal(third.provider, "spark");
+  assert.equal(third.provider, "glm");
   assert.equal(stats.starts.length, 2);
 });
 
-test("Spark：执行中 API 超时 → TIMEOUT，且后续任务仍可执行", async () => {
+test("GLM：执行中 API 超时 → TIMEOUT，且后续任务仍可执行", async () => {
   const queue = new PQueue({ concurrency: 1, intervalCap: 10, interval: 10, strict: true });
   // 第一次请求 100ms（超过 30ms 超时），第二次立即返回
   const { fetchImpl, stats } = delayedFetch([100, 0]);
-  const provider = createSparkProvider({
+  const provider = createGlmProvider({
     fetchImpl,
     apiKey: "k",
     queue,
@@ -434,16 +511,18 @@ test("Spark：执行中 API 超时 → TIMEOUT，且后续任务仍可执行", a
   await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.TIMEOUT);
 
   const second = await provider.chat({ messages: USER_MESSAGE });
-  assert.equal(second.provider, "spark");
+  assert.equal(second.provider, "glm");
   assert.equal(stats.starts.length, 2);
 });
 
-test("Spark：生产队列配置为并发 1、每 1000ms 最多 2 个、strict 计时", () => {
-  assert.equal(SPARK.concurrency, 1);
-  assert.equal(SPARK.intervalCap, 2);
-  assert.equal(SPARK.intervalMs, 1000);
+test("GLM：生产队列配置为并发 1、每 1000ms 最多 2 个、strict 计时", () => {
+  assert.equal(GLM.concurrency, 1);
+  assert.equal(GLM.intervalCap, 2);
+  assert.equal(GLM.intervalMs, 1000);
+  assert.equal(GLM.requestTimeoutMs, 12000);
+  assert.equal(GLM.queueTimeoutMs, 12000);
 
-  const provider = createSparkProvider({ fetchImpl: async () => jsonResponse(chatBody()), apiKey: "k" });
+  const provider = createGlmProvider({ fetchImpl: async () => jsonResponse(chatBody()), apiKey: "k" });
   // p-queue 8.x 只公开 concurrency；限流窗口本身由上面的 QPS 行为测试验证。
   assert.equal(provider.queue.concurrency, 1);
   assert.equal(provider.queue.isPaused, false);

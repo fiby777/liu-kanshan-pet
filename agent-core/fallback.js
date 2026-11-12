@@ -1,8 +1,8 @@
 /**
  * 三级降级系统（本项目核心业务模块）。
  *
- * 第一级：主模型（router 决定；知乎先做额度判断）
- * 第二级：备用模型（知乎 ↔ Spark 互换；备用为知乎时同样做额度判断）
+ * 第一级：主模型（router 决定；当前全部场景为 GLM）
+ * 第二级：备用模型（GLM ↔ 知乎互换；备用为知乎时同样做额度判断）
  * 第三级：本地预设（presets.json，纯本地、不联网、不需要密钥）
  *
  * 关键约束：
@@ -16,12 +16,12 @@ import { readFileSync } from "node:fs";
 
 import { LIMITS, PET_STATES } from "./config.js";
 import { buildPromptMessages } from "./prompts.js";
-import { mergeSystemIntoUser, normalizeMessages, normalizeScene } from "./context.js";
+import { normalizeMessages, normalizeScene } from "./context.js";
 import { getPrimaryProvider } from "./router.js";
 import { AppError, ERROR_CODES, isAppError } from "./providers/errors.js";
 import { createQuotaMonitor } from "./quota-monitor.js";
 import * as zhihuProvider from "./providers/zhihu.js";
-import * as sparkProvider from "./providers/spark.js";
+import * as glmProvider from "./providers/glm.js";
 
 /** 预设文件位置（相对本文件，不受启动目录影响）。 */
 const PRESETS_URL = new URL("./presets.json", import.meta.url);
@@ -94,7 +94,7 @@ function assertProviderResult(value, providerName) {
  * 创建 generateReply（依赖注入版本）。
  *
  * @param {{
- *   providers: { zhihu: { chat: Function }, spark: { chat: Function } },
+ *   providers: { zhihu: { chat: Function }, glm: { chat: Function } },
  *   quotaMonitor: { shouldUseZhihu: () => Promise<boolean> },
  *   presets?: Record<string, string[]>,
  *   logger?: { warn?: Function } | null,
@@ -107,9 +107,9 @@ export function createGenerateReply(deps = {}) {
   const logger = deps.logger ?? null;
   const random = deps.random ?? Math.random;
 
-  if (!providers || typeof providers.zhihu?.chat !== "function" || typeof providers.spark?.chat !== "function") {
+  if (!providers || typeof providers.zhihu?.chat !== "function" || typeof providers.glm?.chat !== "function") {
     throw new AppError(
-      "createGenerateReply 需要注入 providers.zhihu.chat 与 providers.spark.chat",
+      "createGenerateReply 需要注入 providers.zhihu.chat 与 providers.glm.chat",
       ERROR_CODES.INTERNAL_ERROR,
     );
   }
@@ -140,7 +140,7 @@ export function createGenerateReply(deps = {}) {
     });
 
     const primaryName = getPrimaryProvider(normalizedScene);
-    const secondaryName = primaryName === "zhihu" ? "spark" : "zhihu";
+    const secondaryName = primaryName === "zhihu" ? "glm" : "zhihu";
 
     /** 调用一个模型；失败时返回结构化结果，而不是让异常冒出去。 */
     async function attempt(providerName, level) {
@@ -155,13 +155,10 @@ export function createGenerateReply(deps = {}) {
           }
         }
 
-        // Spark Lite 对 system 角色的支持未核实，按已批准的方案在业务层合并。
-        const providerMessages =
-          providerName === "spark" ? mergeSystemIntoUser(promptMessages) : promptMessages;
-
+        // GLM 原生支持 system 角色，不需要像 Spark Lite 那样在业务层合并。
         const value = await providers[providerName].chat({
           scene: normalizedScene,
-          messages: providerMessages,
+          messages: promptMessages,
         });
         assertProviderResult(value, providerName);
 
@@ -226,7 +223,7 @@ let defaultGenerateReply = null;
 
 function createDefaultGenerateReply() {
   return createGenerateReply({
-    providers: { zhihu: zhihuProvider, spark: sparkProvider },
+    providers: { zhihu: zhihuProvider, glm: glmProvider },
     quotaMonitor: createQuotaMonitor({ getQuota: zhihuProvider.getQuota }),
     logger: {
       warn: (message, meta) => {

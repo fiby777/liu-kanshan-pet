@@ -5,7 +5,7 @@
  *   npm run test:real
  *
  * 注意：
- * 1. 会真实消耗知乎/讯飞额度，每次只发一条极短消息。
+ * 1. 会真实消耗知乎/智谱额度，每次只发一条极短消息。
  * 2. 没有配置密钥的 Provider 标记为 NOT TESTED，不伪造结果。
  * 3. 不打印 API Key、Authorization、完整用户消息。
  * 4. 只要有一个 Provider 明确失败，进程退出码为 1。
@@ -16,7 +16,7 @@ import { existsSync } from "node:fs";
 import "../env.js";
 
 import * as zhihu from "../providers/zhihu.js";
-import * as spark from "../providers/spark.js";
+import * as glm from "../providers/glm.js";
 import { isAppError } from "../providers/errors.js";
 import { buildPromptMessages } from "../prompts.js";
 
@@ -53,10 +53,21 @@ function describeError(error) {
 
 function printHint(error) {
   if (!isAppError(error)) return;
-  if (error.details?.reason === "invalid_key_format") {
-    console.log("提示：SPARK_API_KEY 里是 APIKey:APISecret，请改成讯飞控制台的 APIPassword（单独一串）。");
-  } else if (Number(error.details?.upstreamCode) === 11200) {
-    console.log("提示：Spark 返回 11200（AppIdNoAuthError），请确认填的是控制台的 APIPassword，且应用已开通 Spark Lite。");
+  const upstreamCode = Number(error.details?.upstreamCode);
+  if (upstreamCode === 1000 || upstreamCode === 1001) {
+    console.log("提示：GLM 鉴权失败，请到 https://bigmodel.cn/usercenter/proj-mgmt/apikeys 重新复制完整密钥。");
+  } else if (upstreamCode === 1113) {
+    console.log("提示：GLM 账户欠费，请到智谱控制台检查余额（glm-4-flash 本身免费）。");
+  } else if (upstreamCode === 1211) {
+    console.log("提示：GLM 模型不存在，请检查 GLM_MODEL 是否为 glm-4-flash。");
+  } else if (upstreamCode === 1305) {
+    console.log("提示：GLM 平台过载（1305），不是额度问题；可稍后重试，或在 .env 设 GLM_MODEL=glm-4-flash。");
+  } else if (upstreamCode === 1302 || upstreamCode === 1308) {
+    console.log("提示：GLM 并发/用量受限，请稍后重试或到控制台查看用量。");
+  } else if (upstreamCode === 1261) {
+    console.log("提示：GLM 提示词超长，请缩短消息。");
+  } else if (upstreamCode === 1301) {
+    console.log("提示：GLM 内容审核未通过，请更换测试消息。");
   } else if (error.code === "QUOTA_EXCEEDED") {
     console.log("提示：额度或频率受限，请到对应平台控制台查看剩余额度。");
   } else if (error.code === "INVALID_RESPONSE") {
@@ -88,7 +99,7 @@ async function testProvider(name, module, keyName) {
     return;
   }
 
-  // 知乎额外验证额度接口；Spark 没有公开额度接口。
+  // 知乎额外验证额度接口；GLM 没有公开额度查询接口。
   if (name !== "知乎直答") return;
 
   const quotaStartedAt = Date.now();
@@ -107,8 +118,8 @@ async function main() {
   console.log("=== 刘看山 Agent Core 真实 API 测试 ===");
   console.log(`.env 文件：${existsSync(ENV_PATH) ? "存在" : "不存在（将全部标记 NOT TESTED）"}`);
 
+  await testProvider("智谱 GLM", glm, "GLM_API_KEY");
   await testProvider("知乎直答", zhihu, "ZHIHU_ACCESS_SECRET");
-  await testProvider("讯飞 Spark", spark, "SPARK_API_KEY");
 
   const pass = results.filter((item) => item.status === "PASS").length;
   const fail = results.filter((item) => item.status === "FAIL").length;

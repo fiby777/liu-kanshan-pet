@@ -7,18 +7,18 @@
  * 场景集中配置在 SCENE_PROVIDERS 里，以后加场景只改这一处。
  */
 
-/** 场景 → 主模型。 */
+/** 场景 → 主模型。当前全部走 GLM；知乎保留为备用模型（额度耗尽时会被跳过）。 */
 export const SCENE_PROVIDERS = Object.freeze({
-  emotion: "spark",
-  study: "zhihu",
-  zhihu: "zhihu",
-  chat: "spark",
-  task: "spark",
-  knowledge: "zhihu",
+  emotion: "glm",
+  study: "glm",
+  zhihu: "glm",
+  chat: "glm",
+  task: "glm",
+  knowledge: "glm",
 });
 
 /** 未知场景的安全默认值。 */
-export const DEFAULT_PROVIDER = "zhihu";
+export const DEFAULT_PROVIDER = "glm";
 
 /** 未知场景使用的默认场景名。 */
 export const DEFAULT_SCENE = "chat";
@@ -27,7 +27,7 @@ export const DEFAULT_SCENE = "chat";
  * 根据场景选择主模型。
  *
  * @param {unknown} scene
- * @returns {"zhihu" | "spark"}
+ * @returns {"glm" | "zhihu"}
  */
 export function getPrimaryProvider(scene) {
   if (typeof scene !== "string") return DEFAULT_PROVIDER;

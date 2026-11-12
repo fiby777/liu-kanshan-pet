@@ -2,7 +2,7 @@
  * 统一响应解析（两层）。
  *
  * 第一层：从服务商的 HTTP JSON 响应里找到"模型生成的文本"。
- *   知乎直答和讯飞 Spark 都是 OpenAI 兼容的 choices[0].message.content，
+ *   知乎直答和智谱 GLM 都是 OpenAI 兼容的 choices[0].message.content，
  *   但仍然按 Provider 分开适配，避免以后接口变化时互相牵连。
  *
  * 第二层：把模型文本解析成
@@ -49,10 +49,10 @@ export function extractAssistantText(payload, options = {}) {
     throw new AppError("模型响应不是 JSON 对象", INVALID, { provider });
   }
 
-  // 知乎直答与 Spark 均为 OpenAI 兼容结构；这里显式列出适配器，便于以后单独调整。
+  // 知乎直答与 GLM 均为 OpenAI 兼容结构；这里显式列出适配器，便于以后单独调整。
   const adapters = {
     zhihu: (body) => body?.choices?.[0]?.message?.content,
-    spark: (body) => body?.choices?.[0]?.message?.content,
+    glm: (body) => body?.choices?.[0]?.message?.content,
   };
   const adapter = adapters[provider] || adapters.zhihu;
   const content = adapter(payload);

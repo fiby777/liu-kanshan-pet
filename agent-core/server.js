@@ -357,12 +357,8 @@ export function validateStartupConfig({ port = PORT, allowedOrigins = ALLOWED_OR
   if (allowedOrigins.some((item) => typeof item === "string" && item.trim() === "*")) {
     throw new AppError("ALLOWED_ORIGINS 不允许使用通配符 *", ERROR_CODES.INTERNAL_ERROR);
   }
-  if (!process.env.ZHIHU_ACCESS_SECRET && !process.env.SPARK_API_KEY) {
+  if (!process.env.ZHIHU_ACCESS_SECRET && !process.env.GLM_API_KEY) {
     logger?.warn?.("未检测到任何模型密钥，所有回复都会走本地预设");
-  }
-  // 只判断格式，不打印内容。APIKey:APISecret 是 WebSocket 凭证，HTTP 接口只认 APIPassword。
-  if (process.env.SPARK_API_KEY?.includes(":")) {
-    logger?.warn?.("SPARK_API_KEY 看起来是 APIKey:APISecret，讯飞 HTTP 接口需要单独填写 APIPassword");
   }
 }
 

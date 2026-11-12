@@ -26,7 +26,7 @@ function assertThrowsCode(fn, expectedCode) {
 const VALID_JSON = JSON.stringify({ reply: "今天先完成一件小事就好。", pet_state: "idle" });
 
 test("解析：正常 JSON", () => {
-  const result = parseModelReply(VALID_JSON, { provider: "spark" });
+  const result = parseModelReply(VALID_JSON, { provider: "glm" });
   assert.deepEqual(result, { reply: "今天先完成一件小事就好。", pet_state: "idle" });
 });
 
@@ -39,7 +39,7 @@ test("解析：Markdown json 代码围栏", () => {
 
 test("解析：无语言标记的 Markdown 代码围栏", () => {
   const text = "```\n" + VALID_JSON + "\n```";
-  assert.deepEqual(parseModelReply(text, { provider: "spark" }), {
+  assert.deepEqual(parseModelReply(text, { provider: "glm" }), {
     reply: "今天先完成一件小事就好。",
     pet_state: "idle",
   });
@@ -140,12 +140,12 @@ test("解析：九种合法 pet_state 全部能通过", () => {
 
 test("外层解析：正常 choices[0].message.content", () => {
   const payload = { choices: [{ message: { role: "assistant", content: VALID_JSON } }] };
-  assert.equal(extractAssistantText(payload, { provider: "spark" }), VALID_JSON);
+  assert.equal(extractAssistantText(payload, { provider: "glm" }), VALID_JSON);
 });
 
 test("外层解析：缺少 choices → INVALID_RESPONSE", () => {
   assertThrowsCode(
-    () => extractAssistantText({ code: 0 }, { provider: "spark" }),
+    () => extractAssistantText({ code: 0 }, { provider: "glm" }),
     ERROR_CODES.INVALID_RESPONSE,
   );
 });
@@ -173,7 +173,7 @@ test("外层解析：content 不是字符串 → INVALID_RESPONSE", () => {
 
 test("外层解析：响应不是对象 → INVALID_RESPONSE", () => {
   assertThrowsCode(() => extractAssistantText("oops", { provider: "zhihu" }), ERROR_CODES.INVALID_RESPONSE);
-  assertThrowsCode(() => extractAssistantText(null, { provider: "spark" }), ERROR_CODES.INVALID_RESPONSE);
+  assertThrowsCode(() => extractAssistantText(null, { provider: "glm" }), ERROR_CODES.INVALID_RESPONSE);
 });
 
 test("stripCodeFence：普通文本原样返回", () => {

@@ -19,7 +19,7 @@ function defaultReply({ scene, messages }) {
   return {
     reply: `收到 ${scene} / ${messages.length} 条`,
     pet_state: "idle",
-    provider: "spark",
+    provider: "glm",
     fallback_level: 1,
   };
 }
@@ -108,7 +108,7 @@ test("POST /chat 正常请求返回统一结构，并传入规范化后的参数
       assert.deepEqual(json, {
         reply: "收到 emotion / 2 条",
         pet_state: "idle",
-        provider: "spark",
+        provider: "glm",
         fallback_level: 1,
       });
 
@@ -310,7 +310,7 @@ test("模型层返回非法姿态 → 500，不把坏结构透传给前端", asy
       generateReply: async () => ({
         reply: "x",
         pet_state: "dancing",
-        provider: "spark",
+        provider: "glm",
         fallback_level: 1,
       }),
     },

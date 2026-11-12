@@ -77,7 +77,7 @@ export class AppError extends Error {
 
     this.name = "AppError";
     this.code = normalizedCode;
-    /** 出错的服务商：zhihu / spark，未知时为 null。 */
+    /** 出错的服务商：zhihu / glm，未知时为 null。 */
     this.provider = typeof options.provider === "string" ? options.provider : null;
     /** 上游 HTTP 状态码（如果有）。 */
     this.status = Number.isInteger(options.status) ? options.status : null;
