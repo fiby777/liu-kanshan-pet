@@ -1,0 +1,477 @@
+/**
+ * Express HTTP 服务测试（全部 Mock，不调用真实模型）。
+ *
+ * 覆盖：/health、/chat 正常与各类非法输入、请求体超限、错误脱敏、
+ * CORS 白名单、OPTIONS 预检、Host 校验、404、端口监听地址。
+ */
+
+import assert from "node:assert/strict";
+import http from "node:http";
+import test from "node:test";
+
+import { createApp, startServer } from "../server.js";
+import { AppError, ERROR_CODES } from "../providers/errors.js";
+
+const silentLogger = { info() {}, warn() {}, error() {} };
+const ALLOWED = ["https://www.zhihu.com"];
+
+function defaultReply({ scene, messages }) {
+  return {
+    reply: `收到 ${scene} / ${messages.length} 条`,
+    pet_state: "idle",
+    provider: "spark",
+    fallback_level: 1,
+  };
+}
+
+/** 启动一个临时 HTTP 服务，测试结束后关闭。 */
+async function withApp(options, fn) {
+  const app = createApp({ logger: silentLogger, allowedOrigins: ALLOWED, ...options });
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  try {
+    await fn({ base: `http://127.0.0.1:${port}`, port, server });
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+function postJson(base, body, extraHeaders = {}) {
+  return fetch(`${base}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...extraHeaders },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+/** 直接发原始 HTTP 请求，用于测试 fetch 不允许自定义的 Host 头。 */
+function rawRequest(port, { path = "/health", method = "GET", headers = {} } = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: "127.0.0.1", port, path, method, headers }, (res) => {
+      let data = "";
+      res.setEncoding("utf8");
+      res.on("data", (chunk) => {
+        data += chunk;
+      });
+      res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, body: data }));
+    });
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+function assertErrorShape(body, expectedCode) {
+  assert.deepEqual(Object.keys(body).sort(), ["error"]);
+  assert.deepEqual(Object.keys(body.error).sort(), ["code", "message"]);
+  assert.equal(body.error.code, expectedCode);
+  assert.equal(typeof body.error.message, "string");
+  assert.equal("stack" in body.error, false);
+  assert.equal("cause" in body.error, false);
+}
+
+const VALID_BODY = {
+  scene: "emotion",
+  messages: [{ role: "user", content: "今天有点累" }],
+};
+
+test("GET /health 返回 {ok:true}，不暴露其它信息", async () => {
+  await withApp({}, async ({ base }) => {
+    const res = await fetch(`${base}/health`);
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { ok: true });
+    assert.equal(res.headers.get("access-control-allow-origin"), null);
+    assert.equal(res.headers.get("x-powered-by"), null);
+  });
+});
+
+test("POST /chat 正常请求返回统一结构，并传入规范化后的参数", async () => {
+  let received = null;
+  await withApp(
+    {
+      generateReply: async (args) => {
+        received = args;
+        return defaultReply(args);
+      },
+    },
+    async ({ base }) => {
+      const body = {
+        scene: "  emotion  ",
+        messages: [
+          { role: "user", content: "今天有点累", apiKey: "should-drop" },
+          { role: "assistant", content: "那就先歇会儿。" },
+        ],
+      };
+      const res = await postJson(base, body);
+      assert.equal(res.status, 200);
+      const json = await res.json();
+      assert.deepEqual(json, {
+        reply: "收到 emotion / 2 条",
+        pet_state: "idle",
+        provider: "spark",
+        fallback_level: 1,
+      });
+
+      assert.equal(received.scene, "emotion");
+      assert.deepEqual(received.messages, [
+        { role: "user", content: "今天有点累" },
+        { role: "assistant", content: "那就先歇会儿。" },
+      ]);
+    },
+  );
+});
+
+test("POST /chat 支持未知场景（由 router 安全默认）", async () => {
+  await withApp(
+    {
+      generateReply: async ({ scene }) => ({
+        reply: `场景 ${scene}`,
+        pet_state: "idle",
+        provider: "zhihu",
+        fallback_level: 1,
+      }),
+    },
+    async ({ base }) => {
+      const res = await postJson(base, { scene: "brand-new", messages: VALID_BODY.messages });
+      assert.equal(res.status, 200);
+    },
+  );
+});
+
+test("缺少 scene → 400 INVALID_REQUEST", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await postJson(base, { messages: VALID_BODY.messages });
+    assert.equal(res.status, 400);
+    assertErrorShape(await res.json(), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("scene 类型错误或为空 → 400", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    for (const scene of [123, null, {}, "   "]) {
+      const res = await postJson(base, { scene, messages: VALID_BODY.messages });
+      assert.equal(res.status, 400, `scene=${JSON.stringify(scene)} 应被拒绝`);
+      assertErrorShape(await res.json(), ERROR_CODES.INVALID_REQUEST);
+    }
+  });
+});
+
+test("缺少 messages → 400", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await postJson(base, { scene: "chat" });
+    assert.equal(res.status, 400);
+    assertErrorShape(await res.json(), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("messages 不是数组 → 400", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await postJson(base, { scene: "chat", messages: "你好" });
+    assert.equal(res.status, 400);
+    assertErrorShape(await res.json(), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("messages 为空数组 → 400", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await postJson(base, { scene: "chat", messages: [] });
+    assert.equal(res.status, 400);
+    assertErrorShape(await res.json(), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("消息 content 为空 → 400", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await postJson(base, {
+      scene: "chat",
+      messages: [{ role: "user", content: "   " }],
+    });
+    assert.equal(res.status, 400);
+    assertErrorShape(await res.json(), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("非法 role → 400", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await postJson(base, {
+      scene: "chat",
+      messages: [{ role: "tool", content: "x" }],
+    });
+    assert.equal(res.status, 400);
+    assertErrorShape(await res.json(), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("超过 20 条消息 → 400", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const messages = Array.from({ length: 21 }, () => ({ role: "user", content: "hi" }));
+    const res = await postJson(base, { scene: "chat", messages });
+    assert.equal(res.status, 400);
+    assertErrorShape(await res.json(), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("单条消息超过 8000 字 → 400", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await postJson(base, {
+      scene: "chat",
+      messages: [{ role: "user", content: "a".repeat(8001) }],
+    });
+    assert.equal(res.status, 400);
+    assertErrorShape(await res.json(), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("消息内容总量超过 20000 字 → 400", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const messages = Array.from({ length: 3 }, () => ({ role: "user", content: "a".repeat(7000) }));
+    const res = await postJson(base, { scene: "chat", messages });
+    assert.equal(res.status, 400);
+    assertErrorShape(await res.json(), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("请求体超过 64KB → 413，且不返回堆栈", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const body = JSON.stringify({
+      scene: "chat",
+      messages: [{ role: "user", content: "a".repeat(70_000) }],
+    });
+    const res = await postJson(base, body);
+    assert.equal(res.status, 413);
+    const json = await res.json();
+    assertErrorShape(json, ERROR_CODES.INVALID_REQUEST);
+    assert.match(json.error.message, /大小限制/);
+  });
+});
+
+test("请求体不是合法 JSON → 400，且不回显原始内容", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await postJson(base, "{ 这不是 JSON ");
+    assert.equal(res.status, 400);
+    const text = await res.text();
+    assert.doesNotMatch(text, /不是 JSON/);
+    assertErrorShape(JSON.parse(text), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("Content-Type 不是 application/json → 400", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await fetch(`${base}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(VALID_BODY),
+    });
+    assert.equal(res.status, 400);
+    assertErrorShape(await res.json(), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("模型层意外异常 → 500 INTERNAL_ERROR，不泄露错误细节", async () => {
+  await withApp(
+    {
+      generateReply: async () => {
+        throw new Error("boom secret sk-test-123456 at internal.js:42");
+      },
+    },
+    async ({ base }) => {
+      const res = await postJson(base, VALID_BODY);
+      assert.equal(res.status, 500);
+      const text = await res.text();
+      assert.doesNotMatch(text, /boom/);
+      assert.doesNotMatch(text, /sk-test/);
+      assert.doesNotMatch(text, /internal\.js/);
+      assert.doesNotMatch(text, /at /);
+      assertErrorShape(JSON.parse(text), ERROR_CODES.INTERNAL_ERROR);
+    },
+  );
+});
+
+test("模型层抛出 INVALID_REQUEST → 400 且保留安全提示", async () => {
+  await withApp(
+    {
+      generateReply: async () => {
+        throw new AppError("输入不合法", ERROR_CODES.INVALID_REQUEST);
+      },
+    },
+    async ({ base }) => {
+      const res = await postJson(base, VALID_BODY);
+      assert.equal(res.status, 400);
+      const json = await res.json();
+      assertErrorShape(json, ERROR_CODES.INVALID_REQUEST);
+      assert.equal(json.error.message, "输入不合法");
+    },
+  );
+});
+
+test("模型层返回非法姿态 → 500，不把坏结构透传给前端", async () => {
+  await withApp(
+    {
+      generateReply: async () => ({
+        reply: "x",
+        pet_state: "dancing",
+        provider: "spark",
+        fallback_level: 1,
+      }),
+    },
+    async ({ base }) => {
+      const res = await postJson(base, VALID_BODY);
+      assert.equal(res.status, 500);
+      assertErrorShape(await res.json(), ERROR_CODES.INTERNAL_ERROR);
+    },
+  );
+});
+
+test("本地预设兜底的结果可以正常返回（fallback_level=3）", async () => {
+  await withApp(
+    {
+      generateReply: async () => ({
+        reply: "嗯，我在。",
+        pet_state: "idle",
+        provider: "preset",
+        fallback_level: 3,
+      }),
+    },
+    async ({ base }) => {
+      const res = await postJson(base, VALID_BODY);
+      assert.equal(res.status, 200);
+      assert.deepEqual(await res.json(), {
+        reply: "嗯，我在。",
+        pet_state: "idle",
+        provider: "preset",
+        fallback_level: 3,
+      });
+    },
+  );
+});
+
+test("CORS：白名单来源返回对应头，且不是 *", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await fetch(`${base}/health`, { headers: { Origin: "https://www.zhihu.com" } });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("access-control-allow-origin"), "https://www.zhihu.com");
+    assert.equal(res.headers.get("vary"), "Origin");
+  });
+});
+
+test("CORS：OPTIONS 预检返回 204 与允许的方法/头", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await fetch(`${base}/chat`, {
+      method: "OPTIONS",
+      headers: {
+        Origin: "https://www.zhihu.com",
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type",
+      },
+    });
+    assert.equal(res.status, 204);
+    assert.equal(res.headers.get("access-control-allow-origin"), "https://www.zhihu.com");
+    assert.match(res.headers.get("access-control-allow-methods"), /POST/);
+    assert.match(res.headers.get("access-control-allow-headers"), /Content-Type/i);
+  });
+});
+
+test("CORS：不在白名单的来源一律 403，且不返回 ACAO: *", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await fetch(`${base}/chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://evil.example.com",
+      },
+      body: JSON.stringify(VALID_BODY),
+    });
+    assert.equal(res.status, 403);
+    assert.equal(res.headers.get("access-control-allow-origin"), null);
+    const text = await res.text();
+    assert.doesNotMatch(text, /\*/);
+    assertErrorShape(JSON.parse(text), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("CORS：非法来源的 OPTIONS 预检也被拒绝", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await fetch(`${base}/chat`, {
+      method: "OPTIONS",
+      headers: { Origin: "https://evil.example.com" },
+    });
+    assert.equal(res.status, 403);
+  });
+});
+
+test("Host 头不是本机地址 → 403（缓解 DNS 重绑定）", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ port }) => {
+    const res = await rawRequest(port, { path: "/health", headers: { Host: "evil.example.com" } });
+    assert.equal(res.status, 403);
+    assertErrorShape(JSON.parse(res.body), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("Host 头为 localhost 时正常放行", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ port }) => {
+    const res = await rawRequest(port, {
+      path: "/health",
+      headers: { Host: `localhost:${port}` },
+    });
+    assert.equal(res.status, 200);
+    assert.deepEqual(JSON.parse(res.body), { ok: true });
+  });
+});
+
+test("没有 Origin 的本机请求（curl 等）正常放行", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await fetch(`${base}/health`);
+    assert.equal(res.status, 200);
+  });
+});
+
+test("未知路由 → 404 且使用统一错误格式", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await fetch(`${base}/nope`);
+    assert.equal(res.status, 404);
+    const text = await res.text();
+    assertErrorShape(JSON.parse(text), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("ALLOWED_ORIGINS 带末尾斜杠也能规范匹配", async () => {
+  await withApp(
+    { generateReply: defaultReply, allowedOrigins: ["https://www.zhihu.com/"] },
+    async ({ base }) => {
+      const res = await fetch(`${base}/health`, { headers: { Origin: "https://www.zhihu.com" } });
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get("access-control-allow-origin"), "https://www.zhihu.com");
+    },
+  );
+});
+
+test("CORS 配置为通配符 * 时创建应用直接失败", () => {
+  assert.throws(
+    () => createApp({ generateReply: defaultReply, logger: silentLogger, allowedOrigins: ["*"] }),
+    (error) => error.code === ERROR_CODES.INTERNAL_ERROR,
+  );
+});
+
+test("CORS 白名单为空时创建应用直接失败", () => {
+  assert.throws(
+    () => createApp({ generateReply: defaultReply, logger: silentLogger, allowedOrigins: [] }),
+    (error) => error.code === ERROR_CODES.INTERNAL_ERROR,
+  );
+});
+
+test("startServer 只监听 127.0.0.1", async () => {
+  const app = createApp({ generateReply: defaultReply, logger: silentLogger, allowedOrigins: ALLOWED });
+  const server = startServer({ port: 0, logger: silentLogger, app });
+  await new Promise((resolve, reject) => {
+    server.once("listening", resolve);
+    server.once("error", reject);
+  });
+  try {
+    const address = server.address();
+    assert.equal(address.address, "127.0.0.1");
+    const res = await fetch(`http://127.0.0.1:${address.port}/health`);
+    assert.equal(res.status, 200);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

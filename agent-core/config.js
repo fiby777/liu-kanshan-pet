@@ -1,0 +1,105 @@
+/**
+ * 集中配置。
+ *
+ * 原则：
+ * 1. 所有超时、阈值、长度限制都在这里，避免散落在各模块里。
+ * 2. 每一项都可以用环境变量覆盖，方便你自己调整而不用改代码。
+ * 3. 这里不读取 .env 文件本身；.env 由 server.js 启动时通过 dotenv 加载。
+ * 4. 没有密钥时不会报错，只会让对应 Provider 抛 PROVIDER_NOT_CONFIGURED。
+ */
+
+/** 读取整数环境变量；非法或缺失时使用默认值。min 允许 0（例如额度阈值）。 */
+function readInt(name, fallback, min = 1) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === "") return fallback;
+  const value = Number.parseInt(raw, 10);
+  if (!Number.isFinite(value) || value < min) return fallback;
+  return value;
+}
+
+/** 读取逗号分隔的字符串列表。 */
+function readList(name, fallback) {
+  const raw = process.env[name];
+  if (!raw) return fallback;
+  const items = raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return items.length > 0 ? items : fallback;
+}
+
+export const HOST = "127.0.0.1";
+export const PORT = readInt("PORT", 3210);
+
+/** 知乎直答（官方文档：https://developer.zhihu.com/console/docs?key=zhida） */
+export const ZHIHU = Object.freeze({
+  baseUrl: process.env.ZHIHU_BASE_URL || "https://developer.zhihu.com",
+  chatPath: "/v1/chat/completions",
+  quotaPath: "/api/v1/quota",
+  model: process.env.ZHIHU_MODEL || "zhida-fast-1p5",
+  /** 额度接口中"直答"这一项的 APIID（官方文档已核实）。 */
+  quotaApiId: "zhida_openai",
+  timeoutMs: readInt("ZHIHU_TIMEOUT_MS", 5000),
+  quotaTimeoutMs: readInt("ZHIHU_QUOTA_TIMEOUT_MS", 5000),
+  /** 剩余次数 <= 阈值时跳过知乎。 */
+  quotaThreshold: readInt("ZHIHU_QUOTA_THRESHOLD", 50, 0),
+  /** 额度查询成功后的缓存时长：5 分钟。 */
+  quotaCacheMs: readInt("ZHIHU_QUOTA_CACHE_MS", 5 * 60 * 1000),
+  /** 额度查询失败后的短缓存：30 秒，避免反复打额度接口。 */
+  quotaFailureCacheMs: readInt("ZHIHU_QUOTA_FAILURE_CACHE_MS", 30 * 1000),
+});
+
+/** 讯飞 Spark Lite（官方文档：https://www.xfyun.cn/doc/spark/HTTP调用文档.html） */
+export const SPARK = Object.freeze({
+  baseUrl: process.env.SPARK_BASE_URL || "https://spark-api-open.xf-yun.com/v1",
+  chatPath: "/chat/completions",
+  model: process.env.SPARK_MODEL || "lite",
+  /** 单次 API 请求超时：任务已开始执行后计时。 */
+  requestTimeoutMs: readInt("SPARK_TIMEOUT_MS", 8000),
+  /** 队列等待超时：任务进入队列后迟迟没有开始执行时计时。 */
+  queueTimeoutMs: readInt("SPARK_QUEUE_TIMEOUT_MS", 8000),
+  /** 并发上限：同时最多执行 1 个请求。 */
+  concurrency: 1,
+  /** 限流窗口内最多启动 2 个请求。 */
+  intervalCap: 2,
+  /** 限流窗口长度：1000ms。 */
+  intervalMs: 1000,
+});
+
+/** 请求与上下文限制（6C 的 Express 输入校验会用到）。 */
+export const LIMITS = Object.freeze({
+  /** 请求体大小上限：64KB。 */
+  bodyLimitBytes: 64 * 1024,
+  /** 单次请求最多消息条数。 */
+  maxMessages: 20,
+  /** 单条消息最大字符数。 */
+  maxMessageChars: 8000,
+  /** 全部消息内容合计最大字符数。 */
+  maxTotalChars: 20000,
+  /** 模型回复的最大字符数（超过视为非法响应）。 */
+  maxReplyChars: 1000,
+});
+
+/** 允许出现在 messages 里的角色。 */
+export const ALLOWED_ROLES = Object.freeze(["system", "user", "assistant"]);
+
+/** 允许访问本地 Agent Core 的来源白名单（不能用 *）。 */
+export const ALLOWED_ORIGINS = Object.freeze(
+  readList("ALLOWED_ORIGINS", ["https://www.zhihu.com"]),
+);
+
+/**
+ * 九种桌宠姿态白名单。
+ * 与浏览器扩展 js/pet-state.js 中的实际姿态完全一致，不得擅自增加。
+ */
+export const PET_STATES = Object.freeze([
+  "idle",
+  "observing",
+  "thinking",
+  "focus",
+  "happy_wave",
+  "worried_hold",
+  "tired",
+  "rest",
+  "note_push",
+]);

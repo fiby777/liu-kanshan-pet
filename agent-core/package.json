@@ -1,0 +1,20 @@
+{
+  "name": "liu-kanshan-agent-core",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "description": "刘看山 AI 桌宠的独立 Agent Core 后端（阶段六）",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/test-parse.js test/test-providers.js test/test-router.js test/test-context.js test/test-quota.js test/test-fallback.js test/test-server.js",
+    "test:real": "node test/real-api-test.js"
+  },
+  "dependencies": {
+    "dotenv": "18.0.10",
+    "express": "4.22.3",
+    "p-queue": "8.1.1"
+  }
+}

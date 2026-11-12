@@ -1,0 +1,390 @@
+# 刘看山 Agent Core（阶段六）
+
+这是刘看山 AI 桌宠的**独立后端**，只负责“接收消息 → 选择模型 → 调用知乎直答 / 讯飞 Spark → 失败自动降级 → 返回结构化回复”。
+
+它**不修改**浏览器扩展的任何代码，也不直接操作桌宠、番茄钟、今日任务或 Chrome Storage。前端以后只需向 `http://127.0.0.1:3210/chat` 发 HTTP 请求即可。
+
+> 阶段六到此为止，阶段七（前端接入）尚未开始。
+
+---
+
+## 一、目录结构
+
+```text
+agent-core/
+├─ package.json          # ESM、依赖、npm 脚本
+├─ package-lock.json     # 锁定依赖版本
+├─ .env.example          # 环境变量模板（可提交 Git）
+├─ .env                  # 你自己的密钥（绝不提交 Git）
+├─ env.js                # 最先加载 .env
+├─ config.js             # 端口、超时、限额、白名单等集中配置
+├─ server.js             # Express 服务：/health、/chat、CORS、Host 校验
+├─ router.js             # 场景 → 主模型
+├─ context.js            # 消息规范化 + system 合并
+├─ prompts.js            # 场景提示词（业务提示词只在这里）
+├─ quota-monitor.js      # 知乎额度缓存与 fail-open
+├─ fallback.js           # 主模型 → 备用模型 → 本地预设
+├─ presets.json          # 离线兜底短句（31 条）
+├─ providers/
+│  ├─ errors.js          # 统一 AppError 与 9 个错误码
+│  ├─ parse.js           # 两层解析：HTTP 响应 + 模型 JSON 白名单
+│  ├─ zhihu.js           # 知乎直答 Provider + 额度查询
+│  └─ spark.js           # 讯飞 Spark Lite Provider + 队列/QPS
+└─ test/
+   ├─ test-parse.js      # 24 用例
+   ├─ test-providers.js  # 30 用例
+   ├─ test-router.js     # 9 用例
+   ├─ test-context.js    # 15 用例
+   ├─ test-quota.js      # 14 用例
+   ├─ test-fallback.js   # 26 用例
+   ├─ test-server.js     # 32 用例
+   └─ real-api-test.js   # 真实 API 手动测试（不在 npm test 内）
+```
+
+---
+
+## 二、环境要求
+
+| 项目 | 要求 |
+| --- | --- |
+| Node.js | 20 或更高（开发机为 24.22.1） |
+| npm | 随 Node 安装即可（开发机为 11.19.1） |
+| 操作系统 | Windows / macOS / Linux 均可，下面以 Windows PowerShell 为例 |
+
+检查版本（在 PowerShell 里执行）：
+
+```powershell
+node -v
+npm -v
+```
+
+预期：`node -v` 输出 `v20` 以上；`npm -v` 输出 `10` 或 `11` 以上。
+
+---
+
+## 三、安装依赖
+
+```powershell
+cd "C:\Users\郑铄林\Desktop\liu-kanshan-pet\agent-core"
+npm install
+```
+
+预期：出现 `added ... packages`，目录下生成 `node_modules/`。
+
+本项目只依赖三个包，版本已固定：
+
+- `express@4.22.3`
+- `dotenv@18.0.10`
+- `p-queue@8.1.1`
+
+> 不要额外安装 node-fetch 等包。Node 20 自带 `fetch`。
+
+---
+
+## 四、配置 `.env`（密钥只放在这里）
+
+1. 复制模板：
+
+```powershell
+cd "C:\Users\郑铄林\Desktop\liu-kanshan-pet\agent-core"
+Copy-Item .env.example .env
+```
+
+2. 用记事本打开：
+
+```powershell
+notepad .env
+```
+
+3. 按下面说明填写（**不要把密钥发到聊天窗口、不要截图、不要提交 Git**）：
+
+```dotenv
+# 知乎直答的 Access Secret（在知乎开发者控制台获取）
+ZHIHU_ACCESS_SECRET=你的知乎密钥
+
+# 讯飞开放平台的 APIPassword（Spark Lite 免费版即可）
+SPARK_API_KEY=你的讯飞密钥
+
+# 服务端口，默认 3210
+PORT=3210
+
+# 允许跨源访问的前端来源，多个用英文逗号分隔
+ALLOWED_ORIGINS=https://www.zhihu.com
+
+# 知乎剩余额度低于等于该值时跳过知乎
+ZHIHU_QUOTA_THRESHOLD=50
+```
+
+可选配置（不填就用默认值）：
+
+| 变量 | 默认 | 用途 |
+| --- | --- | --- |
+| `ZHIHU_TIMEOUT_MS` | 5000 | 知乎单次请求超时 |
+| `ZHIHU_QUOTA_TIMEOUT_MS` | 5000 | 额度查询超时 |
+| `ZHIHU_QUOTA_CACHE_MS` | 300000 | 额度成功缓存 5 分钟 |
+| `ZHIHU_QUOTA_FAILURE_CACHE_MS` | 30000 | 额度失败短缓存 30 秒 |
+| `SPARK_TIMEOUT_MS` | 8000 | Spark 请求执行超时 |
+| `SPARK_QUEUE_TIMEOUT_MS` | 8000 | Spark 排队等待超时 |
+| `ZHIHU_BASE_URL` / `ZHIHU_MODEL` | 官方地址 / `zhida-fast-1p5` | 一般不用改 |
+| `SPARK_BASE_URL` / `SPARK_MODEL` | 官方地址 / `lite` | 一般不用改 |
+
+4. 保存并关闭记事本。
+
+5. 确认 `.env` 不会被提交：
+
+```powershell
+cd "C:\Users\郑铄林\Desktop\liu-kanshan-pet"
+git check-ignore -v agent-core/.env
+```
+
+预期：输出含 `.gitignore` 与 `agent-core/.env` 的一行。若没有输出，说明 `.gitignore` 被改坏了，请先修好再继续。
+
+**安全提醒**
+
+- API Key 只从环境变量读取，代码里没有任何硬编码密钥。
+- 日志只记录错误码、Provider、耗时等，不打印 Key、Authorization、完整消息。
+- 如果密钥曾经泄露（贴到聊天、截图、提交 Git），请立刻去平台重置。
+
+---
+
+## 五、启动服务
+
+```powershell
+cd "C:\Users\郑铄林\Desktop\liu-kanshan-pet\agent-core"
+npm start
+```
+
+预期输出类似：
+
+```text
+[agent-core] 未检测到任何模型密钥，所有回复都会走本地预设
+[agent-core] 服务已启动：http://127.0.0.1:3210
+[agent-core] 仅监听本机回环地址，公网与局域网无法直接访问
+```
+
+- 服务**只监听 127.0.0.1**，同一局域网的其它设备访问不到，公网更访问不到。
+- 没有配置任何密钥也能启动，只是请求会走本地预设兜底，并在日志里提示未配置。
+- 停止服务：在该窗口按 `Ctrl + C`。
+
+### 健康检查（另开一个 PowerShell 窗口）
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:3210/health"
+```
+
+预期：
+
+```text
+ok
+----
+True
+```
+
+（返回 JSON `{"ok":true}`。不包含密钥、额度、环境变量。）
+
+---
+
+## 六、调用 `/chat`
+
+### 6.1 用 PowerShell 发一条消息
+
+```powershell
+$body = @{
+  scene    = "emotion"
+  messages = @(
+    @{ role = "user"; content = "今天有点累" }
+  )
+} | ConvertTo-Json -Depth 5
+
+$bytes = [System.Text.Encoding]::UTF8.GetBytes($body)
+
+Invoke-RestMethod -Uri "http://127.0.0.1:3210/chat" `
+  -Method Post `
+  -ContentType "application/json; charset=utf-8" `
+  -Body $bytes
+```
+
+预期返回（内容会变化）：
+
+```json
+{
+  "reply": "那就先休息一会儿吧。",
+  "pet_state": "tired",
+  "provider": "spark",
+  "fallback_level": 1
+}
+```
+
+字段含义：
+
+| 字段 | 含义 |
+| --- | --- |
+| `reply` | 给用户看的中文回复 |
+| `pet_state` | 建议姿态，只能是九种之一：`idle observing thinking focus happy_wave worried_hold tired rest note_push` |
+| `provider` | 实际回答者：`zhihu` / `spark` / `preset` |
+| `fallback_level` | 1=主模型成功，2=备用模型成功，3=本地预设兜底 |
+
+### 6.2 可用的 `scene`
+
+`emotion` `study` `zhihu` `chat` `task` `knowledge`，以及任何其它字符串（未知场景默认按 `zhihu` 主模型处理）。
+
+### 6.3 请求限制
+
+| 限制 | 值 |
+| --- | --- |
+| 请求体大小 | 64KB |
+| 消息条数 | 最多 20 条 |
+| 单条消息 | 最多 8000 字符 |
+| 全部消息合计 | 最多 20000 字符 |
+
+超出限制返回 HTTP 413 或 400，错误格式统一为：
+
+```json
+{ "error": { "code": "INVALID_REQUEST", "message": "请求参数不合法" } }
+```
+
+错误响应不会包含 Key、堆栈、模型原始报错。
+
+---
+
+## 七、运行测试
+
+### 7.1 Mock 测试（默认，绝不调用真实模型）
+
+```powershell
+cd "C:\Users\郑铄林\Desktop\liu-kanshan-pet\agent-core"
+npm test
+```
+
+预期：150 个用例全部 PASS，最后 `fail 0`，退出码 0。
+
+只跑某个文件：
+
+```powershell
+node --test test/test-fallback.js
+```
+
+### 7.2 真实 API 测试（手动、会消耗额度）
+
+先确认 `.env` 已填好，然后：
+
+```powershell
+npm run test:real
+```
+
+- 每个 Provider 只发一条极短消息（“在吗”）。
+- 没有配置密钥的项显示 `NOT TESTED`。
+- 不打印 Key、Authorization、完整消息。
+- 有失败时退出码为 1。
+
+**注意：Mock 测试通过 ≠ 真实 API 通过。真实结果以本脚本输出为准。**
+
+---
+
+## 八、安全设计说明
+
+1. 只监听 `127.0.0.1`，拒绝公网/局域网访问。
+2. CORS 使用白名单（`ALLOWED_ORIGINS`），**从不**返回 `Access-Control-Allow-Origin: *`；不在白名单的来源返回 403。
+3. 校验 `Host` 头只允许 `127.0.0.1`、`localhost`、`::1`，缓解 DNS 重绑定。
+4. 只接受 `Content-Type: application/json`。
+5. 日志脱敏：`key/secret/token/authorization/cookie/password/access` 字段不打印，字符串截断 200 字。
+6. 错误对外只返回固定安全文案，内部原因保留在 `cause` 里。
+
+### 关于“本地访问令牌”
+
+目前**没有**令牌认证。CORS 只能阻止“浏览器里的其它网页”随便调用，不能阻止本机上任意程序直接访问 `127.0.0.1:3210`。
+
+如果以后要加本地令牌，需要先确认：
+
+- 为什么需要：防止本机其它软件盗用你的模型额度。
+- 如何生成：随机 32 字节，写入 `.env` 的 `AGENT_TOKEN`。
+- 如何存储：只存在 `.env`，前端存 `chrome.storage.local`。
+- 如何传递：前端加 `Authorization: Bearer <token>` 或自定义头。
+- 影响：会改变接口认证约定，需要同步改前端和测试。
+
+**这一步尚未实施，必须等你确认后才做。**
+
+---
+
+## 九、常见问题
+
+### 9.1 `EADDRINUSE: address already in use 127.0.0.1:3210`
+
+3210 端口被占用。先找占用进程：
+
+```powershell
+Get-NetTCPConnection -LocalPort 3210 -State Listen |
+  Select-Object -ExpandProperty OwningProcess |
+  ForEach-Object { Get-Process -Id $_ }
+```
+
+确认是自己之前的 node 进程后结束它：
+
+```powershell
+Stop-Process -Id <上面显示的进程号>
+```
+
+或者临时换端口（改 `.env` 里的 `PORT`，同时前端地址也要改）。
+
+### 9.2 返回 403
+
+- 浏览器来源不在 `ALLOWED_ORIGINS` 里：把来源加到 `.env`，重启服务。
+- 用了 `localhost:3210` 之外的 Host：请统一用 `127.0.0.1`。
+
+### 9.3 一直是 `fallback_level: 3`（本地预设）
+
+说明两个模型都没成功。看启动窗口日志里的 `code`，常见原因：
+
+- `PROVIDER_NOT_CONFIGURED`：`.env` 没填或没重启。
+- `QUOTA_EXCEEDED`：额度/频率用尽。
+- `TIMEOUT`：网络慢或服务不稳定。
+- `INVALID_RESPONSE`：模型没有按 JSON 格式输出（会被判为失败，不会假装成功）。
+
+### 9.4 PowerShell 中文乱码
+
+上面的示例已经把请求体转成 UTF-8 字节。如果仍乱码，确认 PowerShell 版本，或改用 Git Bash / curl。
+
+### 9.5 `npm test` 报找不到测试
+
+请确认在 `agent-core` 目录下执行，且 Node 为 20+。测试脚本显式列出 7 个 `test-*.js` 文件（故意不包含 `real-api-test.js`，避免误调真实 API）。
+
+### 9.6 Spark 报 `11200 AppIdNoAuthError`
+
+含义是“这个 AppId 没有调用该模型的授权”，**不是网络问题，也不是代码问题**。按顺序排查：
+
+1. 打开 https://console.xfyun.cn/ ，进入你的应用。
+2. 左侧「星火认知大模型」→ 确认已开通 **Spark Lite**。
+3. 在应用页找到「服务接口认证信息」，复制的是 **APIPassword**（单独一串，通常 32 位）。
+4. 不要填 `APIKey:APISecret` 这种用冒号拼起来的一对值——那是 WebSocket 的凭证，HTTP 接口不认，必然返回 11200。
+5. 确认账号已完成实名认证。
+6. 改完 `.env` 后重新运行 `npm run test:real`。
+
+本项目已经加了保护：`SPARK_API_KEY` 里如果带冒号，会在发请求前直接报 `PROVIDER_NOT_CONFIGURED`，并在启动日志里给出提示，不会再白跑一次网络请求。
+
+---
+
+## 十、真实 API 实测记录与已知问题（2026-11-12）
+
+Mock 测试 150/150 通过，但真实 API 测试为 **PASS 0 / FAIL 2**，如实记录如下：
+
+1. **知乎额度已用尽**：额度接口返回 `TotalQuota=2、TotalUsed=2、RemainingQuota=0`，再调用返回 HTTP 429 + `{"error":{"code":"insufficient_quota"}}`。代码已正确映射为 `QUOTA_EXCEEDED`。需要充值或等免费额度重置后才能继续测试。
+2. **知乎 JSON 遵循较弱**：额度用尽前的两次真实调用（都带了完整 system 提示词）返回的是自然语言（如“在。有什么可以帮你的？”），不是约定 JSON，因此被判为 `INVALID_RESPONSE`。线上会自动降级到备用模型，不会把这段文字当成功返回。`zhida-agent`、`zhida-thinking-1p5` 或 few-shot 是否更好，尚未验证。
+3. **Spark 返回 11200**：HTTP 500 + `AppIdNoAuthError`，说明密钥类型或应用授权不对（常见于误填 APIKey/APISecret，或应用未开通 Spark Lite）。需要在讯飞控制台重新获取 **APIPassword**。
+4. Spark 流控到底返回 HTTP 4xx 还是 HTTP 200 + 非 0 `code`，仍未实测。
+5. Spark Lite 对 `system` 角色的真实支持情况仍未验证（业务层已合并 system 到首条 user 消息规避）。
+6. 知乎 5 秒超时是否偏紧，需要真实网络下观察。
+7. 知乎额度耗尽的 HTTP 状态已确认为 429（此前文档未写明）。
+
+---
+
+## 十一、阶段七接入建议（本阶段不实施）
+
+前端未来接入时只需要：
+
+1. 在 `js/content.js` 的 `sendMessage()` 里，保留现有本地回复作为兜底，增加一次 `fetch("http://127.0.0.1:3210/chat", ...)`。
+2. 请求体：`{ scene, messages: [{ role, content }] }`，只放用户主动输入和用户主动选择的知乎内容。
+3. 拿到响应后：`reply` 显示在气泡里；`pet_state` 交给现有 `window.LiuKanshanState` 切换姿态（非法值不要用）。
+4. 请求失败/超时（建议前端 10 秒）：静默回退到现有本地回复，不弹错误、不阻塞桌宠。
+5. `manifest.json` 需要增加 `host_permissions: ["http://127.0.0.1:3210/*"]` 或对应权限——这属于阶段七，需单独确认。
+
+**阶段六到此结束，不自动进入阶段七。**
