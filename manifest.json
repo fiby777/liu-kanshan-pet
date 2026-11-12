@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "刘看山 AI 桌宠",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "在知乎网页右下角陪伴你的刘看山桌宠（本地对话、任务、番茄钟、纸条、情绪签到与页面规则摘要）。",
   "permissions": ["storage"],
   "content_scripts": [

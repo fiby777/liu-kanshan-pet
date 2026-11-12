@@ -1,0 +1,22 @@
+{
+  "status": "PARTIAL",
+  "pages": [
+    {
+      "url": "https://www.zhihu.com/question/19550225",
+      "title": "",
+      "bodyLength": 118,
+      "bodySample": "{\"error\":{\"message\":\"您当前请求存在异常，暂时限制本次访问。如有疑问，您可以通过手机摇一摇或登录后私信知乎小管家反馈。ea859c8cae62a9adc0506a6b3657db06\",\"code\":40362}}\n",
+      "pet": 1,
+      "panel": 1
+    },
+    {
+      "url": "https://www.zhihu.com/signin?next=%2F",
+      "title": "知乎 - 有问题，就会有答案",
+      "bodyLength": 468,
+      "bodySample": "打开知乎App\n在「我的页」右上角打开扫一扫\n其他扫码方式：微信\n下载知乎App\n无障碍模式\n验证码登录密码登录\n开通机构号\n中国 +86\n \n获取短信验证码\n忘记密码\n登录/注册\n其他方式登录\n未注册手机验证后自动登录，注册即代表同意《知乎协议》《隐私保护指引》\n北京智者天下科技有限公司知乎专栏圆桌发现移动应用联系我",
+      "pet": 1,
+      "panel": 1
+    }
+  ],
+  "note": "扩展在真实页面注入成功，但页面返回登录/安全验证或内容过短，无法验证正文读取。"
+}
