@@ -5,6 +5,7 @@
   --lks-muted: #6b7280;
   --lks-line: #e8eaed;
   --lks-accent: #1772f6;
+  --lks-breath-duration: 4.2s;
 
   position: fixed;
   right: 24px;
@@ -32,7 +33,8 @@
   box-sizing: border-box;
 }
 
-/* 桌宠按钮：白色圆底，让近白色背景的原始图片自然融入。 */
+/* 桌宠按钮：白色圆角底，让近白色背景的原始图片自然融入。
+   使用圆角方形而不是正圆，避免裁到 thinking 气泡和 note_push 纸条。 */
 #liu-kanshan-pet .lks-pet {
   position: absolute;
   inset: 0;
@@ -41,7 +43,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 24px;
   overflow: hidden;
   background: #ffffff;
   cursor: pointer;
@@ -65,10 +67,11 @@
 }
 
 #liu-kanshan-pet .lks-pet-float {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
-  animation: lks-float 3.8s ease-in-out infinite;
+  animation: lks-breathe var(--lks-breath-duration, 4.2s) ease-in-out infinite;
 }
 
 #liu-kanshan-pet .lks-pet img {
@@ -76,18 +79,100 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  opacity: 1;
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
+  transition: opacity 140ms ease;
 }
 
-@keyframes lks-float {
+#liu-kanshan-pet .lks-pet img.is-fading {
+  opacity: 0;
+}
+
+/* 眨眼遮盖层：位置由 JS 根据当前状态的原图眼睛坐标设置。 */
+#liu-kanshan-pet .lks-eyelid {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  border-radius: 50%;
+  background: #fefefe;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 55ms linear;
+}
+
+#liu-kanshan-pet .lks-eyelid[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-eyelid.is-blinking {
+  opacity: 1;
+}
+
+@keyframes lks-breathe {
   0%,
   100% {
     transform: translateY(0);
   }
   50% {
     transform: translateY(-5px);
+  }
+}
+
+/* 状态装饰：rest Zzz。 */
+#liu-kanshan-pet .lks-deco {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  color: var(--lks-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(4px) scale(0.92);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+}
+
+#liu-kanshan-pet .lks-deco.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  animation: lks-deco-float 2.6s ease-in-out infinite;
+}
+
+#liu-kanshan-pet .lks-deco--rest {
+  min-width: 0;
+  height: auto;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
+  font-style: italic;
+  letter-spacing: 1px;
+}
+
+@keyframes lks-deco-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
   }
 }
 
@@ -151,6 +236,77 @@
   font-size: 11px;
   line-height: 1.3;
   color: var(--lks-muted);
+}
+
+/* 阶段 2 验收用的姿态测试区 */
+#liu-kanshan-pet .lks-debug {
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--lks-line);
+  background: #fcfcfd;
+}
+
+#liu-kanshan-pet .lks-debug-summary {
+  padding: 7px 16px;
+  color: var(--lks-muted);
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+#liu-kanshan-pet .lks-debug-summary::-webkit-details-marker {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-debug-summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 5px;
+  transition: transform 0.15s ease;
+}
+
+#liu-kanshan-pet .lks-debug[open] .lks-debug-summary::before {
+  transform: rotate(90deg);
+}
+
+#liu-kanshan-pet .lks-state-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 0 12px 10px;
+}
+
+#liu-kanshan-pet .lks-state-btn {
+  height: 26px;
+  margin: 0;
+  padding: 0 4px;
+  border: 1px solid var(--lks-line);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--lks-ink);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+#liu-kanshan-pet .lks-state-btn:hover {
+  background: #f3f4f6;
+}
+
+#liu-kanshan-pet .lks-state-btn.is-active {
+  border-color: var(--lks-accent);
+  background: #eff6ff;
+  color: var(--lks-accent);
+  font-weight: 600;
+}
+
+#liu-kanshan-pet .lks-state-btn:focus-visible {
+  outline: 2px solid rgba(23, 114, 246, 0.45);
+  outline-offset: 1px;
 }
 
 #liu-kanshan-pet .lks-close {
@@ -289,6 +445,12 @@
   outline-offset: 2px;
 }
 
+/* 页面不可见时暂停非必要动画。 */
+#liu-kanshan-pet.lks-paused .lks-pet-float,
+#liu-kanshan-pet.lks-paused .lks-deco.is-visible {
+  animation-play-state: paused;
+}
+
 /* 窄屏适配：桌宠缩小，面板不超过视口。 */
 @media (max-width: 480px) {
   #liu-kanshan-pet {
@@ -305,13 +467,17 @@
   }
 }
 
+/* 尊重系统“减少动态效果”设置。 */
 @media (prefers-reduced-motion: reduce) {
-  #liu-kanshan-pet .lks-pet-float {
+  #liu-kanshan-pet .lks-pet-float,
+  #liu-kanshan-pet .lks-deco.is-visible {
     animation: none;
   }
 
   #liu-kanshan-pet .lks-panel,
-  #liu-kanshan-pet .lks-pet {
+  #liu-kanshan-pet .lks-pet,
+  #liu-kanshan-pet .lks-pet img,
+  #liu-kanshan-pet .lks-eyelid {
     transition: none;
   }
 }
