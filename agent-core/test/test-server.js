@@ -621,3 +621,77 @@ test("GET /stats 返回本地统计快照，且不暴露密钥", async () => {
   });
 });
 
+
+test("POST /intent：规则高置信度直接返回，不调用模型辅助", async () => {
+  let assisted = 0;
+  await withApp(
+    {
+      generateReply: defaultReply,
+      intentAssist: async () => {
+        assisted += 1;
+        return null;
+      },
+    },
+    async ({ base }) => {
+      const res = await fetch(`${base}/intent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: "帮我创建一个任务：复习高数" }),
+      });
+      assert.equal(res.status, 200);
+      const json = await res.json();
+      assert.equal(json.source, "rule");
+      assert.equal(json.intent.intent, "task_create");
+      assert.equal(json.intent.entities.text, "复习高数");
+      assert.equal(assisted, 0);
+    },
+  );
+});
+
+test("POST /intent：低置信度使用模型辅助，且只返回白名单结果", async () => {
+  await withApp(
+    {
+      generateReply: defaultReply,
+      intentAssist: async () => ({
+        intent: "task_query",
+        category: "local_tasks",
+        label: "查看任务",
+        confidence: 0.82,
+        target_module: "local.tasks",
+        scene: "task",
+        requires_model: false,
+        requires_context: false,
+        requires_confirmation: false,
+        entities: {},
+        ambiguous: false,
+        unknown: false,
+        legacy_intent: "task",
+        source: "model",
+      }),
+    },
+    async ({ base }) => {
+      const res = await fetch(`${base}/intent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: "看看那个" }),
+      });
+      assert.equal(res.status, 200);
+      const json = await res.json();
+      assert.equal(json.source, "model");
+      assert.equal(json.intent.intent, "task_query");
+    },
+  );
+});
+
+test("POST /intent：空文本返回 400，不执行任何功能", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await fetch(`${base}/intent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "   " }),
+    });
+    assert.equal(res.status, 400);
+    const json = await res.json();
+    assertErrorShape(json, ERROR_CODES.INVALID_REQUEST);
+  });
+});

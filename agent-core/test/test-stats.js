@@ -218,3 +218,31 @@ test("normalizeStats：脏数据不会导致崩溃，且不会被当成真实 to
   assert.equal(stats.tokens.available, false);
   assert.equal(stats.tokens.reason, "unavailable");
 });
+
+test("recordIntent：统计规则/模型、低置信度、模糊与路由结果", () => {
+  const recorder = createStatsRecorder({ now: () => 1000, persist: false });
+  recorder.recordIntent({ source: "rule", confidence: 0.96, intent: "greeting" });
+  recorder.recordIntent({ source: "model", confidence: 0.62, intent: "task_query" });
+  recorder.recordIntent({ source: "rule", confidence: 0.4, intent: "unknown", routed: false });
+  recorder.recordIntent({
+    source: "rule",
+    confidence: 0.5,
+    intent: "ambiguous",
+    ambiguous: true,
+    route_failed: true,
+    duration_ms: 12,
+  });
+  recorder.recordIntent({ source: "rule", confidence: 0.8, intent: "task_create", routed: true });
+
+  const stats = recorder.snapshot();
+  assert.equal(stats.intent.total, 5);
+  assert.equal(stats.intent.rule, 4);
+  assert.equal(stats.intent.model, 1);
+  assert.equal(stats.intent.high, 2);
+  assert.equal(stats.intent.low, 2);
+  assert.equal(stats.intent.unknown, 1);
+  assert.equal(stats.intent.ambiguous, 1);
+  assert.equal(stats.intent.routed, 1);
+  assert.equal(stats.intent.route_failed, 1);
+  assert.equal(stats.intent.total_ms, 12);
+});

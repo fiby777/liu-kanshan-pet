@@ -19,7 +19,7 @@ import { buildPromptMessages } from "./prompts.js";
 import { normalizeMessages, normalizeScene } from "./context.js";
 import { getPrimaryProvider } from "./router.js";
 import { createResponse } from "./response.js";
-import { detectIntent } from "./intent.js";
+import { recognizeIntent } from "./intent-engine.js";
 import { AppError, ERROR_CODES, isAppError } from "./providers/errors.js";
 import { createQuotaMonitor } from "./quota-monitor.js";
 import * as zhihuProvider from "./providers/zhihu.js";
@@ -165,20 +165,22 @@ export function createGenerateReply(deps = {}) {
     // 1) 入参不合法直接抛 INVALID_REQUEST，不进入模型降级（这不是模型故障）。
     const normalizedScene = normalizeScene(scene);
     const normalizedMessages = normalizeMessages(messages);
+
+    // 意图只在本地用规则判断，不额外调用模型；结果同时用于 Prompt 与响应元数据。
+    const lastUser = [...normalizedMessages]
+      .reverse()
+      .find((message) => message.role === "user");
+    const intentResult = recognizeIntent(lastUser?.content ?? "");
     const promptMessages = buildPromptMessages({
       scene: normalizedScene,
       messages: normalizedMessages,
+      intent: intentResult,
     });
 
     const primaryName = getPrimaryProvider(normalizedScene);
     const secondaryName = primaryName === "zhihu" ? "glm" : "zhihu";
     const maxTokens = REPLY_MAX_TOKENS[normalizedScene] ?? REPLY_MAX_TOKENS.default;
-
-    // 意图只在本地用规则判断，不额外调用模型。
-    const lastUser = [...normalizedMessages]
-      .reverse()
-      .find((message) => message.role === "user");
-    const intent = detectIntent(lastUser?.content ?? "");
+    const intent = intentResult.legacy_intent || "unknown";
 
     /** 调用一个模型；失败时返回结构化结果，而不是让异常冒出去。 */
     async function attempt(providerName, level) {

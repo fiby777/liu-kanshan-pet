@@ -63,6 +63,18 @@ export function createEmptyStats() {
       total_ms: 0,
       providers: { glm: 0, zhihu: 0, local: 0, other: 0 },
     },
+    intent: {
+      total: 0,
+      rule: 0,
+      model: 0,
+      high: 0,
+      low: 0,
+      unknown: 0,
+      ambiguous: 0,
+      routed: 0,
+      route_failed: 0,
+      total_ms: 0,
+    },
   };
 }
 
@@ -151,6 +163,20 @@ export function normalizeStats(value) {
       local: toCount(summary.providers?.local),
       other: toCount(summary.providers?.other),
     },
+  };
+
+  const intent = value.intent || {};
+  stats.intent = {
+    total: toCount(intent.total),
+    rule: toCount(intent.rule),
+    model: toCount(intent.model),
+    high: toCount(intent.high),
+    low: toCount(intent.low),
+    unknown: toCount(intent.unknown),
+    ambiguous: toCount(intent.ambiguous),
+    routed: toCount(intent.routed),
+    route_failed: toCount(intent.route_failed),
+    total_ms: toCount(intent.total_ms),
   };
 
   return stats;
@@ -262,6 +288,33 @@ export function createStatsRecorder(options = {}) {
     return JSON.parse(JSON.stringify(stats));
   }
 
+  /**
+   * 记录一次意图识别与路由结果。不累加 requests/providers。
+   * @param {{source?:string, confidence?:number, intent?:string,
+   *          routed?:boolean, route_failed?:boolean, duration_ms?:number}} outcome
+   */
+  function recordIntent(outcome = {}) {
+    const confidence = Number(outcome.confidence);
+    const intentId = String(outcome.intent || "unknown");
+    stats.intent.total += 1;
+    if (outcome.source === "model") stats.intent.model += 1;
+    else stats.intent.rule += 1;
+    if (Number.isFinite(confidence) && confidence >= 0.75) stats.intent.high += 1;
+    else if (!Number.isFinite(confidence) || confidence < 0.55) stats.intent.low += 1;
+    if (intentId === "unknown") stats.intent.unknown += 1;
+    if (intentId === "ambiguous" || outcome.ambiguous === true) {
+      stats.intent.ambiguous += 1;
+    }
+    if (outcome.routed === true) stats.intent.routed += 1;
+    if (outcome.route_failed === true) stats.intent.route_failed += 1;
+    if (Number.isFinite(outcome.duration_ms) && outcome.duration_ms > 0) {
+      stats.intent.total_ms += Math.round(outcome.duration_ms);
+    }
+    touch();
+    scheduleFlush();
+    return snapshot();
+  }
+
   function scheduleFlush() {
     if (!persist) return;
     pendingWrite = true;
@@ -317,5 +370,5 @@ export function createStatsRecorder(options = {}) {
     await writeChain.catch(() => {});
   }
 
-  return { record, recordSummary, snapshot, load, flush, reset, drain, filePath };
+  return { record, recordSummary, recordIntent, snapshot, load, flush, reset, drain, filePath };
 }

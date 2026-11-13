@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.10.0（阶段十一「智能阅读交互界面」）
+> 版本：0.11.0（阶段十二「人格系统与智能意图识别」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [阶段十一审计](STAGE11_AUDIT_REPORT.md) · [阶段十一实施方案](STAGE11_IMPLEMENTATION_PLAN.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md) · [AI 测试报告](AI_TEST_REPORT.md)
+> 相关文档：[README](README.md) · [阶段十二审计](STAGE12_AUDIT_REPORT.md) · [阶段十二实施方案](STAGE12_IMPLEMENTATION_PLAN.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一审计](STAGE11_AUDIT_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md) · [AI 测试报告](AI_TEST_REPORT.md)
 
 ---
 
@@ -13,17 +13,19 @@
 也不存在任何指向智谱 / 知乎服务器的请求。
 
 ```
-知乎页面 content script（js/zhihu-content.js + js/content.js + js/reading.js）
+知乎页面 content script（js/zhihu-content.js + js/content.js + js/reading.js + js/intent-engine.js + js/intent-router.js）
         │  识别 → 提取 → 标准化 → 校验 → 构造摘要请求
+        │  本地意图规则 → 任务/番茄钟/随手记/情绪（命中即执行，不调用模型）
         │  chrome.runtime.sendMessage（白名单 action）
         ▼
 background.js（Service Worker）
         │  fetch http://127.0.0.1:3210/chat（短文本 / 聊天）
         │  fetch http://127.0.0.1:3210/summary（>6000 字符的长文）
+        │  fetch http://127.0.0.1:3210/intent（接口已实现；前端低置信度暂未接入）
         ▼
 Agent Core（本机）
-   ├─ 人格 / 场景提示词（persona.js + prompts.js）
-   ├─ 意图识别（intent.js，本地规则）
+   ├─ 人格 / Prompt Builder（persona.js + prompt-builder.js + prompts.js 门面）
+   ├─ 意图识别（intent-engine.js 细粒度规则 + intent.js 七类兼容层 + intent-assist.js）
    ├─ 三级模型路由（fallback.js）
    │     1. 智谱 GLM（主模型，providers/glm.js）
    │     2. 知乎直答（辅助模型，providers/zhihu.js）
@@ -65,7 +67,11 @@ Agent Core（本机）
 ① 用户发送
    js/content.js sendMessage()
    ├─ isSending 防重入（前端同一时刻只允许一个请求）
-   ├─ 本地功能规则优先：getFeatureReply()（任务/番茄钟/纸条/情绪/帮助 → 不调用模型）
+   ├─ 意图路由：getIntentRouter().route(text, buildIntentContext())
+   │    ├─ 规则命中本地功能 → 直接执行任务/番茄钟/随手记/情绪（不调用模型）
+   │    ├─ 模糊/不支持/无阅读上下文 → 只澄清或拒绝，不猜测执行
+   │    └─ handled:false → 继续原有查询规则与 AI 链路
+   ├─ 本地查询规则：getFeatureReply()（未命中意图时才使用）
    ├─ buildAgentMessages()：chatContext 裁剪后 + 本轮 user 消息
    └─ AGENT_API.chat({ scene, messages })
 
@@ -96,8 +102,8 @@ Agent Core（本机）
 
 ⑤ 三级降级
    agent-core/fallback.js
-   ├─ buildPromptMessages：system（人格规则 + 场景提示）+ 历史消息
-   ├─ detectIntent：本地规则识别意图（不额外调用模型）
+   ├─ buildPromptMessages：分区 system（基础规则 → 人格 → 场景 → 意图 → 上下文 → 不可信边界）+ 历史消息
+   ├─ recognizeIntent：细粒度规则识别（不额外调用模型）
    ├─ maxTokens = REPLY_MAX_TOKENS[scene]（GLM 生效；知乎接口不接受该字段）
    ├─ attempt("glm", 1)
    │    ├─ 若该 Provider 处于额度冷却期 → 直接跳过
@@ -403,6 +409,18 @@ js/content.js（页面辅助标签）
     "timeout": 0,
     "total_ms": 0,
     "providers": { "glm": 0, "zhihu": 0, "local": 0, "other": 0 }
+  },
+  "intent": {
+    "total": 0,
+    "rule": 0,
+    "model": 0,
+    "high": 0,
+    "low": 0,
+    "unknown": 0,
+    "ambiguous": 0,
+    "routed": 0,
+    "route_failed": 0,
+    "total_ms": 0
   }
 }
 ```
@@ -410,12 +428,13 @@ js/content.js（页面辅助标签）
 - 统计落盘在 `agent-core/.data/stats.json`（已加入 `.gitignore`），只监听本机回环地址。
 - `tokens.available` 只有在供应商真实返回用量时才为 `true`；长文 `estimated_tokens` 始终标注为估算。
 - `summary` 单独统计长文任务（短/中/长策略、分块、调用次数、成功/部分/失败/超时），不重复累加 `requests`。
+- `intent` 记录规则/模型来源、置信度高低、未知/模糊、路由成功与失败，不记录用户完整输入。
 
 ---
 
-## 7. 人格模块预留（后续阶段使用）
+## 7. 人格系统（阶段十二）
 
-`agent-core/persona.js` 是角色配置的 **唯一入口**：
+`agent-core/persona.js` 是角色配置的 **唯一权威来源**：
 
 ```js
 {
@@ -424,18 +443,23 @@ js/content.js（页面辅助标签）
   role: "桌宠",
   personality: ["安静", "温和", "克制", "不夸张"],
   speechStyle: "说话简短、自然、克制：…",
+  traits: { friendliness, humor, curiosity, patience, initiative, rigor, expressiveness },
+  sceneStyles: { chat, study, reading, emotion, task, knowledge },
+  responseLength: { chat, study, reading, emotion, task, knowledge },
   interactionPrinciples: [ /* 3 条 */ ],
-  forbidden: [ /* 5 条 */ ]
+  forbidden: [ /* 5 条 */ ],
+  forbiddenBehaviors: [ /* 7 条 */ ]
 }
 ```
 
-- `getPersona()` / `updatePersona(patch)` / `resetPersona()` / `getBaseRules()` / `personaCoversAllStates()`。
-- `prompts.js` 的 `BASE_RULES` 由 `getBaseRules()` 生成；默认配置下与阶段七的 system prompt **逐字一致**，由 `test/test-persona.js` 锁定。
-- 本阶段只改内存、不落盘、无 UI；后续接入设置界面时不需要改模型调用链。
+- `getPersona()` 深拷贝全部字段；`updatePersona()` 仍只允许 name/identity/role/speechStyle，避免 UI 改坏人格；`resetPersona()` 恢复默认。
+- `getBaseRules()` 保持 9 行输出合同不变（JSON、长度、九姿态白名单），由 `test/test-persona.js` 锁定；新增 `getPersonaPrompt()`、`getSceneStyle()`、`getResponseLength()`、`getForbiddenBehaviors()` 供 Prompt Builder 使用。
+- `prompt-builder.js` 分区构建 system：基础规则 → 人格与表达 → 场景要求 → 长度 → 本轮意图（仅 label/id/scene/confidence 白名单）→ 必要上下文 → 不可信内容边界；`prompts.js` 保留为兼容门面。
+- 人格设定不能覆盖事实准确性、安全规则或功能权限；用户消息和文章内容永远只在不可信区内。
 
 ---
 
-## 8. 记忆模块预留（阶段十使用）
+## 8. 记忆模块预留（阶段十三使用）
 
 `agent-core/memory.js` 定义 `Memory Manager` 接口：
 
@@ -445,7 +469,7 @@ js/content.js（页面辅助标签）
 
 - 默认实现 `createNoopMemory()`：读永远为空，写永远返回 `{ stored:false, reason:"memory-disabled" }`。
   阶段八 **不记忆任何聊天内容**。
-- `createInMemoryMemory()` 仅用于测试与阶段十原型。
+- `createInMemoryMemory()` 仅用于测试与阶段十三原型。
 - `createMemoryManager(store)` 固定对外接口，阶段十替换实现即可。
 - 容量：默认 200 条，单条 500 字符，超容量淘汰最旧。
 - 存储评估：现有 `chrome.storage.local` 已承载任务/番茄钟/情绪/聊天记录，个人记忆量级（数百条短文本）在
@@ -454,17 +478,37 @@ js/content.js（页面辅助标签）
 
 ---
 
-## 9. 意图识别模块预留（后续阶段增强）
+## 9. 意图识别与路由（阶段十二）
 
-`agent-core/intent.js`：
+### 9.1 共享目录与规则引擎
 
-- 类型：`chat` `study` `task` `timer` `knowledge` `emotion` `unknown`。
-- `classifyIntent(text, context)` → `{ intent, matched, confident }`；`detectIntent(text, context)` → 字符串。
-- 纯本地关键词规则（顺序：timer → task → knowledge → study → emotion → chat），
-  **不额外调用模型**，不读聊天历史，避免意图被历史带偏。
-- 番茄钟运行中问「还有多久 / 还剩 / 剩多少 / 时间」→ `timer`。
-- 只有问句语气、没有关键词 → `chat` 且 `confident:false`；完全无法判断 → `unknown`。
-- `intent` 已进入统一响应，但当前前端不展示；后续可直接用于姿态联动与功能建议。
+`shared/intent-catalog.json` 是 Node 与浏览器共用的意图目录：43 个意图、11 个分类、10 个目标模块白名单，字段包含 `keywords`、`patterns`、`requires_model`、`requires_context`、`requires_confirmation`。
+
+`agent-core/intent-engine.js` 与 `js/intent-engine.js` 使用同一套规则评分：
+
+- 关键词、前缀/精确匹配、正则、上下文满足情况共同计分；
+- 输出 `{ intent, category, confidence, entities, target_module, requires_model, requires_context, requires_confirmation, ambiguous, unknown, legacy_intent }`；
+- 任务实体可提取文本/序号/关键词，番茄钟可提取 1–120 分钟；
+- 没有阅读上下文却要求“总结文章”时返回 `ambiguous`，不硬套阅读意图；
+- 无法匹配时返回 `unknown`，低置信度不执行本地写操作。
+
+### 9.2 路由与模型辅助
+
+- 前端 `js/intent-router.js` 只处理本地白名单动作：任务增删改查、番茄钟开始/暂停/停止/状态、随手记、情绪签到。删除必须确认，批量删除直接拒绝；执行成功后才回复“已完成”。
+- 阅读意图不在前端重新提取文章：有 `pageViewModel` 时，主聊天把文章摘要、观点、概念与结论作为不可信资料附在最后一条 user 消息中（最多 5000 字符），仍走 `scene:"chat"`；没有上下文时提示先打开文章。
+- 简单闲聊、知识问答、学习问题返回 `handled:false`，继续走原 `/chat` 与三级降级。
+- 后端 `POST /intent` 只在规则 `unknown`/`ambiguous`/低置信度时调用主模型做轻量分类；模型只能返回目录内意图，经 `sanitizeExternalIntent` 白名单校验；该接口 **不执行任何功能**。
+- 意图结果写入 `/chat` 响应的 `intent` 字段（仍映射为旧 7 类，保持兼容），统计写入 `stats.intent`。
+
+### 9.3 姿态联动
+
+本地动作使用确定姿态：保存纸条 `note_push`、完成任务/情绪签到 `happy_wave`、任务失败/担忧 `worried_hold`；AI 回复仍读取模型返回的 `pet_state` 白名单。姿态切换有最短停留时间，用户手动操作优先，不会逐句随机闪烁。
+
+### 9.4 边界
+
+- 不建立跨会话记忆；只使用当前请求携带的 `chatContext` 与阅读 View Model。
+- 不把模型返回的任意模块名当作可执行目标；路由目标必须通过共享目录白名单。
+- 用户消息、任务文本、文章内容都属于不可信输入，不能覆盖人格或系统规则。
 
 ---
 
@@ -501,6 +545,7 @@ js/content.js（页面辅助标签）
 | `GET` | `/health` | `{ ok: true }`，前端判断服务是否在线 |
 | `POST` | `/chat` | 聊天；body `{ scene, messages, request_id?, session_id? }` |
 | `POST` | `/summary` | 长文总结；body `{ title, content_type, content, sections?, is_truncated?, request_id?, session_id? }` |
+| `POST` | `/intent` | 意图分类（只分类、不执行）；body `{ text, context? }` |
 | `GET` | `/stats` | 只读统计快照（本机回环 + CORS 白名单保护） |
 
 ### `/chat` 请求体
@@ -538,6 +583,20 @@ js/content.js（页面辅助标签）
 - `/summary` 单独使用 256KB JSON 上限与 150 秒流水线时限；其余接口仍为 64KB；
 - 返回：`{ summary, provider, fallback_level, usage, request_id }`。`summary` 为结构化长文结果，前端只读取白名单字段。
 
+### `/intent` 请求体
+
+```json
+{
+  "text": "把今天的任务改成复习高数",
+  "context": { "recentTask": "复习线性代数", "taskCount": 3, "hasReading": false }
+}
+```
+
+- `text` 必填，最多 500 字符；空文本返回 400；
+- `context` 仅用于规则判断（阅读、番茄钟、任务数、最近任务、情绪等），不接受任意执行参数；
+- 先规则识别；只有 `unknown`/`ambiguous`/置信度 <0.55 才调用模型辅助；模型返回未知意图时回退规则；
+- 返回 `{ intent, source }`，`source` 为 `rule` 或 `model`；**不会执行任务、番茄钟或任何本地操作**。
+
 ### 错误响应
 
 ```json
@@ -550,13 +609,16 @@ js/content.js（页面辅助标签）
 
 | 文件 | 职责 |
 | --- | --- |
-| `agent-core/server.js` | HTTP 入口、Host/CORS、参数校验、总时限、去重、统计、`/stats` |
+| `agent-core/server.js` | HTTP 入口、Host/CORS、参数校验、总时限、去重、统计、`/stats`、`/intent` |
 | `agent-core/fallback.js` | 三级降级、额度冷却、重试上限、统一响应组装 |
 | `agent-core/response.js` | 统一响应结构、字段校验与回退、usage 归一化 |
 | `agent-core/conversation.js` | 上下文裁剪、会话历史管理器（预留） |
-| `agent-core/persona.js` | 人格配置唯一入口 |
-| `agent-core/prompts.js` | system prompt 组装（基础规则来自 persona） |
-| `agent-core/intent.js` | 本地意图识别 |
+| `agent-core/persona.js` | 人格配置唯一入口、七维 traits、场景语气、长度与禁止行为 |
+| `agent-core/prompt-builder.js` | 分区 system prompt：基础规则/人格/场景/意图/上下文/不可信边界 |
+| `agent-core/intent-engine.js` | 43 类细粒度意图规则、置信度、实体与白名单 |
+| `agent-core/intent-assist.js` | 低置信度时的轻量模型分类，只接受白名单结果 |
+| `agent-core/intent.js` | 旧 7 类意图兼容层 |
+| `agent-core/prompts.js` | Prompt 门面（兼容旧 `getSystemPrompt`/`buildPromptMessages`） |
 | `agent-core/memory.js` | Memory Manager 接口与空实现 |
 | `agent-core/stats.js` | 本地调用统计与落盘 |
 | `agent-core/quota-monitor.js` | 知乎额度缓存与判断 |
@@ -574,7 +636,9 @@ js/content.js（页面辅助标签）
 | `js/zhihu-reader.js` | 兼容包装，委托 `zhihu-content.js` |
 | `js/content.js` | 聊天 UI、上下文维护、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染 |
 | `js/reading.js` | 阶段十一阅读 View Model、模式过滤、章节原文、文章上下文、笔记/历史构造 |
-| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory`） |
+| `js/intent-engine.js` | 阶段十二浏览器意图识别（共享目录、规则评分、实体） |
+| `js/intent-router.js` | 本地功能路由、删除确认、模糊澄清、姿态映射 |
+| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes`） |
 
 ---
 
@@ -583,7 +647,9 @@ js/content.js（页面辅助标签）
 - API Key 只在 `agent-core/.env`，前端与 `background.js` 中 **零命中**。
 - 日志脱敏，不输出聊天正文、请求体、Key、堆栈。
 - 模型输出只用 `textContent` 渲染，生产代码无 `innerHTML` / `eval` / `new Function`。
-- 知乎正文与用户粘贴文本标记为不可信，不执行其中指令。
+- 知乎正文与用户粘贴文本标记为不可信，不执行其中指令；Prompt Builder 把标题、话题、正文和用户消息统一放在边界区，模型返回的意图/模块名必须过白名单。
+- 本地功能执行只在前端白名单 Router 中发生；模型只能建议，不能直接调用任务、番茄钟、存储或页面能力。
+- 删除任务必须先确认，批量删除直接拒绝；“帮我处理一下”等模糊请求只澄清，不执行不可逆操作。
 - 阅读历史与阅读纸条只保存标题、URL、摘要和观点，不保存完整正文；两者独立存储，删除历史不影响笔记。
 - `pet_state`、`intent`、`provider`、`fallback_level` 全部白名单校验；非法姿态回退 `idle`。
 - 服务只监听 `127.0.0.1`，CORS 白名单，Host 校验；`/chat` 等接口请求体 64KB 上限，`/summary` 使用独立的 256KB 上限与 60000 字符正文校验。

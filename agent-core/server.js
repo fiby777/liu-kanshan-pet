@@ -39,6 +39,8 @@ import { normalizeSessionId, trimMessages } from "./conversation.js";
 import { validateResponse } from "./response.js";
 import { createStatsRecorder, defaultStatsPath } from "./stats.js";
 import { generateReply as defaultGenerateReply } from "./fallback.js";
+import { recognizeIntent } from "./intent-engine.js";
+import { createIntentAssist } from "./intent-assist.js";
 import { AppError, ERROR_CODES, PUBLIC_MESSAGES, isAppError } from "./providers/errors.js";
 
 const LOG_PREFIX = "[agent-core]";
@@ -227,6 +229,7 @@ export function createApp(options = {}) {
   const {
     generateReply = defaultGenerateReply,
     summaryGenerator = generateSummary,
+    intentAssist = null,
     logger = createLogger(),
     allowedOrigins = ALLOWED_ORIGINS,
     allowExtensionOrigins = ALLOW_CHROME_EXTENSION_ORIGINS,
@@ -240,6 +243,11 @@ export function createApp(options = {}) {
   if (typeof generateReply !== "function") {
     throw new AppError("createApp 需要 generateReply 函数", ERROR_CODES.INTERNAL_ERROR);
   }
+
+  const assistIntent =
+    typeof intentAssist === "function"
+      ? intentAssist
+      : createIntentAssist({ logger });
 
   /**
    * 短时间去重：同一会话短时间内重复提交同一条消息时，直接复用上一次的回复，
@@ -612,7 +620,51 @@ export function createApp(options = {}) {
     }
   });
 
-  // 7) 未知路由。
+  // 7) 意图识别接口：规则优先，规则不确定时才调用模型辅助。只返回分类结果，不执行任何功能。
+  app.post("/intent", async (req, res, next) => {
+    const startedAt = Date.now();
+    try {
+      if (!req.is("application/json")) {
+        throw new AppError("Content-Type 必须是 application/json", ERROR_CODES.INVALID_REQUEST);
+      }
+      const body = req.body;
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        throw new AppError("请求体必须是 JSON 对象", ERROR_CODES.INVALID_REQUEST);
+      }
+      if (typeof body.text !== "string" || !body.text.trim()) {
+        throw new AppError("text 不能为空", ERROR_CODES.INVALID_REQUEST);
+      }
+      const text = body.text.trim().slice(0, 500);
+      const context = body.context && typeof body.context === "object" ? body.context : {};
+
+      let result = recognizeIntent(text, context);
+      let source = "rule";
+      if (result.unknown || result.intent === "ambiguous" || result.confidence < 0.55) {
+        const assisted = await assistIntent({ text, context });
+        if (
+          assisted &&
+          (result.unknown || assisted.confidence >= result.confidence)
+        ) {
+          result = assisted;
+          source = "model";
+        }
+      }
+
+      stats.recordIntent({
+        source,
+        confidence: result.confidence,
+        intent: result.intent,
+        ambiguous: result.ambiguous,
+        duration_ms: Date.now() - startedAt,
+      });
+
+      res.json({ intent: result, source });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 8) 未知路由。
   app.use((req, res) => {
     sendError(res, 404, ERROR_CODES.INVALID_REQUEST, "接口不存在");
   });

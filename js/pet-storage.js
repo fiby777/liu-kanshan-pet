@@ -24,6 +24,7 @@
   const CHAT_KINDS = ["welcome", "chat", "feature", "error"];
   const READ_HISTORY_LIMIT = 20;
   const READING_NOTE_LIMIT = 50;
+  const QUICK_NOTE_LIMIT = 50;
 
   const memoryStore = {};
 
@@ -341,9 +342,27 @@
     };
   }
 
+  function normalizeQuickNote(item) {
+    if (!item || typeof item !== "object") return null;
+    const text =
+      typeof item.text === "string" ? item.text.trim().slice(0, 500) : "";
+    if (!text) return null;
+    return {
+      id: typeof item.id === "string" && item.id ? item.id : createId(),
+      text,
+      created_at: Number.isFinite(item.created_at)
+        ? item.created_at
+        : Date.now(),
+    };
+  }
+
   /** 阅读笔记与阅读历史是独立键，删除历史不会影响笔记。 */
   async function loadReading() {
-    const raw = await storageGet(["readingNotes", "readingHistory"]);
+    const raw = await storageGet([
+      "readingNotes",
+      "readingHistory",
+      "quickNotes",
+    ]);
     return {
       notes: (Array.isArray(raw.readingNotes) ? raw.readingNotes : [])
         .map(normalizeReadingNote)
@@ -353,7 +372,30 @@
         .map(normalizeReadingHistoryEntry)
         .filter(Boolean)
         .slice(0, READ_HISTORY_LIMIT),
+      quickNotes: (Array.isArray(raw.quickNotes) ? raw.quickNotes : [])
+        .map(normalizeQuickNote)
+        .filter(Boolean)
+        .slice(0, QUICK_NOTE_LIMIT),
     };
+  }
+
+  async function saveQuickNotes(notes) {
+    const normalized = (Array.isArray(notes) ? notes : [])
+      .map(normalizeQuickNote)
+      .filter(Boolean)
+      .slice(0, QUICK_NOTE_LIMIT);
+    await storageSet({ quickNotes: normalized });
+    return clone(normalized);
+  }
+
+  async function deleteQuickNote(id) {
+    const raw = await storageGet("quickNotes");
+    const list = (Array.isArray(raw.quickNotes) ? raw.quickNotes : [])
+      .map(normalizeQuickNote)
+      .filter(Boolean)
+      .filter((item) => item.id !== id);
+    await storageSet({ quickNotes: list.slice(0, QUICK_NOTE_LIMIT) });
+    return clone(list);
   }
 
   async function saveReadingNotes(notes) {
@@ -481,6 +523,7 @@
     CHAT_CONTEXT_LIMIT,
     READ_HISTORY_LIMIT,
     READING_NOTE_LIMIT,
+    QUICK_NOTE_LIMIT,
     createId,
     getDateKey,
     loadAll,
@@ -493,6 +536,8 @@
     deleteReadingHistory,
     clearReadingHistory,
     deleteReadingNote,
+    saveQuickNotes,
+    deleteQuickNote,
     saveTasks,
     savePomodoroSettings,
     saveMood,
