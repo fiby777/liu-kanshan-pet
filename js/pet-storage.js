@@ -22,6 +22,8 @@
   const CHAT_TEXT_LIMIT = 8000;
   const CHAT_CONTEXT_TOTAL_LIMIT = 12000;
   const CHAT_KINDS = ["welcome", "chat", "feature", "error"];
+  const READ_HISTORY_LIMIT = 20;
+  const READING_NOTE_LIMIT = 50;
 
   const memoryStore = {};
 
@@ -264,6 +266,139 @@
   }
 
 
+  function normalizeReadingStrings(value, limit) {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set();
+    const result = [];
+    value.forEach((item) => {
+      const text = typeof item === "string" ? item.trim().slice(0, 500) : "";
+      if (!text || seen.has(text)) return;
+      seen.add(text);
+      result.push(text);
+    });
+    return result.slice(0, limit);
+  }
+
+  function normalizeReadingNote(item) {
+    if (!item || typeof item !== "object") return null;
+    const title =
+      typeof item.title === "string" ? item.title.trim().slice(0, 200) : "";
+    if (!title) return null;
+    const mode = ["quick", "full", "focus"].includes(item.mode)
+      ? item.mode
+      : "full";
+    return {
+      id: typeof item.id === "string" && item.id ? item.id : createId(),
+      title,
+      url:
+        typeof item.url === "string" ? item.url.trim().slice(0, 2048) : "",
+      content_type:
+        typeof item.content_type === "string"
+          ? item.content_type.trim().slice(0, 32)
+          : "unknown",
+      mode,
+      overview:
+        typeof item.overview === "string"
+          ? item.overview.trim().slice(0, 600)
+          : "",
+      full_summary:
+        typeof item.full_summary === "string"
+          ? item.full_summary.trim().slice(0, 4000)
+          : "",
+      key_points: normalizeReadingStrings(item.key_points, 8),
+      concepts: normalizeReadingStrings(item.concepts, 6),
+      created_at: Number.isFinite(item.created_at)
+        ? item.created_at
+        : Date.now(),
+      source: typeof item.source === "string" ? item.source.slice(0, 32) : "",
+    };
+  }
+
+  function normalizeReadingHistoryEntry(item) {
+    if (!item || typeof item !== "object") return null;
+    const title =
+      typeof item.title === "string" ? item.title.trim().slice(0, 200) : "";
+    if (!title) return null;
+    const mode = ["quick", "full", "focus"].includes(item.mode)
+      ? item.mode
+      : "full";
+    return {
+      id: typeof item.id === "string" && item.id ? item.id : createId(),
+      title,
+      url:
+        typeof item.url === "string" ? item.url.trim().slice(0, 2048) : "",
+      content_type:
+        typeof item.content_type === "string"
+          ? item.content_type.trim().slice(0, 32)
+          : "unknown",
+      mode,
+      status: ["success", "partial", "local"].includes(item.status)
+        ? item.status
+        : "success",
+      coverage: item.coverage === "partial" ? "partial" : "complete",
+      at: Number.isFinite(item.at) ? item.at : Date.now(),
+      saved: Boolean(item.saved),
+    };
+  }
+
+  /** 阅读笔记与阅读历史是独立键，删除历史不会影响笔记。 */
+  async function loadReading() {
+    const raw = await storageGet(["readingNotes", "readingHistory"]);
+    return {
+      notes: (Array.isArray(raw.readingNotes) ? raw.readingNotes : [])
+        .map(normalizeReadingNote)
+        .filter(Boolean)
+        .slice(0, READING_NOTE_LIMIT),
+      history: (Array.isArray(raw.readingHistory) ? raw.readingHistory : [])
+        .map(normalizeReadingHistoryEntry)
+        .filter(Boolean)
+        .slice(0, READ_HISTORY_LIMIT),
+    };
+  }
+
+  async function saveReadingNotes(notes) {
+    const normalized = (Array.isArray(notes) ? notes : [])
+      .map(normalizeReadingNote)
+      .filter(Boolean)
+      .slice(0, READING_NOTE_LIMIT);
+    await storageSet({ readingNotes: normalized });
+    return clone(normalized);
+  }
+
+  async function saveReadingHistory(history) {
+    const normalized = (Array.isArray(history) ? history : [])
+      .map(normalizeReadingHistoryEntry)
+      .filter(Boolean)
+      .slice(0, READ_HISTORY_LIMIT);
+    await storageSet({ readingHistory: normalized });
+    return clone(normalized);
+  }
+
+  async function deleteReadingHistory(id) {
+    const raw = await storageGet("readingHistory");
+    const list = (Array.isArray(raw.readingHistory) ? raw.readingHistory : [])
+      .map(normalizeReadingHistoryEntry)
+      .filter(Boolean)
+      .filter((item) => item.id !== id);
+    await storageSet({ readingHistory: list.slice(0, READ_HISTORY_LIMIT) });
+    return clone(list);
+  }
+
+  async function clearReadingHistory() {
+    await storageSet({ readingHistory: [] });
+    return [];
+  }
+
+  async function deleteReadingNote(id) {
+    const raw = await storageGet("readingNotes");
+    const list = (Array.isArray(raw.readingNotes) ? raw.readingNotes : [])
+      .map(normalizeReadingNote)
+      .filter(Boolean)
+      .filter((item) => item.id !== id);
+    await storageSet({ readingNotes: list });
+    return clone(list);
+  }
+
   function createId() {
     return (
       Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
@@ -344,12 +479,20 @@
     TASK_TEXT_LIMIT,
     CHAT_DISPLAY_LIMIT,
     CHAT_CONTEXT_LIMIT,
+    READ_HISTORY_LIMIT,
+    READING_NOTE_LIMIT,
     createId,
     getDateKey,
     loadAll,
     loadChat,
     saveChat,
     clearChat,
+    loadReading,
+    saveReadingNotes,
+    saveReadingHistory,
+    deleteReadingHistory,
+    clearReadingHistory,
+    deleteReadingNote,
     saveTasks,
     savePomodoroSettings,
     saveMood,

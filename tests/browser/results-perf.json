@@ -1,13 +1,13 @@
 {
   "baseline": {
-    "nodes": 292,
-    "listeners": 70,
+    "nodes": 358,
+    "listeners": 77,
     "documents": 1,
     "heapMB": 1
   },
   "after": {
-    "nodes": 293,
-    "listeners": 72,
+    "nodes": 362,
+    "listeners": 79,
     "documents": 1,
     "heapMB": 1.1
   },

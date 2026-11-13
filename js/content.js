@@ -33,6 +33,7 @@
   const READER_API = window.LiuKanshanReader;
   const SUMMARY_API = window.LiuKanshanSummary;
   const AGENT_API = window.LiuKanshanAgent;
+  const READING_API = window.LiuKanshanReading;
 
   if (
     !STATE_API ||
@@ -42,7 +43,8 @@
     !CONTENT_API ||
     !READER_API ||
     !SUMMARY_API ||
-    !AGENT_API
+    !AGENT_API ||
+    !READING_API
   ) {
     console.error(
       "[刘看山] 模块加载不完整，请检查 manifest.json 中的脚本顺序。",
@@ -54,6 +56,7 @@
         reader: Boolean(READER_API),
         summary: Boolean(SUMMARY_API),
         agent: Boolean(AGENT_API),
+        reading: Boolean(READING_API),
       }
     );
     return;
@@ -66,6 +69,8 @@
   const ZHIHU_TITLE_LIMIT = 200;
   /** 超过该长度时改走 /summary 长文分块总结，避免只分析开头。 */
   const LONG_TEXT_THRESHOLD = 6000;
+  const READING_HISTORY_PREVIEW = 5;
+  const READING_CHAT_LIMIT = 6;
   const CHAT_CONTEXT_MAX_ROUNDS = 8;
   const CHAT_CONTEXT_MAX_CHARS = 12000;
 
@@ -506,6 +511,20 @@
     noteView.appendChild(noteCard);
     noteView.appendChild(noteEmpty);
 
+    const noteLibrary = createElement("section", "lks-note-library");
+    noteLibrary.appendChild(
+      createElement("div", "lks-kc-label", "已保存的阅读纸条")
+    );
+    const noteLibraryList = createElement("div", "lks-note-library-list");
+    const noteLibraryEmpty = createElement(
+      "p",
+      "lks-note-library-empty",
+      "还没有保存阅读纸条。在页面辅助里读完文章后可以保存。"
+    );
+    noteLibrary.appendChild(noteLibraryList);
+    noteLibrary.appendChild(noteLibraryEmpty);
+    noteView.appendChild(noteLibrary);
+
     // 情绪签到视图
     const moodView = createElement("div", "lks-view lks-view--mood");
     moodView.id = "lks-view-mood";
@@ -553,6 +572,47 @@
       "p",
       "lks-page-intro",
       "只在你点击后读取当前页面的可见正文、选中文字或指定区域，并通过本机 Agent Core 交给模型分析；不会在后台自动读取。"
+    );
+
+    const pageDocCard = createElement("section", "lks-reading-doc");
+    pageDocCard.hidden = true;
+    const pageDocKind = createElement("span", "lks-reading-doc-kind", "知乎内容");
+    const pageDocTitle = createElement("h3", "lks-reading-doc-title", "");
+    const pageDocMeta = createElement("p", "lks-reading-doc-meta", "");
+    const pageDocLink = createElement("a", "lks-reading-doc-link", "打开原文");
+    pageDocLink.target = "_blank";
+    pageDocLink.rel = "noreferrer noopener";
+    pageDocLink.hidden = true;
+    const pageDocStatus = createElement("p", "lks-reading-doc-status", "");
+    pageDocCard.appendChild(pageDocKind);
+    pageDocCard.appendChild(pageDocTitle);
+    pageDocCard.appendChild(pageDocMeta);
+    pageDocCard.appendChild(pageDocLink);
+    pageDocCard.appendChild(pageDocStatus);
+
+    const pageModes = createElement("div", "lks-reading-modes");
+    pageModes.setAttribute("role", "group");
+    pageModes.setAttribute("aria-label", "阅读分析方式");
+    const modeButtons = {};
+    Object.keys(READING_API.MODES).forEach((key) => {
+      const config = READING_API.MODES[key];
+      const button = createElement(
+        "button",
+        "lks-reading-mode" + (key === "full" ? " is-active" : ""),
+        config.label
+      );
+      button.type = "button";
+      button.dataset.mode = key;
+      button.title = config.hint;
+      button.setAttribute("aria-pressed", key === "full" ? "true" : "false");
+      button.addEventListener("click", () => selectReadingMode(key));
+      modeButtons[key] = button;
+      pageModes.appendChild(button);
+    });
+    const pageModeHint = createElement(
+      "p",
+      "lks-reading-mode-hint",
+      READING_API.MODES.full.hint
     );
 
     const pageActions = createElement("div", "lks-page-actions");
@@ -617,7 +677,12 @@
 
     const pageCardBody = createElement("div", "lks-kc-body");
 
+    const pageCardNav = createElement("nav", "lks-kc-nav");
+    pageCardNav.setAttribute("aria-label", "阅读结果导航");
+    pageCardBody.appendChild(pageCardNav);
+
     const pageSummarySection = createElement("section", "lks-kc-section");
+    pageSummarySection.dataset.section = "summary";
     const pageSummaryLabel = createElement("div", "lks-kc-label", "核心内容");
     pageSummaryLabel.id = "lks-page-summary-label";
     pageSummarySection.appendChild(pageSummaryLabel);
@@ -625,6 +690,7 @@
     pageSummarySection.appendChild(pageSummaryParagraphs);
 
     const pageChaptersSection = createElement("section", "lks-kc-section");
+    pageChaptersSection.dataset.section = "chapters";
     pageChaptersSection.hidden = true;
     pageChaptersSection.appendChild(
       createElement("div", "lks-kc-label", "章节总结")
@@ -632,7 +698,12 @@
     const pageChapters = createElement("div", "lks-kc-chapters");
     pageChaptersSection.appendChild(pageChapters);
 
+    const pageChapterDeep = createElement("div", "lks-chapter-deep");
+    pageChapterDeep.hidden = true;
+    pageChaptersSection.appendChild(pageChapterDeep);
+
     const pagePointsSection = createElement("section", "lks-kc-section");
+    pagePointsSection.dataset.section = "points";
     const pagePointsLabel = createElement(
       "div",
       "lks-kc-label",
@@ -644,6 +715,7 @@
     pagePointsSection.appendChild(pagePoints);
 
     const pageConceptsSection = createElement("section", "lks-kc-section");
+    pageConceptsSection.dataset.section = "concepts";
     pageConceptsSection.hidden = true;
     pageConceptsSection.appendChild(
       createElement("div", "lks-kc-label", "重要概念")
@@ -653,6 +725,7 @@
     pageConceptsSection.appendChild(pageConcepts);
 
     const pageExamplesSection = createElement("section", "lks-kc-section");
+    pageExamplesSection.dataset.section = "examples";
     pageExamplesSection.hidden = true;
     pageExamplesSection.appendChild(
       createElement("div", "lks-kc-label", "论据与案例")
@@ -662,12 +735,14 @@
     pageExamplesSection.appendChild(pageExamples);
 
     const pageTipSection = createElement("section", "lks-kc-section");
+    pageTipSection.dataset.section = "conclusion";
     const pageTipLabel = createElement("div", "lks-kc-label", "一句学习提示");
     pageTipSection.appendChild(pageTipLabel);
     const pageTip = createElement("p", "lks-kc-tip", "");
     pageTipSection.appendChild(pageTip);
 
     const pageReflectionSection = createElement("section", "lks-kc-section");
+    pageReflectionSection.dataset.section = "reflection";
     pageReflectionSection.hidden = true;
     pageReflectionSection.appendChild(
       createElement("div", "lks-kc-label", "值得继续思考")
@@ -702,6 +777,12 @@
     const pageCardActions = createElement("div", "lks-kc-actions");
     const pageCopy = createElement("button", "lks-btn lks-btn--ghost", "复制摘要");
     pageCopy.type = "button";
+    const pageSaveNote = createElement(
+      "button",
+      "lks-btn lks-btn--ghost",
+      "保存纸条"
+    );
+    pageSaveNote.type = "button";
     const pageRegenerate = createElement(
       "button",
       "lks-btn lks-btn--ghost",
@@ -721,6 +802,7 @@
     );
     pageCloseAction.type = "button";
     pageCardActions.appendChild(pageCopy);
+    pageCardActions.appendChild(pageSaveNote);
     pageCardActions.appendChild(pageRegenerate);
     pageCardActions.appendChild(pageReread);
     pageCardActions.appendChild(pageCloseAction);
@@ -729,10 +811,66 @@
     pageCard.appendChild(pageCardBody);
     pageCard.appendChild(pageCardActions);
 
+    const readingChat = createElement("section", "lks-reading-chat");
+    readingChat.hidden = true;
+    const readingChatHead = createElement("div", "lks-reading-chat-head");
+    readingChatHead.appendChild(
+      createElement("div", "lks-kc-label", "围绕本文提问")
+    );
+    const readingChatClear = createElement(
+      "button",
+      "lks-btn lks-btn--ghost lks-btn--mini",
+      "清空"
+    );
+    readingChatClear.type = "button";
+    readingChatHead.appendChild(readingChatClear);
+    const readingChatLog = createElement("div", "lks-reading-chat-log");
+    const readingChatForm = createElement("form", "lks-reading-chat-form");
+    const readingChatInput = createElement("input", "lks-input");
+    readingChatInput.type = "text";
+    readingChatInput.placeholder = "问问这篇文章…";
+    readingChatInput.maxLength = 200;
+    readingChatInput.setAttribute("aria-label", "围绕当前文章提问");
+    const readingChatSend = createElement(
+      "button",
+      "lks-btn lks-btn--primary lks-btn--mini",
+      "发送"
+    );
+    readingChatSend.type = "submit";
+    readingChatForm.appendChild(readingChatInput);
+    readingChatForm.appendChild(readingChatSend);
+    const readingChatStatus = createElement("p", "lks-reading-chat-status", "");
+    readingChat.appendChild(readingChatHead);
+    readingChat.appendChild(readingChatLog);
+    readingChat.appendChild(readingChatForm);
+    readingChat.appendChild(readingChatStatus);
+
+    const readingHistory = createElement("section", "lks-reading-history");
+    readingHistory.hidden = true;
+    const readingHistoryHead = createElement("div", "lks-reading-history-head");
+    readingHistoryHead.appendChild(
+      createElement("div", "lks-kc-label", "最近阅读")
+    );
+    const readingHistoryClear = createElement(
+      "button",
+      "lks-btn lks-btn--ghost lks-btn--mini",
+      "清空"
+    );
+    readingHistoryClear.type = "button";
+    readingHistoryHead.appendChild(readingHistoryClear);
+    const readingHistoryList = createElement("div", "lks-reading-history-list");
+    readingHistory.appendChild(readingHistoryHead);
+    readingHistory.appendChild(readingHistoryList);
+
     pageView.appendChild(pageIntro);
+    pageView.appendChild(pageDocCard);
+    pageView.appendChild(pageModes);
+    pageView.appendChild(pageModeHint);
     pageView.appendChild(pageActions);
     pageView.appendChild(pageStatus);
     pageView.appendChild(pageCard);
+    pageView.appendChild(readingChat);
+    pageView.appendChild(readingHistory);
 
     views.appendChild(chatView);
     views.appendChild(tasksView);
@@ -783,6 +921,18 @@
     let isSelectingRegion = false;
     let selectedRegionElements = [];
     let regionSelectionUrl = "";
+    let analysisMode = "full";
+    let pageViewModel = null;
+    let savedNoteKey = "";
+    let readingNotes = [];
+    let readingHistoryEntries = [];
+    let readingChatMessages = [];
+    let readingChatContext = [];
+    let readingChatRequestSeq = 0;
+    let readingChatUrl = "";
+    let chapterRequestSeq = 0;
+    let chapterAgentId = "";
+    let activeChapterTitle = "";
     let chatDisplay = [];
     let chatContext = [];
     let isSending = false;
@@ -1255,6 +1405,17 @@
       }
       if (!detection) return;
       setPageStatus(CONTENT_API.describeDetection(detection));
+      pageDocKind.textContent = detection.label || "知乎内容";
+      pageDocTitle.textContent =
+        String(document.title || "").replace(/\s*[-|]\s*知乎.*$/, "").trim() ||
+        "当前页面";
+      pageDocMeta.textContent =
+        location.hostname + " · 点击下方按钮后才会读取正文";
+      pageDocStatus.textContent = detection.supported
+        ? "可以先选择阅读方式，再开始分析。"
+        : "暂时无法识别页面类型，可以选择页面中的文字进行总结。";
+      pageDocCard.hidden = false;
+      updateModeButtons();
     }
 
     function clearPageTimers() {
@@ -1270,6 +1431,7 @@
 
     function clearPageResult() {
       clearPageTimers();
+      cancelChapterAnalysis(true);
       stopRegionSelection();
       clearRegionMarks();
       pageCard.hidden = true;
@@ -1283,6 +1445,21 @@
       pageWarnings.hidden = true;
       pageTruncatedHint.textContent = "";
       pageTruncatedHint.hidden = true;
+      pageCardNav.textContent = "";
+      pageCardNav.hidden = true;
+      pageChapterDeep.textContent = "";
+      pageChapterDeep.hidden = true;
+      pageConcepts.textContent = "";
+      pageExamples.textContent = "";
+      pageReflection.textContent = "";
+      pageChapters.textContent = "";
+      pageSaveNote.textContent = "保存纸条";
+      pageSaveNote.disabled = false;
+      panel.classList.remove("is-reading");
+      pageViewModel = null;
+      savedNoteKey = "";
+      resetReadingChat();
+      clearDocumentInfo();
       pageExtract = null;
       pageCardData = null;
       pageCardUrl = "";
@@ -1430,6 +1607,23 @@
       pageSummaryAgentId = "";
     }
 
+    function cancelChapterAnalysis(resetPanel) {
+      chapterRequestSeq += 1;
+      if (chapterAgentId) {
+        try {
+          AGENT_API.cancel(chapterAgentId);
+        } catch (error) {
+          /* 后台可能已停止，忽略 */
+        }
+      }
+      chapterAgentId = "";
+      activeChapterTitle = "";
+      if (resetPanel) {
+        pageChapterDeep.textContent = "";
+        pageChapterDeep.hidden = true;
+      }
+    }
+
     function cancelPageRead(message) {
       if (isSelectingRegion) {
         stopRegionSelection();
@@ -1481,6 +1675,532 @@
         });
       } catch (error) {
         return "";
+      }
+    }
+
+    function readingTypeLabel(type) {
+      const labels = {
+        question: "知乎问题",
+        answer: "知乎回答",
+        article: "专栏文章",
+        pin: "想法",
+        video: "视频",
+        generic_text: "选中文本",
+      };
+      return labels[type] || "页面内容";
+    }
+
+    function updateModeButtons() {
+      Object.keys(modeButtons).forEach((key) => {
+        const active = key === analysisMode;
+        const button = modeButtons[key];
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      const config = READING_API.getMode(analysisMode);
+      pageModeHint.textContent = config.hint;
+    }
+
+    function selectReadingMode(mode) {
+      analysisMode = READING_API.getMode(mode).key;
+      updateModeButtons();
+      if (pageCardData) {
+        renderPageCard(pageCardData);
+      }
+      setPageStatus("已选择「" + READING_API.getMode(analysisMode).label + "」。");
+    }
+
+    function showDocumentInfo(extract, vm, phase) {
+      if (!extract) return;
+      const doc = vm && vm.document ? vm.document : {};
+      pageDocKind.textContent = readingTypeLabel(
+        extract.contentType || extract.content_type || extract.sourceType
+      );
+      pageDocTitle.textContent =
+        extract.title || doc.title || "未能识别页面标题";
+      const paragraphs = String(extract.content || "")
+        .split(/\n{2,}/)
+        .filter((item) => item.trim()).length;
+      const sections = Array.isArray(extract.sections)
+        ? extract.sections.length
+        : 0;
+      const parts = [];
+      if (extract.author) parts.push(extract.author);
+      if (extract.publishTime) parts.push(extract.publishTime);
+      parts.push(String(extract.content || "").length + " 字符");
+      parts.push(paragraphs + " 段");
+      if (sections) parts.push(sections + " 个章节");
+      pageDocMeta.textContent = parts.join(" · ");
+      const sourceUrl = extract.url || doc.sourceUrl || "";
+      pageDocLink.hidden = !/^https?:\/\//i.test(sourceUrl);
+      if (!pageDocLink.hidden) {
+        pageDocLink.href = sourceUrl;
+      } else {
+        pageDocLink.removeAttribute("href");
+      }
+      pageDocStatus.textContent =
+        phase === "loading"
+          ? "内容已读取，正在生成阅读结果…"
+          : extract.is_truncated || extract.truncated
+            ? "正文超过读取上限，已截断；结果只覆盖已读取部分。"
+            : "内容已读取。";
+      pageDocCard.hidden = false;
+    }
+
+    function clearDocumentInfo() {
+      pageDocCard.hidden = true;
+      pageDocTitle.textContent = "";
+      pageDocMeta.textContent = "";
+      pageDocLink.hidden = true;
+      pageDocLink.removeAttribute("href");
+      pageDocStatus.textContent = "";
+    }
+
+    function renderReadingNav(vm, filtered) {
+      pageCardNav.textContent = "";
+      const items = [];
+      if (filtered.summaryText.length) items.push(["summary", "概览"]);
+      if (filtered.showChapters && filtered.chapters.length) {
+        items.push(["chapters", "章节"]);
+      }
+      if (filtered.keyPoints.length) items.push(["points", "观点"]);
+      if (filtered.concepts.length) items.push(["concepts", "概念"]);
+      if (filtered.examples.length) items.push(["examples", "案例"]);
+      if (filtered.conclusion) items.push(["conclusion", "结论"]);
+      if (filtered.reflection.length) items.push(["reflection", "思考"]);
+      if (items.length < 2) {
+        pageCardNav.hidden = true;
+        return;
+      }
+      pageCardNav.hidden = false;
+      items.forEach(([target, label]) => {
+        const button = createElement("button", "lks-kc-nav-btn", label);
+        button.type = "button";
+        button.dataset.target = target;
+        button.addEventListener("click", () => {
+          const section = pageCardBody.querySelector(
+            '[data-section="' + target + '"]'
+          );
+          if (!section) return;
+          pageCardBody.scrollTo({
+            top: Math.max(
+              0,
+              section.offsetTop - pageCardBody.offsetTop - 30
+            ),
+            behavior: "smooth",
+          });
+        });
+        pageCardNav.appendChild(button);
+      });
+    }
+
+    function resetReadingChat() {
+      readingChatMessages = [];
+      readingChatContext = [];
+      readingChatRequestSeq += 1;
+      readingChatUrl = "";
+      activeChapterTitle = "";
+      readingChatLog.textContent = "";
+      readingChatStatus.textContent = "";
+      readingChat.hidden = true;
+    }
+
+    function appendReadingChat(role, text) {
+      const row = createElement(
+        "div",
+        "lks-reading-chat-msg lks-reading-chat-msg--" + role
+      );
+      row.appendChild(createElement("span", "lks-reading-chat-role", role === "user" ? "你" : "刘看山"));
+      row.appendChild(createElement("div", "lks-reading-chat-text", text));
+      readingChatLog.appendChild(row);
+      readingChatLog.scrollTop = readingChatLog.scrollHeight;
+    }
+
+    function resetReadingChatForDocument(url) {
+      if (readingChatUrl === url) return;
+      resetReadingChat();
+      readingChatUrl = url;
+    }
+
+    async function sendReadingQuestion(question) {
+      const text = String(question || "").trim();
+      if (!text) {
+        readingChatStatus.textContent = "先输入一个问题。";
+        return;
+      }
+      if (!pageViewModel || !pageViewIsCurrent()) {
+        readingChatStatus.textContent = "请先完成一次文章阅读。";
+        return;
+      }
+      const requestSeq = ++readingChatRequestSeq;
+      readingChatInput.value = "";
+      readingChatSend.disabled = true;
+      readingChatStatus.textContent = "正在围绕本文组织回答…";
+      appendReadingChat("user", text);
+      readingChatMessages.push({ role: "user", content: text });
+      STATE_API.setPetState("thinking");
+
+      try {
+        const result = await AGENT_API.chat({
+          scene: CHAT_SCENE,
+          messages: READING_API.buildChatMessages(
+            pageViewModel,
+            readingChatContext,
+            text,
+            activeChapterTitle
+          ),
+        });
+        if (requestSeq !== readingChatRequestSeq || !pageViewIsCurrent()) {
+          return;
+        }
+        if (!result || result.ok !== true || !result.data) {
+          throw new Error("文章对话请求失败。");
+        }
+        const reply =
+          typeof result.data.reply === "string" ? result.data.reply.trim() : "";
+        if (!reply) throw new Error("模型没有返回有效内容。");
+        appendReadingChat("assistant", reply);
+        readingChatMessages.push({ role: "assistant", content: reply });
+        readingChatContext.push({ role: "user", content: text });
+        readingChatContext.push({ role: "assistant", content: reply });
+        readingChatContext = readingChatContext.slice(-READING_CHAT_LIMIT);
+        readingChatStatus.textContent = "";
+        flashTemporaryState("happy_wave", 1600, getPanelBaseState);
+      } catch (error) {
+        if (requestSeq !== readingChatRequestSeq) return;
+        console.warn("[刘看山] 文章对话失败：", error);
+        readingChatStatus.textContent =
+          error && error.code === "AGENT_CORE_OFFLINE"
+            ? "本地 Agent Core 未连接，暂时无法围绕本文提问。"
+            : "文章对话暂时不可用，请稍后重试。";
+      } finally {
+        if (requestSeq === readingChatRequestSeq) {
+          readingChatSend.disabled = false;
+          if (STATE_API.getCurrentState() === "thinking") {
+            STATE_API.setPetState(getPanelBaseState());
+          }
+        }
+      }
+    }
+
+    function clearReadingChat() {
+      readingChatRequestSeq += 1;
+      readingChatContext = [];
+      readingChatMessages = [];
+      readingChatLog.textContent = "";
+      readingChatSend.disabled = false;
+      readingChatStatus.textContent = "已清空本文对话。";
+      STATE_API.setPetState(getPanelBaseState());
+    }
+
+    function pageViewIsCurrent() {
+      return Boolean(
+        pageCardUrl && pageCardUrl === location.href && pageViewModel
+      );
+    }
+
+    function noteKeyForNote(note) {
+      return (
+        String(note && note.url ? note.url : "") +
+        "\u0000" +
+        String(note && note.title ? note.title : "")
+      );
+    }
+
+    async function saveReadingNote() {
+      if (!pageViewModel || !pageViewIsCurrent()) {
+        setPageStatus("请先完成一次阅读，再保存知识纸条。");
+        return;
+      }
+      const key = READING_API.noteKey(pageViewModel);
+      if (savedNoteKey === key) {
+        setPageStatus("这篇内容已经保存过知识纸条了。");
+        return;
+      }
+      const note = Object.assign(READING_API.buildNote(pageViewModel), {
+        id: STORAGE_API.createId(),
+      });
+      const exists = readingNotes.some(
+        (item) => noteKeyForNote(item) === key
+      );
+      if (exists) {
+        savedNoteKey = key;
+        pageSaveNote.textContent = "已保存";
+        pageSaveNote.disabled = true;
+        setPageStatus("这篇内容已经保存过知识纸条了。");
+        return;
+      }
+      readingNotes = [note].concat(readingNotes).slice(
+        0,
+        STORAGE_API.READING_NOTE_LIMIT
+      );
+      try {
+        await STORAGE_API.saveReadingNotes(readingNotes);
+        savedNoteKey = key;
+        const historyEntry = readingHistoryEntries.find(
+          (item) => noteKeyForNote(item) === key
+        );
+        if (historyEntry) {
+          historyEntry.saved = true;
+          await STORAGE_API.saveReadingHistory(readingHistoryEntries);
+        }
+        renderReadingNotes();
+        renderReadingHistory();
+        pageSaveNote.textContent = "已保存";
+        pageSaveNote.disabled = true;
+        setPageStatus("已保存为知识纸条，可以在「知识纸条」标签查看。");
+        flashTemporaryState("note_push", 2400, getPanelBaseState);
+      } catch (error) {
+        readingNotes = readingNotes.filter((item) => item.id !== note.id);
+        console.warn("[刘看山] 保存阅读纸条失败：", error);
+        setPageStatus("保存知识纸条失败，请稍后重试。");
+      }
+    }
+
+    function renderReadingNotes() {
+      noteLibraryList.textContent = "";
+      const notes = readingNotes.slice(0, 10);
+      noteLibraryEmpty.hidden = notes.length > 0;
+      notes.forEach((note) => {
+        const item = createElement("article", "lks-note-item");
+        const title = createElement("div", "lks-note-item-title", note.title);
+        const overview = createElement(
+          "p",
+          "lks-note-item-summary",
+          note.overview || note.full_summary || "（没有摘要）"
+        );
+        const meta = createElement(
+          "div",
+          "lks-note-item-meta",
+          readingTypeLabel(note.content_type) +
+            " · " +
+            formatGeneratedTime(note.created_at)
+        );
+        const remove = createElement(
+          "button",
+          "lks-btn lks-btn--ghost lks-btn--mini",
+          "删除"
+        );
+        remove.type = "button";
+        remove.addEventListener("click", () => deleteReadingNote(note.id));
+        item.appendChild(title);
+        item.appendChild(overview);
+        item.appendChild(meta);
+        item.appendChild(remove);
+        noteLibraryList.appendChild(item);
+      });
+    }
+
+    async function deleteReadingNote(id) {
+      try {
+        const removed = readingNotes.find((item) => item.id === id);
+        readingNotes = await STORAGE_API.deleteReadingNote(id);
+        if (removed) {
+          const key = noteKeyForNote(removed);
+          let changed = false;
+          readingHistoryEntries.forEach((item) => {
+            if (item.saved && noteKeyForNote(item) === key) {
+              item.saved = false;
+              changed = true;
+            }
+          });
+          if (changed) {
+            await STORAGE_API.saveReadingHistory(readingHistoryEntries);
+            renderReadingHistory();
+          }
+          if (savedNoteKey === key) {
+            savedNoteKey = "";
+            if (pageCardData) {
+              pageSaveNote.textContent = "保存纸条";
+              pageSaveNote.disabled = false;
+            }
+          }
+        }
+        renderReadingNotes();
+        setPageStatus("已删除这张阅读纸条。");
+      } catch (error) {
+        console.warn("[刘看山] 删除阅读纸条失败：", error);
+        setPageStatus("删除失败，请稍后重试。");
+      }
+    }
+
+    function renderReadingHistory() {
+      readingHistoryList.textContent = "";
+      const entries = readingHistoryEntries.slice(0, READING_HISTORY_PREVIEW);
+      readingHistory.hidden = entries.length === 0;
+      entries.forEach((entry) => {
+        const item = createElement("div", "lks-reading-history-item");
+        const info = createElement("div", "lks-reading-history-info");
+        info.appendChild(
+          createElement("div", "lks-reading-history-title", entry.title)
+        );
+        info.appendChild(
+          createElement(
+            "div",
+            "lks-reading-history-meta",
+            readingTypeLabel(entry.content_type) +
+              " · " +
+              formatGeneratedTime(entry.at) +
+              (entry.coverage === "partial" ? " · 不完整" : "") +
+              (entry.saved ? " · 已存纸条" : "")
+          )
+        );
+        const remove = createElement("button", "lks-reading-history-del", "×");
+        remove.type = "button";
+        remove.setAttribute("aria-label", "删除这条阅读记录");
+        remove.addEventListener("click", () => deleteReadingHistory(entry.id));
+        item.appendChild(info);
+        item.appendChild(remove);
+        readingHistoryList.appendChild(item);
+      });
+    }
+
+    async function recordReadingHistory(summary) {
+      if (!pageViewModel || !pageViewIsCurrent()) return;
+      const entry = READING_API.buildHistoryEntry(pageViewModel, "success");
+      entry.id = STORAGE_API.createId();
+      entry.coverage =
+        summary.processing && summary.processing.coverage_status === "partial"
+          ? "partial"
+          : "complete";
+      entry.status =
+        entry.coverage === "partial"
+          ? "partial"
+          : pageViewModel.interaction.ai
+            ? "success"
+            : "local";
+      entry.saved = savedNoteKey === READING_API.historyKey(pageViewModel);
+      const key = noteKeyForNote(entry);
+      readingHistoryEntries = [entry]
+        .concat(
+          readingHistoryEntries.filter(
+            (item) => noteKeyForNote(item) !== key
+          )
+        )
+        .slice(0, STORAGE_API.READ_HISTORY_LIMIT);
+      try {
+        await STORAGE_API.saveReadingHistory(readingHistoryEntries);
+        renderReadingHistory();
+      } catch (error) {
+        console.warn("[刘看山] 保存阅读历史失败：", error);
+      }
+    }
+
+    async function deleteReadingHistory(id) {
+      try {
+        readingHistoryEntries = await STORAGE_API.deleteReadingHistory(id);
+        renderReadingHistory();
+        setPageStatus("已删除这条阅读记录。");
+      } catch (error) {
+        console.warn("[刘看山] 删除阅读历史失败：", error);
+        setPageStatus("删除阅读记录失败，请稍后重试。");
+      }
+    }
+
+    async function clearReadingHistory() {
+      try {
+        readingHistoryEntries = await STORAGE_API.clearReadingHistory();
+        renderReadingHistory();
+        setPageStatus("已清空阅读历史，知识纸条不受影响。");
+      } catch (error) {
+        console.warn("[刘看山] 清空阅读历史失败：", error);
+        setPageStatus("清空失败，请稍后重试。");
+      }
+    }
+
+    async function loadReadingData() {
+      try {
+        const data = await STORAGE_API.loadReading();
+        readingNotes = data.notes;
+        readingHistoryEntries = data.history;
+      } catch (error) {
+        console.warn("[刘看山] 读取阅读数据失败：", error);
+        readingNotes = [];
+        readingHistoryEntries = [];
+      }
+      renderReadingNotes();
+      renderReadingHistory();
+    }
+
+    function renderChapterDeep(chapter, data) {
+      pageChapterDeep.textContent = "";
+      pageChapterDeep.hidden = false;
+      pageChapterDeep.appendChild(
+        createElement("div", "lks-kc-label", "本章深入分析 · " + chapter.title)
+      );
+      if (!data || data.ok !== true || !data.data || !data.data.summary) {
+        pageChapterDeep.appendChild(
+          createElement("p", "lks-kc-tip", "本章分析暂时没有返回可用结果。")
+        );
+        return;
+      }
+      const summary = data.data.summary;
+      if (summary.overview) {
+        pageChapterDeep.appendChild(
+          createElement("p", "lks-kc-p", summary.overview)
+        );
+      }
+      if (summary.full_summary) {
+        pageChapterDeep.appendChild(
+          createElement("p", "lks-kc-p", summary.full_summary)
+        );
+      }
+      const points = Array.isArray(summary.key_points) ? summary.key_points : [];
+      if (points.length) {
+        const list = createElement("ul", "lks-kc-points lks-kc-points--compact");
+        points.slice(0, 5).forEach((point) => {
+          list.appendChild(createElement("li", "lks-kc-point", point));
+        });
+        pageChapterDeep.appendChild(list);
+      }
+      if (!summary.overview && !summary.full_summary && !points.length) {
+        pageChapterDeep.appendChild(
+          createElement("p", "lks-kc-tip", "本章分析暂时没有返回可用结果。")
+        );
+      }
+    }
+
+    async function analyzeChapter(chapter) {
+      if (!pageExtract || !chapter || !chapter.canAnalyze) {
+        setPageStatus("这一章没有可追溯的原文位置，无法单独分析。");
+        return;
+      }
+      const content = READING_API.chapterText(pageExtract, chapter);
+      if (!content || content.length < 30) {
+        setPageStatus("这一章的原文内容不足，无法单独分析。");
+        return;
+      }
+      const requestSeq = ++chapterRequestSeq;
+      pageChapterDeep.hidden = false;
+      pageChapterDeep.textContent = "";
+      pageChapterDeep.appendChild(
+        createElement("p", "lks-kc-tip", "正在分析本章…")
+      );
+      try {
+        chapterAgentId =
+          "lks-chapter-" + Date.now().toString(36) + "-" + requestSeq;
+        const result = await AGENT_API.summary({
+          title: chapter.title + " · " + (pageExtract.title || ""),
+          content_type: pageExtract.contentType || "article",
+          content,
+          sections: [],
+          is_truncated: false,
+          requestId: chapterAgentId,
+        });
+        if (requestSeq !== chapterRequestSeq) return;
+        renderChapterDeep(chapter, result);
+        setPageStatus("本章分析已生成。");
+      } catch (error) {
+        if (requestSeq !== chapterRequestSeq) return;
+        console.warn("[刘看山] 本章分析失败：", error);
+        pageChapterDeep.textContent = "";
+        pageChapterDeep.appendChild(
+          createElement("p", "lks-kc-tip", "本章分析暂时不可用，请稍后重试。")
+        );
+      } finally {
+        if (requestSeq === chapterRequestSeq) {
+          chapterAgentId = "";
+        }
       }
     }
 
@@ -1615,6 +2335,15 @@
             ? "选中区域"
             : labels[summary.sourceType] || "页面";
       const isLong = Boolean(summary.longSummary);
+      pageViewModel = READING_API.buildViewModel(
+        pageExtract || {},
+        summary,
+        analysisMode
+      );
+      const filtered = READING_API.filterForMode(
+        pageViewModel,
+        analysisMode
+      );
       const processing =
         summary.processing && typeof summary.processing === "object"
           ? summary.processing
@@ -1665,25 +2394,60 @@
         coverageLabel +
         (summary.truncated ? " · 正文已截断" : "");
 
-      pageSummaryLabel.textContent = isLong
-        ? "一句话概括与全文摘要"
-        : "核心内容";
+      pageSummaryLabel.textContent =
+        analysisMode === "quick"
+          ? "快速概览"
+          : isLong
+            ? "一句话概括与全文摘要"
+            : "核心内容";
       pageSummaryParagraphs.textContent = "";
-      (Array.isArray(summary.summary) ? summary.summary : []).forEach(
-        (paragraph) => {
-          pageSummaryParagraphs.appendChild(
-            createElement("p", "lks-kc-p", paragraph)
-          );
-        }
-      );
+      filtered.summaryText.forEach((paragraph) => {
+        pageSummaryParagraphs.appendChild(
+          createElement("p", "lks-kc-p", paragraph)
+        );
+      });
+      if (!filtered.summaryText.length) {
+        pageSummaryParagraphs.appendChild(
+          createElement(
+            "p",
+            "lks-kc-p",
+            analysisMode === "focus"
+              ? "重点提取模式不展开全文摘要，请查看下面的观点、概念与案例。"
+              : "本次总结没有返回可展示的摘要。"
+          )
+        );
+      }
 
       pageChapters.textContent = "";
-      const chapters = Array.isArray(summary.chapters) ? summary.chapters : [];
-      chapters.forEach((chapter) => {
-        const item = createElement("div", "lks-kc-chapter");
-        item.appendChild(
-          createElement("div", "lks-kc-chapter-title", chapter.title)
+      const chapters = filtered.showChapters ? filtered.chapters : [];
+      chapters.forEach((chapter, index) => {
+        const item = document.createElement("details");
+        item.className = "lks-kc-chapter";
+        item.open = index === 0;
+        const head = document.createElement("summary");
+        head.className = "lks-kc-chapter-head";
+        head.appendChild(
+          createElement("span", "lks-kc-chapter-title", chapter.title)
         );
+        if (chapter.canAnalyze) {
+          const action = createElement(
+            "button",
+            "lks-btn lks-btn--ghost lks-btn--mini lks-chapter-action",
+            "深入分析本章"
+          );
+          action.type = "button";
+          action.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            activeChapterTitle = chapter.title;
+            analyzeChapter(chapter);
+          });
+          head.appendChild(action);
+        }
+        item.appendChild(head);
+        item.addEventListener("toggle", () => {
+          if (item.open) activeChapterTitle = chapter.title;
+        });
         if (chapter.summary) {
           item.appendChild(
             createElement("p", "lks-kc-chapter-summary", chapter.summary)
@@ -1698,11 +2462,13 @@
         }
         pageChapters.appendChild(item);
       });
-      pageChaptersSection.hidden = !isLong || chapters.length === 0;
+      pageChaptersSection.hidden = chapters.length === 0;
+      pageChapterDeep.hidden = true;
+      pageChapterDeep.textContent = "";
 
       pagePointsLabel.textContent = isLong ? "核心观点" : "值得记住的观点";
       pagePoints.textContent = "";
-      const keyPoints = Array.isArray(summary.keyPoints) ? summary.keyPoints : [];
+      const keyPoints = filtered.keyPoints;
       if (keyPoints.length === 0) {
         const empty = createElement(
           "li",
@@ -1723,18 +2489,17 @@
         });
         return container.children.length > 0;
       };
-      pageConceptsSection.hidden = !fillList(pageConcepts, summary.concepts);
-      pageExamplesSection.hidden = !fillList(pageExamples, summary.examples);
+      pageConceptsSection.hidden = !fillList(pageConcepts, filtered.concepts);
+      pageExamplesSection.hidden = !fillList(pageExamples, filtered.examples);
 
       pageTipLabel.textContent = isLong ? "全文结论" : "一句学习提示";
+      pageTipSection.hidden = !filtered.conclusion;
       pageTip.textContent = isLong
-        ? summary.conclusion || "原文未给出明确结论。"
-        : summary.studyTip ||
+        ? filtered.conclusion || "原文未给出明确结论。"
+        : filtered.conclusion ||
           "尝试用自己的话复述核心观点，看看是否真正理解。";
 
-      const reflections = Array.isArray(summary.reflectionQuestions)
-        ? summary.reflectionQuestions
-        : [];
+      const reflections = filtered.reflection;
       pageReflectionSection.hidden = !fillList(pageReflection, reflections);
 
       const warnings = (Array.isArray(summary.warnings) ? summary.warnings : [])
@@ -1761,8 +2526,22 @@
         : summary.ai
           ? "由 AI 分析生成，仅供快速浏览；请以原文为准。"
           : "本地规则摘要，仅供快速浏览。";
+      renderReadingNav(pageViewModel, filtered);
+      const currentNoteKey = READING_API.noteKey(pageViewModel);
+      const noteSaved =
+        savedNoteKey === currentNoteKey ||
+        readingNotes.some(
+          (item) => noteKeyForNote(item) === currentNoteKey
+        );
+      pageSaveNote.textContent = noteSaved ? "已保存" : "保存纸条";
+      pageSaveNote.disabled = noteSaved;
+      panel.classList.add("is-reading");
       pageCard.hidden = false;
       pageCardBody.scrollTop = 0;
+      pageView.scrollTo({
+        top: Math.max(0, pageCard.offsetTop - pageView.offsetTop - 6),
+        behavior: "smooth",
+      });
     }
 
     function cleanAnalysisLine(line) {
@@ -2103,6 +2882,12 @@
       pageCardData = summary;
       pageCardUrl = extract.url || pageReadUrl;
       renderPageCard(summary);
+      showDocumentInfo(extract, pageViewModel, "done");
+      resetReadingChatForDocument(pageCardUrl);
+      readingChat.hidden = false;
+      recordReadingHistory(summary).catch((error) => {
+        console.warn("[刘看山] 记录阅读历史失败：", error);
+      });
 
       if (usedAi) {
         const prefix = extract.truncated
@@ -2286,6 +3071,7 @@
         };
 
         setPageStatus("已读取到正文，正在请 AI 分析…");
+        showDocumentInfo(extract, null, "loading");
         pageSummaryTimer = window.setTimeout(() => {
           pageSummaryTimer = null;
           runPageSummary(extract, requestId).catch((error) => {
@@ -2525,6 +3311,10 @@
         stopRegionSelection();
         clearRegionMarks();
       }
+      if (tabId !== "page") {
+        cancelChapterAnalysis(true);
+        panel.classList.remove("is-reading");
+      }
 
       currentTab = tabId;
 
@@ -2550,12 +3340,18 @@
       if (tabId === "mood") {
         renderMood();
       }
-      if (tabId === "note" && !noteDismissed && noteCard.hidden) {
-        showNote(false);
+      if (tabId === "note") {
+        renderReadingNotes();
+        if (!noteDismissed && noteCard.hidden) {
+          showNote(false);
+        }
       }
       if (tabId === "page") {
         syncPageAssist();
         showPageDetection();
+        if (!pageCard.hidden) {
+          panel.classList.add("is-reading");
+        }
       }
     }
 
@@ -3135,6 +3931,10 @@
         cancelPageRead("");
       }
 
+      cancelChapterAnalysis(true);
+      readingChatRequestSeq += 1;
+      readingChatSend.disabled = false;
+
       if (isSelectingRegion) {
         stopRegionSelection();
         clearRegionMarks();
@@ -3486,8 +4286,15 @@
     pageReread.addEventListener("click", rereadPage);
     pageRegenerate.addEventListener("click", regeneratePageSummary);
     pageCopy.addEventListener("click", copyPageSummary);
+    pageSaveNote.addEventListener("click", saveReadingNote);
     pageCardClose.addEventListener("click", closePageCard);
     pageCloseAction.addEventListener("click", closePageCard);
+    readingChatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendReadingQuestion(readingChatInput.value);
+    });
+    readingChatClear.addEventListener("click", clearReadingChat);
+    readingHistoryClear.addEventListener("click", clearReadingHistory);
     pageCancel.addEventListener("click", () => {
       if (isSelectingRegion) {
         cancelPageRead("已取消区域选择。");
@@ -3538,6 +4345,7 @@
     switchTab("chat");
     loadStoredData();
     loadChatData();
+    loadReadingData();
   }
 
   if (document.readyState === "loading") {

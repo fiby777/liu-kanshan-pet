@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.9.0（阶段十「长文本智能总结」）
+> 版本：0.10.0（阶段十一「智能阅读交互界面」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [阶段十审计](STAGE10_AUDIT_REPORT.md) · [阶段十实施方案](STAGE10_IMPLEMENTATION_PLAN.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md) · [AI 测试报告](AI_TEST_REPORT.md)
+> 相关文档：[README](README.md) · [阶段十一审计](STAGE11_AUDIT_REPORT.md) · [阶段十一实施方案](STAGE11_IMPLEMENTATION_PLAN.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md) · [AI 测试报告](AI_TEST_REPORT.md)
 
 ---
 
@@ -13,7 +13,7 @@
 也不存在任何指向智谱 / 知乎服务器的请求。
 
 ```
-知乎页面 content script（js/zhihu-content.js + js/content.js）
+知乎页面 content script（js/zhihu-content.js + js/content.js + js/reading.js）
         │  识别 → 提取 → 标准化 → 校验 → 构造摘要请求
         │  chrome.runtime.sendMessage（白名单 action）
         ▼
@@ -286,6 +286,38 @@ js/content.js（提取 → 判断长度）
 
 **安全边界**：标题、可见话题与正文全部放在 `<<< >>>` 不可信边界内；模型只返回结构化 JSON，前端只做字段白名单与 `textContent` 渲染，不执行模型输出中的任何指令；不把全文写入 `chrome.storage`，日志只记录块序号/错误码，不记录正文。
 
+### 4.6 智能阅读交互（阶段十一）
+
+阶段十一不新增模型接口，也不重写提取与总结；它把阶段九的 `extract` 与阶段十的 `summary` 组装成阅读 View Model，负责展示、范围选择、文章对话、知识纸条与阅读历史。
+
+```text
+js/content.js（页面辅助标签）
+  ├─ showPageDetection()      阶段九 detectPageType() → 文章信息卡
+  ├─ beginPageRead()          阶段九提取（最多 60000 字符）→ showDocumentInfo("loading")
+  ├─ runPageSummary()         短文本 /chat；长文本 /summary
+  │   └─ buildLongSummary() / buildAiSummary()
+  └─ renderPageCard()
+      ├─ js/reading.js buildViewModel(extract, summary, mode)
+      ├─ filterForMode(mode)  快速概览 / 完整阅读 / 重点提取
+      ├─ renderReadingNav()   只显示真实存在的区块
+      ├─ 章节 <details>        第一章默认展开；可“深入分析本章”
+      ├─ saveReadingNote()    readingNotes（去重）
+      └─ recordReadingHistory() readingHistory（最多 20 条）
+```
+
+**三种模式**：`quick` 只展示一句话概括、主要内容与不超过 5 条观点；`full` 展示全部结构；`focus` 只展示核心观点、重要概念、论据/案例与结论。模式切换只重新渲染 `pageViewModel`，不重复请求模型。
+
+**范围与章节**：全文、用户选中文字和页面区域沿用阶段九；章节分析只有在提取结果有真实 `sections` 且能定位 `char_start/char_end` 时显示。单章分析只把该章节原文发送到 `/summary`，结果内联在卡片内，不替换全文总结。
+
+**文章对话**：`js/reading.js buildArticleContext()` 由标题、类型、概括、当前章节或全文观点/概念/结论组成上下文，限制 5000 字符；`buildChatMessages()` 额外携带最近最多 6 条文章对话。对话仍走 `/chat`，不会每次重发整篇文章；切换文章会重置对话并用请求序号丢弃旧回复。
+
+**知识纸条与历史**：
+- `readingNotes`：用户主动保存的阅读纸条，最多 50 条，字段为标题、URL、类型、模式、600 字概括、4000 字摘要、观点、概念与时间；同一 URL+标题去重。
+- `readingHistory`：最近 20 条标题、URL、类型、模式、状态、完整性、时间与是否已保存；界面显示最近 5 条，支持单删/清空。
+- 两者都是独立的 `chrome.storage.local` 键，删除历史不影响笔记；都不保存完整正文，也不保存 API Key。
+
+**UI 边界**：阅读态给 `.lks-panel` 增加 `is-reading`，高度限制为 `min(600px, 100vh - 190px)`，卡片最大 440px 并在内部滚动；页面视图负责整体滚动。切换标签、关闭面板或页面变化时移除阅读态并取消章节分析。所有内容仍用 `textContent` 渲染，不执行文章或模型输出中的指令。
+
 ---
 
 ## 5. 错误处理
@@ -540,8 +572,9 @@ js/content.js（提取 → 判断长度）
 | `js/agent-api.js` | 页面侧 API、请求标识、响应校验（聊天与长文总结） |
 | `js/zhihu-content.js` | 知乎多类型识别、提取、标准化、校验与摘要请求构造（阶段九） |
 | `js/zhihu-reader.js` | 兼容包装，委托 `zhihu-content.js` |
-| `js/content.js` | 聊天 UI、上下文维护、清空对话、姿态联动、页面分析交互与选区选择 |
-| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化 |
+| `js/content.js` | 聊天 UI、上下文维护、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染 |
+| `js/reading.js` | 阶段十一阅读 View Model、模式过滤、章节原文、文章上下文、笔记/历史构造 |
+| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory`） |
 
 ---
 
@@ -551,6 +584,7 @@ js/content.js（提取 → 判断长度）
 - 日志脱敏，不输出聊天正文、请求体、Key、堆栈。
 - 模型输出只用 `textContent` 渲染，生产代码无 `innerHTML` / `eval` / `new Function`。
 - 知乎正文与用户粘贴文本标记为不可信，不执行其中指令。
+- 阅读历史与阅读纸条只保存标题、URL、摘要和观点，不保存完整正文；两者独立存储，删除历史不影响笔记。
 - `pet_state`、`intent`、`provider`、`fallback_level` 全部白名单校验；非法姿态回退 `idle`。
 - 服务只监听 `127.0.0.1`，CORS 白名单，Host 校验；`/chat` 等接口请求体 64KB 上限，`/summary` 使用独立的 256KB 上限与 60000 字符正文校验。
 - 不建立数据库、不上传云端、不保存知乎账号或浏览记录。

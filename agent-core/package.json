@@ -1,6 +1,6 @@
 {
   "name": "liu-kanshan-agent-core",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "description": "刘看山 AI 桌宠的独立 Agent Core 后端（阶段十 长文智能总结）",

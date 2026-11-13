@@ -1,16 +1,23 @@
 {
   "manifest_version": 3,
   "name": "刘看山 AI 桌宠",
-  "version": "0.9.0",
-  "description": "在知乎网页右下角陪伴你的刘看山桌宠（GLM 主模型聊天、任务、番茄钟、纸条、情绪签到、知乎内容分析与长文总结）。",
-  "permissions": ["storage"],
-  "host_permissions": ["http://127.0.0.1:3210/*"],
+  "version": "0.10.0",
+  "description": "在知乎网页右下角陪伴你的刘看山桌宠（GLM 主模型聊天、任务、番茄钟、纸条、情绪签到、智能阅读与长文总结）。",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:3210/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["https://www.zhihu.com/*", "https://zhuanlan.zhihu.com/*"],
+      "matches": [
+        "https://www.zhihu.com/*",
+        "https://zhuanlan.zhihu.com/*"
+      ],
       "js": [
         "js/pet-state.js",
         "js/pet-storage.js",
@@ -19,17 +26,25 @@
         "js/zhihu-content.js",
         "js/zhihu-reader.js",
         "js/summary.js",
+        "js/reading.js",
         "js/agent-api.js",
         "js/content.js"
       ],
-      "css": ["css/pet.css"],
+      "css": [
+        "css/pet.css"
+      ],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["assets/character/*"],
-      "matches": ["https://www.zhihu.com/*", "https://zhuanlan.zhihu.com/*"]
+      "resources": [
+        "assets/character/*"
+      ],
+      "matches": [
+        "https://www.zhihu.com/*",
+        "https://zhuanlan.zhihu.com/*"
+      ]
     }
   ]
 }

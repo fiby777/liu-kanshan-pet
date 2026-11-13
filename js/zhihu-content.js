@@ -632,6 +632,18 @@
     return output;
   }
 
+  /** 记录每个正文块在最终纯文本中的起始位置，供章节切片使用。 */
+  function computeBlockOffsets(blocks) {
+    const offsets = [];
+    let cursor = 0;
+    blocks.forEach((block, index) => {
+      if (index > 0) cursor += blockSeparator(blocks[index - 1], block).length;
+      offsets[index] = cursor;
+      cursor += block.text.length;
+    });
+    return offsets;
+  }
+
   function limitBlocks(blocks, maxChars = MAX_CHARS) {
     const kept = [];
     let total = 0;
@@ -655,16 +667,21 @@
     return { blocks: kept, truncated };
   }
 
-  function buildSections(blocks) {
+  function buildSections(blocks, offsets) {
     const sections = [];
     let current = null;
     blocks.forEach((block, index) => {
       if (block.kind === "heading") {
+        if (current && offsets) {
+          current.char_end = offsets[index] - 1;
+        }
         current = {
           index: sections.length,
           title: clip(block.text, 120),
           level: block.level || 1,
           char_count: 0,
+          char_start: offsets ? offsets[index] : 0,
+          char_end: offsets ? offsets[index] + block.text.length : 0,
           block_start: index,
           block_end: index,
           headingElement: block.element || null,
@@ -674,6 +691,9 @@
       if (current) {
         current.char_count += block.text.length;
         current.block_end = index;
+        if (offsets) {
+          current.char_end = offsets[index] + block.text.length;
+        }
       }
     });
     return sections;
@@ -1374,6 +1394,7 @@
    * ------------------------------------------------------------------ */
   function buildSectionsFromGroups(blocks, groups) {
     if (!groups || !groups.length) return [];
+    const offsets = computeBlockOffsets(blocks);
     const sections = [];
     let cursor = 0;
     groups.forEach((group, index) => {
@@ -1387,6 +1408,8 @@
         title: clip(group.title || `区域 ${index + 1}`, 120),
         level: 1,
         char_count: charCount,
+        char_start: offsets[start],
+        char_end: offsets[end] + blocks[end].text.length,
         block_start: start,
         block_end: end,
       });
@@ -1400,9 +1423,10 @@
     const limited = limitBlocks(raw.blocks || [], contentLimit);
     const blocks = limited.blocks;
     const content = joinBlocks(blocks);
+    const blockOffsets = computeBlockOffsets(blocks);
     const sections = raw.region_groups
       ? buildSectionsFromGroups(blocks, raw.region_groups)
-      : buildSections(blocks);
+      : buildSections(blocks, blockOffsets);
     const images = collectImages(raw.root, sections);
     const hasMath =
       raw.root &&
@@ -1435,6 +1459,8 @@
         title: section.title,
         level: section.level,
         char_count: section.char_count,
+        char_start: section.char_start,
+        char_end: section.char_end,
         block_start: section.block_start,
         block_end: section.block_end,
       })),
