@@ -104,6 +104,25 @@ export const ALLOWED_ORIGINS = Object.freeze(
 );
 
 /**
+ * 是否允许浏览器扩展来源（chrome-extension://）访问本机服务。
+ *
+ * 背景：Chrome/Edge MV3 的 Service Worker 请求本机地址时，实测会带
+ * `Origin: chrome-extension://<扩展ID>`；未打包扩展的 ID 由加载路径派生，
+ * 无法提前写进 .env。因此这里默认放行该协议来源，并仍然精确回显真实
+ * Origin，绝不使用 `*`。
+ *
+ * 如需收紧，可设置 ALLOWED_EXTENSION_IDS（逗号分隔）只允许指定扩展，
+ * 或设置 ALLOW_CHROME_EXTENSION_ORIGINS=off 完全关闭。
+ */
+export const ALLOW_CHROME_EXTENSION_ORIGINS =
+  String(process.env.ALLOW_CHROME_EXTENSION_ORIGINS || "").trim().toLowerCase() !== "off";
+
+/** 可选的扩展 ID 白名单；为空表示不限制具体扩展 ID（仍只限 chrome-extension 协议）。 */
+export const ALLOWED_EXTENSION_IDS = Object.freeze(
+  readList("ALLOWED_EXTENSION_IDS", []),
+);
+
+/**
  * 九种桌宠姿态白名单。
  * 与浏览器扩展 js/pet-state.js 中的实际姿态完全一致，不得擅自增加。
  */

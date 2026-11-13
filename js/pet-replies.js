@@ -44,23 +44,28 @@
     {
       pattern: /帮助|功能|怎么用|能做什么|会什么/,
       reply: HELP_REPLY,
+      feature: true,
     },
     {
       pattern: /任务|待办|todo|清单/i,
       reply: (context) => replyAboutTasks(context),
+      feature: true,
     },
     {
       pattern: /番茄|专注|计时|倒计时/,
       reply: (context) => replyAboutPomodoro(context),
+      feature: true,
     },
     {
       pattern: /纸条|便签|小卡片/,
       reply:
         "点开「知识纸条」，会看到一张本地预设的小纸条。可以换一条，也可以关掉。",
+      feature: true,
     },
     {
       pattern: /心情|情绪|签到/,
       reply: (context) => replyAboutMood(context),
+      feature: true,
     },
     {
       pattern: /学习|读书|看书|复习|效率|建议|怎么学|记不住/,
@@ -150,7 +155,31 @@
     return FALLBACK_REPLIES[hashText(input) % FALLBACK_REPLIES.length];
   }
 
+  /**
+   * 只匹配「本地功能查询」类规则（任务、番茄钟、纸条、情绪、功能帮助）。
+   *
+   * 这些回答依赖本机浏览器数据，不发给模型；未命中时返回 null，
+   * 由 content.js 交给 Agent Core 处理。这样既保留原功能，
+   * 又不会把任务/情绪等本地数据塞进模型上下文。
+   */
+  function getFeatureReply(text, context) {
+    const input = typeof text === "string" ? text.trim() : "";
+    if (!input) return null;
+
+    for (const rule of RULES) {
+      if (!rule.feature || !rule.pattern.test(input)) {
+        continue;
+      }
+      return typeof rule.reply === "function"
+        ? rule.reply(context || {})
+        : rule.reply;
+    }
+
+    return null;
+  }
+
   window.LiuKanshanReplies = {
     getReply,
+    getFeatureReply,
   };
 })();

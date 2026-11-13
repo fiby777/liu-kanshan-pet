@@ -17,6 +17,11 @@
   const FOCUS_MINUTES_MIN = 1;
   const FOCUS_MINUTES_MAX = 120;
   const MOODS = ["happy", "calm", "tired", "worried"];
+  const CHAT_DISPLAY_LIMIT = 60;
+  const CHAT_CONTEXT_LIMIT = 16;
+  const CHAT_TEXT_LIMIT = 8000;
+  const CHAT_CONTEXT_TOTAL_LIMIT = 12000;
+  const CHAT_KINDS = ["welcome", "chat", "feature", "error"];
 
   const memoryStore = {};
 
@@ -165,6 +170,90 @@
     };
   }
 
+  /** 归一化一条展示用聊天记录。 */
+  function normalizeChatDisplayEntry(item) {
+    if (!item || typeof item !== "object") return null;
+    const role = item.role === "user" || item.role === "assistant" ? item.role : "";
+    const text =
+      typeof item.text === "string" ? item.text.trim().slice(0, CHAT_TEXT_LIMIT) : "";
+    if (!role || !text) return null;
+
+    const kind = CHAT_KINDS.includes(item.kind) ? item.kind : "chat";
+    const entry = {
+      role,
+      text,
+      kind,
+      at: Number.isFinite(item.at) ? item.at : Date.now(),
+    };
+
+    if (typeof item.provider === "string" && item.provider.trim()) {
+      entry.provider = item.provider.trim().slice(0, 32);
+    }
+    if ([1, 2, 3].includes(item.fallbackLevel)) {
+      entry.fallbackLevel = item.fallbackLevel;
+    }
+
+    return entry;
+  }
+
+  /** 归一化发送给模型的上下文；只保留 role/content，绝不混入展示字段。 */
+  function normalizeChatContextEntry(item) {
+    if (!item || typeof item !== "object") return null;
+    const role = item.role === "user" || item.role === "assistant" ? item.role : "";
+    const content =
+      typeof item.content === "string" ? item.content.trim().slice(0, CHAT_TEXT_LIMIT) : "";
+    if (!role || !content) return null;
+    return { role, content };
+  }
+
+  /** 上下文最多 16 条（8 轮），并保证从 user 开始、总字符数不超限。 */
+  function normalizeChatContext(value) {
+    if (!Array.isArray(value)) return [];
+
+    const list = value
+      .map(normalizeChatContextEntry)
+      .filter(Boolean)
+      .slice(-CHAT_CONTEXT_LIMIT);
+
+    while (list.length > 0 && list[0].role !== "user") {
+      list.shift();
+    }
+
+    let total = list.reduce((sum, item) => sum + item.content.length, 0);
+    while (list.length > 2 && total > CHAT_CONTEXT_TOTAL_LIMIT) {
+      const removed = list.shift();
+      total -= removed.content.length;
+      while (list.length > 0 && list[0].role !== "user") {
+        total -= list[0].content.length;
+        list.shift();
+      }
+    }
+
+    return list;
+  }
+
+  function normalizeChatDisplay(value) {
+    if (!Array.isArray(value)) return [];
+    return value.map(normalizeChatDisplayEntry).filter(Boolean).slice(-CHAT_DISPLAY_LIMIT);
+  }
+
+  /** 读取聊天展示记录与模型上下文。两者用途不同，不能互相替代。 */
+  async function loadChat() {
+    const raw = await storageGet(["chatDisplay", "chatContext"]);
+    return {
+      display: normalizeChatDisplay(raw.chatDisplay),
+      context: normalizeChatContext(raw.chatContext),
+    };
+  }
+
+  async function saveChat(chat) {
+    const display = normalizeChatDisplay(chat && chat.display);
+    const context = normalizeChatContext(chat && chat.context);
+    await storageSet({ chatDisplay: display, chatContext: context });
+    return { display: clone(display), context: clone(context) };
+  }
+
+
   function createId() {
     return (
       Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
@@ -243,9 +332,13 @@
     MOODS,
     TASK_LIMIT,
     TASK_TEXT_LIMIT,
+    CHAT_DISPLAY_LIMIT,
+    CHAT_CONTEXT_LIMIT,
     createId,
     getDateKey,
     loadAll,
+    loadChat,
+    saveChat,
     saveTasks,
     savePomodoroSettings,
     saveMood,

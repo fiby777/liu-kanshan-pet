@@ -5,10 +5,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { launch, close, sleep, ROOT } = require("./lib");
 const { routes } = require("./mock-pages");
+const { startMockAgentCore } = require("./mock-agent-core");
 
 const OUT = path.join(__dirname, "results-edge.json");
 const SHOTS = path.join(__dirname, "shots");
 const results = [];
+let mockAgent = null;
 
 function assert(value, message) {
   if (!value) throw new Error(message);
@@ -20,6 +22,7 @@ function eq(actual, expected, message) {
 }
 
 async function main() {
+  mockAgent = await startMockAgentCore();
   const api = await launch();
   let failed = 0;
 
@@ -126,7 +129,10 @@ async function main() {
     await openPanel();
     await api.setInput(".lks-input", "你好");
     await api.submit(".lks-form");
-    await sleep(700);
+    await api.waitFor(
+      '(() => { const rows = document.querySelectorAll(".lks-msg--pet:not(.lks-msg--loading)"); return rows.length >= 2 && !document.querySelector(".lks-msg--loading"); })()',
+      9000
+    );
     const state = await api.evalPage(`(() => ({
       user: document.querySelectorAll(".lks-msg--user").length,
       pet: document.querySelectorAll(".lks-msg--pet").length,
@@ -274,6 +280,10 @@ async function main() {
   });
 
   await close(api);
+  if (mockAgent) {
+    await mockAgent.close();
+    mockAgent = null;
+  }
   const counts = { PASS: 0, FAIL: 0 };
   results.forEach((item) => {
     counts[item.status] += 1;
@@ -291,4 +301,6 @@ async function main() {
 main().catch((error) => {
   console.error(error);
   process.exitCode = 1;
+}).finally(async () => {
+  if (mockAgent) await mockAgent.close();
 });

@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { launch, close, sleep } = require("./lib");
+const { startMockAgentCore, DEFAULT_REPLY } = require("./mock-agent-core");
 const {
   routes,
   questionPage,
@@ -17,6 +18,7 @@ const ORIGIN = "https://www.zhihu.com";
 const ONLY = process.env.ONLY || "";
 const RESULTS = [];
 let api = null;
+let mockAgent = null;
 
 class BlockedError extends Error {}
 
@@ -149,13 +151,14 @@ async function readPage() {
 
 async function waitReadDone(timeout = 9000) {
   await api.waitFor(
-    '(() => { const t = document.querySelector(".lks-page-status")?.textContent || ""; return t.indexOf("读取完成") !== -1 || t.indexOf("读取失败") !== -1 || t.indexOf("摘要生成失败") !== -1; })()',
+    '(() => { const t = document.querySelector(".lks-page-status")?.textContent || ""; return t.indexOf("读取完成") !== -1 || t.indexOf("读取失败") !== -1 || t.indexOf("摘要生成失败") !== -1 || t.indexOf("AI 分析暂时不可用") !== -1; })()',
     timeout
   );
   await sleep(120);
 }
 
 async function main() {
+  mockAgent = await startMockAgentCore();
   api = await launch();
   for (const [key, value] of Object.entries(routes)) api.setRoute(key, value);
 
@@ -204,7 +207,7 @@ async function main() {
   await test("点击桌宠打开/关闭面板与 Escape", async () => {
     await openPanel();
     eq(await petState(), "observing", "打开面板后应为 observing");
-    eq(await text(".lks-subtitle"), "本地功能 · 观察", "副标题不正确");
+    eq(await text(".lks-subtitle"), "AI 桌宠 · 观察", "副标题不正确");
     assert((await text(".lks-panel")).includes("你好，我是刘看山。今天有什么想做的？"), "缺少欢迎语");
     const expanded = await api.evalPage(
       'document.querySelector(".lks-pet").getAttribute("aria-expanded")'
@@ -271,7 +274,7 @@ async function main() {
       assert(rendered.naturalWidth > 0, "图片应加载成功: " + item.key);
       assert(rendered.active, "状态按钮应高亮: " + item.key);
       eq(rendered.pressed, "true", "状态按钮 aria-pressed 应为 true");
-      eq(rendered.subtitle, "本地功能 · " + item.label, "副标题不正确: " + item.key);
+      eq(rendered.subtitle, "AI 桌宠 · " + item.label, "副标题不正确: " + item.key);
       if (item.key === "rest") {
         assert(rendered.decoClass.includes("is-visible"), "rest 应显示 Zzz 装饰");
         eq(rendered.decoText, "Zzz", "rest 装饰文字应为 Zzz");
@@ -371,23 +374,23 @@ async function main() {
     assert(recovered === 418, "解除拦截并切换状态后图片应恢复");
   });
 
-  await test("聊天欢迎语、固定回复与姿态联动", async () => {
+  await test("聊天欢迎语、Agent Core 回复与姿态联动", async () => {
     await fresh();
     await openPanel();
     await waitEnabled(".lks-input");
     await api.setInput(".lks-input", "你好");
     await api.submit(".lks-form");
-    await api.waitFor('document.querySelectorAll(".lks-msg").length >= 3', 2500);
+    await api.waitFor(
+      'document.querySelectorAll(".lks-msg:not(.lks-msg--loading)").length >= 3',
+      8000
+    );
     const messages = await api.evalPage(
-      'Array.from(document.querySelectorAll(".lks-msg")).map((row) => ({ sender: row.className, text: row.textContent.trim() }))'
+      'Array.from(document.querySelectorAll(".lks-msg:not(.lks-msg--loading)")).map((row) => ({ sender: row.className, text: row.textContent.trim() }))'
     );
     eq(messages.length, 3, "应有欢迎语、用户消息、桌宠回复三条");
     eq(messages[1].text, "你好", "用户消息不正确");
-    eq(
-      messages[2].text,
-      "你好呀！今天准备探索什么新知识？",
-      "固定问候回复不正确"
-    );
+    assert(messages[2].text.includes(DEFAULT_REPLY), "Agent Core 回复不正确: " + messages[2].text);
+    eq(await text(".lks-msg--pet .lks-source"), "GLM 主模型", "模型来源标签不正确");
     eq(await petState(), "happy_wave", "回复后应切换 happy_wave");
     await sleep(1800);
     eq(await petState(), "idle", "回复动画结束后应回到 idle");
@@ -406,13 +409,16 @@ async function main() {
     const payload = '<img src=x onerror="window.__lks_xss=1">';
     await api.setInput(".lks-input", payload);
     await api.submit(".lks-form");
-    await api.waitFor('document.querySelectorAll(".lks-msg").length >= 3', 2500);
+    await api.waitFor(
+      'document.querySelectorAll(".lks-msg:not(.lks-msg--loading)").length >= 3',
+      8000
+    );
     const result = await api.evalPage(`(() => {
-      const bubbles = Array.from(document.querySelectorAll(".lks-bubble"));
-      const last = bubbles[bubbles.length - 2];
+      const bubbles = Array.from(document.querySelectorAll(".lks-msg--user .lks-bubble"));
+      const last = bubbles[bubbles.length - 1];
       return {
-        text: last.textContent,
-        hasImg: !!last.querySelector("img"),
+        text: last ? last.textContent : "",
+        hasImg: !!(last && last.querySelector("img")),
         xss: Boolean(window.__lks_xss),
       };
     })()`);
@@ -831,11 +837,11 @@ async function main() {
     eq(await text(".lks-mood-status"), "今天感觉怎么样？", "损坏情绪应回退到初始文案");
   });
 
-  await test("文章页面读取与本地摘要卡片", async () => {
+  await test("文章页面读取与 AI 摘要卡片", async () => {
     await fresh("/p/2001");
     await readPage();
     await waitReadDone();
-    eq(await text(".lks-page-status"), "读取完成，规则摘要已生成。", "读取状态不正确");
+    eq(await text(".lks-page-status"), "读取完成，AI 分析已生成。", "读取状态不正确");
     const card = await api.evalPage(`(() => {
       const card = document.querySelector(".lks-knowledge-card");
       return {
@@ -851,6 +857,7 @@ async function main() {
     eq(card.hidden, false, "读取成功后卡片应显示");
     assert(card.title.includes("把学习变成习惯"), "卡片标题不正确: " + card.title);
     assert(card.meta.startsWith("文章"), "来源标签应为文章: " + card.meta);
+    assert(card.meta.includes("GLM 主模型"), "卡片 meta 应显示模型来源: " + card.meta);
     assert(card.paragraphs >= 1, "核心内容段落不应为空");
     assert(card.points >= 1, "关键观点不应为空");
     assert(card.tip.length > 0, "学习提示不应为空");
@@ -915,7 +922,7 @@ async function main() {
       return { hidden: hint.hidden, text: hint.textContent };
     })()`);
     eq(truncated.hidden, false, "截断提示应显示");
-    assert(truncated.text.includes("8000"), "截断提示应说明 8000 字符");
+    assert(truncated.text.includes("7200"), "截断提示应说明 7200 字符: " + truncated.text);
   });
 
   await test("取消读取后不产生迟到结果", async () => {
@@ -985,8 +992,11 @@ async function main() {
     await waitReadDone();
     const firstTitle = await text(".lks-kc-title");
     await api.clickByText(".lks-kc-actions", "重新生成");
-    await sleep(350);
-    eq(await text(".lks-page-status"), "已重新生成规则摘要。", "重新生成提示不正确");
+    await api.waitFor(
+      'document.querySelector(".lks-page-status")?.textContent.includes("AI 分析已生成")',
+      8000
+    );
+    eq(await text(".lks-page-status"), "读取完成，AI 分析已生成。", "重新生成提示不正确");
     eq(await text(".lks-kc-title"), firstTitle, "重新生成后标题应保持一致");
     eq(
       await api.evalPage('document.querySelector(".lks-knowledge-card").hidden'),
@@ -1074,5 +1084,6 @@ main()
     process.exitCode = 1;
   })
   .finally(async () => {
+    if (mockAgent) await mockAgent.close();
     if (api) await close(api);
   });

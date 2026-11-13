@@ -1,10 +1,10 @@
-# 刘看山 Agent Core（阶段六）
+# 刘看山 Agent Core（阶段七接入版）
 
 这是刘看山 AI 桌宠的**独立后端**，只负责“接收消息 → 选择模型 → 调用智谱 GLM / 知乎直答 → 失败自动降级 → 返回结构化回复”。
 
-它**不修改**浏览器扩展的任何代码，也不直接操作桌宠、番茄钟、今日任务或 Chrome Storage。前端以后只需向 `http://127.0.0.1:3210/chat` 发 HTTP 请求即可。
+它**不修改**浏览器扩展的任何界面代码，也不直接操作桌宠、番茄钟、今日任务或 Chrome Storage。阶段七起，扩展通过 Background Service Worker 向 `http://127.0.0.1:3210/chat` 发请求，本后端返回统一的 `{ reply, pet_state, provider, fallback_level }`。
 
-> 阶段六到此为止，阶段七（前端接入）尚未开始。
+> 阶段七前端接入已完成。**后端不会随扩展自动启动**，使用 AI 功能前需手动运行 `npm start`。
 
 ---
 
@@ -111,6 +111,12 @@ PORT=3210
 # 允许跨源访问的前端来源，多个用英文逗号分隔
 ALLOWED_ORIGINS=https://www.zhihu.com
 
+# 默认允许任意 chrome-extension:// 来源（精确回显，不使用 *）
+# 如需收紧，可只允许指定扩展 ID：
+# ALLOWED_EXTENSION_IDS=你的扩展ID
+# 或完全关闭扩展来源：
+# ALLOW_CHROME_EXTENSION_ORIGINS=off
+
 # 知乎剩余额度低于等于该值时跳过知乎
 ZHIHU_QUOTA_THRESHOLD=50
 ```
@@ -129,6 +135,8 @@ ZHIHU_QUOTA_THRESHOLD=50
 | `ZHIHU_QUOTA_FAILURE_CACHE_MS` | 30000 | 额度失败短缓存 30 秒 |
 | `GLM_BASE_URL` / `GLM_MODEL` | 官方地址 / `glm-4-flash` | 一般不用改 |
 | `ZHIHU_BASE_URL` / `ZHIHU_MODEL` | 官方地址 / `zhida-fast-1p5` | 一般不用改 |
+| `ALLOW_CHROME_EXTENSION_ORIGINS` | 开启 | 设为 `off` 拒绝所有扩展来源 |
+| `ALLOWED_EXTENSION_IDS` | 空（允许任意扩展 ID） | 逗号分隔的扩展 ID 白名单 |
 
 4. 保存并关闭记事本。
 
@@ -258,7 +266,7 @@ cd "C:\Users\郑铄林\Desktop\liu-kanshan-pet\agent-core"
 npm test
 ```
 
-预期：156 个用例全部 PASS，最后 `fail 0`，退出码 0。
+预期：159 个用例全部 PASS，最后 `fail 0`，退出码 0。
 
 只跑某个文件：
 
@@ -286,7 +294,7 @@ npm run test:real
 ## 八、安全设计说明
 
 1. 只监听 `127.0.0.1`，拒绝公网/局域网访问。
-2. CORS 使用白名单（`ALLOWED_ORIGINS`），**从不**返回 `Access-Control-Allow-Origin: *`；不在白名单的来源返回 403。
+2. CORS 使用白名单（`ALLOWED_ORIGINS`），**从不**返回 `Access-Control-Allow-Origin: *`；不在白名单的来源返回 403。扩展 Service Worker 的 `chrome-extension://` 来源默认被精确回显，可用 `ALLOWED_EXTENSION_IDS` 或 `ALLOW_CHROME_EXTENSION_ORIGINS=off` 收紧。
 3. 校验 `Host` 头只允许 `127.0.0.1`、`localhost`、`::1`，缓解 DNS 重绑定。
 4. 只接受 `Content-Type: application/json`。
 5. 日志脱敏：`key/secret/token/authorization/cookie/password/access` 字段不打印，字符串截断 200 字。
@@ -381,14 +389,18 @@ Stop-Process -Id <上面显示的进程号>
 
 ---
 
-## 十一、阶段七接入建议（本阶段不实施）
+## 十一、阶段七前端接入状态（已实施）
 
-前端未来接入时只需要：
+扩展侧已经完成以下接入，无需再改后端接口：
 
-1. 在 `js/content.js` 的 `sendMessage()` 里，保留现有本地回复作为兜底，增加一次 `fetch("http://127.0.0.1:3210/chat", ...)`。
-2. 请求体：`{ scene, messages: [{ role, content }] }`，只放用户主动输入和用户主动选择的知乎内容。
-3. 拿到响应后：`reply` 显示在气泡里；`pet_state` 交给现有 `window.LiuKanshanState` 切换姿态（非法值不要用）。
-4. 请求失败/超时（建议前端 10 秒）：静默回退到现有本地回复，不弹错误、不阻塞桌宠。
-5. `manifest.json` 需要增加 `host_permissions: ["http://127.0.0.1:3210/*"]` 或对应权限——这属于阶段七，需单独确认。
+1. `js/agent-api.js` 通过 `chrome.runtime.sendMessage` 把请求交给 `background.js`，不直接 `fetch` 后端，也不持有任何 Key。
+2. `background.js` 只访问 `127.0.0.1:3210` 的 `/health` 与 `/chat`；请求体固定为 `{ scene, messages: [{ role, content }] }`。
+3. 超时：Service Worker 35 秒，页面侧 38 秒；超时/离线/HTTP 错误会归一化为稳定错误码，并在聊天气泡中显示友好提示。
+4. 聊天成功后才把“用户消息 + 回复”写入模型上下文；本地功能回答、失败轮次、欢迎语不会污染上下文。
+5. 页面分析使用 `scene: "zhihu"`，正文最多 7200 字符，并放入 `<<< >>>` 不可信文本分隔符；后端只返回预设时，前端回退到本地规则摘要。
+6. `manifest.json` 已声明 `host_permissions: ["http://127.0.0.1:3210/*"]`，并加入 `background.js` 与 `js/agent-api.js`。
+7. 来源标签严格依据 `provider` 与 `fallback_level`：`glm` → “GLM 主模型”，`zhihu` → “知乎直答（备用）”，`fallback_level=3` / `preset` → “本地备用回复”。
 
-**阶段六到此结束，不自动进入阶段七。**
+阶段七浏览器测试使用 `tests/browser/mock-agent-core.js`（Mock，不调用真实模型）；真实后端验证结果见项目根目录 `docs/PHASE7_TEST_REPORT.md`。
+
+**后端仍然需要手动启动：`cd agent-core && npm start`。** 扩展不会自动拉起本机 Node 进程。

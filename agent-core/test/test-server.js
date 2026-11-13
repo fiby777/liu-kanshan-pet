@@ -371,6 +371,52 @@ test("CORS：OPTIONS 预检返回 204 与允许的方法/头", async () => {
   });
 });
 
+test("CORS：扩展 Service Worker 的 chrome-extension 来源被精确回显", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const origin = "chrome-extension://abcdefghijklmnopabcdefghijklmnop";
+    const res = await fetch(`${base}/health`, { headers: { Origin: origin } });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("access-control-allow-origin"), origin);
+    assert.notEqual(res.headers.get("access-control-allow-origin"), "*");
+  });
+});
+
+test("CORS：配置扩展 ID 白名单后只允许指定扩展", async () => {
+  const allowedId = "abcdefghijklmnopabcdefghijklmnop";
+  await withApp(
+    { generateReply: defaultReply, allowedExtensionIds: [allowedId] },
+    async ({ base }) => {
+      const allowed = await fetch(`${base}/health`, {
+        headers: { Origin: `chrome-extension://${allowedId}` },
+      });
+      assert.equal(allowed.status, 200);
+      assert.equal(
+        allowed.headers.get("access-control-allow-origin"),
+        `chrome-extension://${allowedId}`,
+      );
+
+      const denied = await fetch(`${base}/health`, {
+        headers: { Origin: "chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba" },
+      });
+      assert.equal(denied.status, 403);
+      assert.equal(denied.headers.get("access-control-allow-origin"), null);
+    },
+  );
+});
+
+test("CORS：关闭扩展来源后 chrome-extension 请求被拒绝", async () => {
+  await withApp(
+    { generateReply: defaultReply, allowExtensionOrigins: false },
+    async ({ base }) => {
+      const res = await fetch(`${base}/health`, {
+        headers: { Origin: "chrome-extension://abcdefghijklmnopabcdefghijklmnop" },
+      });
+      assert.equal(res.status, 403);
+      assert.equal(res.headers.get("access-control-allow-origin"), null);
+    },
+  );
+});
+
 test("CORS：不在白名单的来源一律 403，且不返回 ACAO: *", async () => {
   await withApp({ generateReply: defaultReply }, async ({ base }) => {
     const res = await fetch(`${base}/chat`, {

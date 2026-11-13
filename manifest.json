@@ -1,9 +1,13 @@
 {
   "manifest_version": 3,
   "name": "刘看山 AI 桌宠",
-  "version": "0.5.0",
-  "description": "在知乎网页右下角陪伴你的刘看山桌宠（本地对话、任务、番茄钟、纸条、情绪签到与页面规则摘要）。",
+  "version": "0.6.0",
+  "description": "在知乎网页右下角陪伴你的刘看山桌宠（GLM 主模型聊天、任务、番茄钟、纸条、情绪签到与知乎内容分析）。",
   "permissions": ["storage"],
+  "host_permissions": ["http://127.0.0.1:3210/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
       "matches": ["https://www.zhihu.com/*"],
@@ -14,6 +18,7 @@
         "js/pomodoro.js",
         "js/zhihu-reader.js",
         "js/summary.js",
+        "js/agent-api.js",
         "js/content.js"
       ],
       "css": ["css/pet.css"],

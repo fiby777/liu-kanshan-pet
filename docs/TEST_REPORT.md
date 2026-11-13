@@ -1,5 +1,7 @@
 # 阶段五测试报告
 
+> **历史存档（阶段五，0.5.0）。** 阶段七已接入本机 Agent Core，AI 对话与 AI 页面分析的实际行为、隐私边界与最新测试结果请以 [PHASE7_TEST_REPORT.md](PHASE7_TEST_REPORT.md) 和根目录 [README](../README.md) 为准。本报告中的“纯本地、不联网、无 Background Service Worker”等描述仅适用于阶段五版本。
+
 - **项目**：刘看山 AI 桌宠（Manifest V3 扩展）
 - **版本**：0.5.0
 - **测试日期**：2026-11-12

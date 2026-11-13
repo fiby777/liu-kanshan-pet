@@ -380,6 +380,94 @@
   border-bottom-right-radius: 5px;
 }
 
+/* 阶段 7：模型来源、加载态与错误提示 */
+#liu-kanshan-pet .lks-source {
+  display: block;
+  margin-top: 4px;
+  padding-top: 3px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.35);
+  color: #7c8794;
+  font-size: 9.5px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+#liu-kanshan-pet .lks-source--glm {
+  color: #1769c2;
+}
+
+#liu-kanshan-pet .lks-source--zhihu {
+  color: #0f766e;
+}
+
+#liu-kanshan-pet .lks-source--preset,
+#liu-kanshan-pet .lks-source--local {
+  color: #8a6d3b;
+}
+
+#liu-kanshan-pet .lks-source--error {
+  color: #b42318;
+  border-top-color: rgba(180, 35, 24, 0.2);
+}
+
+#liu-kanshan-pet .lks-msg--error .lks-bubble {
+  background: #fff5f5;
+  border: 1px solid #fecaca;
+  color: #9f1239;
+}
+
+#liu-kanshan-pet .lks-bubble--loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #6b7280;
+}
+
+#liu-kanshan-pet .lks-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+#liu-kanshan-pet .lks-typing-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #94a3b8;
+  animation: lks-typing-bounce 1.05s ease-in-out infinite;
+}
+
+#liu-kanshan-pet .lks-typing-dot:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+#liu-kanshan-pet .lks-typing-dot:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+#liu-kanshan-pet .lks-loading-text {
+  font-size: 11.5px;
+}
+
+@keyframes lks-typing-bounce {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  35% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+#liu-kanshan-pet .lks-send:disabled {
+  background: #b9c6d8;
+  cursor: default;
+  opacity: 0.85;
+}
+
 #liu-kanshan-pet .lks-form {
   flex: 0 0 auto;
   display: flex;
@@ -1144,6 +1232,11 @@
   #liu-kanshan-pet .lks-pet-float,
   #liu-kanshan-pet .lks-deco.is-visible {
     animation: none;
+  }
+
+  #liu-kanshan-pet .lks-typing-dot {
+    animation: none;
+    opacity: 0.7;
   }
 
   #liu-kanshan-pet .lks-panel,

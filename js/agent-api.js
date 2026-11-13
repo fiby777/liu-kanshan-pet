@@ -1,0 +1,295 @@
+/**
+ * 刘看山桌宠 - Agent Core 页面侧 API（阶段 7）
+ *
+ * 唯一职责：
+ * 1. 通过 chrome.runtime.sendMessage 把请求交给 Background Service Worker。
+ * 2. 处理超时、取消、消息端口关闭、响应字段校验。
+ * 3. 把错误归一化成稳定的 { ok:false, error:{code,message} }。
+ *
+ * 本模块不保存 API Key，不直接请求智谱/知乎/Agent Core。
+ * 对外入口：window.LiuKanshanAgent
+ */
+(() => {
+  "use strict";
+
+  const REQUEST_TYPE = "lks:agent-core";
+  const CANCEL_TYPE = "lks:agent-core-cancel";
+
+  /** 页面等待时间比 Service Worker 的 35s 多 3s，保证先收到 SW 的超时结果。 */
+  const PAGE_CHAT_TIMEOUT_MS = 38000;
+  const PAGE_HEALTH_TIMEOUT_MS = 8000;
+
+  const PET_STATES = [
+    "idle",
+    "observing",
+    "thinking",
+    "focus",
+    "happy_wave",
+    "worried_hold",
+    "tired",
+    "rest",
+    "note_push",
+  ];
+
+  const MAX_MESSAGES = 20;
+  const MAX_MESSAGE_CHARS = 8000;
+  const MAX_TOTAL_CHARS = 20000;
+
+  let requestSequence = 0;
+
+  function createRequestId() {
+    requestSequence += 1;
+    return (
+      "lks-" +
+      Date.now().toString(36) +
+      "-" +
+      requestSequence.toString(36) +
+      "-" +
+      Math.random().toString(36).slice(2, 8)
+    );
+  }
+
+  function hasRuntime() {
+    return Boolean(
+      typeof chrome !== "undefined" &&
+        chrome.runtime &&
+        typeof chrome.runtime.sendMessage === "function"
+    );
+  }
+
+  function countChars(text) {
+    return Array.from(text).length;
+  }
+
+  function makeError(code, message) {
+    return { ok: false, error: { code, message } };
+  }
+
+  function normalizeResult(result, fallbackMessage) {
+    if (result && result.ok === true) return result;
+
+    const error = result && result.error;
+    const code =
+      error && typeof error.code === "string" && error.code
+        ? error.code
+        : "AGENT_CORE_ERROR";
+    const message =
+      error && typeof error.message === "string" && error.message.trim()
+        ? error.message.trim()
+        : fallbackMessage;
+
+    const normalized = { ok: false, error: { code, message } };
+    if (error && Number.isInteger(error.status)) {
+      normalized.error.status = error.status;
+    }
+    return normalized;
+  }
+
+  function cancelRequest(requestId) {
+    if (!hasRuntime() || !requestId) return;
+    try {
+      chrome.runtime.sendMessage(
+        { type: CANCEL_TYPE, requestId },
+        () => {
+          // 读取 lastError，避免控制台出现 unchecked runtime.lastError。
+          void chrome.runtime.lastError;
+        }
+      );
+    } catch (error) {
+      /* Service Worker 可能已停止，忽略即可 */
+    }
+  }
+
+  /**
+   * 发送消息并等待 Service Worker 回复。
+   * @param {object} message
+   * @param {number} timeoutMs
+   */
+  function sendToBackground(message, timeoutMs) {
+    return new Promise((resolve) => {
+      if (!hasRuntime()) {
+        resolve(
+          makeError(
+            "NO_EXTENSION_RUNTIME",
+            "当前页面没有可用的扩展运行时，请重新加载扩展后再试。"
+          )
+        );
+        return;
+      }
+
+      let settled = false;
+      const timer = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cancelRequest(message.requestId);
+        resolve(
+          makeError(
+            "CLIENT_TIMEOUT",
+            "请求时间过长，刘看山还没有等到回复。请稍后再试，不要立刻重复发送。"
+          )
+        );
+      }, timeoutMs);
+
+      const finish = (result) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        resolve(result);
+      };
+
+      try {
+        chrome.runtime.sendMessage(message, (response) => {
+          const lastError = chrome.runtime.lastError;
+          if (lastError) {
+            finish(
+              makeError(
+                "BRIDGE_ERROR",
+                "与扩展后台的连接中断了，请稍后重试或重新加载扩展。"
+              )
+            );
+            return;
+          }
+          if (response === undefined) {
+            finish(
+              makeError(
+                "BRIDGE_ERROR",
+                "扩展后台没有返回结果，请稍后重试。"
+              )
+            );
+            return;
+          }
+          finish(response);
+        });
+      } catch (error) {
+        finish(
+          makeError(
+            "BRIDGE_ERROR",
+            "无法连接扩展后台，请重新加载扩展后再试。"
+          )
+        );
+      }
+    });
+  }
+
+  function validateScene(scene) {
+    if (typeof scene !== "string" || scene.trim() === "") {
+      return "scene 不能为空。";
+    }
+    if (scene.trim().length > 64) return "scene 过长。";
+    return null;
+  }
+
+  function validateMessages(messages) {
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return "messages 必须是非空数组。";
+    }
+    if (messages.length > MAX_MESSAGES) {
+      return `messages 不能超过 ${MAX_MESSAGES} 条。`;
+    }
+
+    let total = 0;
+    for (let index = 0; index < messages.length; index += 1) {
+      const item = messages[index];
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        return `第 ${index + 1} 条消息必须是对象。`;
+      }
+      if (!["system", "user", "assistant"].includes(item.role)) {
+        return `第 ${index + 1} 条消息的 role 不合法。`;
+      }
+      if (typeof item.content !== "string" || item.content.trim() === "") {
+        return `第 ${index + 1} 条消息内容为空。`;
+      }
+      const chars = countChars(item.content);
+      if (chars > MAX_MESSAGE_CHARS) {
+        return `第 ${index + 1} 条消息超过 ${MAX_MESSAGE_CHARS} 字符。`;
+      }
+      total += chars;
+      if (total > MAX_TOTAL_CHARS) {
+        return `消息内容合计不能超过 ${MAX_TOTAL_CHARS} 字符。`;
+      }
+    }
+    return null;
+  }
+
+  function validateChatResponse(result) {
+    if (!result || result.ok !== true || !result.data) {
+      return normalizeResult(result, "Agent Core 没有返回有效回复。");
+    }
+    const data = result.data;
+    if (typeof data.reply !== "string" || data.reply.trim() === "") {
+      return makeError("INVALID_RESPONSE", "模型回复为空，请重试。");
+    }
+    if (!PET_STATES.includes(data.pet_state)) {
+      return makeError("INVALID_RESPONSE", "模型返回了未知的桌宠姿态，已忽略。");
+    }
+    if (typeof data.provider !== "string" || data.provider.trim() === "") {
+      return makeError("INVALID_RESPONSE", "模型来源字段缺失，请重试。");
+    }
+    if (![1, 2, 3].includes(data.fallback_level)) {
+      return makeError("INVALID_RESPONSE", "模型降级级别不合法，请重试。");
+    }
+
+    return {
+      ok: true,
+      data: {
+        reply: data.reply.trim(),
+        pet_state: data.pet_state,
+        provider: data.provider.trim(),
+        fallback_level: data.fallback_level,
+      },
+    };
+  }
+
+  async function checkHealth() {
+    const requestId = createRequestId();
+    const result = await sendToBackground(
+      { type: REQUEST_TYPE, requestId, action: "health" },
+      PAGE_HEALTH_TIMEOUT_MS
+    );
+
+    if (result && result.ok === true && result.data && result.data.ok === true) {
+      return { ok: true, data: { ok: true } };
+    }
+    return normalizeResult(
+      result,
+      "刘看山暂时联系不上 AI 服务，请检查本地 Agent Core 是否已经启动。"
+    );
+  }
+
+  async function chat({ scene, messages } = {}) {
+    const sceneError = validateScene(scene);
+    if (sceneError) return makeError("INVALID_PARAMS", sceneError);
+
+    const messagesError = validateMessages(messages);
+    if (messagesError) return makeError("INVALID_PARAMS", messagesError);
+
+    const requestId = createRequestId();
+    const result = await sendToBackground(
+      {
+        type: REQUEST_TYPE,
+        requestId,
+        action: "chat",
+        payload: {
+          scene: scene.trim(),
+          messages: messages.map((item) => ({
+            role: item.role,
+            content: item.content,
+          })),
+        },
+      },
+      PAGE_CHAT_TIMEOUT_MS
+    );
+
+    if (result && result.ok === false) {
+      return normalizeResult(result, "AI 服务暂时不可用，请稍后再试。");
+    }
+    return validateChatResponse(result);
+  }
+
+  window.LiuKanshanAgent = {
+    PAGE_CHAT_TIMEOUT_MS,
+    PAGE_HEALTH_TIMEOUT_MS,
+    checkHealth,
+    chat,
+  };
+})();

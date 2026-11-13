@@ -20,7 +20,15 @@ import { pathToFileURL } from "node:url";
 
 import express from "express";
 
-import { ALLOWED_ORIGINS, HOST, LIMITS, PET_STATES, PORT } from "./config.js";
+import {
+  ALLOWED_EXTENSION_IDS,
+  ALLOWED_ORIGINS,
+  ALLOW_CHROME_EXTENSION_ORIGINS,
+  HOST,
+  LIMITS,
+  PET_STATES,
+  PORT,
+} from "./config.js";
 import { normalizeMessages } from "./context.js";
 import { generateReply as defaultGenerateReply } from "./fallback.js";
 import { AppError, ERROR_CODES, PUBLIC_MESSAGES, isAppError } from "./providers/errors.js";
@@ -116,6 +124,31 @@ function buildOriginSet(allowedOrigins) {
   return set;
 }
 
+/** 从规范化后的 chrome-extension:// 来源里取出扩展 ID。 */
+function extensionIdOf(normalizedOrigin) {
+  const prefix = "chrome-extension://";
+  if (typeof normalizedOrigin !== "string" || !normalizedOrigin.startsWith(prefix)) return null;
+  const id = normalizedOrigin.slice(prefix.length);
+  return /^[a-p]{32}$/.test(id) ? id : id || null;
+}
+
+/**
+ * 判断扩展来源是否允许。
+ *
+ * 只允许 chrome-extension:// 协议，且始终回显真实 Origin，不返回 `*`。
+ * 配置了 ALLOWED_EXTENSION_IDS 时再按扩展 ID 收紧。
+ */
+function isAllowedExtensionOrigin(normalizedOrigin, options) {
+  if (!options.allowExtensionOrigins) return false;
+  const id = extensionIdOf(normalizedOrigin);
+  if (!id) return false;
+  const ids = options.allowedExtensionIds;
+  if (Array.isArray(ids) && ids.length > 0) {
+    return ids.includes(id);
+  }
+  return true;
+}
+
 /** 统一的错误响应体。 */
 function sendError(res, status, code, message) {
   res.status(status).json({ error: { code, message } });
@@ -173,6 +206,8 @@ export function createApp(options = {}) {
     generateReply = defaultGenerateReply,
     logger = createLogger(),
     allowedOrigins = ALLOWED_ORIGINS,
+    allowExtensionOrigins = ALLOW_CHROME_EXTENSION_ORIGINS,
+    allowedExtensionIds = ALLOWED_EXTENSION_IDS,
     limits = LIMITS,
   } = options;
 
@@ -219,7 +254,13 @@ export function createApp(options = {}) {
     }
 
     const normalized = normalizeOrigin(origin);
-    if (!normalized || !originSet.has(normalized)) {
+    const explicitlyAllowed = normalized !== null && originSet.has(normalized);
+    const extensionAllowed =
+      !explicitlyAllowed &&
+      normalized !== null &&
+      isAllowedExtensionOrigin(normalized, { allowExtensionOrigins, allowedExtensionIds });
+
+    if (!normalized || (!explicitlyAllowed && !extensionAllowed)) {
       logger.warn("安全事件：拒绝来源", {
         origin,
         method: req.method,
@@ -346,7 +387,13 @@ export function createApp(options = {}) {
 }
 
 /** 启动前检查明显错误的配置，避免带着通配符 CORS 跑起来。 */
-export function validateStartupConfig({ port = PORT, allowedOrigins = ALLOWED_ORIGINS, logger } = {}) {
+export function validateStartupConfig({
+  port = PORT,
+  allowedOrigins = ALLOWED_ORIGINS,
+  allowExtensionOrigins = ALLOW_CHROME_EXTENSION_ORIGINS,
+  allowedExtensionIds = ALLOWED_EXTENSION_IDS,
+  logger,
+} = {}) {
   // 允许 0：由系统分配空闲端口，仅用于自动化测试。
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     throw new AppError("PORT 必须是 0-65535 之间的整数", ERROR_CODES.INTERNAL_ERROR);
@@ -359,6 +406,12 @@ export function validateStartupConfig({ port = PORT, allowedOrigins = ALLOWED_OR
   }
   if (!process.env.ZHIHU_ACCESS_SECRET && !process.env.GLM_API_KEY) {
     logger?.warn?.("未检测到任何模型密钥，所有回复都会走本地预设");
+  }
+  if (allowExtensionOrigins && (!Array.isArray(allowedExtensionIds) || allowedExtensionIds.length === 0)) {
+    logger?.warn?.(
+      "已允许任意 chrome-extension:// 来源访问本机服务（仍只监听 127.0.0.1）；" +
+        "如需收紧，请设置 ALLOWED_EXTENSION_IDS",
+    );
   }
 }
 

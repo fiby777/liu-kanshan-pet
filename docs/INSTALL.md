@@ -1,6 +1,8 @@
 # 安装说明
 
-本文档说明如何在 Chrome 和 Edge 中加载“刘看山 AI 桌宠”。扩展为 Manifest V3，不需要构建，也不需要安装 Node.js 或任何 npm 依赖。
+本文档说明如何在 Chrome 和 Edge 中加载“刘看山 AI 桌宠”。扩展为 Manifest V3，加载扩展本身不需要构建，也不需要 Node.js。
+
+> **AI 功能需要本机 Agent Core 后端。** 扩展可以单独加载，任务、番茄钟、纸条和情绪签到可正常使用；AI 对话和 AI 页面分析需要另开终端，在 `agent-core/` 中执行 `npm install` 与 `npm start`。后端不会随扩展自动启动，详见 [Agent Core 说明](../agent-core/README.md) 或根目录 [README](../README.md)。
 
 ## 一、准备工作
 
@@ -11,6 +13,7 @@
 ```text
 extension/
 ├── manifest.json
+├── background.js
 ├── README.md
 ├── COPYRIGHT.md
 ├── assets/
@@ -28,7 +31,7 @@ extension/
 3. 打开页面右上角的“开发者模式”。
 4. 点击“加载已解压的扩展程序”。
 5. 选择解压后包含 `manifest.json` 的文件夹。
-6. 确认扩展卡片出现，名称为“刘看山 AI 桌宠”，版本为 `0.5.0`。
+6. 确认扩展卡片出现，名称为“刘看山 AI 桌宠”，版本为 `0.6.0`。
 7. 打开或刷新 `https://www.zhihu.com/` 页面。
 8. 页面右下角出现桌宠后，点击桌宠打开面板。
 
@@ -36,8 +39,9 @@ extension/
 
 扩展只申请：
 
-- `storage`：保存任务、番茄钟设置、最近情绪与使用日期；
-- `https://www.zhihu.com/*` 的内容脚本匹配：在知乎页面显示桌宠。
+- `storage`：保存任务、番茄钟设置、最近情绪、使用日期与聊天记录；
+- `https://www.zhihu.com/*` 的内容脚本匹配：在知乎页面显示桌宠；
+- `http://127.0.0.1:3210/*`：只允许 Background Service Worker 访问本机 Agent Core。
 
 扩展不申请 `tabs`、`history`、`cookies`、`webRequest`、`clipboardWrite` 等权限，也不申请任何远程主机权限。
 
@@ -48,7 +52,7 @@ extension/
 3. 打开左侧或页面中的“开发人员模式”。
 4. 点击“加载解压缩的扩展”。
 5. 选择解压后包含 `manifest.json` 的文件夹。
-6. 确认扩展卡片出现，名称为“刘看山 AI 桌宠”，版本为 `0.5.0`。
+6. 确认扩展卡片出现，名称为“刘看山 AI 桌宠”，版本为 `0.6.0`。
 7. 打开或刷新 `https://www.zhihu.com/` 页面。
 8. 页面右下角出现桌宠后，点击桌宠打开面板。
 
@@ -64,6 +68,7 @@ extension/
 4. 页面右下角应出现约 128×128 的桌宠；小窗口下会缩小到约 108×108。
 5. 点击桌宠，面板应打开，默认显示“对话”标签和欢迎语。
 6. 按 `Esc` 或点击面板右上角关闭按钮，面板应收起。
+7. 如已启动 Agent Core，在“对话”发送“在吗？”，回复下方应出现来源标签（`GLM 主模型` / `知乎直答（备用）` / `本地备用回复`）；未启动时显示“AI 服务未连接”属于预期行为。
 
 ## 五、常见问题
 
@@ -97,7 +102,15 @@ extension/
 
 ### 5. 番茄钟在关闭标签页后停止
 
-扩展没有 background service worker，计时依赖知乎标签页存活。关闭标签页后计时停止；重新打开页面时按保存的设置恢复，不会在后台继续响铃。这是当前版本的已知限制。
+番茄钟不依赖 Background Service Worker，计时依赖知乎标签页存活。关闭标签页后计时停止；重新打开页面时按保存的设置恢复，不会在后台继续响铃。这是当前版本的已知限制。
+
+### 6. 聊天提示“AI 服务未连接”
+
+- 确认已在 `agent-core/` 目录执行 `npm start`，且终端没有关闭。
+- 在浏览器打开 `http://127.0.0.1:3210/health`，应返回 `{"ok":true}`。
+- 确认端口为 3210；如果修改了 `PORT`，扩展中的地址也需要同步修改。
+- 如果后端返回 403，检查 `ALLOWED_ORIGINS`、`ALLOWED_EXTENSION_IDS` 或 `ALLOW_CHROME_EXTENSION_ORIGINS` 配置。
+- 后端未启动时，本地任务、番茄钟、纸条和情绪签到仍然可用。
 
 ## 六、更新扩展
 
@@ -121,9 +134,11 @@ extension/
 ```text
 liu-kanshan-pet/
 ├── manifest.json
+├── background.js
 ├── js/
 ├── css/
-└── assets/
+├── assets/
+└── agent-core/        # AI 后端，需单独 npm start
 ```
 
-在扩展管理页选择仓库根目录即可。`tests/`、`docs/`、`dist/` 不参与扩展运行，但保留在源码中有助于复现测试。发布 ZIP 已排除 `tests/` 和 `dist/`，避免把测试截图和临时文件带给最终用户。
+在扩展管理页选择仓库根目录即可。`tests/`、`docs/`、`dist/` 不参与扩展运行，但保留在源码中有助于复现测试。发布 ZIP 已排除 `tests/` 和 `dist/`，避免把测试截图和临时文件带给最终用户；若发布包未包含 `agent-core/`，请从源码目录单独启动后端。
