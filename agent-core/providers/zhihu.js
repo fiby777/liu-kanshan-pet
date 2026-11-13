@@ -18,6 +18,7 @@
 
 import { AppError, ERROR_CODES, looksLikeQuotaMessage } from "./errors.js";
 import { extractAssistantText, parseModelReply } from "./parse.js";
+import { normalizeUsage } from "../response.js";
 import { LIMITS, ZHIHU } from "../config.js";
 
 const PROVIDER = "zhihu";
@@ -76,10 +77,23 @@ export function createZhihuProvider(options = {}) {
   /**
    * 发一个请求并读回文本。
    * 超时和网络错误在这里区分开：超时 → TIMEOUT，其余 → NETWORK_ERROR。
+   *
+   * signal 是阶段八新增的「本次聊天总时限」信号：上层 deadline 触发时，
+   * 这个请求会被立刻中止，避免前端已经放弃、后端还在白等额度。
    */
-  async function request({ url, method, body, timeoutMs: requestTimeoutMs }) {
+  async function request({ url, method, body, timeoutMs: requestTimeoutMs, signal }) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), requestTimeoutMs);
+    const externalAborted = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) {
+        clearTimeout(timer);
+        throw new AppError("知乎请求已被上层取消", ERROR_CODES.TIMEOUT, {
+          provider: PROVIDER,
+        });
+      }
+      signal.addEventListener("abort", externalAborted, { once: true });
+    }
     try {
       const response = await fetchImpl(url, {
         method,
@@ -91,10 +105,14 @@ export function createZhihuProvider(options = {}) {
       return { response, raw };
     } catch (cause) {
       if (controller.signal.aborted) {
-        throw new AppError(`知乎请求超过 ${requestTimeoutMs}ms`, ERROR_CODES.TIMEOUT, {
-          provider: PROVIDER,
-          cause,
-        });
+        const byDeadline = Boolean(signal?.aborted);
+        throw new AppError(
+          byDeadline
+            ? "知乎请求超过本次聊天总时限"
+            : `知乎请求超过 ${requestTimeoutMs}ms`,
+          ERROR_CODES.TIMEOUT,
+          { provider: PROVIDER, cause },
+        );
       }
       throw new AppError("知乎网络请求失败", ERROR_CODES.NETWORK_ERROR, {
         provider: PROVIDER,
@@ -102,6 +120,7 @@ export function createZhihuProvider(options = {}) {
       });
     } finally {
       clearTimeout(timer);
+      if (signal) signal.removeEventListener("abort", externalAborted);
     }
   }
 
@@ -162,11 +181,15 @@ export function createZhihuProvider(options = {}) {
   /**
    * 调用直答。
    *
-   * @param {{ messages: Array<{role: string, content: string}>, scene?: string }} params
+   * @param {{
+   *   messages: Array<{role: string, content: string}>,
+   *   scene?: string,
+   *   signal?: AbortSignal,
+   * }} params
    *   scene 只是透传信息，Provider 不根据它做任何业务决策。
-   * @returns {Promise<{ reply: string, pet_state: string, provider: "zhihu" }>}
+   * @returns {Promise<{ reply: string, pet_state: string, provider: "zhihu", usage: object }>}
    */
-  async function chat({ messages, scene } = {}) {
+  async function chat({ messages, scene, signal } = {}) {
     void scene; // 显式声明：Provider 不参与场景路由。
     assertConfigured();
 
@@ -180,15 +203,22 @@ export function createZhihuProvider(options = {}) {
       url: `${baseUrl}${ZHIHU.chatPath}`,
       method: "POST",
       // 官方文档明确只支持 model / messages / stream 三个字段。
+      // 因此这里不能加 max_tokens（会被判为非法参数），输出长度靠提示词约束。
       body: { model, messages, stream: false },
       timeoutMs,
+      signal,
     });
 
     const json = ensureSuccess({ response, raw });
     const text = extractAssistantText(json, { provider: PROVIDER });
     const parsed = parseModelReply(text, { provider: PROVIDER, maxReplyChars });
 
-    return { reply: parsed.reply, pet_state: parsed.pet_state, provider: PROVIDER };
+    return {
+      reply: parsed.reply,
+      pet_state: parsed.pet_state,
+      provider: PROVIDER,
+      usage: normalizeUsage(json?.usage),
+    };
   }
 
   /**

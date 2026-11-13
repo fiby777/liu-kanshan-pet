@@ -77,11 +77,9 @@ test("解析：缺少 reply → INVALID_RESPONSE", () => {
   );
 });
 
-test("解析：缺少 pet_state → INVALID_RESPONSE", () => {
-  assertThrowsCode(
-    () => parseModelReply(JSON.stringify({ reply: "你好" })),
-    ERROR_CODES.INVALID_RESPONSE,
-  );
+test("解析：缺少 pet_state → 回退 idle，但保留回复", () => {
+  const result = parseModelReply(JSON.stringify({ reply: "你好" }));
+  assert.deepEqual(result, { reply: "你好", pet_state: "idle" });
 });
 
 test("解析：reply 为空字符串 → INVALID_RESPONSE", () => {
@@ -106,14 +104,14 @@ test("解析：reply 超长 → INVALID_RESPONSE", () => {
   );
 });
 
-test("解析：非法 pet_state 必须报错，不能自动变成 idle", () => {
+test("解析：非法 pet_state 回退 idle，不丢回复", () => {
   const text = JSON.stringify({ reply: "你好", pet_state: "angry" });
-  assertThrowsCode(() => parseModelReply(text), ERROR_CODES.INVALID_RESPONSE);
+  assert.deepEqual(parseModelReply(text), { reply: "你好", pet_state: "idle" });
 });
 
-test("解析：pet_state 不是九种之一（大小写不同）也要报错", () => {
+test("解析：pet_state 大小写不同也回退 idle", () => {
   const text = JSON.stringify({ reply: "你好", pet_state: "Idle" });
-  assertThrowsCode(() => parseModelReply(text), ERROR_CODES.INVALID_RESPONSE);
+  assert.deepEqual(parseModelReply(text), { reply: "你好", pet_state: "idle" });
 });
 
 test("解析：JSON 数组不是合法对象 → INVALID_RESPONSE", () => {

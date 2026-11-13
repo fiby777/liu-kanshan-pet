@@ -1246,3 +1246,36 @@
     transition: none;
   }
 }
+
+/* 阶段八：聊天工具条（清空对话） */
+#liu-kanshan-pet .lks-chat-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 12px 4px;
+}
+
+#liu-kanshan-pet .lks-clear {
+  padding: 4px 10px;
+  border: 1px solid rgba(90, 110, 140, 0.28);
+  border-radius: 999px;
+  background: transparent;
+  color: #6b7a8c;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-clear:hover {
+  border-color: rgba(90, 110, 140, 0.5);
+  color: #425364;
+}
+
+#liu-kanshan-pet .lks-clear:focus-visible {
+  outline: 2px solid #7aa2c8;
+  outline-offset: 2px;
+}
+
+#liu-kanshan-pet .lks-clear--armed {
+  border-color: #c96a5a;
+  color: #b25242;
+}

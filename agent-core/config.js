@@ -95,6 +95,60 @@ export const LIMITS = Object.freeze({
   maxReplyChars: 1000,
 });
 
+/**
+ * 单次聊天请求的服务端运行参数（阶段八新增）。
+ *
+ * deadlineMs：整个 /chat 请求的总时限。超过后中止正在进行的模型调用，
+ *   返回 504 + 安全文案，避免前端无限等待、也避免额度被白白消耗。
+ * dedupeWindowMs：同一会话、同一条消息在该窗口内重复到达时直接拒绝，
+ *   不消耗模型额度（防止用户快速连点 / 前端重试）。
+ * quotaCooldownMs：某 Provider 返回额度不足后，在冷却期内不再尝试它。
+ * maxProviderAttempts：单次请求最多尝试几个 Provider（硬上限，防止无限降级）。
+ */
+export const CHAT = Object.freeze({
+  deadlineMs: readInt("CHAT_DEADLINE_MS", 30000),
+  dedupeWindowMs: readInt("CHAT_DEDUPE_WINDOW_MS", 2000),
+  quotaCooldownMs: readInt("PROVIDER_QUOTA_COOLDOWN_MS", 60 * 1000),
+  maxProviderAttempts: 2,
+});
+
+/**
+ * 每次模型调用允许的最大输出 token 数（阶段八新增）。
+ * 只作用于智谱 GLM：知乎直答的官方接口只接受 model/messages/stream 三个字段，
+ * 多传字段会被判为非法参数，因此知乎侧继续只用 prompt 约束 + 事后长度校验。
+ */
+export const REPLY_MAX_TOKENS = Object.freeze({
+  default: readInt("REPLY_MAX_TOKENS", 512),
+  chat: readInt("REPLY_MAX_TOKENS_CHAT", 512),
+  study: readInt("REPLY_MAX_TOKENS_STUDY", 1024),
+  zhihu: readInt("REPLY_MAX_TOKENS_ZHIHU", 1200),
+  task: readInt("REPLY_MAX_TOKENS_TASK", 512),
+  knowledge: readInt("REPLY_MAX_TOKENS_KNOWLEDGE", 512),
+  emotion: readInt("REPLY_MAX_TOKENS_EMOTION", 512),
+});
+
+/**
+ * 后端上下文预算（阶段八新增，第二道保险）。
+ *
+ * 前端已经按「8 轮 / 12000 字符」裁剪过一次；这里再按 token 预算做一次
+ * 保守裁剪，防止有人绕过前端直接调用 /chat 把超长历史塞进来。
+ * 中文按 1 字符 ≈ 1 token 保守估算，宁可少发也不超预算。
+ */
+export const CONTEXT = Object.freeze({
+  budgetTokens: readInt("CONTEXT_BUDGET_TOKENS", 6000),
+  /** 保留的最近对话轮数上限（一轮 = 1 条 user + 1 条 assistant）。 */
+  maxRounds: readInt("CONTEXT_MAX_ROUNDS", 8),
+  /** 每条消息的固定开销（role 等结构字段的粗略折算）。 */
+  perMessageOverhead: 4,
+});
+
+/** 统计数据的落盘位置（相对 agent-core 目录）。 */
+export const STATS = Object.freeze({
+  file: process.env.STATS_FILE || ".data/stats.json",
+  /** 写盘失败最多重试 1 次；统计失败绝不影响聊天。 */
+  flushRetries: 1,
+});
+
 /** 允许出现在 messages 里的角色。 */
 export const ALLOWED_ROLES = Object.freeze(["system", "user", "assistant"]);
 

@@ -2,7 +2,7 @@
 
 > 在知乎网页右下角陪伴你的刘看山桌宠：GLM 主模型对话、今日任务、番茄钟、知识纸条、情绪签到，以及基于当前知乎页面正文的 AI 分析与本地规则兜底。
 
-- **版本**：0.6.0（阶段七接入版）
+- **版本**：0.7.0（阶段八 AI 核心版）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）
@@ -13,13 +13,21 @@
 
 这是一个加载在 `https://www.zhihu.com/*` 页面上的陪伴型浏览器扩展。桌宠“刘看山”固定在页面右下角，点击后打开功能面板。
 
-阶段七完成了前端与 Agent Core 的接入：
+阶段七完成了前端与 Agent Core 的接入；阶段八在**不改变模型优先级**的前提下，对 AI 核心做了一次审计与加固：
 
 - 聊天由页面通过扩展 Background Service Worker 转发到本机 `http://127.0.0.1:3210/chat`；
 - 模型选择与三级降级全部由 Agent Core 负责；
 - 扩展不直接请求智谱或知乎，也不保存任何 API Key；
 - 今日任务、番茄钟、知识纸条、情绪签到等本地功能仍然完全在浏览器本地运行；
 - 页面分析只在用户主动点击后读取可见正文，并交给本机后端分析；AI 不可用时自动回退到本地规则摘要。
+
+阶段八新增/加固（详见 [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md)）：
+
+- **统一响应结构**：`{ reply, pet_state, intent, provider, fallback_level, metadata.request_id, usage }`；非法 `pet_state` 回退 `idle`，不再整条失败。
+- **上下文双重裁剪**：前端 8 轮 / 12000 字符，后端再按 6000 token 预算裁剪；新增「清空对话」按钮，清空时同步清空多轮上下文。
+- **超时与去重**：`/chat` 30 秒总时限（超时 504 安全文案）、2 秒短时去重、额度不足 Provider 60 秒冷却。
+- **本地调用统计**：`GET /stats` 返回请求数、来源分布、降级次数、平均耗时；供应商未返回真实用量时标记 `unavailable`，不伪造 token。
+- **模块预留**：人格配置（`persona.js`）、记忆接口（`memory.js`）、本地意图识别（`intent.js`）已就位，阶段九/十直接接入。
 
 **重要：Agent Core 不会随扩展自动启动。** 使用 AI 对话或 AI 页面分析前，需要先在本机启动后端；后端未启动时，聊天会显示“AI 服务未连接”，本地功能不受影响。
 
@@ -34,6 +42,7 @@
 - **情绪签到**：开心、平静、有点累、有点烦恼四种选择；保存最近一次签到和最近 30 个使用日期。
 - **知乎页面辅助**：用户主动点击后读取当前文章、单个回答或问题描述，交给 AI 生成知识卡片；支持复制、重新生成、重新读取、关闭。正文最多发送 7200 字符；AI 不可用时明确标注并使用本地规则摘要。
 - **聊天记录**：最近最多 60 条展示记录保存在 `chrome.storage.local`；模型上下文只保留最近 8 轮（最多 16 条、12000 字符），两者分开存储。
+- **清空对话**：聊天视图右上角「清空对话」，二次确认后同时清空展示记录与模型上下文（任务、番茄钟、情绪签到不受影响）；进行中的请求结果会被丢弃。
 - **安全边界**：模型回复和页面文本只通过 `textContent` / `createElement` 渲染；不使用 `innerHTML`；页面正文不写入存储；不加载远程 JavaScript。
 
 ## 技术架构
@@ -73,7 +82,9 @@
 
 - 后端只监听 `127.0.0.1`，默认端口 3210；CORS 使用白名单，支持精确回显 `chrome-extension://` 来源，不使用 `Access-Control-Allow-Origin: *`。
 - 默认 GLM 模型为 `glm-4-flash`（可通过 `GLM_MODEL` 修改）。当前 `.env` 未覆盖该默认值。
-- `/chat` 返回固定结构：`{ reply, pet_state, provider, fallback_level }`。
+- `/chat` 返回统一结构：`{ reply, pet_state, intent, provider, fallback_level, metadata: { request_id }, usage }`；旧的前四个字段保持兼容。
+- 每次聊天有 30 秒总时限（`CHAT_DEADLINE_MS`），到点中止模型调用并返回 504 安全文案；2 秒内重复提交同一条消息会复用上次结果，不消耗模型额度。
+- `GET /stats` 提供本地调用统计（只读，仅监听本机回环地址）。
 - 后端不会把 Key、Authorization 或完整消息写入日志。
 
 ## 项目目录
@@ -83,6 +94,8 @@ liu-kanshan-pet/
 ├── manifest.json
 ├── background.js               # MV3 Background Service Worker
 ├── README.md
+├── AI_ARCHITECTURE.md          # AI 架构说明（阶段八）
+├── AI_TEST_REPORT.md           # AI 测试报告（阶段八）
 ├── COPYRIGHT.md
 ├── .gitignore
 ├── assets/
@@ -103,12 +116,19 @@ liu-kanshan-pet/
 │   ├── config.js
 │   ├── router.js
 │   ├── fallback.js
+│   ├── response.js             # 统一响应与字段校验
+│   ├── conversation.js         # 上下文裁剪与会话管理
+│   ├── persona.js              # 人格配置唯一入口
 │   ├── prompts.js
+│   ├── intent.js               # 本地意图识别
+│   ├── memory.js               # Memory Manager 接口预留
+│   ├── stats.js                # 本地调用统计
 │   ├── providers/
 │   ├── test/
 │   ├── .env.example
 │   └── README.md
 ├── docs/
+│   ├── PHASE8_AUDIT.md         # 阶段八 AI 核心审计
 │   ├── PHASE7_AUDIT.md         # 阶段七接入前审计
 │   ├── PHASE7_TEST_REPORT.md   # 阶段七测试与交付记录
 │   ├── ASSET_MAPPING.md
@@ -123,6 +143,7 @@ liu-kanshan-pet/
 │   └── browser/
 │       ├── mock-agent-core.js  # 浏览器测试用 Mock Agent Core
 │       ├── agent-core.js       # 阶段七接入测试
+│       ├── phase8.js           # 阶段八清空对话/上下文测试
 │       ├── functional.js
 │       └── edge-cases.js
 ├── popup/                      # 预留，当前无弹窗
@@ -255,6 +276,9 @@ node tests/browser/edge-cases.js
 # 阶段七接入测试（来源标签、降级、离线、并发保护、历史持久化）
 node tests/browser/agent-core.js
 
+# 阶段八清空对话与上下文测试（两次确认、在途请求丢弃、数据隔离）
+node tests/browser/phase8.js
+
 # 关闭浏览器后重新打开的数据持久化
 node tests/browser/restart.js
 
@@ -270,13 +294,14 @@ npm test
 
 ### 测试结果说明
 
-- 后端 `npm test`：**159/159 PASS**（Mock Provider，不代表真实模型调用）。
+- 后端 `npm test`：**235/235 PASS**（13 个测试文件，Mock Provider，不代表真实模型调用）。
 - 浏览器阶段七接入测试：**7/7 PASS**（Mock Agent Core）。
-- 功能测试与边界测试：除“今日任务修改文本”这一已知缺口外均 PASS；该缺口是阶段三范围限制，不是阶段七引入的问题。
-- 真实后端：`GET /health` **PASS**；一次真实 `POST /chat` **PASS**，返回 `provider=glm`、`fallback_level=1`。真实知乎备用链路因额度用尽记为 **NOT TESTED**。
+- 浏览器阶段八清空对话测试：**5/5 PASS**（Mock Agent Core）。
+- 功能测试与边界测试：除“今日任务修改文本”这一已知缺口外均 PASS；该缺口是阶段三范围限制，不是阶段八引入的问题。
+- 真实后端：`GET /health` **PASS**、`GET /stats` **PASS**；阶段八**未执行**真实模型调用（NOT TESTED，避免消耗额度）。历史真实 `POST /chat` 曾 PASS，返回 `provider=glm`、`fallback_level=1`；真实知乎备用链路因额度用尽记为 **NOT TESTED**。
 - Mock 测试通过不等于真实 API 通过；真实结果以实际调用记录为准。
 
-完整结果见 [docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
+完整结果见 [AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
 
 ## 已知问题
 

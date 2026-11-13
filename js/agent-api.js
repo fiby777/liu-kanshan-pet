@@ -35,6 +35,10 @@
   const MAX_MESSAGE_CHARS = 8000;
   const MAX_TOTAL_CHARS = 20000;
 
+  /** 阶段八新增：可选字段白名单（与 Background / Agent Core 一致）。 */
+  const INTENTS = ["chat", "study", "task", "timer", "knowledge", "emotion", "unknown"];
+  const REQUEST_ID_MAX_CHARS = 64;
+
   let requestSequence = 0;
 
   function createRequestId() {
@@ -231,13 +235,49 @@
 
     return {
       ok: true,
-      data: {
+      data: withOptionalFields(data, {
         reply: data.reply.trim(),
         pet_state: data.pet_state,
         provider: data.provider.trim(),
         fallback_level: data.fallback_level,
-      },
+      }),
     };
+  }
+
+  /**
+   * 透传阶段八新增的可选字段（intent / metadata.request_id / usage）。
+   * 这些都是「有则透传、无则不加」，保证旧后端仍然兼容。
+   */
+  function withOptionalFields(data, payload) {
+    if (INTENTS.indexOf(data.intent) !== -1) {
+      payload.intent = data.intent;
+    }
+
+    const requestId =
+      data.metadata && typeof data.metadata.request_id === "string"
+        ? data.metadata.request_id.trim()
+        : "";
+    if (requestId) {
+      payload.metadata = { request_id: requestId.slice(0, REQUEST_ID_MAX_CHARS) };
+    }
+
+    if (data.usage && typeof data.usage === "object" && !Array.isArray(data.usage)) {
+      payload.usage =
+        data.usage.available === true
+          ? {
+              available: true,
+              prompt_tokens: safeCount(data.usage.prompt_tokens),
+              completion_tokens: safeCount(data.usage.completion_tokens),
+              total_tokens: safeCount(data.usage.total_tokens),
+            }
+          : { available: false, reason: "unavailable" };
+    }
+
+    return payload;
+  }
+
+  function safeCount(value) {
+    return Number.isInteger(value) && value >= 0 ? value : 0;
   }
 
   async function checkHealth() {

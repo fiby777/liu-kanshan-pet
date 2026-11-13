@@ -262,6 +262,42 @@
     debug.appendChild(stateGrid);
     chatView.appendChild(debug);
 
+    // 阶段八：清空对话（同时清空多轮上下文，不影响任务/番茄钟/情绪）
+    // 采用「两次点击确认」而不是 window.confirm：面板内不弹原生对话框，也更容易测试。
+    const chatToolbar = createElement("div", "lks-chat-toolbar");
+    const clearButton = createElement("button", "lks-clear", "清空对话");
+    clearButton.type = "button";
+    clearButton.title = "清空聊天记录，同时清空多轮对话上下文";
+    clearButton.setAttribute("aria-label", "清空聊天记录与多轮上下文");
+    let clearArmed = false;
+    let clearArmTimer = null;
+
+    function resetClearArm() {
+      if (clearArmTimer !== null) {
+        window.clearTimeout(clearArmTimer);
+        clearArmTimer = null;
+      }
+      clearArmed = false;
+      clearButton.textContent = "清空对话";
+      clearButton.classList.remove("lks-clear--armed");
+      clearButton.setAttribute("aria-label", "清空聊天记录与多轮上下文");
+    }
+
+    clearButton.addEventListener("click", () => {
+      if (!clearArmed) {
+        clearArmed = true;
+        clearButton.textContent = "再点一次确认清空";
+        clearButton.classList.add("lks-clear--armed");
+        clearButton.setAttribute("aria-label", "再次点击确认清空聊天记录与多轮上下文");
+        clearArmTimer = window.setTimeout(resetClearArm, 5000);
+        return;
+      }
+      resetClearArm();
+      clearChatHistory();
+    });
+    chatToolbar.appendChild(clearButton);
+    chatView.appendChild(chatToolbar);
+
     const messages = createElement("div", "lks-messages");
     messages.setAttribute("role", "log");
     messages.setAttribute("aria-live", "polite");
@@ -2198,6 +2234,41 @@
       if (isOpen && currentTab === "chat") {
         input.focus();
       }
+    }
+
+    /**
+     * 清空对话（阶段八）。
+     *
+     * 必须同时做到三件事：
+     * 1. 展示记录清空；2. 模型上下文清空；3. 进行中的请求结果作废。
+     * 任务、番茄钟、情绪签到与统计数据不受影响。
+     */
+    function clearChatHistory() {
+      // 二次确认已在按钮上完成（第一次点击进入待确认状态）。
+      // 让进行中的请求结果作废：它返回后 requestId 不匹配，会被安全丢弃。
+      chatRequestSeq += 1;
+      if (loadingMessageRow) {
+        removeLoadingMessage(loadingMessageRow);
+        loadingMessageRow = null;
+      }
+      if (isSending) {
+        finishSending();
+      }
+
+      chatDisplay = [];
+      chatContext = [];
+      renderChatHistory();
+
+      STORAGE_API.clearChat()
+        .catch((error) => {
+          console.warn("[刘看山] 清空聊天记录失败：", error);
+        })
+        .then(() => {
+          ensureWelcomeMessage();
+        });
+
+      STATE_API.setPetState(getPomodoroVisualState());
+      input.focus();
     }
 
     async function sendMessage() {

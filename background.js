@@ -39,6 +39,18 @@ const MAX_MESSAGE_CHARS = 8000;
 const MAX_TOTAL_CHARS = 20000;
 const MAX_REPLY_CHARS = 1000;
 
+/** 阶段八新增：意图白名单与 request_id 长度（与 Agent Core 保持一致）。 */
+const INTENTS = ["chat", "study", "task", "timer", "knowledge", "emotion", "unknown"];
+const REQUEST_ID_MAX_CHARS = 64;
+
+/**
+ * 本地会话标识：由 Service Worker 启动时生成，不跨浏览器重启复用。
+ * 仅用于后端短时去重，不写入任何持久化存储，也不包含聊天内容。
+ */
+const AGENT_SESSION_ID = `bg-${Date.now().toString(36)}-${Math.random()
+  .toString(36)
+  .slice(2, 8)}`;
+
 /** 正在执行的请求：requestId -> { controller, cancelled }。 */
 const activeRequests = new Map();
 
@@ -145,13 +157,49 @@ function validateChatResponse(data) {
 
   return {
     ok: true,
-    data: {
+    data: withOptionalFields(data, {
       reply: data.reply.trim(),
       pet_state: data.pet_state,
       provider: data.provider.trim(),
       fallback_level: data.fallback_level,
-    },
+    }),
   };
+}
+
+/**
+ * 透传阶段八新增的可选字段（intent / metadata.request_id / usage）。
+ * 旧后端只返回四个字段时保持原样，不补假数据。
+ */
+function withOptionalFields(data, payload) {
+  if (INTENTS.includes(data.intent)) {
+    payload.intent = data.intent;
+  }
+
+  const requestId =
+    data.metadata && typeof data.metadata.request_id === "string"
+      ? data.metadata.request_id.trim()
+      : "";
+  if (requestId) {
+    payload.metadata = { request_id: requestId.slice(0, REQUEST_ID_MAX_CHARS) };
+  }
+
+  if (data.usage && typeof data.usage === "object" && !Array.isArray(data.usage)) {
+    payload.usage =
+      data.usage.available === true
+        ? {
+            available: true,
+            prompt_tokens: safeCount(data.usage.prompt_tokens),
+            completion_tokens: safeCount(data.usage.completion_tokens),
+            total_tokens: safeCount(data.usage.total_tokens),
+          }
+        : { available: false, reason: "unavailable" };
+  }
+
+  return payload;
+}
+
+function safeCount(value) {
+  return Number.isInteger(value) && value >= 0 ? value : 0;
 }
 
 /**
@@ -255,6 +303,10 @@ async function handleChat(requestId, payload) {
         role: item.role,
         content: item.content,
       })),
+      // 阶段八：带上请求标识与稳定的本地会话标识。
+      // session_id 只用于后端短时去重，不包含任何聊天内容。
+      request_id: requestId,
+      session_id: AGENT_SESSION_ID,
     },
   });
 

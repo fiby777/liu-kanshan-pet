@@ -7,8 +7,12 @@
  *
  * 第二层：把模型文本解析成
  *   { "reply": "...", "pet_state": "idle" }
- *   并做严格校验。校验失败一律抛 INVALID_RESPONSE，
- *   绝不把非法 pet_state 偷偷改成 idle，也绝不返回原始响应。
+ *   并做校验。校验失败一律抛 INVALID_RESPONSE，绝不返回原始响应。
+ *
+ * 阶段八调整（对应「模型返回其他姿态时必须回退安全默认值」）：
+ * pet_state 缺失或不在九种白名单内时，回退成 "idle" 并保留这条回复，
+ * 而不是整条判定失败——否则用户会因为一个姿态词浪费一次模型额度。
+ * reply 缺失/为空/超长仍然判失败，因为那是「没有可展示的内容」。
  */
 
 import { AppError, ERROR_CODES } from "./errors.js";
@@ -73,9 +77,10 @@ export function extractAssistantText(payload, options = {}) {
  *
  * 不接受：
  * - 非法 JSON
- * - 缺少 reply / 缺少 pet_state
+ * - 缺少 reply
  * - reply 不是字符串、为空、超长
- * - pet_state 不在九种白名单内
+ *
+ * pet_state 非法或缺失时会回退成 idle（阶段八规则），不会因此丢回复。
  *
  * @param {unknown} text
  * @param {{ provider?: string, maxReplyChars?: number }} [options]
@@ -119,11 +124,9 @@ export function parseModelReply(text, options = {}) {
     );
   }
 
-  if (typeof petState !== "string") {
-    throw new AppError("模型输出缺少字符串类型的 pet_state", INVALID, { provider });
-  }
-  if (!PET_STATES.includes(petState)) {
-    throw new AppError(`模型输出了非法 pet_state: ${petState}`, INVALID, { provider });
+  if (typeof petState !== "string" || !PET_STATES.includes(petState)) {
+    // 阶段八：非法/缺失姿态回退 idle（保留回复），不再整条判失败。
+    return { reply: trimmedReply, pet_state: "idle" };
   }
 
   return { reply: trimmedReply, pet_state: petState };

@@ -81,12 +81,25 @@ test("1. GLM 成功：主模型返回，fallback_level=1，不查知乎额度", 
   });
   const result = await generateReply({ scene: "study", messages: USER_MESSAGES });
 
-  assert.deepEqual(result, {
-    reply: "我在呢",
-    pet_state: "thinking",
-    provider: "glm",
-    fallback_level: 1,
-  });
+  assert.deepEqual(
+    {
+      reply: result.reply,
+      pet_state: result.pet_state,
+      provider: result.provider,
+      fallback_level: result.fallback_level,
+    },
+    {
+      reply: "我在呢",
+      pet_state: "thinking",
+      provider: "glm",
+      fallback_level: 1,
+    },
+  );
+  // 阶段八新增字段：意图走本地规则（「今天有点累」没有命中任何规则 → unknown，
+  // 不伪造识别结果），request_id 未提供时为 null，usage 未上报时 unavailable。
+  assert.equal(result.intent, "unknown");
+  assert.deepEqual(result.metadata, { request_id: null });
+  assert.equal(result.usage.available, false);
   assert.deepEqual(calls.map((item) => item.provider), ["glm"]);
   assert.equal(quotaChecks.length, 0, "GLM 是主模型时不应查询知乎额度");
 });
@@ -140,16 +153,18 @@ test("5. GLM 网络错误后切换知乎", async () => {
   assert.deepEqual(calls.map((item) => item.provider), ["glm", "zhihu"]);
 });
 
-test("6. GLM 返回非法 pet_state 时按失败处理并切换知乎", async () => {
+test("6. GLM 返回非法 pet_state 时回退 idle，但保留这条回复（不切换知乎）", async () => {
   const { generateReply, calls } = setup({
     glm: { reply: "乱码", pet_state: "dancing", provider: "glm" },
     zhihu: { reply: "知乎兜底", pet_state: "idle", provider: "zhihu" },
   });
   const result = await generateReply({ scene: "emotion", messages: USER_MESSAGES });
 
-  assert.equal(result.provider, "zhihu");
-  assert.equal(result.fallback_level, 2);
-  assert.deepEqual(calls.map((item) => item.provider), ["glm", "zhihu"]);
+  assert.equal(result.provider, "glm");
+  assert.equal(result.fallback_level, 1);
+  assert.equal(result.pet_state, "idle");
+  assert.equal(result.reply, "乱码");
+  assert.deepEqual(calls.map((item) => item.provider), ["glm"]);
 });
 
 test("7. GLM 返回空 reply 时按失败处理并切换知乎", async () => {

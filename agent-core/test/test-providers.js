@@ -113,7 +113,13 @@ test("知乎：正常请求的地址、请求头、请求体与返回结构", as
 
   const result = await provider.chat({ messages: USER_MESSAGE, scene: "chat" });
 
-  assert.deepEqual(result, { reply: "先休息一会儿吧。", pet_state: "tired", provider: "zhihu" });
+  assert.deepEqual(result, {
+    reply: "先休息一会儿吧。",
+    pet_state: "tired",
+    provider: "zhihu",
+    // 供应商没给 usage 时必须明确标 unavailable，不能伪造 token 数。
+    usage: { available: false, reason: "unavailable" },
+  });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "https://developer.zhihu.com/v1/chat/completions");
   assert.equal(calls[0].init.method, "POST");
@@ -209,12 +215,18 @@ test("知乎：响应缺少 choices → INVALID_RESPONSE", async () => {
   await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.INVALID_RESPONSE);
 });
 
-test("知乎：模型输出非法 pet_state → INVALID_RESPONSE（不自动改 idle）", async () => {
+test("知乎：模型输出非法 pet_state → 回退 idle，保留回复", async () => {
   const { fetchImpl } = mockFetch(() =>
     jsonResponse(chatBody(JSON.stringify({ reply: "你好", pet_state: "angry" }))),
   );
   const provider = createZhihuProvider({ fetchImpl, accessSecret: "s" });
-  await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.INVALID_RESPONSE);
+  const result = await provider.chat({ messages: USER_MESSAGE });
+  assert.deepEqual(result, {
+    reply: "你好",
+    pet_state: "idle",
+    provider: "zhihu",
+    usage: { available: false, reason: "unavailable" },
+  });
 });
 
 test("知乎额度：正常返回剩余次数", async () => {
@@ -264,7 +276,12 @@ test("GLM：正常请求的地址、请求头、请求体与返回结构", async
 
   const result = await provider.chat({ messages: USER_MESSAGE, scene: "emotion" });
 
-  assert.deepEqual(result, { reply: "先休息一会儿吧。", pet_state: "tired", provider: "glm" });
+  assert.deepEqual(result, {
+    reply: "先休息一会儿吧。",
+    pet_state: "tired",
+    provider: "glm",
+    usage: { available: false, reason: "unavailable" },
+  });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "https://open.bigmodel.cn/api/paas/v4/chat/completions");
   assert.equal(calls[0].init.method, "POST");
@@ -425,12 +442,18 @@ test("GLM：响应缺少 choices → INVALID_RESPONSE", async () => {
   await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.INVALID_RESPONSE);
 });
 
-test("GLM：模型输出非法 pet_state → INVALID_RESPONSE（不自动改 idle）", async () => {
+test("GLM：模型输出非法 pet_state → 回退 idle，保留回复", async () => {
   const { fetchImpl } = mockFetch(() =>
     jsonResponse(chatBody(JSON.stringify({ reply: "你好", pet_state: "dance" }))),
   );
   const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
-  await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.INVALID_RESPONSE);
+  const result = await provider.chat({ messages: USER_MESSAGE });
+  assert.deepEqual(result, {
+    reply: "你好",
+    pet_state: "idle",
+    provider: "glm",
+    usage: { available: false, reason: "unavailable" },
+  });
 });
 
 test("GLM 队列：并发上限为 1", async () => {

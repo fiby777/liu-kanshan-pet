@@ -16,6 +16,7 @@
 
 import "./env.js";
 
+import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 
 import express from "express";
@@ -24,12 +25,16 @@ import {
   ALLOWED_EXTENSION_IDS,
   ALLOWED_ORIGINS,
   ALLOW_CHROME_EXTENSION_ORIGINS,
+  CHAT,
+  CONTEXT,
   HOST,
   LIMITS,
-  PET_STATES,
   PORT,
 } from "./config.js";
 import { normalizeMessages } from "./context.js";
+import { normalizeSessionId, trimMessages } from "./conversation.js";
+import { validateResponse } from "./response.js";
+import { createStatsRecorder, defaultStatsPath } from "./stats.js";
 import { generateReply as defaultGenerateReply } from "./fallback.js";
 import { AppError, ERROR_CODES, PUBLIC_MESSAGES, isAppError } from "./providers/errors.js";
 
@@ -169,30 +174,27 @@ function validateScene(scene) {
   return trimmed;
 }
 
-/** 校验 generateReply 的返回值，避免把意外结构返回给客户端。 */
+/**
+ * 校验 generateReply 的返回值，避免把意外结构返回给客户端。
+ *
+ * 阶段八起统一走 response.validateResponse：
+ * - reply / provider / fallback_level 非法 → 视为服务内部错误（500）；
+ * - pet_state / intent 非法 → 回退安全默认值（idle / unknown），不整体失败。
+ */
 function assertReplyShape(result) {
-  if (!result || typeof result !== "object") {
-    throw new AppError("回复结构不合法", ERROR_CODES.INTERNAL_ERROR);
+  try {
+    return validateResponse(result);
+  } catch (cause) {
+    throw new AppError("回复结构不合法", ERROR_CODES.INTERNAL_ERROR, { cause });
   }
-  const { reply, pet_state: petState, provider, fallback_level: fallbackLevel } = result;
-  if (typeof reply !== "string" || reply.trim() === "") {
-    throw new AppError("回复内容不合法", ERROR_CODES.INTERNAL_ERROR);
-  }
-  if (!PET_STATES.includes(petState)) {
-    throw new AppError("回复姿态不合法", ERROR_CODES.INTERNAL_ERROR);
-  }
-  if (typeof provider !== "string" || provider === "") {
-    throw new AppError("回复来源不合法", ERROR_CODES.INTERNAL_ERROR);
-  }
-  if (![1, 2, 3].includes(fallbackLevel)) {
-    throw new AppError("降级级别不合法", ERROR_CODES.INTERNAL_ERROR);
-  }
-  return {
-    reply,
-    pet_state: petState,
-    provider,
-    fallback_level: fallbackLevel,
-  };
+}
+
+/** 校验并归一化客户端带来的 request_id；不合法时为空，由服务端生成。 */
+function normalizeClientRequestId(value) {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || Array.from(trimmed).length > 64) return null;
+  return trimmed;
 }
 
 /**
@@ -209,10 +211,49 @@ export function createApp(options = {}) {
     allowExtensionOrigins = ALLOW_CHROME_EXTENSION_ORIGINS,
     allowedExtensionIds = ALLOWED_EXTENSION_IDS,
     limits = LIMITS,
+    stats = createStatsRecorder({ persist: false }),
+    deadlineMs = CHAT.deadlineMs,
+    dedupeWindowMs = CHAT.dedupeWindowMs,
   } = options;
 
   if (typeof generateReply !== "function") {
     throw new AppError("createApp 需要 generateReply 函数", ERROR_CODES.INTERNAL_ERROR);
+  }
+
+  /**
+   * 短时间去重：同一会话短时间内重复提交同一条消息时，直接复用上一次的回复，
+   * 不再消耗一次模型额度。key 只包含「会话 + 最后一条用户消息」，
+   * 不保存聊天正文到日志或磁盘。
+   * @type {Map<string, {at:number, payload:object}>}
+   */
+  const recentReplies = new Map();
+
+  function dedupeKey(sessionId, messages) {
+    const lastUser = [...messages].reverse().find((message) => message.role === "user");
+    if (!lastUser) return null;
+    return `${sessionId}\u0000${lastUser.content.trim()}`;
+  }
+
+  function takeRecentReply(key, now) {
+    if (!key) return null;
+    const hit = recentReplies.get(key);
+    if (!hit) return null;
+    if (now - hit.at > dedupeWindowMs) {
+      recentReplies.delete(key);
+      return null;
+    }
+    return hit.payload;
+  }
+
+  function rememberReply(key, payload, now) {
+    if (!key) return;
+    if (recentReplies.size >= 200) {
+      // 简单清理：只保留当前时间窗口内的记录，避免 Map 无限增长。
+      for (const [itemKey, item] of recentReplies) {
+        if (now - item.at > dedupeWindowMs) recentReplies.delete(itemKey);
+      }
+    }
+    recentReplies.set(key, { at: now, payload });
   }
 
   const originSet = buildOriginSet(allowedOrigins);
@@ -297,9 +338,18 @@ export function createApp(options = {}) {
     res.json({ ok: true });
   });
 
-  // 5) 对话接口。
+  // 5) 调用统计：只读快照。不触发任何模型调用，也不暴露密钥或聊天内容。
+  app.get("/stats", (_req, res) => {
+    res.json(stats.snapshot());
+  });
+
+  // 6) 对话接口。
   app.post("/chat", async (req, res, next) => {
     const startedAt = Date.now();
+    let controller = null;
+    let timedOut = false;
+    let recorded = false;
+
     try {
       if (!req.is("application/json")) {
         throw new AppError("Content-Type 必须是 application/json", ERROR_CODES.INVALID_REQUEST);
@@ -311,16 +361,75 @@ export function createApp(options = {}) {
       }
 
       const scene = validateScene(body.scene);
-      // 消息数量、单条长度、总长度、role 白名单都在这里校验。
-      const messages = normalizeMessages(body.messages, limits);
+      // 第一道校验：消息数量、单条长度、总长度、role 白名单。
+      const normalized = normalizeMessages(body.messages, limits);
+      // 第二道裁剪：按 token 预算与最近轮数再裁一次，防止上下文无限增长。
+      const messages = trimMessages(normalized, {
+        budgetTokens: CONTEXT.budgetTokens,
+        maxRounds: CONTEXT.maxRounds,
+        perMessageOverhead: CONTEXT.perMessageOverhead,
+      });
 
-      const result = await generateReply({ scene, messages });
-      const payload = assertReplyShape(result);
+      // request_id 由前端提供则复用（便于前后端串起同一次请求），否则服务端生成。
+      const requestId = normalizeClientRequestId(body.request_id) ?? randomUUID();
+      const sessionId = normalizeSessionId(body.session_id);
+
+      const key = dedupeKey(sessionId, messages);
+      const cached = takeRecentReply(key, startedAt);
+      if (cached) {
+        logger.info("chat 命中短时去重，未调用模型", {
+          scene,
+          provider: cached.provider,
+          fallback_level: cached.fallback_level,
+        });
+        res.json(cached);
+        return;
+      }
+
+      // 整个聊天请求有总时限：到点就 abort，让 Provider 立即停止等待。
+      controller = new AbortController();
+      const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, deadlineMs);
+
+      let raw;
+      try {
+        raw = await generateReply({
+          scene,
+          messages,
+          signal: controller.signal,
+          requestId,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+
+      if (timedOut) {
+        throw new AppError("聊天请求超过总时限", ERROR_CODES.TIMEOUT, { status: 504 });
+      }
+
+      const payload = assertReplyShape({
+        ...raw,
+        metadata: { request_id: raw?.metadata?.request_id ?? requestId },
+      });
+
+      recorded = true;
+      stats.record({
+        provider: payload.provider,
+        fallback_level: payload.fallback_level,
+        ok: true,
+        duration_ms: Date.now() - startedAt,
+        usage: payload.usage,
+      });
+      rememberReply(key, payload, startedAt);
 
       logger.info("chat 完成", {
         scene,
         provider: payload.provider,
         fallback_level: payload.fallback_level,
+        intent: payload.intent,
+        request_id: payload.metadata.request_id,
         messages: messages.length,
         replyChars: Array.from(payload.reply).length,
         ms: Date.now() - startedAt,
@@ -328,6 +437,13 @@ export function createApp(options = {}) {
 
       res.json(payload);
     } catch (error) {
+      if (!recorded) {
+        stats.record({
+          ok: false,
+          timed_out: timedOut,
+          duration_ms: Date.now() - startedAt,
+        });
+      }
       next(error);
     }
   });
@@ -361,10 +477,27 @@ export function createApp(options = {}) {
       return;
     }
 
+    // 参数类错误（没有上游状态码）统一按 400 返回；403 保留来源/地址拒绝。
     if (isAppError(error) && error.code === ERROR_CODES.INVALID_REQUEST) {
-      const status = error.status === 403 ? 403 : 400;
-      sendError(res, status, ERROR_CODES.INVALID_REQUEST, error.message);
+      sendError(res, error.status === 403 ? 403 : 400, ERROR_CODES.INVALID_REQUEST, error.message);
       return;
+    }
+
+    if (isAppError(error) && error.status) {
+      // 4xx：请求本身的问题，返回我们自己的安全中文文案（不含堆栈）。
+      if (error.status >= 400 && error.status < 500) {
+        sendError(res, error.status, error.code, error.message);
+        return;
+      }
+      // 5xx：模型/服务侧问题，只返回公共文案。
+      if (error.status >= 500 && error.status <= 599) {
+        const message =
+          error.status === 504
+            ? "这次回复等待太久，已经停下了。可以稍后再试一次。"
+            : PUBLIC_MESSAGES[error.code] ?? PUBLIC_MESSAGES[ERROR_CODES.INTERNAL_ERROR];
+        sendError(res, error.status, error.code, message);
+        return;
+      }
     }
 
     // 其余错误一律 500，只记录安全元数据，不把 message / stack 返回客户端。
@@ -421,12 +554,21 @@ export function startServer(options = {}) {
     port = PORT,
     host = HOST,
     logger = createLogger(),
-    app = createApp({ logger }),
+    statsPath = defaultStatsPath(),
+    stats = createStatsRecorder({ filePath: statsPath, logger }),
+    app = createApp({ logger, stats }),
   } = options;
 
   validateStartupConfig({ port, logger });
 
+  // 统计从磁盘恢复（异步、失败不影响启动）。
+  stats.load().catch((error) => {
+    logger.warn("统计恢复失败，使用空统计", { message: error?.message ?? String(error) });
+  });
+
   const server = app.listen(port, host);
+  /** 暴露给优雅退出流程，用于把排队中的统计写盘。 */
+  server.stats = stats;
 
   server.on("listening", () => {
     const address = server.address();
@@ -465,7 +607,15 @@ if (isMainModule()) {
     const server = startServer({ logger });
     const shutdown = (signal) => {
       logger.info(`收到 ${signal}，正在关闭服务`);
-      server.close(() => process.exit(0));
+      server.close(() => {
+        // 关服前把统计写盘，避免最后一次请求的计数丢失。
+        const drained = server.stats?.drain?.();
+        if (drained && typeof drained.then === "function") {
+          drained.finally(() => process.exit(0));
+        } else {
+          process.exit(0);
+        }
+      });
       // 兜底：3 秒内没关完就强制退出。
       setTimeout(() => process.exit(1), 3000).unref();
     };

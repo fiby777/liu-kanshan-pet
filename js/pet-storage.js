@@ -253,6 +253,16 @@
     return { display: clone(display), context: clone(context) };
   }
 
+  /**
+   * 清空聊天：展示记录与模型上下文一起清掉。
+   * 阶段八要求「清空聊天 = 真正清空上下文」，所以两个键必须同时写空。
+   * 只清聊天，不动任务、番茄钟、情绪与统计。
+   */
+  async function clearChat() {
+    await storageSet({ chatDisplay: [], chatContext: [] });
+    return { display: [], context: [] };
+  }
+
 
   function createId() {
     return (
@@ -339,6 +349,7 @@
     loadAll,
     loadChat,
     saveChat,
+    clearChat,
     saveTasks,
     savePomodoroSettings,
     saveMood,

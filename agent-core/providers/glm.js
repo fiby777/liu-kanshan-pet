@@ -27,6 +27,7 @@ import PQueue from "p-queue";
 import { AppError, ERROR_CODES, looksLikeQuotaMessage } from "./errors.js";
 import { extractAssistantText, parseModelReply } from "./parse.js";
 import { GLM, LIMITS } from "../config.js";
+import { normalizeUsage } from "../response.js";
 
 const PROVIDER = "glm";
 
@@ -102,12 +103,16 @@ export function createGlmProvider(options = {}) {
   }
 
   /** 按配置组装请求体；stream 固定 false，Provider 不参与流式处理。 */
-  function buildBody(messages) {
+  function buildBody(messages, maxTokens) {
     const body = {
       model,
       messages,
       stream: false,
     };
+    // 阶段八：限制输出长度，避免免费额度被一次超长回复吃掉。
+    if (Number.isInteger(maxTokens) && maxTokens > 0) {
+      body.max_tokens = maxTokens;
+    }
     if (thinking) {
       body.thinking = { type: thinking };
     }
@@ -117,10 +122,27 @@ export function createGlmProvider(options = {}) {
     return body;
   }
 
-  /** 单次 API 请求（已开始执行之后的超时在这里）。 */
-  async function callApi(messages) {
+  /**
+   * 单次 API 请求。
+   *
+   * 两种取消来源：
+   * 1. Provider 自己的请求超时（requestTimeoutMs）。
+   * 2. 上层 /chat 的总时限（外部 AbortSignal，阶段八新增）。
+   * 两者都映射成 TIMEOUT，区别只体现在内部日志的 message 上。
+   */
+  async function callApi(messages, { signal, maxTokens } = {}) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), requestTimeoutMs);
+    const externalAborted = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) {
+        clearTimeout(timer);
+        throw new AppError("GLM 请求已被上层取消", ERROR_CODES.TIMEOUT, {
+          provider: PROVIDER,
+        });
+      }
+      signal.addEventListener("abort", externalAborted, { once: true });
+    }
     try {
       const response = await fetchImpl(`${baseUrl}${GLM.chatPath}`, {
         method: "POST",
@@ -128,17 +150,21 @@ export function createGlmProvider(options = {}) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
         },
-        body: JSON.stringify(buildBody(messages)),
+        body: JSON.stringify(buildBody(messages, maxTokens)),
         signal: controller.signal,
       });
       const raw = await response.text();
       return { response, raw };
     } catch (cause) {
       if (controller.signal.aborted) {
-        throw new AppError(`GLM 请求超过 ${requestTimeoutMs}ms`, ERROR_CODES.TIMEOUT, {
-          provider: PROVIDER,
-          cause,
-        });
+        const byDeadline = Boolean(signal?.aborted);
+        throw new AppError(
+          byDeadline
+            ? "GLM 请求超过本次聊天总时限"
+            : `GLM 请求超过 ${requestTimeoutMs}ms`,
+          ERROR_CODES.TIMEOUT,
+          { provider: PROVIDER, cause },
+        );
       }
       throw new AppError("GLM 网络请求失败", ERROR_CODES.NETWORK_ERROR, {
         provider: PROVIDER,
@@ -146,6 +172,7 @@ export function createGlmProvider(options = {}) {
       });
     } finally {
       clearTimeout(timer);
+      if (signal) signal.removeEventListener("abort", externalAborted);
     }
   }
 
@@ -230,25 +257,50 @@ export function createGlmProvider(options = {}) {
     );
   }
 
-  function sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+  function sleep(ms, signal) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (signal) signal.removeEventListener("abort", onAbort);
+        resolve();
+      }, ms);
+      function onAbort() {
+        clearTimeout(timer);
+        reject(
+          new AppError("GLM 重试等待期间请求被取消", ERROR_CODES.TIMEOUT, {
+            provider: PROVIDER,
+          }),
+        );
+      }
+      if (signal) {
+        if (signal.aborted) {
+          clearTimeout(timer);
+          reject(
+            new AppError("GLM 重试等待期间请求被取消", ERROR_CODES.TIMEOUT, {
+              provider: PROVIDER,
+            }),
+          );
+          return;
+        }
+        signal.addEventListener("abort", onAbort, { once: true });
+      }
+    });
   }
 
   /**
    * 单次请求 + 平台过载（1305）自动重试。
    * 只重试过载，不重试超时/网络错误/额度错误，避免掩盖真正的问题。
    */
-  async function requestWithRetry(messages) {
+  async function requestWithRetry(messages, options = {}) {
     let attempt = 0;
     for (;;) {
       try {
-        const { response, raw } = await callApi(messages);
+        const { response, raw } = await callApi(messages, options);
         return ensureSuccess({ response, raw });
       } catch (error) {
         if (!isOverload(error) || attempt >= overloadRetries) {
           throw error;
         }
-        await sleep(overloadRetryDelayMs * 2 ** attempt);
+        await sleep(overloadRetryDelayMs * 2 ** attempt, options.signal);
         attempt += 1;
       }
     }
@@ -257,10 +309,15 @@ export function createGlmProvider(options = {}) {
   /**
    * 调用 GLM。
    *
-   * @param {{ messages: Array<{role: string, content: string}>, scene?: string }} params
-   * @returns {Promise<{ reply: string, pet_state: string, provider: "glm" }>}
+   * @param {{
+   *   messages: Array<{role: string, content: string}>,
+   *   scene?: string,
+   *   signal?: AbortSignal,
+   *   maxTokens?: number,
+   * }} params
+   * @returns {Promise<{ reply: string, pet_state: string, provider: "glm", usage: object }>}
    */
-  async function chat({ messages, scene } = {}) {
+  async function chat({ messages, scene, signal, maxTokens } = {}) {
     void scene; // Provider 不参与场景决策。
     assertConfigured();
 
@@ -270,7 +327,16 @@ export function createGlmProvider(options = {}) {
       });
     }
 
+    if (signal?.aborted) {
+      throw new AppError("GLM 请求已被上层取消", ERROR_CODES.TIMEOUT, {
+        provider: PROVIDER,
+      });
+    }
+
     const queueController = new AbortController();
+    const externalAborted = () => queueController.abort();
+    if (signal) signal.addEventListener("abort", externalAborted, { once: true });
+
     let started = false;
     let queueTimer = null;
 
@@ -288,7 +354,7 @@ export function createGlmProvider(options = {}) {
           clearTimeout(queueTimer);
           queueTimer = null;
         }
-        return requestWithRetry(messages);
+        return requestWithRetry(messages, { signal, maxTokens });
       },
       { signal: queueController.signal },
     );
@@ -317,13 +383,20 @@ export function createGlmProvider(options = {}) {
         clearTimeout(queueTimer);
         queueTimer = null;
       }
+      if (signal) signal.removeEventListener("abort", externalAborted);
     }
 
     const json = result;
     const text = extractAssistantText(json, { provider: PROVIDER });
     const parsed = parseModelReply(text, { provider: PROVIDER, maxReplyChars });
 
-    return { reply: parsed.reply, pet_state: parsed.pet_state, provider: PROVIDER };
+    // 只有上游真的返回 usage 时才带上，否则 normalizeUsage 会标记 unavailable。
+    return {
+      reply: parsed.reply,
+      pet_state: parsed.pet_state,
+      provider: PROVIDER,
+      usage: normalizeUsage(json?.usage),
+    };
   }
 
   return {

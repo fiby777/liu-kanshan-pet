@@ -1,10 +1,10 @@
-# 刘看山 Agent Core（阶段七接入版）
+# 刘看山 Agent Core（阶段八 AI 核心版）
 
 这是刘看山 AI 桌宠的**独立后端**，只负责“接收消息 → 选择模型 → 调用智谱 GLM / 知乎直答 → 失败自动降级 → 返回结构化回复”。
 
-它**不修改**浏览器扩展的任何界面代码，也不直接操作桌宠、番茄钟、今日任务或 Chrome Storage。阶段七起，扩展通过 Background Service Worker 向 `http://127.0.0.1:3210/chat` 发请求，本后端返回统一的 `{ reply, pet_state, provider, fallback_level }`。
+它**不修改**浏览器扩展的任何界面代码，也不直接操作桌宠、番茄钟、今日任务或 Chrome Storage。阶段七起，扩展通过 Background Service Worker 向 `http://127.0.0.1:3210/chat` 发请求；阶段八起，后端返回统一的 `{ reply, pet_state, intent, provider, fallback_level, metadata, usage }`（原有四个字段保持不变，旧前端仍可正常工作）。
 
-> 阶段七前端接入已完成。**后端不会随扩展自动启动**，使用 AI 功能前需手动运行 `npm start`。
+> 阶段八已完成 AI 核心审计与基础优化。**后端不会随扩展自动启动**，使用 AI 功能前需手动运行 `npm start`。
 
 ---
 
@@ -17,27 +17,39 @@ agent-core/
 ├─ .env.example          # 环境变量模板（可提交 Git）
 ├─ .env                  # 你自己的密钥（绝不提交 Git）
 ├─ env.js                # 最先加载 .env
-├─ config.js             # 端口、超时、限额、白名单等集中配置
-├─ server.js             # Express 服务：/health、/chat、CORS、Host 校验
+├─ config.js             # 端口、超时、限额、白名单、上下文/统计配置
+├─ server.js             # Express 服务：/health、/chat、/stats、CORS、Host 校验、总时限、短时去重
 ├─ router.js             # 场景 → 主模型
 ├─ context.js            # 消息规范化 + system 合并
+├─ conversation.js       # 阶段八：短期上下文裁剪（token 预算 + 轮数）
+├─ response.js           # 阶段八：统一响应结构与校验
+├─ persona.js            # 阶段八：人格配置入口（名称/身份/性格/说话风格/互动原则/禁止行为）
+├─ intent.js             # 阶段八：本地规则意图识别（不额外调用模型）
+├─ memory.js             # 阶段八：记忆接口预留（默认 noop）
+├─ stats.js              # 阶段八：本地调用统计（.data/stats.json）
 ├─ prompts.js            # 场景提示词（业务提示词只在这里）
 ├─ quota-monitor.js      # 知乎额度缓存与 fail-open
-├─ fallback.js           # 主模型 → 备用模型 → 本地预设
+├─ fallback.js           # 主模型 → 备用模型 → 本地预设（含额度冷却）
 ├─ presets.json          # 离线兜底短句（31 条）
 ├─ providers/
 │  ├─ errors.js          # 统一 AppError 与 9 个错误码
-│  ├─ parse.js           # 两层解析：HTTP 响应 + 模型 JSON 白名单
-│  ├─ glm.js             # 智谱 GLM Provider（主模型）+ 队列/限流
-│  └─ zhihu.js           # 知乎直答 Provider（备用模型）+ 额度查询
+│  ├─ parse.js           # 两层解析：HTTP 响应 + 模型 JSON 白名单（pet_state 非法回退 idle）
+│  ├─ glm.js             # 智谱 GLM Provider（主模型）+ 队列/限流/取消/max_tokens
+│  └─ zhihu.js           # 知乎直答 Provider（备用模型）+ 额度查询 + 取消
 └─ test/
-   ├─ test-parse.js      # 24 用例
-   ├─ test-providers.js  # 30 用例
-   ├─ test-router.js     # 9 用例
-   ├─ test-context.js    # 15 用例
-   ├─ test-quota.js      # 14 用例
-   ├─ test-fallback.js   # 26 用例
-   ├─ test-server.js     # 32 用例
+   ├─ test-parse.js      # 解析与白名单
+   ├─ test-providers.js  # 两个 Provider 的请求、错误码、取消
+   ├─ test-router.js     # 场景路由
+   ├─ test-context.js    # 消息规范化
+   ├─ test-quota.js      # 知乎额度监控
+   ├─ test-fallback.js   # 三级降级、额度冷却、intent/request_id
+   ├─ test-server.js     # HTTP 接口、总时限、去重、/stats
+   ├─ test-response.js   # 统一响应结构
+   ├─ test-conversation.js # 上下文裁剪
+   ├─ test-intent.js     # 意图识别
+   ├─ test-persona.js    # 人格配置与提示词一致性
+   ├─ test-memory.js     # 记忆接口
+   ├─ test-stats.js      # 调用统计
    └─ real-api-test.js   # 真实 API 手动测试（不在 npm test 内）
 ```
 
@@ -220,8 +232,11 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3210/chat" `
 {
   "reply": "那就先休息一会儿吧。",
   "pet_state": "tired",
+  "intent": "emotion",
   "provider": "glm",
-  "fallback_level": 1
+  "fallback_level": 1,
+  "metadata": { "request_id": "b6f1c1a0-6d7e-4b0b-9d3e-9c0f1f5a2e11" },
+  "usage": { "available": false, "reason": "unavailable" }
 }
 ```
 
@@ -229,10 +244,20 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3210/chat" `
 
 | 字段 | 含义 |
 | --- | --- |
-| `reply` | 给用户看的中文回复 |
-| `pet_state` | 建议姿态，只能是九种之一：`idle observing thinking focus happy_wave worried_hold tired rest note_push` |
-| `provider` | 实际回答者：`glm` / `zhihu` / `preset` |
+| `reply` | 给用户看的中文回复（安全字符串，已去除首尾空白） |
+| `pet_state` | 建议姿态，只能是九种之一：`idle observing thinking focus happy_wave worried_hold tired rest note_push`；非法值回退 `idle` |
+| `intent` | 阶段八新增，供后续人格/记忆模块使用：`chat study task timer knowledge emotion unknown`；无法可靠识别时返回 `unknown` |
+| `provider` | 实际回答者：`glm` / `zhihu` / `preset`（由后端真实调用结果决定） |
 | `fallback_level` | 1=主模型成功，2=备用模型成功，3=本地预设兜底 |
+| `metadata.request_id` | 本次请求标识；前端传入则沿用，否则后端生成 UUID |
+| `usage` | 供应商真实 Token 用量；供应商未返回时为 `{ available: false, reason: "unavailable" }`，**绝不伪造** |
+
+请求体可选字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `request_id` | 前端请求标识（≤64 字符），用于日志与排查 |
+| `session_id` | 会话标识（≤64 字符，缺省 `default`），仅用于短时去重隔离 |
 
 ### 6.2 可用的 `scene`
 
@@ -246,6 +271,10 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3210/chat" `
 | 消息条数 | 最多 20 条 |
 | 单条消息 | 最多 8000 字符 |
 | 全部消息合计 | 最多 20000 字符 |
+| 上下文裁剪 | 后端第二道：最近 8 轮（16 条）+ 约 6000 token 预算，保留 system 提示词 |
+| 单次聊天总时限 | 30 秒（`CHAT_DEADLINE_MS`），超时返回 504 与安全文案 |
+| 短时去重 | 同一 `session_id` + 同一条消息 2 秒内重复提交，直接复用上次结果，不再消耗额度 |
+| 单次回复长度 | 最多 1000 码点，超出截断 |
 
 超出限制返回 HTTP 413 或 400，错误格式统一为：
 
@@ -254,6 +283,8 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3210/chat" `
 ```
 
 错误响应不会包含 Key、堆栈、模型原始报错。
+
+`GET /stats` 返回本地调用统计（总请求、各 provider 次数、降级次数、超时次数、平均耗时、Token 可用性），不含任何聊天正文或密钥。
 
 ---
 
@@ -266,7 +297,7 @@ cd "C:\Users\郑铄林\Desktop\liu-kanshan-pet\agent-core"
 npm test
 ```
 
-预期：159 个用例全部 PASS，最后 `fail 0`，退出码 0。
+预期：235 个用例全部 PASS，最后 `fail 0`，退出码 0（阶段八新增 6 个测试文件）。
 
 只跑某个文件：
 
@@ -299,6 +330,8 @@ npm run test:real
 4. 只接受 `Content-Type: application/json`。
 5. 日志脱敏：`key/secret/token/authorization/cookie/password/access` 字段不打印，字符串截断 200 字。
 6. 错误对外只返回固定安全文案，内部原因保留在 `cause` 里。
+7. 每次模型调用都有超时；整个聊天请求另有 30 秒总时限，超时会中止上游请求（`AbortController`），返回 504 与固定文案。
+8. 统计数据只写入 `.data/stats.json`（已被 `.gitignore` 忽略），只含计数与耗时，**不含聊天正文、密钥或用户标识**。
 
 ### 关于“本地访问令牌”
 
@@ -389,18 +422,21 @@ Stop-Process -Id <上面显示的进程号>
 
 ---
 
-## 十一、阶段七前端接入状态（已实施）
+## 十一、阶段八 AI 核心改造（已实施）
 
-扩展侧已经完成以下接入，无需再改后端接口：
+在不改变模型优先级（GLM → 知乎直答 → 本地预设）的前提下，阶段八完成后端做了以下加固：
 
-1. `js/agent-api.js` 通过 `chrome.runtime.sendMessage` 把请求交给 `background.js`，不直接 `fetch` 后端，也不持有任何 Key。
-2. `background.js` 只访问 `127.0.0.1:3210` 的 `/health` 与 `/chat`；请求体固定为 `{ scene, messages: [{ role, content }] }`。
-3. 超时：Service Worker 35 秒，页面侧 38 秒；超时/离线/HTTP 错误会归一化为稳定错误码，并在聊天气泡中显示友好提示。
-4. 聊天成功后才把“用户消息 + 回复”写入模型上下文；本地功能回答、失败轮次、欢迎语不会污染上下文。
-5. 页面分析使用 `scene: "zhihu"`，正文最多 7200 字符，并放入 `<<< >>>` 不可信文本分隔符；后端只返回预设时，前端回退到本地规则摘要。
-6. `manifest.json` 已声明 `host_permissions: ["http://127.0.0.1:3210/*"]`，并加入 `background.js` 与 `js/agent-api.js`。
-7. 来源标签严格依据 `provider` 与 `fallback_level`：`glm` → “GLM 主模型”，`zhihu` → “知乎直答（备用）”，`fallback_level=3` / `preset` → “本地备用回复”。
+1. **统一响应**：`response.js` 统一产出 `{ reply, pet_state, intent, provider, fallback_level, metadata, usage }`；`pet_state` 非法回退 `idle`，`intent` 非法回退 `unknown`，`provider` / `fallback_level` 必须来自真实调用结果。
+2. **短期上下文**：`conversation.js` 提供 token 估算与裁剪；`/chat` 在 `context.js` 规范化之后再做第二道裁剪（保留 system、最近 8 轮、约 6000 token）。
+3. **总时限与取消**：`/chat` 用 `AbortController` + 30 秒总时限，超时中止正在进行的 GLM/知乎请求并返回 504。
+4. **额度冷却**：`QUOTA_EXCEEDED` 后该 Provider 进入 60 秒冷却，避免额度不足时反复打空请求。
+5. **短时去重**：同一 `session_id` + 同一条消息 2 秒内重复提交直接复用结果，不重复消耗额度。
+6. **输出 Token 限制**：GLM 请求带 `max_tokens`（chat 512 / study 1024 / zhihu 1200），知乎官方接口不支持该参数，因此不发送。
+7. **本地统计**：`stats.js` 记录总请求、各 provider 次数、降级次数、成功/失败/超时、平均耗时；真实 Token 只有供应商返回时才记录，否则 `available: false`。
+8. **预留接口**：`persona.js`（人格配置入口，`getBaseRules()` 与实际提示词逐字一致）、`memory.js`（默认 noop，不写盘）、`intent.js`（纯本地规则，不额外调用模型）。
 
-阶段七浏览器测试使用 `tests/browser/mock-agent-core.js`（Mock，不调用真实模型）；真实后端验证结果见项目根目录 `docs/PHASE7_TEST_REPORT.md`。
+浏览器侧同步完成：`background.js` / `js/agent-api.js` 透传新增字段且保持旧四字段兼容；聊天视图新增「清空对话」按钮（两次点击确认），清空时同步清空多轮上下文并丢弃在途请求的晚到结果。
+
+详细架构见项目根目录 `AI_ARCHITECTURE.md`，测试结果见 `AI_TEST_REPORT.md`。
 
 **后端仍然需要手动启动：`cd agent-core && npm start`。** 扩展不会自动拉起本机 Node 进程。

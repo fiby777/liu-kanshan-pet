@@ -105,12 +105,26 @@ test("POST /chat 正常请求返回统一结构，并传入规范化后的参数
       const res = await postJson(base, body);
       assert.equal(res.status, 200);
       const json = await res.json();
-      assert.deepEqual(json, {
-        reply: "收到 emotion / 2 条",
-        pet_state: "idle",
-        provider: "glm",
-        fallback_level: 1,
-      });
+      // 阶段八起返回统一结构：四个旧字段 + intent / metadata.request_id / usage。
+      assert.deepEqual(
+        {
+          reply: json.reply,
+          pet_state: json.pet_state,
+          provider: json.provider,
+          fallback_level: json.fallback_level,
+        },
+        {
+          reply: "收到 emotion / 2 条",
+          pet_state: "idle",
+          provider: "glm",
+          fallback_level: 1,
+        },
+      );
+      // generateReply 没有给 metadata 时，服务端补上自己生成的 request_id。
+      assert.equal(typeof json.metadata.request_id, "string");
+      assert.ok(json.metadata.request_id.length > 0);
+      assert.equal(json.intent, "unknown");
+      assert.equal(json.usage.available, false);
 
       assert.equal(received.scene, "emotion");
       assert.deepEqual(received.messages, [
@@ -304,7 +318,7 @@ test("模型层抛出 INVALID_REQUEST → 400 且保留安全提示", async () =
   );
 });
 
-test("模型层返回非法姿态 → 500，不把坏结构透传给前端", async () => {
+test("模型层返回非法姿态 → 回退 idle 并正常返回（不 500、不透传坏结构）", async () => {
   await withApp(
     {
       generateReply: async () => ({
@@ -316,8 +330,11 @@ test("模型层返回非法姿态 → 500，不把坏结构透传给前端", asy
     },
     async ({ base }) => {
       const res = await postJson(base, VALID_BODY);
-      assert.equal(res.status, 500);
-      assertErrorShape(await res.json(), ERROR_CODES.INTERNAL_ERROR);
+      assert.equal(res.status, 200);
+      const json = await res.json();
+      assert.equal(json.pet_state, "idle");
+      assert.equal(json.reply, "x");
+      assert.equal(json.intent, "unknown");
     },
   );
 });
@@ -335,12 +352,14 @@ test("本地预设兜底的结果可以正常返回（fallback_level=3）", asyn
     async ({ base }) => {
       const res = await postJson(base, VALID_BODY);
       assert.equal(res.status, 200);
-      assert.deepEqual(await res.json(), {
-        reply: "嗯，我在。",
-        pet_state: "idle",
-        provider: "preset",
-        fallback_level: 3,
-      });
+      const json = await res.json();
+      assert.equal(json.reply, "嗯，我在。");
+      assert.equal(json.pet_state, "idle");
+      assert.equal(json.provider, "preset");
+      assert.equal(json.fallback_level, 3);
+      // 预设回复没有真实 token 用量，必须标记 unavailable。
+      assert.equal(json.usage.available, false);
+      assert.equal(json.usage.reason, "unavailable");
     },
   );
 });
@@ -521,3 +540,84 @@ test("startServer 只监听 127.0.0.1", async () => {
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("POST /chat 透传前端带来的 request_id", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const res = await postJson(base, { ...VALID_BODY, request_id: "lks-test-1" });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).metadata.request_id, "lks-test-1");
+  });
+});
+
+test("POST /chat 短时间重复提交同一条消息时复用结果，不重复调用模型", async () => {
+  let calls = 0;
+  await withApp(
+    {
+      generateReply: async (args) => {
+        calls += 1;
+        return defaultReply(args);
+      },
+    },
+    async ({ base }) => {
+      const first = await postJson(base, { ...VALID_BODY, session_id: "s1" });
+      const second = await postJson(base, { ...VALID_BODY, session_id: "s1" });
+      assert.equal(first.status, 200);
+      assert.equal(second.status, 200);
+      assert.deepEqual(await first.json(), await second.json());
+      assert.equal(calls, 1, "去重命中时不应再次调用模型");
+    },
+  );
+});
+
+test("POST /chat 不同会话的相同消息不会被去重", async () => {
+  let calls = 0;
+  await withApp(
+    {
+      generateReply: async (args) => {
+        calls += 1;
+        return defaultReply(args);
+      },
+    },
+    async ({ base }) => {
+      await postJson(base, { ...VALID_BODY, session_id: "a" });
+      await postJson(base, { ...VALID_BODY, session_id: "b" });
+      assert.equal(calls, 2);
+    },
+  );
+});
+
+test("POST /chat 超过总时限 → 504，并返回安全文案", async () => {
+  await withApp(
+    {
+      deadlineMs: 20,
+      generateReply: () =>
+        new Promise((resolve) => {
+          // 故意比总时限慢，模拟模型卡住不返回。
+          setTimeout(() => resolve(defaultReply({ scene: "chat", messages: [] })), 150);
+        }),
+    },
+    async ({ base }) => {
+      const res = await postJson(base, VALID_BODY);
+      assert.equal(res.status, 504);
+      const json = await res.json();
+      assertErrorShape(json, ERROR_CODES.TIMEOUT);
+      assert.match(json.error.message, /等待太久/);
+    },
+  );
+});
+
+test("GET /stats 返回本地统计快照，且不暴露密钥", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    await postJson(base, { ...VALID_BODY, session_id: "stats-1" });
+    const res = await fetch(`${base}/stats`);
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    assert.equal(json.requests.total, 1);
+    assert.equal(json.requests.success, 1);
+    assert.equal(json.providers.glm, 1);
+    assert.equal(json.fallback_levels[1], 1);
+    assert.equal(json.tokens.available, false);
+    assert.equal(JSON.stringify(json).includes("API_KEY"), false);
+  });
+});
+

@@ -14,10 +14,12 @@
 
 import { readFileSync } from "node:fs";
 
-import { LIMITS, PET_STATES } from "./config.js";
+import { CHAT, LIMITS, REPLY_MAX_TOKENS } from "./config.js";
 import { buildPromptMessages } from "./prompts.js";
 import { normalizeMessages, normalizeScene } from "./context.js";
 import { getPrimaryProvider } from "./router.js";
+import { createResponse } from "./response.js";
+import { detectIntent } from "./intent.js";
 import { AppError, ERROR_CODES, isAppError } from "./providers/errors.js";
 import { createQuotaMonitor } from "./quota-monitor.js";
 import * as zhihuProvider from "./providers/zhihu.js";
@@ -83,11 +85,8 @@ function assertProviderResult(value, providerName) {
       provider: providerName,
     });
   }
-  if (!PET_STATES.includes(value.pet_state)) {
-    throw new AppError("Provider 返回的 pet_state 不合法", ERROR_CODES.INVALID_RESPONSE, {
-      provider: providerName,
-    });
-  }
+  // pet_state 不合法不再判定整条失败：统一响应层（createResponse）会把它
+  // 回退成安全默认值 idle，这样一条有用的回复不会因为一个姿态词被丢掉。
 }
 
 /**
@@ -130,7 +129,39 @@ export function createGenerateReply(deps = {}) {
     return group[index];
   }
 
-  return async function generateReply({ scene, messages } = {}) {
+  /**
+   * 额度不足的 Provider 会被冷却一段时间（默认 60 秒），
+   * 避免每次聊天都先打一次注定失败的请求、白耗时间和额度。
+   * @type {Map<string, number>}
+   */
+  const cooldowns = new Map();
+  const now = deps.now ?? Date.now;
+  const cooldownMs = deps.quotaCooldownMs ?? CHAT.quotaCooldownMs;
+  const maxAttempts = deps.maxProviderAttempts ?? CHAT.maxProviderAttempts;
+
+  function isCoolingDown(providerName) {
+    const until = cooldowns.get(providerName);
+    if (!until) return false;
+    if (until <= now()) {
+      cooldowns.delete(providerName);
+      return false;
+    }
+    return true;
+  }
+
+  function shouldCoolDown(error) {
+    return error?.code === ERROR_CODES.QUOTA_EXCEEDED;
+  }
+
+  /**
+   * 某些错误与具体 Provider 无关、换个模型也一定失败（例如请求参数本身不合法），
+   * 这时不再尝试备用模型，直接进入第三级本地预设，省掉一次无意义的调用。
+   */
+  function isNonRetryable(error) {
+    return error?.code === ERROR_CODES.INVALID_REQUEST;
+  }
+
+  return async function generateReply({ scene, messages, signal, requestId } = {}) {
     // 1) 入参不合法直接抛 INVALID_REQUEST，不进入模型降级（这不是模型故障）。
     const normalizedScene = normalizeScene(scene);
     const normalizedMessages = normalizeMessages(messages);
@@ -141,9 +172,38 @@ export function createGenerateReply(deps = {}) {
 
     const primaryName = getPrimaryProvider(normalizedScene);
     const secondaryName = primaryName === "zhihu" ? "glm" : "zhihu";
+    const maxTokens = REPLY_MAX_TOKENS[normalizedScene] ?? REPLY_MAX_TOKENS.default;
+
+    // 意图只在本地用规则判断，不额外调用模型。
+    const lastUser = [...normalizedMessages]
+      .reverse()
+      .find((message) => message.role === "user");
+    const intent = detectIntent(lastUser?.content ?? "");
 
     /** 调用一个模型；失败时返回结构化结果，而不是让异常冒出去。 */
     async function attempt(providerName, level) {
+      if (signal?.aborted) {
+        return {
+          ok: false,
+          provider: providerName,
+          level,
+          error: new AppError("请求已超过总时限", ERROR_CODES.TIMEOUT, {
+            provider: providerName,
+          }),
+        };
+      }
+
+      if (isCoolingDown(providerName)) {
+        return {
+          ok: false,
+          provider: providerName,
+          level,
+          error: new AppError("该模型额度不足，冷却中", ERROR_CODES.QUOTA_EXCEEDED, {
+            provider: providerName,
+          }),
+        };
+      }
+
       try {
         // 只要这次要调用知乎，就必须先过额度检查（主模型、备用模型都一样）。
         if (providerName === "zhihu") {
@@ -159,6 +219,8 @@ export function createGenerateReply(deps = {}) {
         const value = await providers[providerName].chat({
           scene: normalizedScene,
           messages: promptMessages,
+          signal,
+          maxTokens,
         });
         assertProviderResult(value, providerName);
 
@@ -170,51 +232,73 @@ export function createGenerateReply(deps = {}) {
               provider: providerName,
               cause: error,
             });
+        if (shouldCoolDown(appError)) {
+          cooldowns.set(providerName, now() + cooldownMs);
+        }
         logger?.warn?.("模型调用失败", {
           level,
           provider: providerName,
           code: appError.code,
           status: appError.status,
+          /** 不可重试的错误单独标注，方便排查「为什么直接用了预设」。 */
+          nonRetryable: isNonRetryable(appError),
         });
         return { ok: false, provider: providerName, level, error: appError };
       }
     }
 
+    const attempts = [];
     const primary = await attempt(primaryName, 1);
+    attempts.push(primary);
     if (primary.ok) {
-      return {
-        reply: primary.value.reply.trim(),
+      return createResponse({
+        reply: primary.value.reply,
         pet_state: primary.value.pet_state,
+        intent,
         provider: primaryName,
         fallback_level: 1,
-      };
+        request_id: requestId ?? null,
+        usage: primary.value.usage ?? null,
+      });
     }
 
-    const secondary = await attempt(secondaryName, 2);
-    if (secondary.ok) {
-      return {
-        reply: secondary.value.reply.trim(),
-        pet_state: secondary.value.pet_state,
-        provider: secondaryName,
-        fallback_level: 2,
-      };
+    // 第二级：主模型失败后尝试备用模型。
+    // 与具体 Provider 无关的错误（例如请求参数本身不合法）换模型也救不回来，
+    // 直接进入第三级本地预设，省掉一次注定失败的调用。
+    if (attempts.length < maxAttempts && !isNonRetryable(primary.error)) {
+      const secondary = await attempt(secondaryName, 2);
+      attempts.push(secondary);
+      if (secondary.ok) {
+        return createResponse({
+          reply: secondary.value.reply,
+          pet_state: secondary.value.pet_state,
+          intent,
+          provider: secondaryName,
+          fallback_level: 2,
+          request_id: requestId ?? null,
+          usage: secondary.value.usage ?? null,
+        });
+      }
     }
 
     // 第三级：两个模型都失败，用本地预设，保证桌宠还能说话。
     logger?.warn?.("两个模型均失败，使用本地预设", {
       scene: normalizedScene,
-      failures: [
-        { provider: primary.provider, code: primary.error.code },
-        { provider: secondary.provider, code: secondary.error.code },
-      ],
+      failures: attempts.map((item) => ({
+        provider: item.provider,
+        code: item.error.code,
+      })),
     });
 
-    return {
+    return createResponse({
       reply: pickPreset(normalizedScene),
       pet_state: "idle",
+      intent,
       provider: "preset",
       fallback_level: 3,
-    };
+      request_id: requestId ?? null,
+      usage: null,
+    });
   };
 }
 
