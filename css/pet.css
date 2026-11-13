@@ -751,6 +751,14 @@
   text-decoration: line-through;
 }
 
+#liu-kanshan-pet .lks-task-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+#liu-kanshan-pet .lks-task-edit,
 #liu-kanshan-pet .lks-task-del {
   flex: 0 0 auto;
   width: 22px;
@@ -767,9 +775,70 @@
   cursor: pointer;
 }
 
+#liu-kanshan-pet .lks-task-edit:hover {
+  background: #e0e7ff;
+  color: #2563eb;
+}
+
 #liu-kanshan-pet .lks-task-del:hover {
   background: #fee2e2;
   color: #dc2626;
+}
+
+#liu-kanshan-pet .lks-task.is-editing {
+  flex-wrap: nowrap;
+}
+
+#liu-kanshan-pet .lks-task.is-editing .lks-task-label {
+  flex: 0 0 auto;
+}
+
+#liu-kanshan-pet .lks-task-edit-input {
+  flex: 1 1 90px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+#liu-kanshan-pet .lks-task-save,
+#liu-kanshan-pet .lks-task-cancel {
+  flex: 0 0 auto;
+  height: 24px;
+  margin: 0;
+  padding: 0 7px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-task-save {
+  border: 1px solid var(--lks-accent);
+  background: var(--lks-accent);
+  color: #ffffff;
+}
+
+#liu-kanshan-pet .lks-task-save:hover {
+  filter: brightness(0.94);
+}
+
+#liu-kanshan-pet .lks-task-save:disabled {
+  opacity: 0.55;
+  cursor: default;
+  filter: none;
+}
+
+#liu-kanshan-pet .lks-task-cancel {
+  border: 1px solid var(--lks-line);
+  background: #ffffff;
+  color: var(--lks-muted);
+}
+
+#liu-kanshan-pet .lks-task-cancel:hover {
+  background: #f3f4f6;
+  color: #374151;
 }
 
 /* 番茄钟 */

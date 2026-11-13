@@ -718,6 +718,8 @@
     let dataReady = false;
     let currentTab = "chat";
     let taskState = { date: STORAGE_API.getDateKey(), items: [] };
+    let editingTaskId = null;
+    let savingTaskId = null;
     let pomodoroSettings = { focusMinutes: 25 };
     let currentMood = { date: "", mood: "" };
     let noteIndex = 0;
@@ -2214,6 +2216,9 @@
       taskList.textContent = "";
 
       const items = taskState.items;
+      if (editingTaskId && !items.some((item) => item.id === editingTaskId)) {
+        editingTaskId = null;
+      }
       const doneCount = items.filter((item) => item.done).length;
 
       taskMeta.textContent = items.length
@@ -2224,12 +2229,14 @@
       taskBadge.hidden = items.length === 0;
 
       items.forEach((item) => {
-        const row = createElement("li", "lks-task");
+        const isEditing = editingTaskId === item.id;
+        const row = createElement("li", isEditing ? "lks-task is-editing" : "lks-task");
         const label = createElement("label", "lks-task-label");
         const check = document.createElement("input");
         check.type = "checkbox";
         check.className = "lks-task-check";
         check.checked = item.done;
+        check.disabled = isEditing;
         check.setAttribute(
           "aria-label",
           (item.done ? "取消完成：" : "标记完成：") + item.text
@@ -2237,25 +2244,162 @@
         check.addEventListener("change", () => {
           toggleTask(item.id, check.checked);
         });
+        label.appendChild(check);
 
-        const text = createElement("span", "lks-task-text", item.text);
-        if (item.done) {
-          text.classList.add("is-done");
+        if (isEditing) {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "lks-input lks-task-edit-input";
+          input.value = item.text;
+          input.maxLength = STORAGE_API.TASK_TEXT_LIMIT;
+          input.autocomplete = "off";
+          input.setAttribute("aria-label", "编辑任务内容：" + item.text);
+          input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              event.stopPropagation();
+              saveTaskText(item.id, input);
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              cancelEditTask();
+            }
+          });
+
+          const actions = createElement("div", "lks-task-actions");
+          const save = createElement("button", "lks-task-save", "保存");
+          save.type = "button";
+          save.disabled = savingTaskId === item.id;
+          save.setAttribute("aria-label", "保存任务：" + item.text);
+          save.addEventListener("click", () => {
+            saveTaskText(item.id, input);
+          });
+          const cancel = createElement("button", "lks-task-cancel", "取消");
+          cancel.type = "button";
+          cancel.setAttribute("aria-label", "取消编辑：" + item.text);
+          cancel.addEventListener("click", () => {
+            cancelEditTask();
+          });
+          actions.appendChild(save);
+          actions.appendChild(cancel);
+
+          row.appendChild(label);
+          row.appendChild(input);
+          row.appendChild(actions);
+        } else {
+          const text = createElement("span", "lks-task-text", item.text);
+          if (item.done) {
+            text.classList.add("is-done");
+          }
+          text.title = "双击修改任务文字";
+          text.addEventListener("dblclick", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            beginEditTask(item.id);
+          });
+          label.appendChild(text);
+
+          const actions = createElement("div", "lks-task-actions");
+          const edit = createElement("button", "lks-task-edit", "✎");
+          edit.type = "button";
+          edit.setAttribute("aria-label", "编辑任务：" + item.text);
+          edit.addEventListener("click", () => {
+            beginEditTask(item.id);
+          });
+
+          const remove = createElement("button", "lks-task-del", "×");
+          remove.type = "button";
+          remove.setAttribute("aria-label", "删除任务：" + item.text);
+          remove.addEventListener("click", () => {
+            removeTask(item.id);
+          });
+
+          actions.appendChild(edit);
+          actions.appendChild(remove);
+          row.appendChild(label);
+          row.appendChild(actions);
         }
 
-        const remove = createElement("button", "lks-task-del", "×");
-        remove.type = "button";
-        remove.setAttribute("aria-label", "删除任务：" + item.text);
-        remove.addEventListener("click", () => {
-          removeTask(item.id);
-        });
-
-        label.appendChild(check);
-        label.appendChild(text);
-        row.appendChild(label);
-        row.appendChild(remove);
         taskList.appendChild(row);
       });
+
+      if (editingTaskId) {
+        const input = taskList.querySelector(".lks-task-edit-input");
+        if (input) {
+          input.focus();
+          const end = input.value.length;
+          input.setSelectionRange(end, end);
+        }
+      }
+    }
+
+    function beginEditTask(id) {
+      if (savingTaskId) {
+        return;
+      }
+      if (!taskState.items.some((item) => item.id === id)) {
+        return;
+      }
+      editingTaskId = id;
+      renderTasks();
+    }
+
+    function cancelEditTask() {
+      if (savingTaskId) {
+        return;
+      }
+      editingTaskId = null;
+      renderTasks();
+    }
+
+    function saveTaskText(id, input) {
+      if (savingTaskId) {
+        return;
+      }
+
+      const item = taskState.items.find((entry) => entry.id === id);
+      if (!item) {
+        editingTaskId = null;
+        renderTasks();
+        return;
+      }
+
+      const value = String(input.value || "").trim();
+      if (!value) {
+        setTaskStatus("任务内容不能为空。");
+        input.focus();
+        return;
+      }
+
+      const nextText = value.slice(0, STORAGE_API.TASK_TEXT_LIMIT);
+      if (nextText === item.text) {
+        editingTaskId = null;
+        renderTasks();
+        return;
+      }
+
+      const previousText = item.text;
+      item.text = nextText;
+      editingTaskId = null;
+      savingTaskId = id;
+      renderTasks();
+      setTaskStatus("任务已更新。");
+
+      STORAGE_API.saveTasks(taskState)
+        .then(() => {
+          if (savingTaskId === id) {
+            savingTaskId = null;
+          }
+        })
+        .catch((error) => {
+          console.warn("[刘看山] 保存任务修改失败：", error);
+          item.text = previousText;
+          if (savingTaskId === id) {
+            savingTaskId = null;
+          }
+          renderTasks();
+          setTaskStatus("保存失败，请稍后重试。");
+        });
     }
 
     function persistTasks() {
@@ -2522,6 +2666,8 @@
         const data = await STORAGE_API.loadAll();
 
         taskState = data.tasks;
+        editingTaskId = null;
+        savingTaskId = null;
         pomodoroSettings = data.pomodoro;
         currentMood = data.mood;
 

@@ -476,6 +476,131 @@ async function main() {
     await shot("04-tasks");
   });
 
+  await test("今日任务文本编辑：保存/取消/空值/完成状态/持久化", async () => {
+    await fresh();
+    await openTab("tasks");
+    await waitEnabled(".lks-task-input");
+    for (const value of ["数学作业", "英语阅读", "整理笔记"]) {
+      await api.setInput(".lks-task-input", value);
+      await api.submit(".lks-task-form");
+      await sleep(120);
+    }
+
+    const before = await api.storageGet("tasks");
+    const beforeIds = before.tasks.items.map((item) => item.id);
+
+    // A. 基本编辑：原文本回填，保存后只改文本。
+    await api.click(".lks-task:first-child .lks-task-edit");
+    await api.waitFor('document.querySelector(".lks-task-edit-input") !== null', 2000);
+    eq(
+      await api.evalPage('document.querySelector(".lks-task-edit-input").value'),
+      "数学作业",
+      "编辑框应回填原任务文本"
+    );
+    await shot("06-task-edit");
+    await api.setInput(".lks-task-edit-input", "高等数学作业");
+    await api.click(".lks-task:first-child .lks-task-save");
+    await sleep(220);
+    eq(
+      await text(".lks-task:first-child .lks-task-text"),
+      "高等数学作业",
+      "保存后应显示新任务文本"
+    );
+
+    // D. 完成状态保留。
+    await api.click(".lks-task:first-child .lks-task-check");
+    await sleep(180);
+    await api.click(".lks-task:first-child .lks-task-edit");
+    await api.waitFor('document.querySelector(".lks-task-edit-input") !== null', 2000);
+    await api.setInput(".lks-task-edit-input", "完成高等数学作业");
+    await api.click(".lks-task:first-child .lks-task-save");
+    await sleep(220);
+    eq(
+      await text(".lks-task:first-child .lks-task-text"),
+      "完成高等数学作业",
+      "完成状态下也应能修改文本"
+    );
+    eq(await text(".lks-task-meta"), "完成 1 / 3", "编辑不应改变完成统计");
+    const afterDone = await api.storageGet("tasks");
+    eq(afterDone.tasks.items[0].done, true, "编辑后完成状态应保留");
+
+    // B. 取消编辑：不写存储、不改变原文本。
+    await api.click(".lks-task:nth-child(2) .lks-task-edit");
+    await api.waitFor('document.querySelector(".lks-task-edit-input") !== null', 2000);
+    await api.setInput(".lks-task-edit-input", "英语听力");
+    await api.click(".lks-task:nth-child(2) .lks-task-cancel");
+    await sleep(180);
+    eq(
+      await text(".lks-task:nth-child(2) .lks-task-text"),
+      "英语阅读",
+      "取消后应恢复原文本"
+    );
+    const afterCancel = await api.storageGet("tasks");
+    eq(afterCancel.tasks.items[1].text, "英语阅读", "取消编辑不应写入存储");
+
+    // C. 空文本：阻止保存并提示，仍停留在编辑态。
+    await api.click(".lks-task:nth-child(3) .lks-task-edit");
+    await api.waitFor('document.querySelector(".lks-task-edit-input") !== null', 2000);
+    await api.setInput(".lks-task-edit-input", "   ");
+    await api.click(".lks-task:nth-child(3) .lks-task-save");
+    await sleep(150);
+    eq((await text(".lks-status")).includes("不能为空"), true, "空白文本应提示不能为空");
+    eq(
+      await api.evalPage('document.querySelectorAll(".lks-task-edit-input").length'),
+      1,
+      "编辑态不应出现多个输入框"
+    );
+    await api.click(".lks-task:nth-child(3) .lks-task-cancel");
+    await sleep(150);
+    eq(
+      await text(".lks-task:nth-child(3) .lks-task-text"),
+      "整理笔记",
+      "空文本取消后应保留原文本"
+    );
+
+    // F. 多任务独立编辑。
+    await api.click(".lks-task:nth-child(3) .lks-task-edit");
+    await api.waitFor('document.querySelector(".lks-task-edit-input") !== null', 2000);
+    await api.setInput(".lks-task-edit-input", "整理房间");
+    await api.click(".lks-task:nth-child(3) .lks-task-save");
+    await sleep(220);
+    eq(await text(".lks-task:first-child .lks-task-text"), "完成高等数学作业", "第一条不应被误改");
+    eq(await text(".lks-task:nth-child(2) .lks-task-text"), "英语阅读", "第二条不应被误改");
+    eq(await text(".lks-task:nth-child(3) .lks-task-text"), "整理房间", "第三条应被修改");
+
+    // 长文本：输入框与存储都按 80 字符上限处理。
+    const longText = "长".repeat(100);
+    await api.click(".lks-task:nth-child(3) .lks-task-edit");
+    await api.waitFor('document.querySelector(".lks-task-edit-input") !== null', 2000);
+    await api.setInput(".lks-task-edit-input", longText);
+    await api.click(".lks-task:nth-child(3) .lks-task-save");
+    await sleep(220);
+    eq(
+      await api.evalPage('document.querySelector(".lks-task:nth-child(3) .lks-task-text").textContent.length'),
+      80,
+      "超长任务文本应截到 80 字符且不破坏布局"
+    );
+
+    // E. 刷新持久化与 ID 保持。
+    await api.reload(1500);
+    await api.waitForPet();
+    await openTab("tasks");
+    await waitEnabled(".lks-task-input");
+    eq(await text(".lks-task:first-child .lks-task-text"), "完成高等数学作业", "刷新后第一条修改应保留");
+    eq(await text(".lks-task:nth-child(2) .lks-task-text"), "英语阅读", "刷新后第二条应保留");
+    eq(
+      await api.evalPage('document.querySelector(".lks-task:first-child .lks-task-check").checked'),
+      true,
+      "刷新后完成状态应保留"
+    );
+    const afterReload = await api.storageGet("tasks");
+    eq(
+      afterReload.tasks.items.map((item) => item.id).join(","),
+      beforeIds.join(","),
+      "编辑不应重建任务或改变任务 ID"
+    );
+  });
+
   await test("任务输入边界与 50 条上限", async () => {
     await fresh();
     await openTab("tasks");
