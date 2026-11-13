@@ -30,7 +30,10 @@ import {
   HOST,
   LIMITS,
   PORT,
+  SUMMARY,
 } from "./config.js";
+import { summarizeLongText } from "./summary/pipeline.js";
+import { createSummaryCompleter } from "./summary/complete.js";
 import { normalizeMessages } from "./context.js";
 import { normalizeSessionId, trimMessages } from "./conversation.js";
 import { validateResponse } from "./response.js";
@@ -197,6 +200,23 @@ function normalizeClientRequestId(value) {
   return trimmed;
 }
 
+let defaultSummaryCompleter = null;
+
+/** 阶段十：生产环境默认长文总结入口（依赖延迟创建，保证 dotenv 已加载）。 */
+export function generateSummary(input = {}) {
+  if (!defaultSummaryCompleter) {
+    defaultSummaryCompleter = createSummaryCompleter({
+      logger: {
+        warn: (message, meta) => console.warn("[agent-core]", message, meta ?? ""),
+      },
+    });
+  }
+  return summarizeLongText({
+    ...input,
+    complete: defaultSummaryCompleter,
+  });
+}
+
 /**
  * 创建 Express 应用。
  *
@@ -206,6 +226,7 @@ function normalizeClientRequestId(value) {
 export function createApp(options = {}) {
   const {
     generateReply = defaultGenerateReply,
+    summaryGenerator = generateSummary,
     logger = createLogger(),
     allowedOrigins = ALLOWED_ORIGINS,
     allowExtensionOrigins = ALLOW_CHROME_EXTENSION_ORIGINS,
@@ -324,7 +345,17 @@ export function createApp(options = {}) {
     next();
   });
 
-  // 3) 请求体解析：超过 64KB 由这里拦截。
+  // 3a) 长文总结需要更大的请求体（最多 6 万字符）；仅 /summary 放宽。
+  app.use(
+    "/summary",
+    express.json({
+      limit: SUMMARY.bodyLimitBytes,
+      strict: true,
+      type: "application/json",
+    }),
+  );
+
+  // 3b) 其余接口仍受 64KB 限制。
   app.use(
     express.json({
       limit: limits.bodyLimitBytes,
@@ -448,7 +479,140 @@ export function createApp(options = {}) {
     }
   });
 
-  // 6) 未知路由。
+  // 6) 长文总结接口。与 /chat 完全独立：不改变聊天契约，也有独立预算。
+  app.post("/summary", async (req, res, next) => {
+    const startedAt = Date.now();
+    let controller = null;
+    let timer = null;
+    let timedOut = false;
+    let recorded = false;
+    let onClientClose = null;
+
+    try {
+      if (!req.is("application/json")) {
+        throw new AppError("Content-Type 必须是 application/json", ERROR_CODES.INVALID_REQUEST);
+      }
+      const body = req.body;
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        throw new AppError("请求体必须是 JSON 对象", ERROR_CODES.INVALID_REQUEST);
+      }
+
+      const content = typeof body.content === "string" ? body.content : "";
+      const chars = Array.from(content).length;
+      if (content.trim() === "") {
+        throw new AppError("正文为空，无法总结", ERROR_CODES.INVALID_REQUEST, { status: 422 });
+      }
+      if (chars > SUMMARY.maxInputChars) {
+        throw new AppError(
+          `正文超过 ${SUMMARY.maxInputChars} 个字符上限`,
+          ERROR_CODES.INVALID_REQUEST,
+          { status: 413 },
+        );
+      }
+
+      const contentType = typeof body.content_type === "string" ? body.content_type.trim() : "unknown";
+      if (!["question", "answer", "article", "pin", "video", "generic_text", "unknown"].includes(contentType)) {
+        throw new AppError("content_type 不合法", ERROR_CODES.INVALID_REQUEST);
+      }
+      const title = typeof body.title === "string" ? body.title.trim().slice(0, 200) : "";
+      const sections = Array.isArray(body.sections)
+        ? body.sections
+            .slice(0, 40)
+            .map((item) => ({
+              title: typeof item?.title === "string" ? item.title.trim().slice(0, 120) : "",
+              level: Number.isInteger(item?.level) ? Math.min(6, Math.max(1, item.level)) : 1,
+            }))
+            .filter((item) => item.title !== "")
+        : [];
+      const requestId =
+        typeof body.request_id === "string" && body.request_id.trim() !== ""
+          ? body.request_id.trim().slice(0, 64)
+          : randomUUID();
+
+      controller = new AbortController();
+      // 前端取消（Background abort）或关闭页面时，让中断信号进入流水线，
+      // 避免界面停止后后台仍继续消耗模型调用。
+      onClientClose = () => {
+        if (!res.writableEnded) controller.abort();
+      };
+      res.on("close", onClientClose);
+      timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, SUMMARY.deadlineMs);
+
+      const result = await summaryGenerator({
+        title,
+        content_type: contentType,
+        content,
+        sections,
+        is_truncated: body.is_truncated === true,
+        signal: controller.signal,
+        logger,
+      });
+
+      if (!result || result.ok === false) {
+        throw new AppError(
+          result?.message || "长文总结失败",
+          ERROR_CODES.INVALID_REQUEST,
+          { status: 422 },
+        );
+      }
+
+      const processing = result.summary?.processing || {};
+      stats.record({
+        provider: result.provider || "local",
+        fallback_level: result.fallback_level ?? 3,
+        ok: true,
+        timed_out: false,
+        duration_ms: Date.now() - startedAt,
+        usage: result.usage ?? null,
+      });
+      stats.recordSummary({
+        strategy: processing.strategy || "chunked",
+        status: processing.summary_status || "partial",
+        chunks: processing.total_chunks,
+        completed_chunks: processing.completed_chunks,
+        failed_chunks: processing.failed_chunks,
+        calls: processing.calls,
+        provider: result.provider || "local",
+        duration_ms: Date.now() - startedAt,
+      });
+      recorded = true;
+
+      res.json({
+        summary: result.summary,
+        provider: result.provider || "local",
+        fallback_level: result.fallback_level ?? 3,
+        usage: result.usage ?? { available: false, reason: "unavailable" },
+        request_id: requestId,
+      });
+    } catch (error) {
+      if (!recorded) {
+        stats.record({
+          ok: false,
+          timed_out: timedOut,
+          duration_ms: Date.now() - startedAt,
+        });
+        stats.recordSummary({
+          strategy: "chunked",
+          status: "failure",
+          timed_out: timedOut,
+          duration_ms: Date.now() - startedAt,
+        });
+      }
+      if (timedOut && !isAppError(error)) {
+        next(new AppError("长文总结超时", ERROR_CODES.TIMEOUT, { status: 504 }));
+        return;
+      }
+      next(error);
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (onClientClose) res.off("close", onClientClose);
+    }
+  });
+
+  // 7) 未知路由。
   app.use((req, res) => {
     sendError(res, 404, ERROR_CODES.INVALID_REQUEST, "接口不存在");
   });
@@ -477,9 +641,10 @@ export function createApp(options = {}) {
       return;
     }
 
-    // 参数类错误（没有上游状态码）统一按 400 返回；403 保留来源/地址拒绝。
+    // 参数类错误（没有上游状态码）默认按 400 返回；403/413 保留更精确的语义。
     if (isAppError(error) && error.code === ERROR_CODES.INVALID_REQUEST) {
-      sendError(res, error.status === 403 ? 403 : 400, ERROR_CODES.INVALID_REQUEST, error.message);
+      const status = error.status === 403 || error.status === 413 ? error.status : 400;
+      sendError(res, status, ERROR_CODES.INVALID_REQUEST, error.message);
       return;
     }
 

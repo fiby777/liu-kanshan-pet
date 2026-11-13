@@ -65,6 +65,122 @@ ${paragraphs.join("\n")}
 </body></html>`;
 }
 
+
+function chapterArticlePage() {
+  const chapters = [
+    {
+      title: "一、先诊断自己的学习系统",
+      lead: "在谈方法之前，先要看清自己当前的学习系统是怎样运转的。",
+      points: [
+        "记录一周内每一次开始学习的触发条件、持续时间和中断原因，比凭印象判断更可靠。",
+        "把学习任务分成理解、练习、复盘三类，分别统计投入时间，才能发现真正的短板。",
+        "如果大部分时间都花在重复阅读上，说明输入很多但输出不足，系统缺少检验环节。",
+        "诊断阶段不要急着增加新工具，先确认现有工具是否真的被持续使用。",
+        "把观察结果写成简短清单，每周回看一次，避免再次凭感觉安排学习。",
+      ],
+    },
+    {
+      title: "二、把目标拆成可以验证的动作",
+      lead: "模糊的目标无法指导每天的行动，也无法判断是否真的完成。",
+      points: [
+        "把“学好一门课”改写成“能独立完成十道综合题，并解释每一步的理由”。",
+        "为每个动作设定完成标准，例如合上资料后能复述三个核心概念及其关系。",
+        "把一周目标拆到每天，但保留一个缓冲时段，用来处理延误和额外练习。",
+        "完成标准要能被外部结果检验，而不是只依赖“我感觉已经懂了”。",
+        "每周只保留少量关键动作，避免计划表看起来完整却无法执行。",
+      ],
+    },
+    {
+      title: "三、用主动回忆替代被动重读",
+      lead: "重读会带来熟悉感，但熟悉感不等于能够在需要时提取出来。",
+      points: [
+        "读完一节后合上资料，用空白纸写下记得的概念、例子和仍然不清楚的地方。",
+        "把回忆结果与原文对照，只补写遗漏部分，不要重新从头抄一遍。",
+        "把容易混淆的概念放在一起比较，说明它们的区别和适用条件。",
+        "间隔一段时间再次回忆，让提取本身成为练习，而不是一次性背完。",
+        "记录每次回忆的正确率，用它判断下一步是继续推进还是回头补基础。",
+      ],
+    },
+    {
+      title: "四、建立反馈与复盘节奏",
+      lead: "没有反馈的练习容易重复错误，复盘则是把经验变成下一轮行动的依据。",
+      points: [
+        "练习后尽快核对结果，把错误分成概念不清、步骤遗漏和粗心三类。",
+        "针对不同错误类型安排不同补救动作，而不是统一要求“再认真一点”。",
+        "每周固定一次复盘，回答三个问题：什么有效、什么无效、下周改什么。",
+        "复盘记录要短，只保留可执行的调整，避免写成情绪日记。",
+        "如果某个方法连续两周没有带来改善，就停止使用，不要因为投入过久而继续坚持。",
+      ],
+    },
+    {
+      title: "五、让环境和支持系统发挥作用",
+      lead: "长期坚持很少只靠意志力，环境和他人反馈会持续影响行为。",
+      points: [
+        "把学习资料放在容易拿到的位置，把干扰设备放到需要额外动作才能接触的地方。",
+        "固定开始时间和地点，让大脑用环境线索进入状态，减少每次重新决策的成本。",
+        "找一个可以定期交流的人，用具体问题讨论进展，而不是只互相打卡。",
+        "在状态差的时候准备一个最小行动版本，例如只读一页或只做一道题。",
+        "把中断视为需要调整的信号，而不是对自己的人格评价。",
+      ],
+    },
+    {
+      title: "六、把复盘结果变成下一轮实验",
+      lead: "复盘如果只停留在总结，就不会改变下一周的行为；它需要变成一个小实验。",
+      points: [
+        "每次只改变一个变量，例如开始时间、任务粒度或反馈方式，其他条件尽量保持不变。",
+        "为实验设定两周观察期，记录完成次数、卡住的位置和主观难度，不要只看最终成绩。",
+        "如果实验有效，就把它写成固定流程；如果无效，保留记录并恢复原做法。",
+        "不要同时引入多个新工具，否则无法判断究竟是哪一个改变带来了差异。",
+        "把实验结果告诉一个可信的人，用解释过程检验自己是否真的理解。",
+      ],
+    },
+  ];
+  const blocks = chapters
+    .map((chapter, chapterIndex) => {
+      const paragraphs = chapter.points
+        .map(
+          (point, pointIndex) =>
+            `<p>第 ${chapterIndex + 1} 章第 ${pointIndex + 1} 节。${point}这一段还补充了一个具体场景：当任务比预期更难时，先完成最小步骤，再决定是否继续，避免在开始前就被整体难度吓退。记录下这次调整的结果，下一周再判断它是否值得保留。如果当天状态不好，就把动作缩小到五分钟，并在记录里注明触发困难的原因，避免把一次中断解释成整个计划失败。</p>`
+        )
+        .join("\n      ");
+      const extra =
+        chapterIndex === 0
+          ? `<h3>诊断清单</h3>
+      <ul><li>本周开始学习多少次？</li><li>每次持续多久？</li><li>最常见的打断是什么？</li></ul>`
+          : chapterIndex === 1
+            ? `<blockquote>目标不是愿望，而是可以被检验的完成标准。</blockquote>`
+            : chapterIndex === 2
+              ? `<pre><code>回忆 → 对照 → 补漏 → 间隔再试</code></pre>`
+              : chapterIndex === 3
+                ? `<figure><img alt="复盘循环示意图" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><figcaption>图 ${chapterIndex + 1}：练习、反馈、调整的循环</figcaption></figure>`
+                : `<p>最后一个可见公式：<span class="katex">R = f(C, T)</span>，其中只保留页面能读到的文本。</p>`;
+      return `<h2>${chapter.title}</h2>
+      <p>${chapter.lead}这一章会从一个可观察的现象出发，再给出可以当天执行的动作，最后说明怎样判断它是否有效。</p>
+      ${paragraphs}
+      ${extra}`;
+    })
+    .join("\n      ");
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>用一年重建学习系统 - 知乎</title></head><body>
+<header class="AppHeader"><nav>首页 会员 发现 搜索</nav></header>
+<article>
+  <h1 class="Post-Title">用一年重建学习系统</h1>
+  <div class="Post-Author"><a class="AuthorInfo-name" href="/people/long">长文作者</a></div>
+  <div class="Post-Time">编辑于 2025-01-02 09:30</div>
+  <div class="Post-RichText">
+      <p>这篇长文把一年的学习改进拆成五个阶段：诊断、设定目标、主动练习、反馈复盘和环境调整。每个阶段都给出可执行动作，并说明怎样判断动作是否有效。</p>
+      ${blocks}
+      <h2>结语</h2>
+      <p>真正能持续一年的学习系统，不依赖某一次爆发，而依赖可以重复的最小行动、及时反馈和定期调整。先选一个动作，连续做两周，再根据记录决定下一步。</p>
+      <p>如果只能记住一句话，那就是：把每一次学习都变成一个可以观察结果的小实验。实验结果不理想并不说明方法一定错误，它只说明当前条件还不适合；调整条件再试一次，比反复责备自己更有用。长期来看，稳定的记录和少量持续的动作，会比短期的高强度冲刺留下更多可复用的经验。</p>
+  </div>
+</article>
+<aside class="Recommendations"><p>推荐阅读：这段推荐内容不应该进入长文正文。</p></aside>
+<div class="Comments-container"><p>评论区内容不应该进入长文正文，这段文字足够长，用来验证长文适配器的过滤规则。</p></div>
+<footer>知乎页脚 关于我们</footer>
+</body></html>`;
+}
+
 function emptyPage() {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <title>暂无内容 - 知乎</title></head><body>
@@ -203,6 +319,8 @@ const routes = {
   "/question/1004": multiAnswerPage(),
   "/p/2001": articlePage(),
   "/p/3001": longPage(),
+  "/p/9001": chapterArticlePage(),
+  "zhuanlan.zhihu.com/p/9001": chapterArticlePage(),
   "/p/5001": structuredArticlePage(),
   "/p/8001": restrictedPage(),
   "zhuanlan.zhihu.com/p/5001": structuredArticlePage(),
@@ -222,6 +340,7 @@ module.exports = {
   emptyPage,
   homePage,
   structuredArticlePage,
+  chapterArticlePage,
   pinPage,
   videoPage,
   multiAnswerPage,

@@ -19,6 +19,7 @@
   "use strict";
 
   const MAX_CHARS = 8000;
+  const LONG_MAX_CHARS = 60000;
   const SUMMARY_CONTENT_LIMIT = 7200;
   const TITLE_MAX = 200;
   const AUTHOR_MAX = 60;
@@ -631,14 +632,14 @@
     return output;
   }
 
-  function limitBlocks(blocks) {
+  function limitBlocks(blocks, maxChars = MAX_CHARS) {
     const kept = [];
     let total = 0;
     let truncated = false;
     for (let index = 0; index < blocks.length; index += 1) {
       const block = blocks[index];
       const separator = kept.length ? blockSeparator(kept[kept.length - 1], block) : "";
-      const remaining = MAX_CHARS - total - separator.length;
+      const remaining = maxChars - total - separator.length;
       if (remaining <= 0) {
         truncated = true;
         break;
@@ -1395,7 +1396,8 @@
   }
 
   function normalizeContent(raw) {
-    const limited = limitBlocks(raw.blocks || []);
+    const contentLimit = Number(raw.max_chars) > 0 ? Number(raw.max_chars) : MAX_CHARS;
+    const limited = limitBlocks(raw.blocks || [], contentLimit);
     const blocks = limited.blocks;
     const content = joinBlocks(blocks);
     const sections = raw.region_groups
@@ -1408,7 +1410,7 @@
       raw.root.querySelector("math, .katex, .MathJax, [data-math]");
     const warnings = uniqueStrings([
       ...(raw.warnings || []),
-      limited.truncated ? `正文超过 ${MAX_CHARS} 个字符，已截断。` : "",
+      limited.truncated ? `正文超过 ${contentLimit} 个字符，已截断。` : "",
       images.length >= MAX_IMAGES ? `图片说明较多，仅保留前 ${MAX_IMAGES} 条。` : "",
       hasMath && (raw.content_type || "unknown") !== "generic_text"
         ? "页面中的数学公式可能无法完整提取，仅保留可见文本。"
@@ -1538,6 +1540,11 @@
    * ------------------------------------------------------------------ */
   function extractZhihuContent(options = {}) {
     const url = location.href;
+    const requestedLimit = Number(options.maxChars);
+    const maxChars =
+      Number.isFinite(requestedLimit) && requestedLimit > 0
+        ? Math.min(requestedLimit, LONG_MAX_CHARS)
+        : MAX_CHARS;
     if (!isZhihuHost(location.hostname)) {
       return makeFailure("当前页面不是知乎页面，暂时无法读取。", "unsupported");
     }
@@ -1557,7 +1564,7 @@
         label: TYPE_LABELS.generic_text,
       };
       const normalized = normalizeContent(
-        Object.assign({ confidence: 1 }, raw, {
+        Object.assign({ confidence: 1, max_chars: maxChars }, raw, {
           content_type: "generic_text",
           selected_text: true,
         })
@@ -1607,7 +1614,9 @@
       return Object.assign(makeFailure(raw.failure, "failed"), { detection });
     }
 
-    const normalized = normalizeContent(Object.assign({ confidence: detection.confidence }, raw));
+    const normalized = normalizeContent(
+      Object.assign({ confidence: detection.confidence, max_chars: maxChars }, raw)
+    );
     const validated = validateContent(normalized);
     if (!validated.ok) {
       return Object.assign(makeFailure(validated.message, validated.status), {
@@ -1661,6 +1670,7 @@
 
   window.LiuKanshanContent = {
     MAX_CHARS,
+    LONG_MAX_CHARS,
     SUMMARY_CONTENT_LIMIT,
     TYPE_LABELS,
     SOURCE_LABELS,

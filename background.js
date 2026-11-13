@@ -20,7 +20,18 @@ const CANCEL_TYPE = "lks:agent-core-cancel";
 
 /** 后端最坏情况：GLM 排队 12s + 请求 12s + 过载重试 + 知乎 5s，35s 留出余量。 */
 const CHAT_TIMEOUT_MS = 35000;
+const SUMMARY_TIMEOUT_MS = 160000;
 const HEALTH_TIMEOUT_MS = 5000;
+
+const MAX_SUMMARY_CHARS = 60000;
+const SUMMARY_CONTENT_TYPES = [
+  "question",
+  "answer",
+  "article",
+  "pin",
+  "video",
+  "generic_text",
+];
 
 const PET_STATES = [
   "idle",
@@ -132,6 +143,70 @@ function validateChatPayload(payload) {
   }
 
   return null;
+}
+
+/** 阶段十：校验长文总结请求，正文只允许纯文本与少量章节结构。 */
+function validateSummaryPayload(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return "请求参数必须是对象。";
+  }
+  const content = typeof payload.content === "string" ? payload.content : "";
+  if (content.trim() === "") return "正文为空，无法进行长文总结。";
+  if (countChars(content) > MAX_SUMMARY_CHARS) {
+    return `正文超过 ${MAX_SUMMARY_CHARS} 字符，无法进行长文总结。`;
+  }
+  if (typeof payload.title !== "string" || countChars(payload.title) > 200) {
+    return "标题不合法。";
+  }
+  if (SUMMARY_CONTENT_TYPES.indexOf(payload.content_type) === -1) {
+    return "内容类型不合法。";
+  }
+  const sections = payload.sections;
+  if (sections !== undefined) {
+    if (!Array.isArray(sections) || sections.length > 40) {
+      return "sections 必须是不超过 40 项的数组。";
+    }
+    for (let index = 0; index < sections.length; index += 1) {
+      const item = sections[index];
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        return `第 ${index + 1} 个章节结构不合法。`;
+      }
+      if (typeof item.title !== "string" || item.title.trim() === "") {
+        return `第 ${index + 1} 个章节缺少标题。`;
+      }
+      if (
+        item.level !== undefined &&
+        (!Number.isInteger(item.level) || item.level < 1 || item.level > 6)
+      ) {
+        return `第 ${index + 1} 个章节层级不合法。`;
+      }
+    }
+  }
+  return null;
+}
+
+/** 阶段十：校验长文总结响应，保证前端只拿到结构化摘要。 */
+function validateSummaryResponse(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return failure("INVALID_RESPONSE", "Agent Core 返回的结构不合法。");
+  }
+  const summary = data.summary;
+  if (!summary || typeof summary !== "object" || Array.isArray(summary)) {
+    return failure("INVALID_RESPONSE", "Agent Core 没有返回长文总结。");
+  }
+  if (typeof summary.full_summary !== "string" || summary.full_summary.trim() === "") {
+    return failure("INVALID_RESPONSE", "Agent Core 返回的长文总结为空。");
+  }
+  if (!summary.processing || typeof summary.processing !== "object") {
+    return failure("INVALID_RESPONSE", "Agent Core 返回的处理状态缺失。");
+  }
+  if (typeof data.provider !== "string" || data.provider.trim() === "") {
+    return failure("INVALID_RESPONSE", "Agent Core 返回的模型来源不合法。");
+  }
+  if (![1, 2, 3].includes(data.fallback_level)) {
+    return failure("INVALID_RESPONSE", "Agent Core 返回的降级级别不合法。");
+  }
+  return { ok: true, data };
 }
 
 /** 校验后端响应，异常结构不返回给页面。 */
@@ -314,6 +389,39 @@ async function handleChat(requestId, payload) {
   return validateChatResponse(result.data);
 }
 
+async function handleSummary(requestId, payload) {
+  const payloadError = validateSummaryPayload(payload);
+  if (payloadError) {
+    return failure("INVALID_PARAMS", payloadError);
+  }
+
+  const sections = Array.isArray(payload.sections)
+    ? payload.sections.map((item) => ({
+        title: item.title.trim().slice(0, 120),
+        level: Number.isInteger(item.level) ? item.level : 1,
+      }))
+    : [];
+
+  const result = await requestAgentCore({
+    requestId,
+    path: "/summary",
+    method: "POST",
+    timeoutMs: SUMMARY_TIMEOUT_MS,
+    body: {
+      title: payload.title.trim().slice(0, 200),
+      content_type: payload.content_type,
+      content: payload.content,
+      sections,
+      is_truncated: Boolean(payload.is_truncated),
+      request_id: requestId,
+      session_id: AGENT_SESSION_ID,
+    },
+  });
+
+  if (!result.ok) return result;
+  return validateSummaryResponse(result.data);
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message !== "object" || typeof message.type !== "string") {
     return false;
@@ -360,6 +468,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.action === "chat") {
     handleChat(requestId, message.payload).then(respond);
+    return true;
+  }
+
+  if (message.action === "summary") {
+    handleSummary(requestId, message.payload).then(respond);
     return true;
   }
 

@@ -142,6 +142,28 @@ export const CONTEXT = Object.freeze({
   perMessageOverhead: 4,
 });
 
+/**
+ * 阶段十：长文本总结预算。
+ *
+ * 字符数不是 Token 数：这里的 charsPerToken 只用于保守估算，响应中必须标注
+ * estimated；供应商返回真实 usage 时才写入真实 token 统计。
+ */
+export const SUMMARY = Object.freeze({
+  maxInputChars: 60000,
+  bodyLimitBytes: 256 * 1024,
+  charsPerToken: 1.5,
+  directMaxTokens: 3800,
+  directMaxChars: 6000,
+  chunkChars: 4200,
+  chunkOverlapChars: 180,
+  maxChunks: 14,
+  maxCalls: 18,
+  chunkRetries: 1,
+  chunkMaxTokens: 700,
+  aggregateMaxTokens: 1000,
+  deadlineMs: 150000,
+});
+
 /** 统计数据的落盘位置（相对 agent-core 目录）。 */
 export const STATS = Object.freeze({
   file: process.env.STATS_FILE || ".data/stats.json",

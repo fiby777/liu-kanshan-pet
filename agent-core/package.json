@@ -1,15 +1,15 @@
 {
   "name": "liu-kanshan-agent-core",
-  "version": "0.7.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
-  "description": "刘看山 AI 桌宠的独立 Agent Core 后端（阶段八 AI 核心）",
+  "description": "刘看山 AI 桌宠的独立 Agent Core 后端（阶段十 长文智能总结）",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/test-parse.js test/test-providers.js test/test-router.js test/test-context.js test/test-quota.js test/test-fallback.js test/test-server.js test/test-response.js test/test-conversation.js test/test-intent.js test/test-persona.js test/test-memory.js test/test-stats.js",
+    "test": "node --test test/test-parse.js test/test-providers.js test/test-router.js test/test-context.js test/test-quota.js test/test-fallback.js test/test-server.js test/test-response.js test/test-conversation.js test/test-intent.js test/test-persona.js test/test-memory.js test/test-stats.js test/test-summary.js",
     "test:real": "node test/real-api-test.js"
   },
   "dependencies": {

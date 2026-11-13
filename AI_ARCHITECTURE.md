@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.8.0（阶段九「知乎多类型内容智能提取」）
+> 版本：0.9.0（阶段十「长文本智能总结」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [阶段九审计](STAGE9_AUDIT_REPORT.md) · [阶段九实施方案](STAGE9_IMPLEMENTATION_PLAN.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md) · [AI 测试报告](AI_TEST_REPORT.md)
+> 相关文档：[README](README.md) · [阶段十审计](STAGE10_AUDIT_REPORT.md) · [阶段十实施方案](STAGE10_IMPLEMENTATION_PLAN.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md) · [AI 测试报告](AI_TEST_REPORT.md)
 
 ---
 
@@ -18,7 +18,8 @@
         │  chrome.runtime.sendMessage（白名单 action）
         ▼
 background.js（Service Worker）
-        │  fetch http://127.0.0.1:3210/chat
+        │  fetch http://127.0.0.1:3210/chat（短文本 / 聊天）
+        │  fetch http://127.0.0.1:3210/summary（>6000 字符的长文）
         ▼
 Agent Core（本机）
    ├─ 人格 / 场景提示词（persona.js + prompts.js）
@@ -27,6 +28,7 @@ Agent Core（本机）
    │     1. 智谱 GLM（主模型，providers/glm.js）
    │     2. 知乎直答（辅助模型，providers/zhihu.js）
    │     3. 本地预设回复（presets.json，永不失败）
+   ├─ 长文流水线（summary/：分段 → 分块总结 → 全文综合 → 校验/降级）
    └─ 统计（stats.js，本地文件 .data/stats.json）
 ```
 
@@ -235,7 +237,54 @@ Agent Core（本机）
 - 不发送 HTML/DOM 节点，不写入 `chrome.storage`，日志不输出正文；
 - `/chat` 请求只新增内容类型、标题与截断信息等文本元数据，响应结构不变。
 
-已知边界：真实知乎页面尚未逐类验收；长文分块总结、图片 OCR、视频转录明确留到阶段十及以后。
+已知边界：真实知乎页面尚未逐类验收；图片 OCR、视频转录不在当前范围。
+
+### 4.5 长文本智能总结（阶段十）
+
+阶段九在 8000 字符处截断，阶段十把页面提取上限提高到 60000 字符，并在前端按 6000 字符分流：短内容继续走 `/chat`，长内容走新的 `POST /summary`。模型路由与三级降级不变，长文流水线位于 `agent-core/summary/`。
+
+```text
+js/content.js（提取 → 判断长度）
+  └─ >6000 字符 → js/agent-api.js summary()
+      └─ background.js（160s 超时、取消、响应校验）
+          └─ POST /summary
+              └─ summarizeLongText()
+                  ├─ analyzeText()       字符/段落/章节/代码块/重复/估算 token
+                  ├─ chooseStrategy()    direct / medium / long
+                  ├─ segmentText()       章节→标题→段落→列表/引用→句子→字符
+                  ├─ complete()          GLM → 知乎（原始文本模式，不走 reply JSON）
+                  │   ├─ 逐块 JSON 总结
+                  │   └─ 单块失败最多重试 1 次，记录失败块
+                  ├─ 全文二次归纳         合并重复观点、恢复章节
+                  └─ 本地兜底             只有分块/全文失败时才用，明确标记
+```
+
+**策略与预算**（`agent-core/config.js` 的 `SUMMARY`）：
+
+| 配置 | 默认值 | 说明 |
+| --- | --- | --- |
+| `maxInputChars` | `60000` | 单篇正文上限；超出 413，前端也会先截断并提示 |
+| `directMaxChars` / `directMaxTokens` | `6000` / `3800` | 直接总结预算；前端同样以 6000 字符作为 `/summary` 分流线 |
+| `chunkChars` / `chunkOverlapChars` | `4200` / `180` | 分块目标长度与相邻块最大重叠 |
+| `maxChunks` / `maxCalls` | `14` / `18` | 单篇最大分块数与模型调用数 |
+| `chunkRetries` | `1` | 单个分块失败后的有限重试次数（不无限重试） |
+| `chunkMaxTokens` / `aggregateMaxTokens` | `700` / `1000` | 分块与全文综合输出上限 |
+| `deadlineMs` | `150000` | 流水线总时限；HTTP 层另有约 160s 桥接超时 |
+
+**分段原则**：优先章节边界，其次标题、自然段、列表/引用、句子，最后才按字符切；超长段落会先按句末标点拆分。每块保留 `chunk_id`、序号、章节标题、`start_offset`/`end_offset`、估算 token 和首尾标记；代码块、列表和公式尽量不跨块截断。没有可靠章节时按段落/句子分组，不伪造章节标题。
+
+**完整性与降级**：
+
+- `processing` 记录 `strategy`、`total_chunks`、`completed_chunks`、`failed_chunks`、`coverage_status`、`summary_status`、`calls`、`retried_chunks`、`estimated_tokens`、`duration_ms`、`failed_chunk_ids`；
+- 分块失败不会被静默丢弃：保留失败块 ID，最终 `coverage_status = partial`，卡片显示「总结不完整」；
+- 全文综合失败但已有成功分块时，用本地规则合并分块摘要，`provider = local`、`fallback_level = 3`，并明确提示「本地规则整合，不是模型生成的完整综合总结」；
+- 所有分块都失败时，才使用本地抽取式摘要，并标注「本地抽取」；
+- 取消/关页/切页通过 AbortController 传递到 `/summary`，服务端在客户端断开时中止模型调用；取消不会被当作失败，也不会在之后覆盖新页面；
+- token 数始终是估算值（`token_estimate = "estimated"`），供应商未返回真实 usage 时不伪造。
+
+**前端展示**：长文卡片在原有摘要卡片上增加章节、核心观点、重要概念、论据/案例、全文结论和反思问题；`meta` 显示实际 provider、`分 N 段`、`总结不完整`、`正文已截断`；卡片内部滚动，不改变桌宠固定面板布局。短文本仍使用阶段九的卡片与 `/chat` 流程。
+
+**安全边界**：标题、可见话题与正文全部放在 `<<< >>>` 不可信边界内；模型只返回结构化 JSON，前端只做字段白名单与 `textContent` 渲染，不执行模型输出中的任何指令；不把全文写入 `chrome.storage`，日志只记录块序号/错误码，不记录正文。
 
 ---
 
@@ -306,13 +355,29 @@ Agent Core（本机）
     "prompt_tokens": 0,
     "completion_tokens": 0,
     "total_tokens": 0
+  },
+  "summary": {
+    "total": 0,
+    "short": 0,
+    "medium": 0,
+    "long": 0,
+    "chunks": 0,
+    "completed_chunks": 0,
+    "failed_chunks": 0,
+    "calls": 0,
+    "success": 0,
+    "partial": 0,
+    "failure": 0,
+    "timeout": 0,
+    "total_ms": 0,
+    "providers": { "glm": 0, "zhihu": 0, "local": 0, "other": 0 }
   }
 }
 ```
 
 - 统计落盘在 `agent-core/.data/stats.json`（已加入 `.gitignore`），只监听本机回环地址。
-- `tokens.available` 只有在供应商真实返回用量时才为 `true`。
-- 写盘失败只记 warn，不影响聊天。
+- `tokens.available` 只有在供应商真实返回用量时才为 `true`；长文 `estimated_tokens` 始终标注为估算。
+- `summary` 单独统计长文任务（短/中/长策略、分块、调用次数、成功/部分/失败/超时），不重复累加 `requests`。
 
 ---
 
@@ -392,6 +457,7 @@ Agent Core（本机）
 | `CONTEXT_BUDGET_TOKENS` | `6000` | 后端上下文 token 预算 |
 | `CONTEXT_MAX_ROUNDS` | `8` | 后端保留轮数 |
 | `REPLY_MAX_TOKENS` / `_CHAT` / `_STUDY` / `_ZHIHU` / `_TASK` / `_KNOWLEDGE` / `_EMOTION` | 512 / 512 / 1024 / 1200 / 512 / 512 / 512 | GLM 输出上限 |
+| `SUMMARY.*`（`config.js` 常量） | 60000 / 6000 / 4200 / 14 / 18 / 1 / 150000 | 长文上限、直接总结阈值、分块大小、最大块数/调用数、重试次数、总时限 |
 | `STATS_FILE` | `.data/stats.json` | 统计落盘位置 |
 
 ---
@@ -402,6 +468,7 @@ Agent Core（本机）
 | --- | --- | --- |
 | `GET` | `/health` | `{ ok: true }`，前端判断服务是否在线 |
 | `POST` | `/chat` | 聊天；body `{ scene, messages, request_id?, session_id? }` |
+| `POST` | `/summary` | 长文总结；body `{ title, content_type, content, sections?, is_truncated?, request_id?, session_id? }` |
 | `GET` | `/stats` | 只读统计快照（本机回环 + CORS 白名单保护） |
 
 ### `/chat` 请求体
@@ -418,6 +485,26 @@ Agent Core（本机）
 - `scene`：非空字符串，最多 64 字符；未知场景回退 `chat`。
 - `messages`：1–20 条；`role` 仅 `system` / `user` / `assistant`；单条 ≤ 8000 字符；合计 ≤ 20000 字符。
 - 请求体上限 64KB；Content-Type 必须为 `application/json`。
+
+### `/summary` 请求体
+
+```json
+{
+  "title": "文章标题",
+  "content_type": "article",
+  "content": "完整正文，最多 60000 字符",
+  "sections": [{ "title": "第一章", "level": 2 }],
+  "is_truncated": false,
+  "request_id": "lks-sum-xxx",
+  "session_id": "bg-xxx"
+}
+```
+
+- `content_type`：`question` / `answer` / `article` / `pin` / `video` / `generic_text`（服务端也接受 `unknown`）；
+- `content` 必填，纯文本，最多 60000 字符；超过返回 413；
+- `sections` 最多 40 项，每项 `title` ≤120 字符、`level` 1–6；只用于分段提示，不信任为 DOM 结构；
+- `/summary` 单独使用 256KB JSON 上限与 150 秒流水线时限；其余接口仍为 64KB；
+- 返回：`{ summary, provider, fallback_level, usage, request_id }`。`summary` 为结构化长文结果，前端只读取白名单字段。
 
 ### 错误响应
 
@@ -445,8 +532,12 @@ Agent Core（本机）
 | `agent-core/providers/zhihu.js` | 知乎调用、额度查询、超时 |
 | `agent-core/providers/parse.js` | 模型输出解析，pet_state 非法回退 idle |
 | `agent-core/providers/errors.js` | 错误分类、脱敏、公共文案 |
-| `background.js` | 扩展后台转发、超时、取消、响应校验 |
-| `js/agent-api.js` | 页面侧 API、请求标识、响应校验 |
+| `agent-core/summary/segmenter.js` | 文本统计、策略选择、章节/段落/句子分段 |
+| `agent-core/summary/parser.js` | 分块/全文 JSON 提取与字段白名单校验 |
+| `agent-core/summary/complete.js` | 长文原始文本调用：GLM → 知乎，记录 provider/level |
+| `agent-core/summary/pipeline.js` | 分块总结、有限重试、全文综合、本地兜底与完整性 |
+| `background.js` | 扩展后台转发、超时、取消、响应校验（含 `/summary`） |
+| `js/agent-api.js` | 页面侧 API、请求标识、响应校验（聊天与长文总结） |
 | `js/zhihu-content.js` | 知乎多类型识别、提取、标准化、校验与摘要请求构造（阶段九） |
 | `js/zhihu-reader.js` | 兼容包装，委托 `zhihu-content.js` |
 | `js/content.js` | 聊天 UI、上下文维护、清空对话、姿态联动、页面分析交互与选区选择 |
@@ -461,5 +552,5 @@ Agent Core（本机）
 - 模型输出只用 `textContent` 渲染，生产代码无 `innerHTML` / `eval` / `new Function`。
 - 知乎正文与用户粘贴文本标记为不可信，不执行其中指令。
 - `pet_state`、`intent`、`provider`、`fallback_level` 全部白名单校验；非法姿态回退 `idle`。
-- 服务只监听 `127.0.0.1`，CORS 白名单，Host 校验，请求体 64KB 上限。
+- 服务只监听 `127.0.0.1`，CORS 白名单，Host 校验；`/chat` 等接口请求体 64KB 上限，`/summary` 使用独立的 256KB 上限与 60000 字符正文校验。
 - 不建立数据库、不上传云端、不保存知乎账号或浏览记录。

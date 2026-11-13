@@ -317,7 +317,7 @@ export function createGlmProvider(options = {}) {
    * }} params
    * @returns {Promise<{ reply: string, pet_state: string, provider: "glm", usage: object }>}
    */
-  async function chat({ messages, scene, signal, maxTokens } = {}) {
+  async function chat({ messages, scene, signal, maxTokens, raw = false } = {}) {
     void scene; // Provider 不参与场景决策。
     assertConfigured();
 
@@ -388,6 +388,13 @@ export function createGlmProvider(options = {}) {
 
     const json = result;
     const text = extractAssistantText(json, { provider: PROVIDER });
+    const usage = normalizeUsage(json?.usage);
+
+    // 阶段十：长文总结需要结构化 JSON，不能经过只允许 reply 的聊天协议。
+    if (raw) {
+      return { text, provider: PROVIDER, usage };
+    }
+
     const parsed = parseModelReply(text, { provider: PROVIDER, maxReplyChars });
 
     // 只有上游真的返回 usage 时才带上，否则 normalizeUsage 会标记 unavailable。
@@ -395,13 +402,16 @@ export function createGlmProvider(options = {}) {
       reply: parsed.reply,
       pet_state: parsed.pet_state,
       provider: PROVIDER,
-      usage: normalizeUsage(json?.usage),
+      usage,
     };
   }
 
   return {
     name: PROVIDER,
     chat,
+    /** 阶段十：返回模型原始文本（仍要求已配置、仍走同一队列与超时）。 */
+    complete: async ({ messages, signal, maxTokens } = {}) =>
+      chat({ messages, signal, maxTokens, raw: true }),
     /** 暴露队列实例只用于观察状态/测试，业务代码不应绕过它直接调用 API。 */
     queue,
     isConfigured: () => Boolean(apiKey && String(apiKey).trim() !== ""),
@@ -421,4 +431,9 @@ function getDefaultProvider() {
 /** 统一出口：上层直接调用 chat({ messages, scene })。 */
 export function chat(params) {
   return getDefaultProvider().chat(params);
+}
+
+/** 阶段十：原始文本出口，供长文总结流水线使用。 */
+export function complete(params) {
+  return getDefaultProvider().complete(params);
 }

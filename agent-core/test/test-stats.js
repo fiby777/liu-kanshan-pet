@@ -166,8 +166,44 @@ test("reset：清空内存统计并写回空文件", async () => {
   }
 });
 
-test("normalizeStats：脏数据不会导致崩溃，且不会被当成真实 token", () => {
-  const stats = normalizeStats({
+test("recordSummary：长文分块、状态与 provider 分别统计", () => {
+  const recorder = createStatsRecorder({ persist: false });
+  recorder.recordSummary({
+    strategy: "chunked_long",
+    status: "partial",
+    provider: "zhihu",
+    chunks: 3,
+    completed_chunks: 2,
+    failed_chunks: 1,
+    calls: 4,
+    duration_ms: 1200,
+  });
+  recorder.recordSummary({
+    strategy: "direct",
+    status: "success",
+    provider: "glm",
+    chunks: 0,
+    completed_chunks: 0,
+    failed_chunks: 0,
+    calls: 1,
+    duration_ms: 300,
+  });
+  const stats = recorder.snapshot();
+  assert.equal(stats.summary.total, 2);
+  assert.equal(stats.summary.long, 1);
+  assert.equal(stats.summary.short, 1);
+  assert.equal(stats.summary.chunks, 3);
+  assert.equal(stats.summary.completed_chunks, 2);
+  assert.equal(stats.summary.failed_chunks, 1);
+  assert.equal(stats.summary.calls, 5);
+  assert.equal(stats.summary.success, 1);
+  assert.equal(stats.summary.partial, 1);
+  assert.equal(stats.summary.providers.glm, 1);
+  assert.equal(stats.summary.providers.zhihu, 1);
+  assert.equal(stats.summary.total_ms, 1500);
+});
+
+test("normalizeStats：脏数据不会导致崩溃，且不会被当成真实 token", () => {  const stats = normalizeStats({
     requests: { total: "abc", success: -3 },
     providers: null,
     fallback_levels: { "1": 2 },

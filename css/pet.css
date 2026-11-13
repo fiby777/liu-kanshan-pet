@@ -1085,6 +1085,7 @@
 }
 
 #liu-kanshan-pet .lks-knowledge-card {
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -1387,4 +1388,53 @@
   outline: 2px solid #2563eb !important;
   outline-offset: 2px !important;
   cursor: crosshair !important;
+}
+
+/* 阶段十：长文总结的章节、概念与案例区。 */
+#liu-kanshan-pet .lks-kc-chapters {
+  display: grid;
+  gap: 6px;
+}
+
+#liu-kanshan-pet .lks-kc-chapter {
+  padding: 7px 8px;
+  border: 1px solid rgba(90, 110, 140, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+#liu-kanshan-pet .lks-kc-chapter-title {
+  color: #33465c;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+#liu-kanshan-pet .lks-kc-chapter-summary {
+  margin: 3px 0 0;
+  color: #55677c;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#liu-kanshan-pet .lks-kc-chapter-points {
+  margin: 4px 0 0;
+  padding-left: 14px;
+  color: #6b7a8c;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+#liu-kanshan-pet .lks-kc-points--compact {
+  gap: 3px;
+}
+
+#liu-kanshan-pet .lks-kc-points--compact .lks-kc-point {
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+#liu-kanshan-pet .lks-kc-section[hidden] {
+  display: none;
 }

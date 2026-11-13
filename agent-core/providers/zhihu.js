@@ -189,7 +189,7 @@ export function createZhihuProvider(options = {}) {
    *   scene 只是透传信息，Provider 不根据它做任何业务决策。
    * @returns {Promise<{ reply: string, pet_state: string, provider: "zhihu", usage: object }>}
    */
-  async function chat({ messages, scene, signal } = {}) {
+  async function chat({ messages, scene, signal, rawText = false } = {}) {
     void scene; // 显式声明：Provider 不参与场景路由。
     assertConfigured();
 
@@ -211,13 +211,19 @@ export function createZhihuProvider(options = {}) {
 
     const json = ensureSuccess({ response, raw });
     const text = extractAssistantText(json, { provider: PROVIDER });
+    const usage = normalizeUsage(json?.usage);
+
+    if (rawText) {
+      return { text, provider: PROVIDER, usage };
+    }
+
     const parsed = parseModelReply(text, { provider: PROVIDER, maxReplyChars });
 
     return {
       reply: parsed.reply,
       pet_state: parsed.pet_state,
       provider: PROVIDER,
-      usage: normalizeUsage(json?.usage),
+      usage,
     };
   }
 
@@ -305,6 +311,9 @@ export function createZhihuProvider(options = {}) {
   return {
     name: PROVIDER,
     chat,
+    /** 阶段十：原始文本出口，不经过 reply 协议。 */
+    complete: async ({ messages, signal } = {}) =>
+      chat({ messages, signal, rawText: true }),
     getQuota,
     isConfigured: () => Boolean(accessSecret && String(accessSecret).trim() !== ""),
   };
@@ -323,6 +332,11 @@ function getDefaultProvider() {
 /** 统一出口：上层直接调用 chat({ messages, scene })。 */
 export function chat(params) {
   return getDefaultProvider().chat(params);
+}
+
+/** 阶段十：原始文本出口，供长文总结流水线使用。 */
+export function complete(params) {
+  return getDefaultProvider().complete(params);
 }
 
 /** 统一出口：额度监控调用 getQuota()。 */

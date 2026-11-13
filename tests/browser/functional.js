@@ -1036,18 +1036,21 @@ async function main() {
     );
   });
 
-  await test("长文截断提示", async () => {
+  await test("长文分段总结与完整性", async () => {
     await fresh("/p/3001");
     await readPage();
     await waitReadDone();
-    assert((await text(".lks-page-status")).includes("正文已截断"), "长文应提示截断");
-    assert((await text(".lks-kc-meta")).includes("正文已截断"), "卡片 meta 应包含截断标记");
-    const truncated = await api.evalPage(`(() => {
-      const hint = document.querySelector(".lks-kc-truncated");
-      return { hidden: hint.hidden, text: hint.textContent };
-    })()`);
-    eq(truncated.hidden, false, "截断提示应显示");
-    assert(truncated.text.includes("7200"), "截断提示应说明 7200 字符: " + truncated.text);
+    assert(
+      (await text(".lks-page-status")).includes("长文总结已生成"),
+      "长文应走分段总结: " + (await text(".lks-page-status"))
+    );
+    assert((await text(".lks-kc-meta")).includes("分 3 段"), "卡片 meta 应包含分段数");
+    assert((await text(".lks-kc-eyebrow")).includes("AI 长文总结"), "卡片应标记长文总结");
+    assert((await count(".lks-kc-chapter")) >= 1, "长文应渲染章节总结");
+    const truncated = await api.evalPage(
+      'document.querySelector(".lks-kc-truncated").hidden'
+    );
+    eq(truncated, true, "未超过 8000 字符时不应显示截断提示");
   });
 
   await test("取消读取后不产生迟到结果", async () => {

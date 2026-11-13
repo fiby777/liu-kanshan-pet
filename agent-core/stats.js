@@ -47,6 +47,22 @@ export function createEmptyStats() {
     fallback_levels: { 1: 0, 2: 0, 3: 0 },
     latency: { count: 0, total_ms: 0, last_ms: 0, average_ms: 0 },
     tokens: emptyTokens(),
+    summary: {
+      total: 0,
+      short: 0,
+      medium: 0,
+      long: 0,
+      chunks: 0,
+      completed_chunks: 0,
+      failed_chunks: 0,
+      calls: 0,
+      success: 0,
+      partial: 0,
+      failure: 0,
+      timeout: 0,
+      total_ms: 0,
+      providers: { glm: 0, zhihu: 0, local: 0, other: 0 },
+    },
   };
 }
 
@@ -113,6 +129,29 @@ export function normalizeStats(value) {
   if (!stats.tokens.available) {
     stats.tokens.reason = "unavailable";
   }
+
+  const summary = value.summary || {};
+  stats.summary = {
+    total: toCount(summary.total),
+    short: toCount(summary.short),
+    medium: toCount(summary.medium),
+    long: toCount(summary.long),
+    chunks: toCount(summary.chunks),
+    completed_chunks: toCount(summary.completed_chunks),
+    failed_chunks: toCount(summary.failed_chunks),
+    calls: toCount(summary.calls),
+    success: toCount(summary.success),
+    partial: toCount(summary.partial),
+    failure: toCount(summary.failure),
+    timeout: toCount(summary.timeout),
+    total_ms: toCount(summary.total_ms),
+    providers: {
+      glm: toCount(summary.providers?.glm),
+      zhihu: toCount(summary.providers?.zhihu),
+      local: toCount(summary.providers?.local),
+      other: toCount(summary.providers?.other),
+    },
+  };
 
   return stats;
 }
@@ -186,6 +225,39 @@ export function createStatsRecorder(options = {}) {
     return snapshot();
   }
 
+  /**
+   * 记录一次长文总结任务的维度数据。
+   * 不重复累加 requests/providers（那部分仍由 record 负责）。
+   */
+  function recordSummary(outcome = {}) {
+    const strategy = String(outcome.strategy || "");
+    const status = String(outcome.status || "");
+    stats.summary.total += 1;
+    if (strategy.includes("direct") || strategy === "short") stats.summary.short += 1;
+    else if (strategy.includes("medium")) stats.summary.medium += 1;
+    else stats.summary.long += 1;
+    stats.summary.chunks += toCount(outcome.chunks);
+    stats.summary.completed_chunks += toCount(outcome.completed_chunks);
+    stats.summary.failed_chunks += toCount(outcome.failed_chunks);
+    stats.summary.calls += toCount(outcome.calls);
+    if (status === "success") stats.summary.success += 1;
+    else if (status === "partial") stats.summary.partial += 1;
+    else stats.summary.failure += 1;
+    if (outcome.timed_out) stats.summary.timeout += 1;
+    const summaryProvider = String(outcome.provider || "other");
+    if (summaryProvider in stats.summary.providers) {
+      stats.summary.providers[summaryProvider] += 1;
+    } else {
+      stats.summary.providers.other += 1;
+    }
+    if (Number.isFinite(outcome.duration_ms) && outcome.duration_ms > 0) {
+      stats.summary.total_ms += Math.round(outcome.duration_ms);
+    }
+    touch();
+    scheduleFlush();
+    return snapshot();
+  }
+
   function snapshot() {
     return JSON.parse(JSON.stringify(stats));
   }
@@ -245,5 +317,5 @@ export function createStatsRecorder(options = {}) {
     await writeChain.catch(() => {});
   }
 
-  return { record, snapshot, load, flush, reset, drain, filePath };
+  return { record, recordSummary, snapshot, load, flush, reset, drain, filePath };
 }

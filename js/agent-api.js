@@ -17,7 +17,19 @@
 
   /** 页面等待时间比 Service Worker 的 35s 多 3s，保证先收到 SW 的超时结果。 */
   const PAGE_CHAT_TIMEOUT_MS = 38000;
+  const PAGE_SUMMARY_TIMEOUT_MS = 160000;
   const PAGE_HEALTH_TIMEOUT_MS = 8000;
+
+  /** 阶段十：长文总结的正文上限，与 Agent Core SUMMARY.maxInputChars 保持一致。 */
+  const MAX_SUMMARY_CHARS = 60000;
+  const SUMMARY_CONTENT_TYPES = [
+    "question",
+    "answer",
+    "article",
+    "pin",
+    "video",
+    "generic_text",
+  ];
 
   const PET_STATES = [
     "idle",
@@ -280,6 +292,68 @@
     return Number.isInteger(value) && value >= 0 ? value : 0;
   }
 
+  function validateSummaryPayload(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return "请求参数必须是对象。";
+    }
+    const content = typeof payload.content === "string" ? payload.content : "";
+    if (content.trim() === "") return "正文为空，无法进行长文总结。";
+    if (countChars(content) > MAX_SUMMARY_CHARS) {
+      return `正文超过 ${MAX_SUMMARY_CHARS} 字符，无法进行长文总结。`;
+    }
+    const title = typeof payload.title === "string" ? payload.title.trim() : "";
+    if (countChars(title) > 200) return "标题过长。";
+    if (SUMMARY_CONTENT_TYPES.indexOf(payload.content_type) === -1) {
+      return "内容类型不合法。";
+    }
+    const sections = payload.sections;
+    if (sections !== undefined) {
+      if (!Array.isArray(sections) || sections.length > 40) {
+        return "sections 必须是不超过 40 项的数组。";
+      }
+      for (let index = 0; index < sections.length; index += 1) {
+        const item = sections[index];
+        if (!item || typeof item !== "object" || Array.isArray(item)) {
+          return `第 ${index + 1} 个章节结构不合法。`;
+        }
+        if (typeof item.title !== "string" || item.title.trim() === "") {
+          return `第 ${index + 1} 个章节缺少标题。`;
+        }
+        if (
+          item.level !== undefined &&
+          (!Number.isInteger(item.level) || item.level < 1 || item.level > 6)
+        ) {
+          return `第 ${index + 1} 个章节层级不合法。`;
+        }
+      }
+    }
+    return null;
+  }
+
+  function validateSummaryResponse(result) {
+    if (!result || result.ok !== true || !result.data) {
+      return normalizeResult(result, "Agent Core 没有返回长文总结。");
+    }
+    const data = result.data;
+    const summary = data.summary;
+    if (!summary || typeof summary !== "object" || Array.isArray(summary)) {
+      return makeError("INVALID_RESPONSE", "长文总结结果缺失，请重试。");
+    }
+    if (typeof summary.full_summary !== "string" || summary.full_summary.trim() === "") {
+      return makeError("INVALID_RESPONSE", "长文总结正文为空，请重试。");
+    }
+    if (!summary.processing || typeof summary.processing !== "object") {
+      return makeError("INVALID_RESPONSE", "长文总结缺少处理状态，请重试。");
+    }
+    if (typeof data.provider !== "string" || data.provider.trim() === "") {
+      return makeError("INVALID_RESPONSE", "模型来源字段缺失，请重试。");
+    }
+    if (![1, 2, 3].includes(data.fallback_level)) {
+      return makeError("INVALID_RESPONSE", "模型降级级别不合法，请重试。");
+    }
+    return { ok: true, data };
+  }
+
   async function checkHealth() {
     const requestId = createRequestId();
     const result = await sendToBackground(
@@ -326,10 +400,58 @@
     return validateChatResponse(result);
   }
 
+  async function summary({
+    title,
+    content_type,
+    content,
+    sections,
+    is_truncated,
+    requestId: requestedId,
+  } = {}) {
+    const payloadError = validateSummaryPayload({ title, content_type, content, sections });
+    if (payloadError) return makeError("INVALID_PARAMS", payloadError);
+
+    const requestId =
+      typeof requestedId === "string" && requestedId.trim()
+        ? requestedId.trim().slice(0, REQUEST_ID_MAX_CHARS)
+        : createRequestId();
+    const safeSections = Array.isArray(sections)
+      ? sections.slice(0, 40).map((item) => ({
+          title: String(item.title || "").trim().slice(0, 120),
+          level: Number.isInteger(item.level) ? item.level : 1,
+        }))
+      : [];
+
+    const result = await sendToBackground(
+      {
+        type: REQUEST_TYPE,
+        requestId,
+        action: "summary",
+        payload: {
+          title: String(title || "").trim().slice(0, 200),
+          content_type,
+          content,
+          sections: safeSections,
+          is_truncated: Boolean(is_truncated),
+        },
+      },
+      PAGE_SUMMARY_TIMEOUT_MS
+    );
+
+    if (result && result.ok === false) {
+      return normalizeResult(result, "长文总结服务暂时不可用，请稍后再试。");
+    }
+    return validateSummaryResponse(result);
+  }
+
   window.LiuKanshanAgent = {
     PAGE_CHAT_TIMEOUT_MS,
+    PAGE_SUMMARY_TIMEOUT_MS,
     PAGE_HEALTH_TIMEOUT_MS,
+    MAX_SUMMARY_CHARS,
     checkHealth,
     chat,
+    summary,
+    cancel: cancelRequest,
   };
 })();
