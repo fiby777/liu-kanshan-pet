@@ -1,15 +1,15 @@
 {
   "baseline": {
-    "nodes": 281,
-    "listeners": 64,
-    "documents": 1,
-    "heapMB": 0.9
-  },
-  "after": {
-    "nodes": 285,
-    "listeners": 66,
+    "nodes": 292,
+    "listeners": 70,
     "documents": 1,
     "heapMB": 1
+  },
+  "after": {
+    "nodes": 293,
+    "listeners": 72,
+    "documents": 1,
+    "heapMB": 1.1
   },
   "hosts": 1,
   "requests": 9,

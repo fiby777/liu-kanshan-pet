@@ -7,43 +7,43 @@
     {
       "name": "GLM 主模型回复与来源标签",
       "status": "PASS",
-      "durationMs": 3348,
+      "durationMs": 7662,
       "detail": ""
     },
     {
       "name": "知乎直答（备用）与本地备用回复标签",
       "status": "PASS",
-      "durationMs": 3493,
+      "durationMs": 3500,
       "detail": ""
     },
     {
       "name": "本地功能查询不请求模型也不污染上下文",
       "status": "PASS",
-      "durationMs": 3699,
+      "durationMs": 3723,
       "detail": ""
     },
     {
       "name": "慢响应期间重复提交不会并发发送",
       "status": "PASS",
-      "durationMs": 5394,
+      "durationMs": 5403,
       "detail": ""
     },
     {
       "name": "刷新后聊天记录与模型上下文保留",
       "status": "PASS",
-      "durationMs": 5060,
+      "durationMs": 5197,
       "detail": ""
     },
     {
       "name": "知乎分析来源标签与本地规则回退",
       "status": "PASS",
-      "durationMs": 4390,
+      "durationMs": 4554,
       "detail": ""
     },
     {
       "name": "Agent Core 离线时友好提示且保留历史",
       "status": "PASS",
-      "durationMs": 3471,
+      "durationMs": 3509,
       "detail": ""
     }
   ],

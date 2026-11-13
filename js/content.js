@@ -1,14 +1,15 @@
 /**
- * 刘看山桌宠 - 知乎页面入口（阶段 4）
+ * 刘看山桌宠 - 知乎页面入口（阶段 9）
  *
- * 阶段 4 新增：
- * - 面板「页面辅助」标签：用户主动点击后读取当前知乎页面
- * - 本地规则式摘要与知识卡片（不联网、不接入模型）
- * - 读取、取消、复制、重新读取、重新生成
+ * 阶段 9 新增：
+ * - 知乎问答/回答/专栏/想法/视频多类型内容识别与统一提取
+ * - 「总结选中文字」「选择页面区域」两种用户主动选择的总结方式
+ * - 统一摘要请求、内容类型与提取状态展示、截断与警告提示
  *
+ * 阶段 4 已有：页面辅助标签、读取/取消/复制/重新读取/重新生成。
  * 阶段 3：今日任务、番茄钟、知识纸条、情绪签到。
  * 复用阶段 2 的 LiuKanshanState.setPetState(state) 统一切换姿态。
- * 不自动读取知乎正文，不发送网络请求，不调用 AI 接口。
+ * 不自动读取知乎正文，只在用户点击后通过本机 Agent Core 请求模型。
  */
 (() => {
   "use strict";
@@ -28,6 +29,7 @@
   const STORAGE_API = window.LiuKanshanStorage;
   const REPLIES_API = window.LiuKanshanReplies;
   const POMODORO_API = window.LiuKanshanPomodoro;
+  const CONTENT_API = window.LiuKanshanContent;
   const READER_API = window.LiuKanshanReader;
   const SUMMARY_API = window.LiuKanshanSummary;
   const AGENT_API = window.LiuKanshanAgent;
@@ -37,6 +39,7 @@
     !STORAGE_API ||
     !REPLIES_API ||
     !POMODORO_API ||
+    !CONTENT_API ||
     !READER_API ||
     !SUMMARY_API ||
     !AGENT_API
@@ -547,7 +550,7 @@
     const pageIntro = createElement(
       "p",
       "lks-page-intro",
-      "只在你点击后读取当前页面的可见正文，并通过本机 Agent Core 交给模型分析；不会在后台自动读取。"
+      "只在你点击后读取当前页面的可见正文、选中文字或指定区域，并通过本机 Agent Core 交给模型分析；不会在后台自动读取。"
     );
 
     const pageActions = createElement("div", "lks-page-actions");
@@ -557,10 +560,25 @@
       "帮我看看当前页面"
     );
     pageRead.type = "button";
+    const pageSelection = createElement(
+      "button",
+      "lks-btn lks-btn--ghost",
+      "总结选中文字"
+    );
+    pageSelection.type = "button";
+    pageSelection.id = "lks-page-selection";
+    const pageRegion = createElement(
+      "button",
+      "lks-btn lks-btn--ghost",
+      "选择页面区域"
+    );
+    pageRegion.type = "button";
     const pageCancel = createElement("button", "lks-btn lks-btn--ghost", "取消");
     pageCancel.type = "button";
     pageCancel.hidden = true;
     pageActions.appendChild(pageRead);
+    pageActions.appendChild(pageSelection);
+    pageActions.appendChild(pageRegion);
     pageActions.appendChild(pageCancel);
 
     const pageStatus = createElement(
@@ -577,9 +595,12 @@
 
     const pageCardHead = createElement("div", "lks-kc-head");
     const pageCardTitleWrap = createElement("div", "lks-kc-title-wrap");
-    pageCardTitleWrap.appendChild(
-      createElement("div", "lks-kc-eyebrow", "知乎页面 · 本地规则摘要")
+    const pageCardEyebrow = createElement(
+      "div",
+      "lks-kc-eyebrow",
+      "知乎页面 · 本地规则摘要"
     );
+    pageCardTitleWrap.appendChild(pageCardEyebrow);
     const pageCardTitle = createElement("h2", "lks-kc-title", "");
     pageCardTitleWrap.appendChild(pageCardTitle);
     const pageCardMeta = createElement("div", "lks-kc-meta", "");
@@ -615,6 +636,10 @@
     const pageTip = createElement("p", "lks-kc-tip", "");
     pageTipSection.appendChild(pageTip);
 
+    const pageWarnings = document.createElement("ul");
+    pageWarnings.className = "lks-kc-warnings";
+    pageWarnings.hidden = true;
+
     const pageTruncatedHint = createElement("p", "lks-kc-truncated", "");
     pageTruncatedHint.hidden = true;
     const pageDisclaimer = createElement(
@@ -626,6 +651,7 @@
     pageCardBody.appendChild(pageSummarySection);
     pageCardBody.appendChild(pagePointsSection);
     pageCardBody.appendChild(pageTipSection);
+    pageCardBody.appendChild(pageWarnings);
     pageCardBody.appendChild(pageTruncatedHint);
     pageCardBody.appendChild(pageDisclaimer);
 
@@ -704,6 +730,12 @@
     let pageExtract = null;
     let pageCardData = null;
     let pageCardUrl = "";
+    let lastReadOptions = { mode: "page" };
+    let lastSelectionText = "";
+    let lastSelectionUrl = "";
+    let isSelectingRegion = false;
+    let selectedRegionElements = [];
+    let regionSelectionUrl = "";
     let chatDisplay = [];
     let chatContext = [];
     let isSending = false;
@@ -1165,6 +1197,19 @@
       pageStatus.textContent = message || "";
     }
 
+    function showPageDetection() {
+      if (isReadingPage || isSelectingRegion || pageCardData) return;
+      let detection = null;
+      try {
+        detection = CONTENT_API.detectPageType();
+      } catch (error) {
+        console.warn("[刘看山] 页面类型识别失败：", error);
+        return;
+      }
+      if (!detection) return;
+      setPageStatus(CONTENT_API.describeDetection(detection));
+    }
+
     function clearPageTimers() {
       if (pageReadTimer !== null) {
         window.clearTimeout(pageReadTimer);
@@ -1178,12 +1223,17 @@
 
     function clearPageResult() {
       clearPageTimers();
+      stopRegionSelection();
+      clearRegionMarks();
       pageCard.hidden = true;
       pageCardTitle.textContent = "";
       pageCardMeta.textContent = "";
+      pageCardEyebrow.textContent = "知乎页面 · 本地规则摘要";
       pageSummaryParagraphs.textContent = "";
       pagePoints.textContent = "";
       pageTip.textContent = "";
+      pageWarnings.textContent = "";
+      pageWarnings.hidden = true;
       pageTruncatedHint.textContent = "";
       pageTruncatedHint.hidden = true;
       pageExtract = null;
@@ -1191,16 +1241,146 @@
       pageCardUrl = "";
     }
 
+    function clearRegionMarks() {
+      selectedRegionElements.forEach((element) => {
+        element.classList.remove("lks-region-selected");
+      });
+      selectedRegionElements = [];
+    }
+
+    function updateRegionButton() {
+      if (!isSelectingRegion) {
+        pageRegion.textContent = "选择页面区域";
+        pageRegion.classList.remove("is-active");
+        return;
+      }
+      pageRegion.classList.add("is-active");
+      pageRegion.textContent = selectedRegionElements.length
+        ? "完成选择（" + selectedRegionElements.length + "）"
+        : "完成选择";
+    }
+
+    const REGION_BLOCK_SELECTOR =
+      "p, li, blockquote, pre, h1, h2, h3, h4, h5, h6, figcaption, td, th, figure";
+
+    function normalizeRegionTarget(element) {
+      // 点击段落中的链接、加粗文字或图片时，向上找到它所在的正文块，
+      // 避免只选中一个内联节点导致提取不到足够文字。
+      if (!element || !element.closest) return element;
+      const inlineSelector =
+        "a, span, em, strong, b, i, small, mark, code, sub, sup, br, img, svg, path";
+      if (!element.matches(inlineSelector)) return element;
+      return element.closest(REGION_BLOCK_SELECTOR) || element;
+    }
+
+    function onRegionClick(event) {
+      if (!isSelectingRegion) return;
+      const clicked = event.target;
+      if (!(clicked instanceof Element)) return;
+      // 面板内的按钮保持正常交互，不把面板自身当成页面区域。
+      if (clicked.closest("#" + PET_ID)) return;
+      if (clicked === document.body || clicked === document.documentElement) return;
+      const target = normalizeRegionTarget(clicked);
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      const index = selectedRegionElements.indexOf(target);
+      if (index >= 0) {
+        selectedRegionElements.splice(index, 1);
+        target.classList.remove("lks-region-selected");
+      } else {
+        selectedRegionElements.push(target);
+        target.classList.add("lks-region-selected");
+      }
+      updateRegionButton();
+      setPageStatus(
+        selectedRegionElements.length
+          ? "已选择 " +
+              selectedRegionElements.length +
+              " 个区域，按 Enter 或点击“完成选择”开始总结。"
+          : "请点击页面中要总结的区域；按 Esc 取消。"
+      );
+    }
+
+    function onRegionKeydown(event) {
+      if (!isSelectingRegion) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest("#" + PET_ID)) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        stopRegionSelection();
+        setPageStatus("已取消区域选择。");
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        event.stopPropagation();
+        confirmRegionSelection();
+      }
+    }
+
+    function startRegionSelection() {
+      if (isReadingPage) {
+        setPageStatus("正在读取当前页面，请稍候…");
+        return;
+      }
+      clearPageResult();
+      isSelectingRegion = true;
+      selectedRegionElements = [];
+      regionSelectionUrl = location.href;
+      pageSelection.disabled = true;
+      pageRegion.classList.add("is-active");
+      pageCancel.hidden = false;
+      pageRead.disabled = true;
+      updateRegionButton();
+      document.addEventListener("click", onRegionClick, true);
+      document.addEventListener("keydown", onRegionKeydown, true);
+      setPageStatus("请点击页面中要总结的区域（可多选）；按 Enter 或点击“完成选择”开始，Esc 取消。");
+    }
+
+    function stopRegionSelection() {
+      if (!isSelectingRegion) return;
+      isSelectingRegion = false;
+      regionSelectionUrl = "";
+      document.removeEventListener("click", onRegionClick, true);
+      document.removeEventListener("keydown", onRegionKeydown, true);
+      pageSelection.disabled = false;
+      pageRead.disabled = false;
+      pageCancel.hidden = true;
+      updateRegionButton();
+    }
+
+    function confirmRegionSelection() {
+      if (!isSelectingRegion) return;
+      if (selectedRegionElements.length === 0) {
+        setPageStatus("还没有选择任何区域，请先点击页面中的正文区域。");
+        return;
+      }
+      const elements = selectedRegionElements.slice();
+      stopRegionSelection();
+      beginPageRead({ mode: "region", elements });
+    }
+
     function resetPageReadUi() {
       pageRead.disabled = false;
       pageRead.textContent = "帮我看看当前页面";
+      pageSelection.disabled = false;
+      pageRegion.disabled = false;
       pageReread.disabled = false;
       pageRegenerate.disabled = false;
       pageCancel.hidden = true;
+      updateRegionButton();
       pageView.removeAttribute("aria-busy");
     }
 
     function cancelPageRead(message) {
+      if (isSelectingRegion) {
+        stopRegionSelection();
+        clearRegionMarks();
+        setPageStatus(message || "已取消区域选择。");
+        return;
+      }
+
       pageRequestId += 1;
       clearPageTimers();
 
@@ -1251,20 +1431,60 @@
         article: "文章",
         answer: "回答",
         question: "问题描述",
+        pin: "想法",
+        video: "视频",
+        generic_text: "选中内容",
         unknown: "页面",
       };
-      const sourceLabel = labels[summary.sourceType] || "页面";
+      const shortLabels = {
+        question: "问题",
+        answer: "回答",
+        article: "专栏文章",
+        pin: "想法",
+        video: "视频",
+        generic_text: "选中文本",
+        unknown: "页面",
+      };
+      const sourceKey =
+        summary.source === "user_selection"
+          ? "selection"
+          : summary.source === "user_region"
+            ? "region"
+            : summary.sourceType;
+      const sourceLabel =
+        sourceKey === "selection"
+          ? "选中文字"
+          : sourceKey === "region"
+            ? "选中区域"
+            : labels[summary.sourceType] || "页面";
       const timeLabel = formatGeneratedTime(summary.generatedAt);
       const modelLabel = summary.ai
         ? providerLabel(summary.provider, summary.fallbackLevel)
         : "本地规则摘要";
+      const partialLabel =
+        summary.extractionStatus === "partial" && !summary.truncated
+          ? " · 提取不完整"
+          : "";
+
+      pageCardEyebrow.textContent =
+        "知乎 · " +
+        (shortLabels[summary.contentType] ||
+          shortLabels[summary.sourceType] ||
+          "页面") +
+        " · " +
+        (summary.ai ? "AI 摘要" : "本地规则摘要");
 
       pageCardTitle.textContent = summary.title || "未能识别页面标题";
+      const authorLabel =
+        summary.author && summary.author !== summary.title ? summary.author : "";
       pageCardMeta.textContent =
         sourceLabel +
+        (authorLabel ? " · " + authorLabel : "") +
+        (summary.publishTime ? " · " + summary.publishTime : "") +
         (timeLabel ? " · " + timeLabel : "") +
         " · " +
         modelLabel +
+        partialLabel +
         (summary.truncated ? " · 正文已截断" : "");
 
       pageSummaryParagraphs.textContent = "";
@@ -1291,12 +1511,25 @@
       pageTip.textContent =
         summary.studyTip ||
         "尝试用自己的话复述核心观点，看看是否真正理解。";
+
+      const warnings = (Array.isArray(summary.warnings) ? summary.warnings : [])
+        .filter((item) => item && !/已截断/.test(item))
+        .slice(0, 4);
+      pageWarnings.textContent = "";
+      warnings.forEach((item) => {
+        pageWarnings.appendChild(createElement("li", "lks-kc-warning", item));
+      });
+      pageWarnings.hidden = warnings.length === 0;
+
       pageTruncatedHint.textContent = summary.truncated
         ? summary.ai
-          ? "正文较长，本次只分析前 7200 个字符。"
-          : "正文超过 8000 个字符，本次只处理前 8000 个字符。"
+          ? "文章内容较长，当前版本可能无法完整总结（本次处理前 7200 个字符），后续阶段将升级长文本处理能力。"
+          : "文章内容较长，当前版本可能无法完整总结（本次处理前 8000 个字符），后续阶段将升级长文本处理能力。"
         : "";
       pageTruncatedHint.hidden = !summary.truncated;
+      pageDisclaimer.textContent = summary.ai
+        ? "由 AI 分析生成，仅供快速浏览；请以原文为准。"
+        : "本地规则摘要，仅供快速浏览。";
       pageCard.hidden = false;
       pageCardBody.scrollTop = 0;
     }
@@ -1385,6 +1618,20 @@
     }
 
     function buildZhihuMessages(extract) {
+      try {
+        if (
+          CONTENT_API &&
+          typeof CONTENT_API.buildSummaryRequest === "function"
+        ) {
+          const request = CONTENT_API.buildSummaryRequest(extract);
+          if (request && Array.isArray(request.messages) && request.messages.length) {
+            return request.messages;
+          }
+        }
+      } catch (error) {
+        console.warn("[刘看山] 统一摘要请求构建失败，使用兼容格式：", error);
+      }
+
       const title = String(extract.title || "").trim().slice(0, ZHIHU_TITLE_LIMIT);
       const content = String(extract.content || "").slice(0, ZHIHU_CONTENT_LIMIT);
       const prompt = [
@@ -1410,6 +1657,14 @@
         keyPoints: parsed.keyPoints,
         studyTip: parsed.studyTip,
         sourceType: extract.sourceType || "unknown",
+        contentType: extract.contentType || extract.sourceType || "unknown",
+        typeLabel: extract.typeLabel || "",
+        author: extract.author || "",
+        publishTime: extract.publishTime || "",
+        warnings: Array.isArray(extract.warnings) ? extract.warnings.slice() : [],
+        extractionStatus: extract.extractionStatus || "success",
+        selectedText: Boolean(extract.selectedText),
+        source: extract.source || "visible_page",
         truncated: Boolean(extract.truncated),
         generatedAt: Date.now(),
         ai: true,
@@ -1500,7 +1755,32 @@
           summary = Object.assign({}, summary, {
             ai: false,
             provider: "local",
+            contentType: extract.contentType || extract.sourceType || "unknown",
+            typeLabel: extract.typeLabel || "",
+            author: extract.author || "",
+            publishTime: extract.publishTime || "",
+            warnings: Array.isArray(extract.warnings)
+              ? extract.warnings.slice()
+              : [],
+            extractionStatus: extract.extractionStatus || "success",
+            selectedText: Boolean(extract.selectedText),
+            source: extract.source || "visible_page",
           });
+        }
+      }
+
+      if (summary && summary.ok && usedAi) {
+        const modelNotice =
+          "正文超过 " +
+          ZHIHU_CONTENT_LIMIT +
+          " 个字符，本次 AI 分析只使用了前 " +
+          ZHIHU_CONTENT_LIMIT +
+          " 个字符。";
+        if (String(extract.content || "").length > ZHIHU_CONTENT_LIMIT) {
+          summary.warnings = (Array.isArray(summary.warnings)
+            ? summary.warnings.slice()
+            : []
+          ).concat(modelNotice);
         }
       }
 
@@ -1521,23 +1801,73 @@
       renderPageCard(summary);
 
       if (usedAi) {
-        setPageStatus(
-          extract.truncated
-            ? "读取完成，正文已截断，AI 分析已生成。"
-            : "读取完成，AI 分析已生成。"
-        );
+        const prefix = extract.truncated
+          ? "读取完成，正文已截断，"
+          : "读取完成，";
+        if (summary.provider === "zhihu") {
+          setPageStatus(prefix + "GLM 主模型暂不可用，已由知乎直答生成。");
+        } else {
+          setPageStatus(prefix + "AI 分析已生成。");
+        }
       } else {
-        setPageStatus("AI 分析暂时不可用，已使用本地规则摘要。");
+        const errorCode =
+          result && result.error && result.error.code
+            ? String(result.error.code)
+            : "";
+        if (errorCode === "AGENT_CORE_OFFLINE") {
+          setPageStatus("本地 Agent Core 未连接，已使用本地规则摘要。");
+        } else if (
+          errorCode === "CLIENT_TIMEOUT" ||
+          errorCode === "PAGE_TIMEOUT"
+        ) {
+          setPageStatus("AI 分析请求超时，已使用本地规则摘要。");
+        } else if (
+          result &&
+          result.ok === true &&
+          result.data &&
+          result.data.provider === "preset"
+        ) {
+          setPageStatus("AI 分析暂时不可用，已使用本地规则摘要。");
+        } else {
+          setPageStatus("AI 模型暂时不可用，已使用本地规则摘要。");
+        }
       }
 
       flashTemporaryState("note_push", 3000, getPanelBaseState);
     }
 
-    function beginPageRead() {
+    function beginPageRead(options) {
       if (isReadingPage) {
         setPageStatus("正在读取当前页面，请稍候…");
         return;
       }
+
+      const readOptions = Object.assign({ mode: "page" }, options || {});
+      if (readOptions.mode === "selection") {
+        const text =
+          typeof readOptions.text === "string"
+            ? readOptions.text
+            : String(window.getSelection() || "");
+        if (!text.trim()) {
+          setPageStatus("没有检测到选中的文字，请先用鼠标选中一段文字。");
+          return;
+        }
+        readOptions.text = text;
+      }
+      if (readOptions.mode === "region") {
+        const elements = Array.isArray(readOptions.elements)
+          ? readOptions.elements.filter(
+              (element) => element && element.isConnected
+            )
+          : [];
+        if (elements.length === 0) {
+          setPageStatus("选择的区域已经失效，请重新选择页面区域。");
+          return;
+        }
+        readOptions.elements = elements;
+      }
+      readOptions.url = location.href;
+      lastReadOptions = readOptions;
 
       // 新一轮读取前清理上一轮临时数据，避免不同页面摘要混在一起。
       pageRequestId += 1;
@@ -1550,9 +1880,17 @@
       isReadingPage = true;
       pageRead.disabled = true;
       pageRead.textContent = "正在读取…";
+      pageSelection.disabled = true;
+      pageRegion.disabled = true;
       pageCancel.hidden = false;
       pageView.setAttribute("aria-busy", "true");
-      setPageStatus("正在读取当前页面的可见正文…");
+      setPageStatus(
+        readOptions.mode === "selection"
+          ? "正在读取你选中的文字…"
+          : readOptions.mode === "region"
+            ? "正在读取你选择的页面区域…"
+            : "正在读取当前页面的可见正文…"
+      );
       STATE_API.setPetState("thinking");
 
       pageReadTimer = window.setTimeout(async () => {
@@ -1567,7 +1905,7 @@
 
         let result = null;
         try {
-          result = await READER_API.readCurrentZhihuPage();
+          result = await READER_API.readCurrentZhihuPage(readOptions);
         } catch (error) {
           console.warn("[刘看山] 读取当前页面失败：", error);
           result = {
@@ -1588,12 +1926,38 @@
           return;
         }
 
+        const contentKind =
+          result.content_type || result.contentType || result.sourceType || "unknown";
         const extract = {
           title: result.title || "",
           content: result.content || "",
           sourceType: result.sourceType || "unknown",
+          content_type: contentKind,
+          contentType: contentKind,
+          typeLabel: result.type_label || result.typeLabel || "",
+          author: result.author || "",
+          publishTime: result.publish_time || result.publishTime || "",
+          sections: Array.isArray(result.sections) ? result.sections : [],
+          images: Array.isArray(result.images) ? result.images : [],
+          topics: Array.isArray(result.topics) ? result.topics : [],
+          warnings: Array.isArray(result.warnings) ? result.warnings : [],
+          extractionStatus: result.extraction_status || "success",
+          selectedText: Boolean(result.selected_text),
+          source: result.source || "visible_page",
+          confidence:
+            typeof result.confidence === "number" ? result.confidence : null,
           truncated: Boolean(result.truncated),
+          is_truncated: Boolean(
+            typeof result.is_truncated === "boolean"
+              ? result.is_truncated
+              : result.truncated
+          ),
           url: result.url || pageReadUrl,
+          charCount:
+            typeof result.char_count === "number"
+              ? result.char_count
+              : String(result.content || "").length,
+          mode: readOptions.mode,
         };
 
         setPageStatus("已读取到正文，正在请 AI 分析…");
@@ -1605,6 +1969,29 @@
           });
         }, 220);
       }, 220);
+    }
+
+    function rereadPage() {
+      if (!lastReadOptions || lastReadOptions.url !== location.href) {
+        beginPageRead({ mode: "page" });
+        return;
+      }
+      if (lastReadOptions.mode === "selection" && !String(lastReadOptions.text || "").trim()) {
+        beginPageRead({ mode: "page" });
+        return;
+      }
+      if (lastReadOptions.mode === "selection") {
+        beginPageRead({ mode: "selection", text: lastReadOptions.text });
+        return;
+      }
+      if (lastReadOptions.mode === "region") {
+        beginPageRead({
+          mode: "region",
+          elements: lastReadOptions.elements,
+        });
+        return;
+      }
+      beginPageRead({ mode: lastReadOptions.mode });
     }
 
     function regeneratePageSummary() {
@@ -1728,7 +2115,31 @@
       }
     }
 
+    function rememberSelection() {
+      const text = String(window.getSelection() || "").trim();
+      // 点击面板按钮时浏览器可能先清空选区，因此只记住非空选择，供按钮读取。
+      if (text) {
+        lastSelectionText = text;
+        lastSelectionUrl = location.href;
+      }
+    }
+
     function syncPageAssist() {
+      if (
+        isSelectingRegion &&
+        regionSelectionUrl &&
+        regionSelectionUrl !== location.href
+      ) {
+        stopRegionSelection();
+        clearRegionMarks();
+        setPageStatus("页面已切换，已取消区域选择。");
+      }
+
+      if (lastSelectionUrl && lastSelectionUrl !== location.href) {
+        lastSelectionText = "";
+        lastSelectionUrl = "";
+      }
+
       if (isReadingPage && pageReadUrl && pageReadUrl !== location.href) {
         cancelPageRead("页面已切换，已取消本次读取。");
       }
@@ -1742,6 +2153,10 @@
     function switchTab(tabId) {
       if (tabId !== "page" && isReadingPage) {
         cancelPageRead("");
+      }
+      if (tabId !== "page" && isSelectingRegion) {
+        stopRegionSelection();
+        clearRegionMarks();
       }
 
       currentTab = tabId;
@@ -1773,6 +2188,7 @@
       }
       if (tabId === "page") {
         syncPageAssist();
+        showPageDetection();
       }
     }
 
@@ -2208,6 +2624,12 @@
         cancelPageRead("");
       }
 
+      if (isSelectingRegion) {
+        stopRegionSelection();
+        clearRegionMarks();
+        setPageStatus("已取消区域选择。");
+      }
+
       if (pomodoro.getSnapshot().status === "running") {
         STATE_API.setPetState(getPomodoroVisualState());
         return;
@@ -2527,13 +2949,39 @@
       showNote(false);
     });
 
-    pageRead.addEventListener("click", beginPageRead);
-    pageReread.addEventListener("click", beginPageRead);
+    pageRead.addEventListener("click", () => beginPageRead({ mode: "page" }));
+    pageSelection.addEventListener("mousedown", (event) => {
+      // 防止按下按钮时浏览器清空页面上已有的文字选区。
+      event.preventDefault();
+    });
+    pageSelection.addEventListener("click", () => {
+      const current = String(window.getSelection() || "").trim();
+      const remembered =
+        lastSelectionUrl === location.href ? lastSelectionText : "";
+      const text = current || remembered;
+      if (!text) {
+        setPageStatus("没有检测到选中的文字，请先用鼠标选中一段文字。");
+        return;
+      }
+      // 本次文本已经取出，清掉缓存，避免之后误用同一段旧选区。
+      lastSelectionText = "";
+      lastSelectionUrl = "";
+      beginPageRead({ mode: "selection", text });
+    });
+    pageRegion.addEventListener("click", () => {
+      if (isSelectingRegion) confirmRegionSelection();
+      else startRegionSelection();
+    });
+    pageReread.addEventListener("click", rereadPage);
     pageRegenerate.addEventListener("click", regeneratePageSummary);
     pageCopy.addEventListener("click", copyPageSummary);
     pageCardClose.addEventListener("click", closePageCard);
     pageCloseAction.addEventListener("click", closePageCard);
     pageCancel.addEventListener("click", () => {
+      if (isSelectingRegion) {
+        cancelPageRead("已取消区域选择。");
+        return;
+      }
       cancelPageRead("已取消读取，本次临时内容已清除。");
     });
 
@@ -2552,6 +3000,19 @@
     host.addEventListener("pointerdown", syncPageAssist);
     host.addEventListener("keydown", syncPageAssist);
 
+    document.addEventListener("selectionchange", rememberSelection);
+    // 在页面其它位置按下鼠标时清掉旧选区缓存；排除「总结选中文字」按钮，
+    // 因为它需要保留按下前的选区。
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        const target = event.target;
+        if (target instanceof Element && target.closest("#lks-page-selection")) return;
+        lastSelectionText = "";
+        lastSelectionUrl = "";
+      },
+      true
+    );
     document.addEventListener("visibilitychange", handleVisibilityChange);
     document.addEventListener("pointerdown", syncPageAssist, true);
     window.addEventListener("popstate", syncPageAssist);

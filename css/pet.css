@@ -1279,3 +1279,43 @@
   border-color: #c96a5a;
   color: #b25242;
 }
+
+/* 阶段九：多类型内容提取的警告列表与区域选择反馈。 */
+#liu-kanshan-pet .lks-kc-warnings {
+  margin: 0 0 8px;
+  padding: 8px 10px 8px 24px;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+#liu-kanshan-pet .lks-kc-warnings[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-kc-warning {
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+#liu-kanshan-pet .lks-kc-warning:last-child {
+  margin-bottom: 0;
+}
+
+#liu-kanshan-pet .lks-kc-warning::marker {
+  color: #b45309;
+}
+
+#liu-kanshan-pet .lks-page-actions .lks-btn.is-active {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.lks-region-selected {
+  outline: 2px solid #2563eb !important;
+  outline-offset: 2px !important;
+  cursor: crosshair !important;
+}

@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠
 
-> 在知乎网页右下角陪伴你的刘看山桌宠：GLM 主模型对话、今日任务、番茄钟、知识纸条、情绪签到，以及基于当前知乎页面正文的 AI 分析与本地规则兜底。
+> 在知乎网页右下角陪伴你的刘看山桌宠：GLM 主模型对话、今日任务、番茄钟、知识纸条、情绪签到，以及面向知乎问答、专栏文章、想法、视频页面和选中文字的 AI 分析。
 
-- **版本**：0.7.0（阶段八 AI 核心版）
+- **版本**：0.8.0（阶段九 知乎多类型内容提取）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）
@@ -11,7 +11,7 @@
 
 ## 项目简介
 
-这是一个加载在 `https://www.zhihu.com/*` 页面上的陪伴型浏览器扩展。桌宠“刘看山”固定在页面右下角，点击后打开功能面板。
+这是一个加载在 `https://www.zhihu.com/*` 与 `https://zhuanlan.zhihu.com/*` 页面上的陪伴型浏览器扩展。桌宠“刘看山”固定在页面右下角，点击后打开功能面板。
 
 阶段七完成了前端与 Agent Core 的接入；阶段八在**不改变模型优先级**的前提下，对 AI 核心做了一次审计与加固：
 
@@ -27,9 +27,20 @@
 - **上下文双重裁剪**：前端 8 轮 / 12000 字符，后端再按 6000 token 预算裁剪；新增「清空对话」按钮，清空时同步清空多轮上下文。
 - **超时与去重**：`/chat` 30 秒总时限（超时 504 安全文案）、2 秒短时去重、额度不足 Provider 60 秒冷却。
 - **本地调用统计**：`GET /stats` 返回请求数、来源分布、降级次数、平均耗时；供应商未返回真实用量时标记 `unavailable`，不伪造 token。
-- **模块预留**：人格配置（`persona.js`）、记忆接口（`memory.js`）、本地意图识别（`intent.js`）已就位，阶段九/十直接接入。
+- **模块预留**：人格配置（`persona.js`）、记忆接口（`memory.js`）、本地意图识别（`intent.js`）已就位，后续阶段按需接入（阶段九未启用）。
 
-**重要：Agent Core 不会随扩展自动启动。** 使用 AI 对话或 AI 页面分析前，需要先在本机启动后端；后端未启动时，聊天会显示“AI 服务未连接”，本地功能不受影响。
+阶段九新增（详见 [STAGE9_AUDIT_REPORT.md](STAGE9_AUDIT_REPORT.md)、[STAGE9_IMPLEMENTATION_PLAN.md](STAGE9_IMPLEMENTATION_PLAN.md) 与 [STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)）：
+
+- **统一内容引擎**：新增 `js/zhihu-content.js`，集中完成页面识别（`detectPageType`）、按类型提取（问题/回答/专栏/想法/视频/选中文字）、标准化（`normalizeContent`）、校验（`validateContent`）与摘要请求构造（`buildSummaryRequest`）；原 `js/zhihu-reader.js` 保留为兼容包装。
+- **多类型识别**：识别结果包含 `content_type`、`confidence`、`supported` 与证据列表；不只看 URL，还结合正文根节点、标题和可见文本长度。识别不可靠时返回 `unknown` 并提示使用选中文字。
+- **专栏文章**：`https://zhuanlan.zhihu.com/p/ID` 已纳入扩展注入范围；支持标题、可见作者/发布时间、多级标题、列表、引用、代码块、图片 alt/图注与原始 URL，并排除导航、推荐、评论和侧栏。公式只保留页面可见文本并给出“可能无法完整提取”的警告；相对时间按页面原文保留，不推算日期。
+- **想法与视频**：支持 `/pin/` 的正文、作者、可见时间、话题和图片说明；视频页只读取页面实际提供的标题、简介、可见说明与文字稿，不会下载或解码视频。没有文字稿时明确提示“当前页面没有检测到可用于总结的视频文本，暂时只能总结标题和简介。”，卡片同时标注“提取不完整”。
+- **用户主动选择**：新增“总结选中文字”和“选择页面区域”（可多选）；只处理用户实际选中或点选的可见内容，不自动抓取全部评论、推荐或隐藏内容。
+- **统一数据结构**：所有适配器输出 `platform`、`content_type`、`title`、`author`、`publish_time`、`url`、`content`、`sections`、`images`、`selected_text`、`source`、`is_truncated`、`extraction_status`、`warnings` 等字段；只发送纯文本与必要元数据，不发送 HTML 或 DOM 节点。
+- **长文本边界**：页面正文最多保留 8000 字符，发送给模型的正文最多 7200 字符；截断会显式标记并在卡片提示，本阶段不实现分块总结，留待阶段十。
+- **模型架构不变**：仍由 Agent Core 统一调用 GLM → 知乎直答 → 本地预设；前端只负责提取与展示。
+
+**重要：Agent Core 不会随扩展自动启动。** 使用 AI 对话或 AI 页面分析前，需要先在本机启动后端；后端未启动时，聊天会显示“AI 服务未连接”，页面分析会回退到本地规则摘要，本地功能不受影响。
 
 ## 主要功能
 
@@ -40,7 +51,7 @@
 - **番茄钟**：5/15/25/45/60 分钟预设与 1–120 分钟自定义；开始、暂停、继续、重置；休息固定 5 分钟；基于结束时间计算，页面恢复时校正。
 - **知识纸条**：8 条本地知识纸条，打开、切换、关闭；不写入存储。
 - **情绪签到**：开心、平静、有点累、有点烦恼四种选择；保存最近一次签到和最近 30 个使用日期。
-- **知乎页面辅助**：用户主动点击后读取当前文章、单个回答或问题描述，交给 AI 生成知识卡片；支持复制、重新生成、重新读取、关闭。正文最多发送 7200 字符；AI 不可用时明确标注并使用本地规则摘要。
+- **知乎页面辅助**：用户主动点击后识别当前页面，读取知乎问答、回答、专栏文章、想法或视频页面的可见文本，交给 AI 生成知识卡片；也可“总结选中文字”或“选择页面区域”进行多选。支持复制、重新生成、重新读取、关闭；正文最多发送 7200 字符，截断时明确提示；AI 不可用时标注原因并使用本地规则摘要。
 - **聊天记录**：最近最多 60 条展示记录保存在 `chrome.storage.local`；模型上下文只保留最近 8 轮（最多 16 条、12000 字符），两者分开存储。
 - **清空对话**：聊天视图右上角「清空对话」，二次确认后同时清空展示记录与模型上下文（任务、番茄钟、情绪签到不受影响）；进行中的请求结果会被丢弃。
 - **安全边界**：模型回复和页面文本只通过 `textContent` / `createElement` 渲染；不使用 `innerHTML`；页面正文不写入存储；不加载远程 JavaScript。
@@ -60,10 +71,11 @@
   2. `js/pet-storage.js`：`chrome.storage.local` 读写、数据归一化、聊天记录与上下文分离存储；
   3. `js/pet-replies.js`：本地功能回复规则；
   4. `js/pomodoro.js`：基于 `endAt - Date.now()` 的计时器；
-  5. `js/zhihu-reader.js`：知乎页面正文提取；
-  6. `js/summary.js`：本地规则摘要；
-  7. `js/agent-api.js`：页面侧 Agent Core API 封装（38 秒超时、错误归一化、字段校验）；
-  8. `js/content.js`：桌宠 DOM、面板、交互、AI 对话与页面分析流程。
+  5. `js/zhihu-content.js`：知乎多类型内容识别、提取、标准化与校验（阶段九核心）；
+  6. `js/zhihu-reader.js`：兼容包装，委托内容引擎读取当前页面；
+  7. `js/summary.js`：本地规则摘要；
+  8. `js/agent-api.js`：页面侧 Agent Core API 封装（38 秒超时、错误归一化、字段校验）；
+  9. `js/content.js`：桌宠 DOM、面板、交互、AI 对话与页面分析流程。
 - **样式**：`css/pet.css`，桌宠 `position: fixed`，面板自适应小窗口，支持 `prefers-reduced-motion`。
 - **图片**：`assets/character/` 下 9 张 418×418 PNG，通过 `web_accessible_resources` 提供给知乎页面中的桌宠图片使用。
 
@@ -94,8 +106,11 @@ liu-kanshan-pet/
 ├── manifest.json
 ├── background.js               # MV3 Background Service Worker
 ├── README.md
-├── AI_ARCHITECTURE.md          # AI 架构说明（阶段八）
+├── AI_ARCHITECTURE.md          # AI 架构说明（阶段九）
 ├── AI_TEST_REPORT.md           # AI 测试报告（阶段八）
+├── STAGE9_AUDIT_REPORT.md      # 阶段九审计报告
+├── STAGE9_IMPLEMENTATION_PLAN.md # 阶段九实施方案
+├── STAGE9_TEST_REPORT.md       # 阶段九测试报告
 ├── COPYRIGHT.md
 ├── .gitignore
 ├── assets/
@@ -107,7 +122,8 @@ liu-kanshan-pet/
 │   ├── pet-storage.js
 │   ├── pet-replies.js
 │   ├── pomodoro.js
-│   ├── zhihu-reader.js
+│   ├── zhihu-content.js        # 知乎多类型内容引擎（阶段九）
+│   ├── zhihu-reader.js         # 兼容包装，委托内容引擎
 │   ├── summary.js
 │   ├── agent-api.js            # 页面侧 Agent Core 封装
 │   └── content.js
@@ -144,6 +160,8 @@ liu-kanshan-pet/
 │       ├── mock-agent-core.js  # 浏览器测试用 Mock Agent Core
 │       ├── agent-core.js       # 阶段七接入测试
 │       ├── phase8.js           # 阶段八清空对话/上下文测试
+│       ├── stage9.js           # 阶段九多类型提取与选择测试
+│       ├── mock-pages.js       # 页面夹具（含专栏/想法/视频/多回答/受限页）
 │       ├── functional.js
 │       └── edge-cases.js
 ├── popup/                      # 预留，当前无弹窗
@@ -153,7 +171,7 @@ liu-kanshan-pet/
 ## 环境要求
 
 - **浏览器**：Microsoft Edge 或 Google Chrome（Chromium 内核，支持 Manifest V3）。当前环境使用 Edge 实测；Chrome 未安装，记为 `NOT TESTED`。
-- **页面**：`https://www.zhihu.com/*`。
+- **页面**：`https://www.zhihu.com/*` 与 `https://zhuanlan.zhihu.com/*`。
 - **后端**：Node.js 20 或更高；首次运行需要 `npm install`。
 - **依赖**：扩展本身无构建步骤、无第三方运行时依赖；后端依赖 `express`、`dotenv`、`p-queue`。
 - **密钥**：在 `agent-core/.env` 中填写 `GLM_API_KEY`；`ZHIHU_ACCESS_SECRET` 可选。没有密钥时后端仍可启动，但只会返回本地预设。
@@ -236,7 +254,7 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3210/health"
 5. **番茄钟**：选择预设或输入 1–120 分钟，开始/暂停/继续/重置；专注结束后自动进入 5 分钟休息。
 6. **知识纸条**：进入“知识纸条”查看，点“换一条”切换，点“关闭”收起。
 7. **情绪签到**：在“情绪签到”选择一种心情；当天再次进入会显示今天已签到。
-8. **页面辅助**：进入“页面辅助”，点击“帮我看看当前页面”；等待分析完成后查看知识卡片，可复制摘要、重新生成、重新读取或关闭。
+8. **页面辅助**：进入“页面辅助”，先看到当前页面的类型提示；点击“帮我看看当前页面”读取主要内容。也可以先用鼠标选中文字后点“总结选中文字”，或点“选择页面区域”依次点选多个可见区域再确认。分析完成后查看知识卡片，可复制摘要、重新生成、重新读取或关闭。
 9. **九种姿态**：在“对话”标签展开“姿态测试（开发用）”，可手动切换九种姿态。
 
 ## 数据与隐私
@@ -279,6 +297,9 @@ node tests/browser/agent-core.js
 # 阶段八清空对话与上下文测试（两次确认、在途请求丢弃、数据隔离）
 node tests/browser/phase8.js
 
+# 阶段九多类型内容识别、提取与选择测试
+node tests/browser/stage9.js
+
 # 关闭浏览器后重新打开的数据持久化
 node tests/browser/restart.js
 
@@ -297,24 +318,30 @@ npm test
 - 后端 `npm test`：**235/235 PASS**（13 个测试文件，Mock Provider，不代表真实模型调用）。
 - 浏览器阶段七接入测试：**7/7 PASS**（Mock Agent Core）。
 - 浏览器阶段八清空对话测试：**5/5 PASS**（Mock Agent Core）。
-- 功能测试与边界测试：除“今日任务修改文本”这一已知缺口外均 PASS；该缺口是阶段三范围限制，不是阶段八引入的问题。
-- 真实后端：`GET /health` **PASS**、`GET /stats` **PASS**；阶段八**未执行**真实模型调用（NOT TESTED，避免消耗额度）。历史真实 `POST /chat` 曾 PASS，返回 `provider=glm`、`fallback_level=1`；真实知乎备用链路因额度用尽记为 **NOT TESTED**。
+- 浏览器阶段九多类型内容测试：**16/16 PASS**（Mock Agent Core；覆盖问题/回答/专栏/想法/视频/未知页识别、普通网页不注入、专栏结构与标题顺序、想法、视频有无文字稿、选中文字、区域多选、用户主动选择评论区域、多回答、受限页、知乎直答降级、本地预设、离线、重复点击）。
+- 浏览器功能测试：**26 PASS / 1 FAIL**；唯一 FAIL 为阶段五既有“今日任务修改文本”缺口，不是阶段九引入。
+- 浏览器边界测试：**7/7 PASS**。
+- 摘要算法回归：`tests/run-summary-tests.js` **全部通过**。
+- 真实后端：`GET /health` **PASS**、`GET /stats` **PASS**；阶段九**未执行**真实模型调用（NOT TESTED，避免消耗额度）。历史真实 `POST /chat` 曾 PASS，返回 `provider=glm`、`fallback_level=1`；真实知乎备用链路因额度用尽记为 **NOT TESTED**。
 - Mock 测试通过不等于真实 API 通过；真实结果以实际调用记录为准。
 
-完整结果见 [AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
+完整结果见 [STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)、[AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
 
 ## 已知问题
 
 1. **今日任务没有“修改文本”入口**：阶段三计划只要求添加、删除、标记完成和数量统计；阶段五检查清单中的“修改”未实现，测试如实记为 `FAIL`。
 2. **Agent Core 需要手动启动**：扩展不能拉起本机 Node 进程，也不会在后台常驻；关闭终端后 AI 功能不可用。
 3. **Chrome 未实际测试**：当前环境未安装 Chrome，兼容性报告只能给出 Edge 实测结果，Chrome 记为 `NOT TESTED`。
-4. **真实知乎正文读取未验证**：真实页面可能返回 403 安全验证或跳转登录；正文读取、摘要和卡片流程使用 mock 页面完成确定性测试，不等同于真实知乎 DOM 验证。
+4. **真实知乎页面未验证**：阶段九的识别、正文提取、选中文字与区域选择均使用 Mock 页面完成确定性测试；真实知乎 DOM 可能变化、触发 403 安全验证或跳转登录，尚未在真实页面逐类验收（`NOT TESTED`）。
 5. **知乎备用链路当前不可用**：知乎额度接口显示剩余额度为 0，真实备用调用返回 429 并映射为 `QUOTA_EXCEEDED`；额度恢复前会直接走本地预设。
 6. **没有本地访问令牌**：后端只靠 CORS 限制浏览器网页，本机其它程序仍可直接访问 `127.0.0.1:3210`。如未来需要，可在确认后增加 `AGENT_TOKEN`。
 7. **GLM 实际默认模型为 `glm-4-flash`**：不是 `glm-4.7-flash`；`glm-4.7-flash` 在高峰期的 1305 平台过载风险较高。如需切换，请在 `.env` 显式设置 `GLM_MODEL`。
 8. **聊天记录会保存在本机浏览器**：如不希望保留，可在扩展管理页清除扩展数据，或通过 `chrome.storage.local.remove(["chatDisplay", "chatContext"])` 删除。
 9. **无扩展图标与弹窗**：`popup/` 仅为预留目录，浏览器会显示默认扩展图标。
 10. **剪贴板拒绝路径未自动化**：正常复制已测试；浏览器拒绝剪贴板时的回退提示未在自动化中触发。
+11. **长文章尚未分块总结**：阶段九只保留前 8000 字符并发送前 7200 字符，截断会明确提示；分段、分块摘要与全文综合留待阶段十。
+12. **没有图片 OCR 与视频转录**：专栏图片只读取页面已有的 alt/图注；视频只读取页面实际提供的文字稿，不下载视频、不解码音视频、不生成转录。
+13. **`dist/extension` 未重新打包**：阶段九修改的是项目根目录源文件；发布前如需使用 `dist/extension`，必须重新构建并跑 `tests/browser/package-smoke.js`。
 
 ## 版权与免责声明
 

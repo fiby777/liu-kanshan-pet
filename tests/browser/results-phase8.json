@@ -7,31 +7,31 @@
     {
       "name": "清空对话需要两次点击：第一次只进入待确认状态",
       "status": "PASS",
-      "durationMs": 8858,
+      "durationMs": 8879,
       "detail": ""
     },
     {
       "name": "第二次点击清空聊天记录与多轮上下文，并重建欢迎语",
       "status": "PASS",
-      "durationMs": 378,
+      "durationMs": 421,
       "detail": ""
     },
     {
       "name": "清空后新消息不会带上旧历史",
       "status": "PASS",
-      "durationMs": 142,
+      "durationMs": 151,
       "detail": ""
     },
     {
       "name": "在途请求返回后不会污染清空后的界面",
       "status": "PASS",
-      "durationMs": 3167,
+      "durationMs": 3151,
       "detail": ""
     },
     {
       "name": "清空对话不影响任务等其他本地数据",
       "status": "PASS",
-      "durationMs": 555,
+      "durationMs": 552,
       "detail": ""
     }
   ],

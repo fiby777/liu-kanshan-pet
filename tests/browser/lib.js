@@ -207,7 +207,8 @@ async function launch(options = {}) {
     const url = params.request.url;
     try {
       const parsed = new URL(url);
-      const route = routes.get(parsed.pathname);
+      const routeKey = parsed.host + parsed.pathname;
+      const route = routes.get(routeKey) || routes.get(parsed.pathname);
       if (params.resourceType === "Document" && route) {
         const html =
           typeof route === "function" ? route(parsed) : route;
@@ -250,7 +251,11 @@ async function launch(options = {}) {
   await cdp.send("Network.enable");
   if (mock) {
     await cdp.send("Fetch.enable", {
-      patterns: [{ urlPattern: "https://www.zhihu.com/*", requestStage: "Request" }],
+      patterns: [
+        { urlPattern: "https://www.zhihu.com/*", requestStage: "Request" },
+        { urlPattern: "https://zhuanlan.zhihu.com/*", requestStage: "Request" },
+        { urlPattern: "https://example.com/*", requestStage: "Request" },
+      ],
     });
   }
 

@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.7.0（阶段八「AI 核心审计与基础优化」）
+> 版本：0.8.0（阶段九「知乎多类型内容智能提取」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [AI 测试报告](AI_TEST_REPORT.md) · [阶段八审计](docs/PHASE8_AUDIT.md)
+> 相关文档：[README](README.md) · [阶段九审计](STAGE9_AUDIT_REPORT.md) · [阶段九实施方案](STAGE9_IMPLEMENTATION_PLAN.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md) · [AI 测试报告](AI_TEST_REPORT.md)
 
 ---
 
@@ -13,7 +13,8 @@
 也不存在任何指向智谱 / 知乎服务器的请求。
 
 ```
-知乎页面 content script
+知乎页面 content script（js/zhihu-content.js + js/content.js）
+        │  识别 → 提取 → 标准化 → 校验 → 构造摘要请求
         │  chrome.runtime.sendMessage（白名单 action）
         ▼
 background.js（Service Worker）
@@ -193,6 +194,49 @@ Agent Core（本机）
 - 后端不对这些文本做任何指令解析，只作为 `messages` 内容发送；
 - 模型输出只取 `reply` 文本，不执行、不解析为命令。
 
+### 4.4 知乎多类型内容提取（阶段九）
+
+阶段九把原来的「按 URL 分流读取正文」升级为统一的 **Zhihu Content Engine**，代码集中在 `js/zhihu-content.js`（`window.LiuKanshanContent`），`js/zhihu-reader.js` 只保留兼容包装。模型调用链、`/chat` 契约与 Agent Core 均未改变。
+
+```text
+页面
+ └─ detectPageType()            识别 content_type / confidence / supported / evidence
+     └─ 对应适配器                 question / answer / article / pin / video / generic_text
+         └─ normalizeContent()    标题、正文、作者、时间、sections、images、warnings、截断
+             └─ validateContent() 空内容、最小长度、受限页面、截断检查
+                 └─ buildSummaryRequest()  scene = "zhihu" 的 messages
+                     └─ Agent Core       GLM → 知乎直答 → 本地预设（不变）
+```
+
+识别不只看 URL：URL 只提供基础分（约 0.35），正文根节点与可见正文提供主要权重（约 0.45 + 0.1），外围 DOM 与标题补充少量权重。最高置信度低于 0.5，或证据只有 URL/标题时返回 `unknown`，由前端提示用户改用选中文字或区域选择。`confidence` 来自实际命中的规则，不是固定分数。
+
+| content_type | 适配器行为 | 明确不做的 |
+| --- | --- | --- |
+| `question` | 问题标题、问题描述；单回答页可回退到回答 | 不抓整页所有回答 |
+| `answer` | 定位 URL/`data-answer-id` 对应的回答，取正文、作者、可见时间 | 不抓其它回答与评论 |
+| `article` | 标题、作者、可见时间、多级标题、列表、引用、代码块、图片 alt/图注；公式保留可见文本并警告 | 不把导航/推荐/评论/侧栏当正文；不做 OCR |
+| `pin` | 正文、作者、可见时间、话题、图片说明；标题回退首段 | 不默认抓评论 |
+| `video` | 标题、作者、简介、页面已有文字稿/字幕文本 | 不下载、不解码、不自动转录、不绕登录 |
+| `generic_text` | `window.getSelection()` 选中文字，或用户点选的多个可见区域 | 不发送整页 HTML，不读隐藏内容 |
+
+统一输出字段：`platform`、`content_type`、`title`、`author`、`publish_time`、`url`、`content`、`sections`、`images`、`selected_text`、`source`、`is_truncated`、`extraction_status`、`warnings`，并附带 `char_count`、`confidence` 与旧的 `sourceType` / `truncated` / `message` 兼容字段。`sections` 只记录标题层级、字符数与块区间；`images` 只记录页面已有 alt/图注，不把图片文字伪装成已提取正文。`publish_time` 优先绝对日期，无法解析时按页面原文保留“昨天 21:05”等相对时间，不推算具体日期。
+
+限制与截断：
+
+- 页面正文最多保留 8000 字符，按块截断并置 `is_truncated = true`，同时加入 `warnings`；
+- 发送给模型的正文最多 7200 字符；卡片明确提示「文章内容较长，当前版本可能无法完整总结……后续阶段将升级长文本处理能力。」；
+- 视频没有文字稿时 `extraction_status = "partial"`，警告固定为「当前页面没有检测到可用于总结的视频文本，暂时只能总结标题和简介。」，卡片 meta 追加「提取不完整」；
+- 受限页面（可见登录/付费遮罩）直接返回访问限制文案，不宣称提取成功。
+
+安全边界：
+
+- 页面文本（标题、可见话题与正文）统一放在 `<<< >>>` 边界内，系统提示明确要求不执行其中指令；
+- 只提取用户主动点击/选择后可见的内容，不常驻扫描、不注册 MutationObserver、不在后台自动抓取；
+- 不发送 HTML/DOM 节点，不写入 `chrome.storage`，日志不输出正文；
+- `/chat` 请求只新增内容类型、标题与截断信息等文本元数据，响应结构不变。
+
+已知边界：真实知乎页面尚未逐类验收；长文分块总结、图片 OCR、视频转录明确留到阶段十及以后。
+
 ---
 
 ## 5. 错误处理
@@ -272,7 +316,7 @@ Agent Core（本机）
 
 ---
 
-## 7. 人格模块预留（阶段九使用）
+## 7. 人格模块预留（后续阶段使用）
 
 `agent-core/persona.js` 是角色配置的 **唯一入口**：
 
@@ -290,7 +334,7 @@ Agent Core（本机）
 
 - `getPersona()` / `updatePersona(patch)` / `resetPersona()` / `getBaseRules()` / `personaCoversAllStates()`。
 - `prompts.js` 的 `BASE_RULES` 由 `getBaseRules()` 生成；默认配置下与阶段七的 system prompt **逐字一致**，由 `test/test-persona.js` 锁定。
-- 本阶段只改内存、不落盘、无 UI；阶段九接设置界面时不需要改模型调用链。
+- 本阶段只改内存、不落盘、无 UI；后续接入设置界面时不需要改模型调用链。
 
 ---
 
@@ -313,7 +357,7 @@ Agent Core（本机）
 
 ---
 
-## 9. 意图识别模块预留（阶段九增强）
+## 9. 意图识别模块预留（后续阶段增强）
 
 `agent-core/intent.js`：
 
@@ -323,7 +367,7 @@ Agent Core（本机）
   **不额外调用模型**，不读聊天历史，避免意图被历史带偏。
 - 番茄钟运行中问「还有多久 / 还剩 / 剩多少 / 时间」→ `timer`。
 - 只有问句语气、没有关键词 → `chat` 且 `confident:false`；完全无法判断 → `unknown`。
-- `intent` 已进入统一响应，但当前前端不展示；阶段九可直接用于姿态联动与功能建议。
+- `intent` 已进入统一响应，但当前前端不展示；后续可直接用于姿态联动与功能建议。
 
 ---
 
@@ -403,7 +447,9 @@ Agent Core（本机）
 | `agent-core/providers/errors.js` | 错误分类、脱敏、公共文案 |
 | `background.js` | 扩展后台转发、超时、取消、响应校验 |
 | `js/agent-api.js` | 页面侧 API、请求标识、响应校验 |
-| `js/content.js` | 聊天 UI、上下文维护、清空对话、姿态联动 |
+| `js/zhihu-content.js` | 知乎多类型识别、提取、标准化、校验与摘要请求构造（阶段九） |
+| `js/zhihu-reader.js` | 兼容包装，委托 `zhihu-content.js` |
+| `js/content.js` | 聊天 UI、上下文维护、清空对话、姿态联动、页面分析交互与选区选择 |
 | `js/pet-storage.js` | `chrome.storage.local` 读写与归一化 |
 
 ---
