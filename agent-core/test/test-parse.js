@@ -65,6 +65,36 @@ test("解析：非法 JSON → INVALID_RESPONSE", () => {
   assertThrowsCode(() => parseModelReply("{ reply: 你好 }"), ERROR_CODES.INVALID_RESPONSE);
 });
 
+test("解析：非 JSON 形态的纯文本 → 保留聊天内容，默认 idle", () => {
+  assert.deepEqual(parseModelReply("数学挺有意思的，学得怎么样？", { provider: "glm" }), {
+    reply: "数学挺有意思的，学得怎么样？",
+    pet_state: "idle",
+  });
+});
+
+test("解析：代码围栏中的纯文本 → 保留聊天内容", () => {
+  const text = ["```", "先休息一下吧。", "```"].join("\n");
+  assert.deepEqual(parseModelReply(text, { provider: "zhihu" }), {
+    reply: "先休息一下吧。",
+    pet_state: "idle",
+  });
+});
+
+test("解析：纯文本也遵守 reply 长度上限", () => {
+  assertThrowsCode(
+    () => parseModelReply("很长的纯文本回复", { maxReplyChars: 3 }),
+    ERROR_CODES.INVALID_RESPONSE,
+  );
+});
+
+test("解析：截断 JSON 中可安全提取 reply", () => {
+  const text = '{"reply":"先做五分钟就好。","pet_state":"focus","emotion":{';
+  assert.deepEqual(parseModelReply(text, { provider: "glm" }), {
+    reply: "先做五分钟就好。",
+    pet_state: "idle",
+  });
+});
+
 test("解析：空文本 → INVALID_RESPONSE", () => {
   assertThrowsCode(() => parseModelReply("   "), ERROR_CODES.INVALID_RESPONSE);
   assertThrowsCode(() => parseModelReply(null), ERROR_CODES.INVALID_RESPONSE);
@@ -75,6 +105,11 @@ test("解析：缺少 reply → INVALID_RESPONSE", () => {
     () => parseModelReply(JSON.stringify({ pet_state: "idle" })),
     ERROR_CODES.INVALID_RESPONSE,
   );
+});
+
+test("解析：缺少 emotion/action 不丢 reply", () => {
+  const result = parseModelReply(JSON.stringify({ reply: "你好", pet_state: "happy_wave" }));
+  assert.deepEqual(result, { reply: "你好", pet_state: "happy_wave" });
 });
 
 test("解析：缺少 pet_state → 回退 idle，但保留回复", () => {

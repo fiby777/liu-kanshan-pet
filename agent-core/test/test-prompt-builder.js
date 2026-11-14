@@ -45,6 +45,40 @@ test("Prompt Builder：消息顺序为 system + 原始对话，不把用户文�
   assert.equal(messages[3].content, "第二问");
 });
 
+test("Prompt Builder：历史 assistant 纯文本归一化为协议 JSON", () => {
+  const messages = buildPromptMessages({
+    scene: "chat",
+    messages: [
+      { role: "user", content: "第一问" },
+      { role: "assistant", content: "第一答" },
+      { role: "user", content: "第二问" },
+    ],
+  });
+  assert.equal(messages[2].role, "assistant");
+  assert.deepEqual(JSON.parse(messages[2].content), {
+    reply: "第一答",
+    pet_state: "idle",
+  });
+  assert.equal(messages[3].content, "第二问");
+});
+
+test("Prompt Builder：已是协议 JSON 的 assistant 历史保持原样", () => {
+  const history = JSON.stringify({
+    reply: "第一答",
+    pet_state: "happy_wave",
+    emotion: { type: "happy", intensity: 0.6 },
+  });
+  const messages = buildPromptMessages({
+    scene: "chat",
+    messages: [
+      { role: "user", content: "第一问" },
+      { role: "assistant", content: history },
+      { role: "user", content: "第二问" },
+    ],
+  });
+  assert.equal(messages[2].content, history);
+});
+
 test("Prompt Builder：未知场景回退 chat，空意图不产生意图块", () => {
   const system = buildSystemPrompt({ scene: "not-a-scene" });
   assert.ok(system.includes("你是刘看山"));

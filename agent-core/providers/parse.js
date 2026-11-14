@@ -67,6 +67,49 @@ export function extractAssistantText(payload, options = {}) {
   return content;
 }
 
+/** 构造一条纯文本回复；纯文本没有情绪/动作建议，使用本地默认值。 */
+function buildPlainTextReply(text, { provider, maxReplyChars }) {
+  const trimmed = text.trim();
+  if (trimmed === "") {
+    throw new AppError("模型返回文本为空", INVALID, { provider });
+  }
+  if (countChars(trimmed) > maxReplyChars) {
+    throw new AppError(
+      `模型输出的 reply 超过 ${maxReplyChars} 字符上限`,
+      INVALID,
+      { provider },
+    );
+  }
+  return { reply: trimmed, pet_state: "idle" };
+}
+
+/** 是否以 JSON/代码围栏开头；这类文本若解析失败，不能当作普通聊天文本展示。 */
+function looksLikeJson(text) {
+  const trimmed = text.trim();
+  return (
+    trimmed.startsWith("{") ||
+    trimmed.startsWith("[") ||
+    trimmed.startsWith("```")
+  );
+}
+
+/**
+ * 从截断/轻微损坏的 JSON 中提取 "reply" 字符串。
+ * 只接受双引号字符串，并尝试反转义；提取失败返回 null。
+ */
+function extractReplyFromBrokenJson(text) {
+  const match = /"reply"\s*:\s*"((?:\\.|[^"\\])*)"/.exec(text);
+  if (!match) return null;
+  try {
+    const decoded = JSON.parse(`"${match[1]}"`);
+    return typeof decoded === "string" && decoded.trim() !== ""
+      ? decoded.trim()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * 第二层：把模型文本解析成协议要求的 JSON 结构，并严格校验。
  *
@@ -74,9 +117,10 @@ export function extractAssistantText(payload, options = {}) {
  * - 纯 JSON
  * - ```json 围栏 / ``` 围栏
  * - 前后空白、内部正常换行与转义
+ * - 非 JSON 形态的纯文本聊天回复（协议兼容模式）
  *
  * 不接受：
- * - 非法 JSON
+ * - 以 JSON/代码围栏开头但无法解析的内容
  * - 缺少 reply
  * - reply 不是字符串、为空、超长
  *
@@ -84,6 +128,10 @@ export function extractAssistantText(payload, options = {}) {
  *
  * 阶段十四：额外保留可选的 emotion/action 原始对象，由 response 层统一白名单校验。
  * 这里不信任模型内容，只负责结构解析；缺失时字段为 undefined。
+ *
+ * 阶段十四补丁（连续对话）：历史 assistant 纯文本会让模型模仿纯文本输出。
+ * Prompt Builder 会先归一化历史；这里再做兜底：只要不是 JSON 形态，
+ * 就把纯文本当作有效 reply，情绪/动作由 response 层补默认值。
  *
  * @param {unknown} text
  * @param {{ provider?: string, maxReplyChars?: number }} [options]
@@ -103,6 +151,17 @@ export function parseModelReply(text, options = {}) {
   try {
     parsed = JSON.parse(jsonText);
   } catch (cause) {
+    // 纯文本协议兼容：模型没有尝试 JSON 时，保留聊天内容。
+    if (!looksLikeJson(jsonText)) {
+      return buildPlainTextReply(jsonText, { provider, maxReplyChars });
+    }
+
+    // JSON 形态但被截断/轻微损坏：有限提取 reply，避免丢掉整段可展示文本。
+    const salvaged = extractReplyFromBrokenJson(jsonText);
+    if (salvaged) {
+      return buildPlainTextReply(salvaged, { provider, maxReplyChars });
+    }
+
     throw new AppError("模型输出不是合法 JSON", INVALID, { provider, cause });
   }
 

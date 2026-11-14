@@ -158,6 +158,44 @@ export function buildSystemPrompt(options = {}) {
 }
 
 /**
+ * 判断一条 assistant 历史是否已经是协议 JSON（含字符串 reply）。
+ * 只做结构识别，不校验 emotion/action；历史里的旧字段不应阻断聊天。
+ */
+function isProtocolAssistantContent(content) {
+  const text = String(content ?? "").trim();
+  if (!text.startsWith("{") || !text.endsWith("}")) return false;
+  try {
+    const parsed = JSON.parse(text);
+    return (
+      parsed !== null &&
+      typeof parsed === "object" &&
+      !Array.isArray(parsed) &&
+      typeof parsed.reply === "string" &&
+      parsed.reply.trim() !== ""
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 把历史 assistant 纯文本归一化为协议 JSON。
+ *
+ * 背景：前端聊天上下文保存的是用户可见的回复纯文本。如果原样放进
+ * provider messages，模型会模仿“上一条 assistant 是纯文本”，从第二轮起
+ * 就不再输出 JSON，导致 parseModelReply 判为 INVALID_RESPONSE。
+ * 这里只改变发给模型的上下文，不改变前端显示或存储。
+ *
+ * 已经是协议 JSON 的消息保持原样；纯文本包装成
+ * {"reply":"...","pet_state":"idle"}，emotion/action 交给模型本轮重新判断。
+ */
+export function normalizeAssistantHistory(content) {
+  const text = String(content ?? "");
+  if (text.trim() === "" || isProtocolAssistantContent(text)) return text;
+  return JSON.stringify({ reply: text, pet_state: "idle" });
+}
+
+/**
  * 组装 Provider 需要的 messages：system 永远在第一条。
  *
  * @param {{scene?:string, messages?:Array<{role:string,content:string}>, intent?:object|null, context?:object|null, memories?:Array<object>}} input
@@ -173,6 +211,12 @@ export function buildPromptMessages({
   const list = Array.isArray(messages) ? messages : [];
   return [
     { role: "system", content: buildSystemPrompt({ scene, intent, context, memories }) },
-    ...list.map((item) => ({ role: item.role, content: item.content })),
+    ...list.map((item) => ({
+      role: item.role,
+      content:
+        item.role === "assistant"
+          ? normalizeAssistantHistory(item.content)
+          : item.content,
+    })),
   ];
 }

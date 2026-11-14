@@ -62,6 +62,8 @@ function setup(options = {}) {
     quotaMonitor: monitor,
     presets: PRESETS,
     random,
+    now: options.now,
+    quotaCooldownMs: options.quotaCooldownMs,
   });
 
   return {
@@ -415,4 +417,75 @@ test("26. 主模型只调用一次，降级顺序严格为 GLM → 知乎 → �
   assert.deepEqual(calls.map((item) => item.provider), ["glm", "zhihu"]);
   assert.equal(result.provider, "preset");
   assert.equal(result.fallback_level, 3);
+});
+
+test("27. 第二轮失败、第三轮恢复：失败不会永久跳过 GLM", async () => {
+  let glmCalls = 0;
+  const { generateReply, calls } = setup({
+    glm: () => {
+      glmCalls += 1;
+      if (glmCalls === 2) {
+        throw new AppError("第二轮超时", ERROR_CODES.TIMEOUT, { provider: "glm" });
+      }
+      return { reply: `GLM 第 ${glmCalls} 次回复`, pet_state: "idle", provider: "glm" };
+    },
+    zhihu: { reply: "知乎接住第二轮", pet_state: "idle", provider: "zhihu" },
+  });
+
+  const first = await generateReply({ scene: "chat", messages: USER_MESSAGES });
+  const second = await generateReply({ scene: "chat", messages: USER_MESSAGES });
+  const third = await generateReply({ scene: "chat", messages: USER_MESSAGES });
+
+  assert.equal(first.provider, "glm");
+  assert.equal(second.provider, "zhihu");
+  assert.equal(third.provider, "glm");
+  assert.deepEqual(calls.map((item) => item.provider), ["glm", "glm", "zhihu", "glm"]);
+  assert.equal(glmCalls, 3);
+});
+
+test("28. 历史 assistant 纯文本在送入模型前归一化为 JSON", async () => {
+  const { generateReply, calls } = setup();
+  const messages = [
+    { role: "user", content: "第一问" },
+    { role: "assistant", content: "第一答" },
+    { role: "user", content: "第二问" },
+  ];
+
+  await generateReply({ scene: "chat", messages });
+
+  const sent = calls[0].messages;
+  const assistant = sent.find((item) => item.role === "assistant");
+  assert.deepEqual(JSON.parse(assistant.content), {
+    reply: "第一答",
+    pet_state: "idle",
+  });
+  assert.equal(sent[sent.length - 1].content, "第二问");
+});
+
+test("29. 429/额度冷却有时限，冷却结束后重新尝试 GLM", async () => {
+  let t = 1000;
+  let glmCalls = 0;
+  const { generateReply, calls } = setup({
+    now: () => t,
+    quotaCooldownMs: 60000,
+    glm: () => {
+      glmCalls += 1;
+      if (glmCalls === 1) {
+        throw new AppError("限流 429", ERROR_CODES.QUOTA_EXCEEDED, { provider: "glm", status: 429 });
+      }
+      return { reply: "GLM 恢复了", pet_state: "idle", provider: "glm" };
+    },
+    zhihu: { reply: "知乎先接住", pet_state: "idle", provider: "zhihu" },
+  });
+
+  const first = await generateReply({ scene: "chat", messages: USER_MESSAGES });
+  const cooling = await generateReply({ scene: "chat", messages: USER_MESSAGES });
+  t += 60001;
+  const recovered = await generateReply({ scene: "chat", messages: USER_MESSAGES });
+
+  assert.equal(first.provider, "zhihu");
+  assert.equal(cooling.provider, "zhihu");
+  assert.equal(recovered.provider, "glm");
+  assert.equal(glmCalls, 2, "冷却期内不重复打 GLM，冷却结束后必须重试");
+  assert.deepEqual(calls.map((item) => item.provider), ["glm", "zhihu", "zhihu", "glm"]);
 });

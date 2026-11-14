@@ -74,6 +74,23 @@ test("createResponse：reply 为空、provider 为空、fallback_level 非法都
   assertInvalid(() => createResponse({ reply: "你好", provider: "glm" }));
 });
 
+test("createResponse：缺少 emotion / 非法 action 不影响 reply", () => {
+  const response = createResponse({
+    reply: "先做五分钟就好。",
+    pet_state: "idle",
+    provider: "glm",
+    fallback_level: 1,
+    emotion: undefined,
+    action: { pose: "dance", animation: "explode", duration_ms: 999999 },
+  });
+
+  assert.equal(response.reply, "先做五分钟就好。");
+  assert.equal(response.pet_state, "idle");
+  assert.equal(response.emotion.type, "neutral");
+  assert.ok(!["dance", "explode"].includes(response.action.pose));
+  assert.ok(response.action.duration_ms <= 6000);
+});
+
 test("createResponse：reply 超长按上限截断，不抛错", () => {
   const response = createResponse({
     reply: "很".repeat(1200),
