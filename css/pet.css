@@ -2391,20 +2391,16 @@
     animation: none;
   }
 }
-/* 阶段十五：学习助手 */
+/* 阶段十五：学习助手。8 个入口分两行，避免摘要入口被挤出可视区。 */
 #liu-kanshan-pet .lks-tabs {
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-#liu-kanshan-pet .lks-tabs::-webkit-scrollbar {
-  display: none;
+  overflow: visible;
+  flex-wrap: wrap;
 }
 
 #liu-kanshan-pet .lks-tab {
-  flex: 0 0 auto;
-  min-width: 38px;
-  padding: 0 5px;
+  flex: 1 0 calc(25% - 1px);
+  min-width: 0;
+  padding: 0 4px;
 }
 
 #liu-kanshan-pet .lks-view--learning {

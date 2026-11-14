@@ -82,6 +82,47 @@ async function main() {
   for (const [key, value] of Object.entries(routes)) api.setRoute(key, value);
 
   try {
+    await test("文本摘要入口：摘要与学习两个入口同时可见", async () => {
+      await fresh();
+      await api.click(".lks-pet");
+      await api.waitFor(
+        'document.querySelector(".lks-panel")?.getAttribute("aria-hidden") === "false"',
+        2500
+      );
+      const geometry = await api.evalPage(`(() => {
+        const strip = document.querySelector(".lks-tabs");
+        const bounds = strip.getBoundingClientRect();
+        return {
+          clientWidth: strip.clientWidth,
+          scrollWidth: strip.scrollWidth,
+          tabs: [...document.querySelectorAll(".lks-tabs .lks-tab")].map((tab) => {
+            const rect = tab.getBoundingClientRect();
+            return {
+              id: tab.id,
+              label: tab.textContent.trim(),
+              visible: rect.left >= bounds.left && rect.right <= bounds.right && rect.top >= bounds.top && rect.bottom <= bounds.bottom
+            };
+          })
+        };
+      })()`);
+      assert(geometry.tabs.length === 8, "应有 8 个功能标签");
+      assert(geometry.scrollWidth <= geometry.clientWidth + 1, "标签栏不应横向溢出");
+      assert(geometry.tabs.every((tab) => tab.visible), "8 个入口必须全部直接可见");
+      const summaryTab = geometry.tabs.find((tab) => tab.id === "lks-tab-page");
+      assert(summaryTab && summaryTab.label === "文本摘要", "文本摘要入口文案不正确");
+
+      await api.click("#lks-tab-page");
+      await api.waitFor('!document.getElementById("lks-view-page").hidden', 2500);
+      const actions = await api.evalPage(
+        'document.querySelectorAll("#lks-view-page .lks-page-actions button").length'
+      );
+      assert(actions >= 3, "原摘要界面操作按钮未恢复");
+
+      await api.click("#lks-tab-learning");
+      await api.waitFor('!document.getElementById("lks-view-learning").hidden', 2500);
+      await api.screenshot("tests/browser/shots/15-summary-entry.png");
+    });
+
     await test("学习入口：第 8 个标签、六种方式与讲解结果", async () => {
       await fresh();
       await openLearning();
