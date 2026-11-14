@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.13.0（阶段十四「桌宠动作与 AI 情绪联动」）
+> 版本：0.14.0（阶段十五「智能学习助手」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
+> 相关文档：[README](README.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
 ---
 
@@ -25,6 +25,7 @@ background.js（Service Worker）
         │  fetch http://127.0.0.1:3210/summary（>6000 字符的长文）
         │  fetch http://127.0.0.1:3210/intent（接口已实现；前端低置信度暂未接入）
         │  fetch http://127.0.0.1:3210/memory/analyze（语义提取/更新候选）
+        │  fetch http://127.0.0.1:3210/learn（学习讲解/辅导/练习/整理/计划/薄弱点）
         ▼
 Agent Core（本机）
    ├─ 人格 / Prompt Builder（persona.js + prompt-builder.js + prompts.js 门面）
@@ -437,9 +438,38 @@ js/content.js（页面辅助标签）
 - 所有动作定时器带令牌校验，避免旧回调覆盖新状态；
 - 情绪是交互表现，不是心理健康诊断；临时情绪不写长期记忆。
 
-**限制（0.13.0）**
+**限制（0.13.0，阶段十四）**
 动作只包含九种姿态与十种轻量 CSS 动画，不含视频/骨骼动画/音频；情绪识别为模型建议 + 本地规则回退，
 不保证与用户真实情绪一致；真实低端设备性能与全部动画逐帧视觉未测。
+
+### 4.10 学习助手与结构化学习接口（阶段十五）
+
+```
+学习标签（js/learning.js）
+  → 用户选择讲解/辅导/练习/整理/计划/进度并提交
+  → js/agent-api.js learn()（65s 超时）
+  → background.js action:"learn"
+  → Agent Core POST /learn（36KB、45s、独立 AbortController）
+      → normalizeLearningRequest（长度/白名单/不可信边界）
+      → buildLearningMessages（8 类 Prompt + JSON schema）
+      → GLM-4-Flash（40s）→ 知乎直答（40s）→ 本地安全提示
+      → 严格 JSON 解析/字段归一化/HTML 清理
+  → 前端结果卡；用户确认后写 learningNotes / tasks
+```
+
+**边界**
+- `/learn` 与 `/chat` 独立：学习结果是结构化 `result`，聊天仍是 `reply/pet_state`；普通聊天不自动进入学习请求。
+- `learning-config.js` 定义 8 个 action、四种讲解/辅导模式、六类学科、L1–L4、请求上限；`learning-prompts.js` 为每个 action 提供 schema 与不可信材料声明；`learning-engine.js` 负责解析、字段白名单、数量限制和三级降级。
+- 模型失败/非法 JSON 时返回 `provider=local`、`fallback_level=3`，明确“不是模型生成的完整学习内容”；不伪造题目/计划/答案，也不伪造 provider。
+- 学习请求单独 40 秒 provider 超时、45 秒总时限，不改变聊天 12 秒 provider 超时与 30 秒总时限。
+- 前端 `js/learning.js` 管理 `learningSessions`（≤10）、`learningNotes`（≤100）、`learningWeaknesses`（≤50）与 `learningProgress`；计划候选必须勾选后才通过 `content.js addLearningTasks()` 写入今日任务，旧任务 `{id,text,done}` 保持兼容。
+- 薄弱点单次错误只记 `observing`，同类证据 ≥2 才进入候选；用户可标记掌握/删除。学习记录不自动写长期记忆。
+- 安全：题目/文章/用户粘贴内容是不可信材料；不自动保存敏感信息、不批量修改档案、不把一次错误贴标签、不把 AI 推测当已掌握。
+
+**限制（0.14.0）**
+真实 `practice_evaluate`、tutor 四模式、weakness 两次证据、真实浏览器学习 UI 与真实知乎页面未全部测试；练习题为模型生成，未做严格数学/物理正确性验证；普通聊天自动进入学习流程未启用。
+
+---
 
 ## 5. 错误处理
 
@@ -601,7 +631,7 @@ js/content.js（页面辅助标签）
 
 ### 9.1 共享目录与规则引擎
 
-`shared/intent-catalog.json` 是 Node 与浏览器共用的意图目录：43 个意图、11 个分类、10 个目标模块白名单，字段包含 `keywords`、`patterns`、`requires_model`、`requires_context`、`requires_confirmation`。
+`shared/intent-catalog.json` 是 Node 与浏览器共用的意图目录：48 个意图、11 个分类、10 个目标模块白名单，字段包含 `keywords`、`patterns`、`requires_model`、`requires_context`、`requires_confirmation`。
 
 `agent-core/intent-engine.js` 与 `js/intent-engine.js` 使用同一套规则评分：
 
@@ -664,6 +694,7 @@ js/content.js（页面辅助标签）
 | `GET` | `/health` | `{ ok: true }`，前端判断服务是否在线 |
 | `POST` | `/chat` | 聊天；body `{ scene, messages, memories?, context_summary?, request_id?, session_id? }` |
 | `POST` | `/memory/analyze` | 语义记忆提取与旧记忆更新候选；body `{ text, recent_messages?, memories?, request_id? }`；失败时 200 返回 `{ok:false,fallback:"local_rule"}` |
+| `POST` | `/learn` | 结构化学习；body `{action, mode?, subject?, level?, topic?, question, context?, answer?, evidence?, history?, existing_tasks?}`；失败时 200 返回 `{ok:false,code:"LEARNING_TIMEOUT|LEARNING_UNAVAILABLE",fallback:"local"}` |
 | `POST` | `/summary` | 长文总结；body `{ title, content_type, content, sections?, is_truncated?, request_id?, session_id? }` |
 | `POST` | `/intent` | 意图分类（只分类、不执行）；body `{ text, context? }` |
 | `GET` | `/stats` | 只读统计快照（本机回环 + CORS 白名单保护） |
@@ -707,6 +738,27 @@ js/content.js（页面辅助标签）
 - `/summary` 单独使用 256KB JSON 上限与 150 秒流水线时限；其余接口仍为 64KB；
 - 返回：`{ summary, provider, fallback_level, usage, request_id }`。`summary` 为结构化长文结果，前端只读取白名单字段。
 
+### `/learn` 请求体
+
+```json
+{
+  "action": "explain",
+  "mode": "basic",
+  "subject": "math",
+  "level": "L1",
+  "topic": "隐函数求导",
+  "question": "什么是隐函数求导？",
+  "context": "",
+  "history": [],
+  "existing_tasks": []
+}
+```
+
+- `action`：`explain` / `tutor` / `practice_generate` / `practice_evaluate` / `summarize` / `organize` / `plan` / `weakness`；不同 action 允许不同 `mode`。
+- `question` 必填且 ≤1200 字符；`context` ≤3000；`answer` ≤1600；`history` ≤6×600；`evidence` ≤8 条；`existing_tasks` ≤20。
+- 返回 `{ok, action, result, provider, fallback_level, warnings, duration_ms, usage, request_id}`；`result` 按 action 使用固定 JSON schema，前端只读取白名单字段。
+- 请求体 36KB、总时限 45 秒；provider 单次 40 秒；模型失败/非法 JSON 时 200 返回降级信息，不返回伪造的成功结构。
+
 ### `/intent` 请求体
 
 ```json
@@ -733,14 +785,17 @@ js/content.js（页面辅助标签）
 
 | 文件 | 职责 |
 | --- | --- |
-| `agent-core/server.js` | HTTP 入口、Host/CORS、参数校验、总时限、去重、统计、`/stats`、`/intent`、`/memory/analyze` |
+| `agent-core/server.js` | HTTP 入口、Host/CORS、参数校验、总时限、去重、统计、`/stats`、`/intent`、`/memory/analyze`、`/learn` |
+| `agent-core/learning-config.js` | 阶段十五学习 action/模式/学科/等级与请求上限 |
+| `agent-core/learning-prompts.js` | 8 类学习 Prompt、JSON schema 与不可信材料边界 |
+| `agent-core/learning-engine.js` | 学习请求归一化、严格 JSON 解析、字段白名单与 GLM→知乎→本地降级 |
 | `agent-core/emotion-config.js` | 八类情绪、优先级、姿态/动画映射与白名单（阶段十四） |
 | `agent-core/emotion-engine.js` | 情绪/动作清洗、pet_state/intent 回退、focus/rest 保护与响应建议 |
 | `agent-core/fallback.js` | 三级降级、额度冷却、重试上限、统一响应组装 |
 | `agent-core/response.js` | 统一响应结构、字段校验与回退、usage 归一化 |
 | `agent-core/conversation.js` | 上下文裁剪、会话历史管理器（预留） |
 | `agent-core/persona.js` | 人格配置唯一入口、七维 traits、场景语气、长度与禁止行为 |
-| `agent-core/intent-engine.js` | 43 类细粒度意图规则、置信度、实体与白名单 |
+| `agent-core/intent-engine.js` | 48 类细粒度意图规则、置信度、实体与白名单 |
 | `agent-core/intent-assist.js` | 低置信度时的轻量模型分类，只接受白名单结果 |
 | `agent-core/intent.js` | 旧 7 类意图兼容层 |
 | `agent-core/prompts.js` | Prompt 门面（兼容旧 `getSystemPrompt`/`buildPromptMessages`） |
@@ -758,11 +813,11 @@ js/content.js（页面辅助标签）
 | `agent-core/summary/parser.js` | 分块/全文 JSON 提取与字段白名单校验 |
 | `agent-core/summary/complete.js` | 长文原始文本调用：GLM → 知乎，记录 provider/level |
 | `agent-core/summary/pipeline.js` | 分块总结、有限重试、全文综合、本地兜底与完整性 |
-| `background.js` | 扩展后台转发、超时、取消、响应校验（含 `/summary`） |
-| `js/agent-api.js` | 页面侧 API、请求标识、响应校验（聊天与长文总结） |
+| `background.js` | 扩展后台转发、超时、取消、响应校验（含 `/summary`、`/learn`） |
+| `js/agent-api.js` | 页面侧 API、请求标识、响应校验（聊天、长文总结与学习） |
 | `js/zhihu-content.js` | 知乎多类型识别、提取、标准化、校验与摘要请求构造（阶段九） |
 | `js/zhihu-reader.js` | 兼容包装，委托 `zhihu-content.js` |
-| `js/content.js` | 聊天 UI、上下文维护、记忆中心/候选、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染；阶段十四“动作”设置、聊天/本地事件情绪接入与动画类切换 |
+| `js/content.js` | 聊天 UI、上下文维护、记忆中心/候选、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染；阶段十四“动作”设置、情绪接入；阶段十五第 8 个“学习”标签与计划任务写入 |
 | `js/reading.js` | 阶段十一阅读 View Model、模式过滤、章节原文、文章上下文、笔记/历史构造 |
 | `js/intent-engine.js` | 阶段十二浏览器意图识别（共享目录、规则评分、实体） |
 | `js/intent-router.js` | 本地功能路由、删除确认、模糊澄清、姿态映射 |
@@ -770,6 +825,7 @@ js/content.js（页面辅助标签）
 | `js/memory-semantic.js` | 前端语义分析触发判断、响应归一化、更新指纹与本地应用 |
 | `js/emotion-controller.js` | 阶段十四 AI/本地事件情绪状态、用户开关、手动姿态与统计 |
 | `js/animation-controller.js` | 阶段十四九姿态/十动画调度、优先级、冷却、队列、动画锁与 base 恢复 |
+| `js/learning.js` | 阶段十五学习助手 UI、会话/笔记/薄弱点/进度本地存储、练习与计划回调 |
 | `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes` / `memories` / `chatSummary` / `emotionSettings`） |
 
 ---
@@ -788,5 +844,7 @@ js/content.js（页面辅助标签）
 - 阅读历史与阅读纸条只保存标题、URL、摘要和观点，不保存完整正文；两者独立存储，删除历史不影响笔记。
 - `pet_state`、`emotion`、`action`、`intent`、`provider`、`fallback_level` 全部白名单校验；非法姿态/动画回退当前基础态，非法情绪回退 `pet_state`/`intent`。
 - 情绪与动作只是交互建议：模型不能写入长期记忆、不能覆盖手动姿态/勿扰/开关，不能操作 DOM 或执行脚本；动作系统异常不影响聊天。
+- 学习接口与聊天/长文接口独立限流：`/learn` 36KB、45 秒；学习内容是不可信材料，模型只生成结构化建议，不执行任何本地操作。
+- 学习计划、知识卡片、薄弱点状态都需用户确认；模型失败时返回本地安全提示并明确标注，不伪造题目、计划或 provider。
 - 服务只监听 `127.0.0.1`，CORS 白名单，Host 校验；`/chat` 等接口请求体 64KB 上限，`/summary` 使用独立的 256KB 上限与 60000 字符正文校验。
 - 不建立数据库、不上传云端、不保存知乎账号或浏览记录。

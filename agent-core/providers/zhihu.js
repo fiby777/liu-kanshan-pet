@@ -189,7 +189,7 @@ export function createZhihuProvider(options = {}) {
    *   scene 只是透传信息，Provider 不根据它做任何业务决策。
    * @returns {Promise<{ reply: string, pet_state: string, provider: "zhihu", usage: object }>}
    */
-  async function chat({ messages, scene, signal, rawText = false } = {}) {
+  async function chat({ messages, scene, signal, rawText = false, timeoutMs: timeoutOverride } = {}) {
     void scene; // 显式声明：Provider 不参与场景路由。
     assertConfigured();
 
@@ -205,7 +205,7 @@ export function createZhihuProvider(options = {}) {
       // 官方文档明确只支持 model / messages / stream 三个字段。
       // 因此这里不能加 max_tokens（会被判为非法参数），输出长度靠提示词约束。
       body: { model, messages, stream: false },
-      timeoutMs,
+      timeoutMs: Number(timeoutOverride) > 0 ? Number(timeoutOverride) : timeoutMs,
       signal,
     });
 
@@ -315,8 +315,8 @@ export function createZhihuProvider(options = {}) {
     name: PROVIDER,
     chat,
     /** 阶段十：原始文本出口，不经过 reply 协议。 */
-    complete: async ({ messages, signal } = {}) =>
-      chat({ messages, signal, rawText: true }),
+    complete: async ({ messages, signal, timeoutMs } = {}) =>
+      chat({ messages, signal, rawText: true, timeoutMs }),
     getQuota,
     isConfigured: () => Boolean(accessSecret && String(accessSecret).trim() !== ""),
   };

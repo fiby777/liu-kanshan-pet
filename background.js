@@ -25,6 +25,19 @@ const MEMORY_ANALYZE_TIMEOUT_MS = 30000;
 const MAX_MEMORY_ANALYZE_TEXT = 1000;
 const MEMORY_ANALYZE_CATEGORIES = ["preference", "learning", "project", "interaction", "task"];
 const HEALTH_TIMEOUT_MS = 5000;
+const LEARNING_TIMEOUT_MS = 65000;
+const LEARNING_ACTIONS = [
+  "explain",
+  "tutor",
+  "practice_generate",
+  "practice_evaluate",
+  "summarize",
+  "organize",
+  "plan",
+  "weakness",
+];
+const LEARNING_LEVELS = ["L1", "L2", "L3", "L4"];
+const LEARNING_SUBJECTS = ["math", "linear_algebra", "circuit", "physics", "programming", "other"];
 
 const MAX_SUMMARY_CHARS = 60000;
 const SUMMARY_CONTENT_TYPES = [
@@ -544,6 +557,90 @@ async function handleMemoryAnalyze(requestId, payload) {
   };
 }
 
+function validateLearnPayload(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return "请求参数必须是对象。";
+  }
+  if (!LEARNING_ACTIONS.includes(payload.action)) return "未知的学习动作。";
+  const question = typeof payload.question === "string" ? payload.question.trim() : "";
+  const context = typeof payload.context === "string" ? payload.context.trim() : "";
+  const topic = typeof payload.topic === "string" ? payload.topic.trim() : "";
+  if (!question && !context && !topic) return "请先填写学习问题或材料。";
+  if (countChars(question) > 1200) return "学习问题过长。";
+  if (countChars(context) > 3000) return "学习材料过长。";
+  if (payload.answer !== undefined && typeof payload.answer !== "string") {
+    return "答案必须是文本。";
+  }
+  if (payload.evidence !== undefined && !Array.isArray(payload.evidence)) {
+    return "证据必须是数组。";
+  }
+  return null;
+}
+
+async function handleLearn(requestId, payload) {
+  const payloadError = validateLearnPayload(payload);
+  if (payloadError) return failure("INVALID_PARAMS", payloadError);
+
+  const clean = {
+    action: payload.action,
+    mode: String(payload.mode || "").slice(0, 20),
+    subject: LEARNING_SUBJECTS.includes(payload.subject) ? payload.subject : "other",
+    level: LEARNING_LEVELS.includes(payload.level) ? payload.level : "L2",
+    topic: String(payload.topic || "").trim().slice(0, 120),
+    question: String(payload.question || "").trim().slice(0, 1200),
+    context: String(payload.context || "").trim().slice(0, 3000),
+    answer: String(payload.answer || "").trim().slice(0, 1600),
+    evidence: (Array.isArray(payload.evidence) ? payload.evidence : [])
+      .map((item) => String(item || "").trim().slice(0, 300))
+      .filter(Boolean)
+      .slice(0, 8),
+    history: (Array.isArray(payload.history) ? payload.history : [])
+      .filter((item) => item && (item.role === "user" || item.role === "assistant"))
+      .slice(-6)
+      .map((item) => ({
+        role: item.role,
+        content: String(item.content || "").trim().slice(0, 600),
+      }))
+      .filter((item) => item.content),
+    existing_tasks: (Array.isArray(payload.existing_tasks) ? payload.existing_tasks : [])
+      .map((item) => ({ text: String((item && item.text) || item || "").trim().slice(0, 120) }))
+      .filter((item) => item.text)
+      .slice(0, 20),
+  };
+
+  const result = await requestAgentCore({
+    requestId,
+    path: "/learn",
+    method: "POST",
+    timeoutMs: LEARNING_TIMEOUT_MS,
+    body: { ...clean, request_id: requestId, session_id: AGENT_SESSION_ID },
+  });
+  if (!result.ok) return result;
+  const data = result.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return failure("INVALID_RESPONSE", "Agent Core 返回的结构不合法。");
+  }
+  if (data.ok === false) {
+    return failure(
+      data.code === "LEARNING_TIMEOUT" ? "LEARNING_TIMEOUT" : "LEARNING_UNAVAILABLE",
+      data.message || "学习助手暂时不可用。",
+    );
+  }
+  if (!data.result || typeof data.result !== "object" || Array.isArray(data.result)) {
+    return failure("INVALID_RESPONSE", "学习结果结构不合法。");
+  }
+  return {
+    ok: true,
+    action: data.action || clean.action,
+    result: data.result,
+    provider: ["glm", "zhihu", "local"].includes(data.provider) ? data.provider : "local",
+    fallback_level: Number.isInteger(data.fallback_level) ? data.fallback_level : 3,
+    warnings: Array.isArray(data.warnings) ? data.warnings : [],
+    duration_ms: Number.isFinite(data.duration_ms) ? data.duration_ms : null,
+    usage: data.usage || null,
+  };
+}
+
 async function handleSummary(requestId, payload) {
   const payloadError = validateSummaryPayload(payload);
   if (payloadError) {
@@ -633,6 +730,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.action === "memory-analyze") {
     handleMemoryAnalyze(requestId, message.payload).then(respond);
+    return true;
+  }
+
+  if (message.action === "learn") {
+    handleLearn(requestId, message.payload).then(respond);
     return true;
   }
 

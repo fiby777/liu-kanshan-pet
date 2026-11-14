@@ -130,9 +130,10 @@ export function createGlmProvider(options = {}) {
    * 2. 上层 /chat 的总时限（外部 AbortSignal，阶段八新增）。
    * 两者都映射成 TIMEOUT，区别只体现在内部日志的 message 上。
    */
-  async function callApi(messages, { signal, maxTokens } = {}) {
+  async function callApi(messages, { signal, maxTokens, timeoutMs } = {}) {
+    const effectiveTimeout = Number(timeoutMs) > 0 ? Number(timeoutMs) : requestTimeoutMs;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), requestTimeoutMs);
+    const timer = setTimeout(() => controller.abort(), effectiveTimeout);
     const externalAborted = () => controller.abort();
     if (signal) {
       if (signal.aborted) {
@@ -161,7 +162,7 @@ export function createGlmProvider(options = {}) {
         throw new AppError(
           byDeadline
             ? "GLM 请求超过本次聊天总时限"
-            : `GLM 请求超过 ${requestTimeoutMs}ms`,
+            : `GLM 请求超过 ${effectiveTimeout}ms`,
           ERROR_CODES.TIMEOUT,
           { provider: PROVIDER, cause },
         );
@@ -317,7 +318,7 @@ export function createGlmProvider(options = {}) {
    * }} params
    * @returns {Promise<{ reply: string, pet_state: string, provider: "glm", usage: object }>}
    */
-  async function chat({ messages, scene, signal, maxTokens, raw = false } = {}) {
+  async function chat({ messages, scene, signal, maxTokens, raw = false, timeoutMs } = {}) {
     void scene; // Provider 不参与场景决策。
     assertConfigured();
 
@@ -354,7 +355,7 @@ export function createGlmProvider(options = {}) {
           clearTimeout(queueTimer);
           queueTimer = null;
         }
-        return requestWithRetry(messages, { signal, maxTokens });
+        return requestWithRetry(messages, { signal, maxTokens, timeoutMs });
       },
       { signal: queueController.signal },
     );
@@ -413,8 +414,8 @@ export function createGlmProvider(options = {}) {
     name: PROVIDER,
     chat,
     /** 阶段十：返回模型原始文本（仍要求已配置、仍走同一队列与超时）。 */
-    complete: async ({ messages, signal, maxTokens } = {}) =>
-      chat({ messages, signal, maxTokens, raw: true }),
+    complete: async ({ messages, signal, maxTokens, timeoutMs } = {}) =>
+      chat({ messages, signal, maxTokens, timeoutMs, raw: true }),
     /** 暴露队列实例只用于观察状态/测试，业务代码不应绕过它直接调用 API。 */
     queue,
     isConfigured: () => Boolean(apiKey && String(apiKey).trim() !== ""),

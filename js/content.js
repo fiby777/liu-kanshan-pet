@@ -40,6 +40,7 @@
   const MEMORY_SEMANTIC = window.LiuKanshanMemorySemantic;
   const ANIMATION_API = window.LiuKanshanAnimation;
   const EMOTION_API = window.LiuKanshanEmotion;
+  const LEARNING_API = window.LiuKanshanLearning;
 
   if (
     !STATE_API ||
@@ -56,7 +57,8 @@
     !MEMORY_API ||
     !MEMORY_SEMANTIC ||
     !ANIMATION_API ||
-    !EMOTION_API
+    !EMOTION_API ||
+    !LEARNING_API
   ) {
     console.error(
       "[刘看山] 模块加载不完整，请检查 manifest.json 中的脚本顺序。",
@@ -75,6 +77,7 @@
         memorySemantic: Boolean(MEMORY_SEMANTIC),
         animation: Boolean(ANIMATION_API),
         emotion: Boolean(EMOTION_API),
+        learning: Boolean(LEARNING_API),
       }
     );
     return;
@@ -222,6 +225,7 @@
       { id: "pomodoro", label: "番茄钟" },
       { id: "note", label: "知识纸条" },
       { id: "mood", label: "情绪签到" },
+      { id: "learning", label: "学习" },
       { id: "emotion", label: "动作" },
       { id: "page", label: "页面辅助" },
     ];
@@ -667,6 +671,15 @@
     moodView.appendChild(moodStatus);
     moodView.appendChild(moodGrid);
     moodView.appendChild(moodHint);
+
+    // 阶段十五：学习助手。只在用户主动开始学习时请求 Agent Core。
+    const learningView = createElement("div", "lks-view lks-view--learning");
+    learningView.id = "lks-view-learning";
+    learningView.hidden = true;
+    learningView.setAttribute("role", "tabpanel");
+    learningView.setAttribute("aria-labelledby", "lks-tab-learning");
+    const learningRoot = createElement("div", "lks-learning-root");
+    learningView.appendChild(learningRoot);
 
     // 阶段十四：情绪与动作设置。设置只保存在本地，不发送给模型。
     const emotionView = createElement("div", "lks-view lks-view--emotion");
@@ -1129,6 +1142,7 @@
     views.appendChild(pomoView);
     views.appendChild(noteView);
     views.appendChild(moodView);
+    views.appendChild(learningView);
     views.appendChild(emotionView);
     views.appendChild(pageView);
 
@@ -1352,6 +1366,7 @@
     let emotionSettings = Object.assign({}, EMOTION_API.DEFAULT_SETTINGS);
     let animationController = null;
     let emotionController = null;
+    let learningMounted = false;
     let isSending = false;
     let chatRequestSeq = 0;
     let loadingMessageRow = null;
@@ -4759,6 +4774,9 @@
       if (tabId === "mood") {
         renderMood();
       }
+      if (tabId === "learning") {
+        mountLearningAssistant();
+      }
       if (tabId === "emotion") {
         renderEmotionSettings();
       }
@@ -4991,6 +5009,76 @@
         console.warn("[刘看山] 保存任务失败：", error);
         setTaskStatus("保存失败，请稍后重试。");
       });
+    }
+
+    function mountLearningAssistant() {
+      if (learningMounted) {
+        return;
+      }
+      learningMounted = true;
+      try {
+        LEARNING_API.mount(learningRoot, {
+          getTasks() {
+            return taskState.items.map((item) => ({ text: item.text }));
+          },
+          addTasks(tasks) {
+            return addLearningTasks(tasks);
+          },
+          onActivity(type) {
+            if (type === "learning_started") {
+              setEmotionBase("focus", { priority: 65, source: "learning" });
+            } else if (type === "learning_completed") {
+              handleEmotionLocal("task_completed");
+            }
+          },
+        });
+      } catch (error) {
+        console.warn("[刘看山] 学习助手初始化失败：", error);
+        learningRoot.textContent = "学习助手初始化失败，请刷新页面后重试。";
+      }
+    }
+
+    function addLearningTasks(tasks) {
+      if (!dataReady || !Array.isArray(tasks) || tasks.length === 0) {
+        return 0;
+      }
+      let added = 0;
+      tasks.forEach((entry) => {
+        if (taskState.items.length >= STORAGE_API.TASK_LIMIT) {
+          return;
+        }
+        const text = String(entry && (entry.text || entry.title) || "").trim();
+        if (!text) {
+          return;
+        }
+        const task = {
+          id: STORAGE_API.createId(),
+          text: text.slice(0, STORAGE_API.TASK_TEXT_LIMIT),
+          done: false,
+          source: "learning",
+          subject: String(entry.subject || "").slice(0, 24),
+          topic: String(entry.topic || "").slice(0, 40),
+          level: String(entry.level || "").toUpperCase(),
+        };
+        if (Number.isFinite(Number(entry.estimated_minutes))) {
+          task.estimated_minutes = Math.max(0, Math.min(480, Math.round(Number(entry.estimated_minutes))));
+        }
+        if (entry.priority === "high" || entry.priority === "normal" || entry.priority === "low") {
+          task.priority = entry.priority;
+        }
+        if (entry.linked_note_id) {
+          task.linked_note_id = String(entry.linked_note_id).slice(0, 64);
+        }
+        taskState.items.push(task);
+        added += 1;
+      });
+      if (added) {
+        persistTasks();
+        renderTasks();
+        handleEmotionLocal("task_added");
+        setTaskStatus("已加入 " + added + " 个学习任务。");
+      }
+      return added;
     }
 
     function addTask(text) {

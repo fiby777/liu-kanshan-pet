@@ -18,8 +18,8 @@ import {
 
 test("意图目录：43 个意图、唯一 id、模块白名单有效", () => {
   const ids = listIntents();
-  assert.equal(ids.length, 43);
-  assert.equal(new Set(ids).size, 43);
+  assert.equal(ids.length, 48);
+  assert.equal(new Set(ids).size, 48);
   ids.forEach((id) => {
     const item = getIntent(id);
     assert.equal(typeof item.label, "string");

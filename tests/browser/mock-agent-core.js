@@ -33,6 +33,8 @@ async function startMockAgentCore(options = {}) {
   let memoryMode = options.memoryMode || "ok";
   let memoryResponse = options.memoryResponse || null;
   let chatResponse = options.chatResponse || null;
+  let learningMode = options.learningMode || "ok";
+  let learningResponse = options.learningResponse || null;
   const requests = [];
   const server = http.createServer(async (req, res) => {
     const body = await readBody(req);
@@ -241,6 +243,109 @@ async function startMockAgentCore(options = {}) {
       return;
     }
 
+    if (req.url === "/learn" && req.method === "POST") {
+      if (learningMode === "error") {
+        sendJson(500, { error: { code: "INTERNAL_ERROR", message: "学习服务异常（Mock）。" } });
+        return;
+      }
+      if (learningMode === "invalid") {
+        sendJson(200, { ok: true, action: "explain", result: {}, provider: "glm", fallback_level: 1 });
+        return;
+      }
+      if (learningMode === "slow") {
+        await new Promise((resolve) => setTimeout(resolve, options.slowMs || 1500));
+      }
+      const action = payload && payload.action ? payload.action : "explain";
+      const base = {
+        ok: true,
+        action,
+        provider: "glm",
+        fallback_level: 1,
+        warnings: [],
+        duration_ms: 12,
+        usage: { available: false, reason: "unavailable" },
+        request_id: "learn-mock-1",
+      };
+      if (learningResponse) {
+        sendJson(200, { ...base, ...learningResponse });
+        return;
+      }
+      const results = {
+        explain: {
+          title: "隐函数求导",
+          overview: "把 y 看作 x 的函数，再对两边求导。",
+          sections: [{ heading: "核心思路", content: "先对等式两边关于 x 求导，再解出 dy/dx。" }],
+          key_points: ["链式法则", "把 y 视为 x 的函数"],
+          example: "x^2 + y^2 = 1，两边求导得到 2x + 2y y' = 0。",
+          pitfalls: ["忘记对 y 使用链式法则"],
+          summary: "隐函数求导的关键是链式法则。",
+        },
+        tutor: {
+          state: "waiting_for_student",
+          step_title: "先确定变量关系",
+          guidance: "先看题目里谁是谁的函数，再决定对谁求导。",
+          question: "你觉得这里应该把 y 看成什么？",
+          hint: "把 y 看成 x 的函数。",
+          summary: "",
+        },
+        practice_generate: {
+          title: "隐函数求导练习",
+          questions: [
+            { id: "q1", question: "求 x^2 + y^2 = 1 的 dy/dx。", hint: "两边对 x 求导。", difficulty: "L2", answer: "-x/y" },
+            { id: "q2", question: "求 xy = 1 的 dy/dx。", hint: "用乘积法则。", difficulty: "L2", answer: "-y/x" },
+          ],
+          notes: "先独立完成，再看提示。",
+        },
+        practice_evaluate: {
+          verdict: "partly_correct",
+          score: 60,
+          correct_parts: ["知道要对两边求导"],
+          issues: ["漏掉了 y 的链式导数"],
+          explanation: "2x + 2y y' = 0，所以 y' = -x/y。",
+          next_step: "再练一道含三角函数的隐函数题。",
+        },
+        summarize: {
+          title: "隐函数求导笔记",
+          summary: "对等式两边关于 x 求导，把 y 当作 x 的函数。",
+          key_points: ["链式法则", "解出 y'"],
+          concepts: ["隐函数", "导数"],
+          formulas: ["2x + 2y y' = 0"],
+          examples: ["x^2 + y^2 = 1"],
+          common_mistakes: ["忘记 y 的导数"],
+          cards: [{ front: "隐函数求导第一步？", back: "两边对 x 求导。" }],
+          related_topics: ["复合函数求导"],
+        },
+        organize: {
+          title: "隐函数知识卡片",
+          summary: "隐函数求导的知识结构。",
+          key_points: ["定义", "步骤", "易错点"],
+          concepts: ["隐函数"],
+          formulas: [],
+          examples: [],
+          common_mistakes: ["漏链式法则"],
+          cards: [{ front: "隐函数求导", back: "两边求导后解出 y'。" }],
+          related_topics: [],
+        },
+        plan: {
+          title: "今日高数学习计划",
+          rationale: "先复习概念，再练两道题。",
+          tasks: [
+            { id: "plan_1", text: "复习隐函数求导概念", subject: "math", topic: "隐函数求导", estimated_minutes: 20, level: "L1", priority: "high" },
+            { id: "plan_2", text: "完成两道隐函数求导练习", subject: "math", topic: "隐函数求导", estimated_minutes: 30, level: "L2", priority: "normal" },
+          ],
+          questions: [],
+        },
+        weakness: {
+          summary: "目前只有一次错误证据，暂不形成长期薄弱点。",
+          weaknesses: [
+            { topic: "链式法则", subject: "math", evidence: ["隐函数求导练习中漏掉 y 的导数"], status: "watch", suggestion: "再做两道链式法则专项题。" },
+          ],
+        },
+      };
+      sendJson(200, { ...base, result: results[action] || results.explain });
+      return;
+    }
+
     if (req.url !== "/chat" || req.method !== "POST") {
       sendJson(404, { error: { code: "INVALID_REQUEST", message: "接口不存在" } });
       return;
@@ -320,6 +425,14 @@ async function startMockAgentCore(options = {}) {
     getChatResponse: () => chatResponse,
     setChatResponse(next) {
       chatResponse = next;
+    },
+    getLearningMode: () => learningMode,
+    setLearningMode(next) {
+      learningMode = next;
+    },
+    getLearningResponse: () => learningResponse,
+    setLearningResponse(next) {
+      learningResponse = next;
     },
     close() {
       return new Promise((resolve) => {

@@ -858,3 +858,59 @@ test("POST /memory/analyze：空文本 400，超长文本 413", async () => {
     assert.equal(long.status, 413);
   });
 });
+
+test("POST /learn：正常返回结构化结果与真实 provider", async () => {
+  const learningGenerator = async ({ request }) => ({
+    provider: "glm",
+    fallback_level: 1,
+    duration_ms: 12,
+    warnings: [],
+    result: { title: request.topic || "讲解", sections: [] },
+  });
+  await withApp({ generateReply: defaultReply, learningGenerator }, async ({ base }) => {
+    const res = await fetch(`${base}/learn`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "explain", topic: "矩阵的秩", question: "是什么" }),
+    });
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    assert.equal(json.ok, true);
+    assert.equal(json.action, "explain");
+    assert.equal(json.provider, "glm");
+    assert.equal(json.fallback_level, 1);
+    assert.equal(json.result.title, "矩阵的秩");
+    assert.equal(typeof json.request_id, "string");
+  });
+});
+
+test("POST /learn：空问题 400，模型异常返回可降级结果", async () => {
+  await withApp(
+    {
+      generateReply: defaultReply,
+      learningGenerator: async () => {
+        throw new Error("boom");
+      },
+    },
+    async ({ base }) => {
+      const empty = await fetch(`${base}/learn`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "explain" }),
+      });
+      assert.equal(empty.status, 400);
+      assertErrorShape(await empty.json(), ERROR_CODES.INVALID_REQUEST);
+
+      const failed = await fetch(`${base}/learn`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "explain", topic: "导数" }),
+      });
+      assert.equal(failed.status, 200);
+      const json = await failed.json();
+      assert.equal(json.ok, false);
+      assert.equal(json.code, "LEARNING_UNAVAILABLE");
+      assert.equal(json.fallback, "local");
+    },
+  );
+});

@@ -21,6 +21,19 @@
   const MEMORY_ANALYZE_TIMEOUT_MS = 26000;
   const MAX_MEMORY_ANALYZE_TEXT = 1000;
   const PAGE_HEALTH_TIMEOUT_MS = 8000;
+  const LEARNING_TIMEOUT_MS = 65000;
+  const LEARNING_ACTIONS = [
+    "explain",
+    "tutor",
+    "practice_generate",
+    "practice_evaluate",
+    "summarize",
+    "organize",
+    "plan",
+    "weakness",
+  ];
+  const LEARNING_LEVELS = ["L1", "L2", "L3", "L4"];
+  const LEARNING_SUBJECTS = ["math", "linear_algebra", "circuit", "physics", "programming", "other"];
 
   /** 阶段十：长文总结的正文上限，与 Agent Core SUMMARY.maxInputChars 保持一致。 */
   const MAX_SUMMARY_CHARS = 60000;
@@ -527,6 +540,83 @@
     };
   }
 
+  function validateLearningPayload(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return "学习请求必须是对象。";
+    }
+    if (!LEARNING_ACTIONS.includes(payload.action)) return "未知的学习动作。";
+    const question = typeof payload.question === "string" ? payload.question.trim() : "";
+    const context = typeof payload.context === "string" ? payload.context.trim() : "";
+    const topic = typeof payload.topic === "string" ? payload.topic.trim() : "";
+    if (!question && !context && !topic) return "请先填写学习问题或材料。";
+    if (countChars(question) > 1200) return "学习问题过长。";
+    if (countChars(context) > 3000) return "学习材料过长。";
+    if (payload.answer !== undefined && typeof payload.answer !== "string") {
+      return "答案必须是文本。";
+    }
+    if (payload.evidence !== undefined && !Array.isArray(payload.evidence)) {
+      return "证据必须是数组。";
+    }
+    return null;
+  }
+
+  async function learn(payload = {}) {
+    const error = validateLearningPayload(payload);
+    if (error) return makeError("INVALID_PARAMS", error);
+    const clean = {
+      action: payload.action,
+      mode: String(payload.mode || "").slice(0, 20),
+      subject: LEARNING_SUBJECTS.includes(payload.subject) ? payload.subject : "other",
+      level: LEARNING_LEVELS.includes(payload.level) ? payload.level : "L2",
+      topic: String(payload.topic || "").trim().slice(0, 120),
+      question: String(payload.question || "").trim().slice(0, 1200),
+      context: String(payload.context || "").trim().slice(0, 3000),
+      answer: String(payload.answer || "").trim().slice(0, 1600),
+      evidence: (Array.isArray(payload.evidence) ? payload.evidence : [])
+        .map((item) => String(item || "").trim().slice(0, 300))
+        .filter(Boolean)
+        .slice(0, 8),
+      history: (Array.isArray(payload.history) ? payload.history : [])
+        .filter((item) => item && (item.role === "user" || item.role === "assistant"))
+        .slice(-6)
+        .map((item) => ({
+          role: item.role,
+          content: String(item.content || "").trim().slice(0, 600),
+        }))
+        .filter((item) => item.content),
+      existing_tasks: (Array.isArray(payload.existing_tasks) ? payload.existing_tasks : [])
+        .map((item) => ({ text: String((item && item.text) || item || "").trim().slice(0, 120) }))
+        .filter((item) => item.text)
+        .slice(0, 20),
+    };
+
+    const result = await sendToBackground(
+      {
+        type: REQUEST_TYPE,
+        requestId: createRequestId(),
+        action: "learn",
+        payload: clean,
+      },
+      LEARNING_TIMEOUT_MS
+    );
+    if (result && result.ok === false) {
+      return normalizeResult(result, "学习助手暂时不可用，请稍后再试。", "LEARNING_UNAVAILABLE");
+    }
+    if (!result || result.ok !== true || !result.result || typeof result.result !== "object") {
+      return makeError("LEARNING_UNAVAILABLE", "学习助手暂时不可用，请稍后再试。");
+    }
+    return {
+      ok: true,
+      action: result.action || clean.action,
+      result: result.result,
+      provider: result.provider === "zhihu" ? "zhihu" : result.provider === "local" ? "local" : "glm",
+      fallback_level: Number.isInteger(result.fallback_level) ? result.fallback_level : 3,
+      warnings: Array.isArray(result.warnings) ? result.warnings : [],
+      duration_ms: Number.isFinite(result.duration_ms) ? result.duration_ms : null,
+      usage: result.usage || null,
+    };
+  }
+
   async function summary({
     title,
     content_type,
@@ -576,11 +666,13 @@
     PAGE_SUMMARY_TIMEOUT_MS,
     PAGE_HEALTH_TIMEOUT_MS,
     MEMORY_ANALYZE_TIMEOUT_MS,
+    LEARNING_TIMEOUT_MS,
     MAX_SUMMARY_CHARS,
     checkHealth,
     chat,
     summary,
     analyzeMemory,
+    learn,
     cancel: cancelRequest,
   };
 })();

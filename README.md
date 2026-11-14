@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠
 
-> 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，以及面向知乎问答、专栏文章、想法、视频页面和选中文字的智能阅读；支持快速概览/完整阅读/重点提取、章节导航、文章追问、阅读纸条与历史，长文自动分段并生成覆盖全文的结构化总结。
+> 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，面向知乎问答/专栏/想法/视频与选中文字的智能阅读，以及可讲解、引导、出题批改、整理卡片、规划任务和追踪薄弱点的智能学习助手。
 
-- **版本**：0.13.0（阶段十四 桌宠动作与 AI 情绪联动）
+- **版本**：0.14.0（阶段十五 智能学习助手）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）
@@ -53,6 +53,19 @@
 - **旧记忆更新候选（0.12.1 专项）**：语义分析会同时检索相关旧记忆，判断新增、替换、补充或冲突；`replace`/`refine`/`conflict` 生成带旧记忆 ID 的更新候选，展示原内容与建议内容，支持修改后确认、保持旧记忆。确认前不写正式记忆；替换时保留 `history`，不无痕覆盖。
 - **语义失败降级**：语义分析优先 GLM，失败时先尝试知乎直答兜底；两级都失败/超时或无 Key 时，聊天不受影响；自动回退本地规则候选并标注 `local_rule`，不把规则结果伪装成语义模型结果。前端只通过 Background 访问本机 `/memory/analyze`，不直接调用模型。
 
+阶段十五新增（详见 [STAGE15_AUDIT_REPORT.md](STAGE15_AUDIT_REPORT.md)、[STAGE15_IMPLEMENTATION_PLAN.md](STAGE15_IMPLEMENTATION_PLAN.md)、[STAGE15_TEST_REPORT.md](STAGE15_TEST_REPORT.md) 与 [LEARNING_ARCHITECTURE.md](LEARNING_ARCHITECTURE.md)）：
+
+- **学习助手入口**：桌宠新增第 8 个“学习”标签，提供讲解、引导、练习、整理、计划、进度六个入口；只在用户提交时调用 `/learn`，普通聊天不强行转为学习任务。
+- **多模式讲解**：基础理解、系统讲解、考试技巧、进阶拓展；按学科（高数/线代/电路/物理/编程/其他）与 L1–L4 难度调整结构，返回章节、要点、例子、易错点与小结。
+- **循序渐进辅导**：提示、分步、完整解析、检查思路四种方式；分步模式只推进当前一步并等待用户回答，状态与步骤随会话保存。
+- **专项练习与批改**：按知识点/难度/数量生成题目；用户提交答案后批改并分析过程；题目/答案由模型生成，未经严格数学验证时明确提示用户复核。
+- **知识卡片**：把讲解/整理结果保存为学习笔记，支持搜索、编辑标题/摘要、删除；AI 结果只有用户确认后才进入本地档案。
+- **学习计划**：模型返回候选任务（学科、知识点、预计时长、难度、优先级），用户勾选后才加入今日任务；不覆盖已有任务，不虚构考试日期或每日时长。
+- **薄弱点与进度**：单次错误只记 `observing` 证据，同类证据至少两次才成为薄弱点候选；用户可标记掌握或删除。进度统计会话/练习题/答对/卡片，全部来自真实本地记录。
+- **三级模型与成本**：`/learn` 仍走 GLM-4-Flash → 知乎直答 → 本地安全提示；与 `/chat` 独立预算，学习请求 40 秒 provider 超时、45 秒总时限，失败不影响任务/番茄钟/本地卡片，也不伪造 provider。
+- **安全边界**：学习材料视为不可信内容；不自动保存敏感信息、不批量修改学习档案、不把一次错误贴标签、不把临时学习任务写入长期记忆。
+- **兼容性**：阶段九至十四的接口、九姿态、情绪动作与模型路由保持不变；`/chat`/`/summary` 契约不变，新增 `POST /learn` 独立使用。
+
 阶段十四新增（详见 [STAGE14_AUDIT_REPORT.md](STAGE14_AUDIT_REPORT.md)、[STAGE14_IMPLEMENTATION_PLAN.md](STAGE14_IMPLEMENTATION_PLAN.md)、[STAGE14_TEST_REPORT.md](STAGE14_TEST_REPORT.md)、[EMOTION_ARCHITECTURE.md](EMOTION_ARCHITECTURE.md) 与 [ANIMATION_STATE_MACHINE.md](ANIMATION_STATE_MACHINE.md)）：
 
 - **八类情绪**：`neutral` / `curious` / `happy` / `thinking` / `focused` / `concerned` / `tired` / `resting`；情绪与姿态、动画分离，只有经过白名单的结构化建议才能触发动作。
@@ -69,7 +82,7 @@
 
 - **统一人格**：`agent-core/persona.js` 集中维护身份、七维性格、场景语气、回答长度与禁止行为；`getBaseRules()` 仍保留原有 9 行输出合同，新增字段只供 Prompt Builder 使用。
 - **Prompt Builder**：`agent-core/prompt-builder.js` 将基础规则、人格、场景要求、本轮意图、必要上下文与不可信内容边界分区拼接；标题、正文、用户消息都不会进入系统规则区。
-- **共享意图目录**：`shared/intent-catalog.json` 定义 43 个细粒度意图、11 个分类和 10 个目标模块白名单；Node 与浏览器共用同一份目录。
+- **共享意图目录**：`shared/intent-catalog.json` 定义 48 个细粒度意图、11 个分类和 10 个目标模块白名单；阶段十五新增 10 类学习意图，Node 与浏览器共用同一份目录。
 - **规则优先识别**：`agent-core/intent-engine.js` 与 `js/intent-engine.js` 使用关键词、正则、上下文和实体规则打分，输出 `intent/category/confidence/entities/target_module/requires_*`；低置信度或上下文不足时返回 `ambiguous`，不会猜测执行。
 - **本地功能优先路由**：`js/intent-router.js` 在聊天入口先识别并执行今日任务、番茄钟、随手记与情绪签到；任务删除需要确认，批量删除直接拒绝，执行成功后再用本地回复回应，不调用模型。
 - **模型辅助分类**：后端新增 `POST /intent`，只在规则无法确定时用主模型白名单分类；模型返回值必须经过 `sanitizeExternalIntent`，只分类、不执行任何功能。前端当前在低置信度时直接澄清，尚未接入该接口（`PARTIAL`）。
@@ -122,8 +135,8 @@
 - **Manifest V3**，权限只有 `storage`；`host_permissions` 仅声明 `http://127.0.0.1:3210/*`，没有通配符远程权限。
 - **Background Service Worker**（`background.js`）：
   - 接收 content script 的白名单消息；
-  - 只访问 `127.0.0.1:3210` 的 `/health`、`/chat` 与 `/summary`；
-  - 负责聊天 35 秒、长文总结约 160 秒超时，取消、HTTP 状态与响应结构校验；
+  - 只访问 `127.0.0.1:3210` 的 `/health`、`/chat`、`/summary`、`/memory/analyze` 与 `/learn`；
+  - 负责聊天 35 秒、长文总结约 160 秒、学习请求 65 秒超时，取消、HTTP 状态与响应结构校验；
   - 不记录聊天内容或请求体。
 - **Content Script** 按以下顺序注入：
   1. `js/pet-state.js`：九种状态配置、状态切换与订阅；
@@ -136,8 +149,9 @@
   8. `js/reading.js`：阅读 View Model、模式过滤、文章上下文、阅读纸条/历史；
   9. `js/intent-engine.js`：读取共享目录并做规则意图识别；
   10. `js/intent-router.js`：任务/番茄钟/随手记/情绪本地路由与确认；
-  11. `js/agent-api.js`：页面侧 Agent Core API 封装（聊天 38 秒、长文总结约 160 秒超时、错误归一化、字段校验）；
-  12. `js/content.js`：桌宠 DOM、面板、交互、AI 对话与页面分析流程。
+  11. `js/agent-api.js`：页面侧 Agent Core API 封装（聊天 38 秒、长文总结约 160 秒、学习请求 65 秒超时、错误归一化、字段校验）；
+  12. `js/learning.js`：阶段十五学习助手（讲解/引导/练习/整理/计划/进度、笔记与薄弱点）；
+  13. `js/content.js`：桌宠 DOM、面板、交互、AI 对话、页面分析与学习入口。
 - **样式**：`css/pet.css`，桌宠 `position: fixed`，面板自适应小窗口，支持 `prefers-reduced-motion`。
 - **图片**：`assets/character/` 下 9 张 418×418 PNG，通过 `web_accessible_resources` 提供给知乎页面中的桌宠图片使用。
 
@@ -157,6 +171,8 @@
 - 后端只监听 `127.0.0.1`，默认端口 3210；CORS 使用白名单，支持精确回显 `chrome-extension://` 来源，不使用 `Access-Control-Allow-Origin: *`。
 - 默认 GLM 模型为 `glm-4-flash`（可通过 `GLM_MODEL` 修改）。当前 `.env` 未覆盖该默认值。
 - `/chat` 返回统一结构：`{ reply, pet_state, intent, provider, fallback_level, metadata: { request_id }, usage }`；旧的前四个字段保持兼容。
+- `POST /learn` 返回结构化学习结果：`{ ok, action, result, provider, fallback_level, warnings, duration_ms, usage, request_id }`；模型失败或非法 JSON 时按三级降级，`provider=local` 明确标注为本地安全提示。
+- `/chat` 的聊天默认超时仍为 12 秒 provider 级、30 秒总时限；学习请求单独使用 40 秒 provider 超时与 45 秒总时限，互不影响。
 - `POST /summary` 返回 `{ summary, provider, fallback_level, usage, request_id }`，`summary` 含一句话概括、全文摘要、章节、概念、案例、结论与 `processing` 完整性信息；请求体上限 256KB，正文最多 60000 字符。
 - `POST /intent` 只做意图分类，返回 `{ intent, source }`；先规则、低置信度才用模型辅助，未知/模糊不执行任何功能；该接口尚未接入前端。
 - 每次聊天有 30 秒总时限（`CHAT_DEADLINE_MS`），长文总结默认 150 秒（`SUMMARY.deadlineMs`）；到点中止模型调用并返回 504 安全文案；2 秒内重复提交同一条聊天消息会复用上次结果，不消耗模型额度。
@@ -170,7 +186,7 @@ liu-kanshan-pet/
 ├── manifest.json
 ├── background.js               # MV3 Background Service Worker
 ├── README.md
-├── AI_ARCHITECTURE.md          # AI 架构说明（阶段十二）
+├── AI_ARCHITECTURE.md          # AI 架构说明（阶段十五）
 ├── AI_TEST_REPORT.md           # AI 测试报告（阶段八）
 ├── STAGE9_AUDIT_REPORT.md      # 阶段九审计报告
 ├── STAGE9_IMPLEMENTATION_PLAN.md # 阶段九实施方案
@@ -190,6 +206,16 @@ liu-kanshan-pet/
 ├── STAGE13_SEMANTIC_AUDIT_REPORT.md # 语义记忆专项审计
 ├── STAGE13_SEMANTIC_IMPLEMENTATION_PLAN.md # 语义记忆专项方案
 ├── STAGE13_SEMANTIC_TEST_REPORT.md # 语义记忆专项测试报告
+├── STAGE14_AUDIT_REPORT.md     # 阶段十四审计
+├── STAGE14_IMPLEMENTATION_PLAN.md # 阶段十四方案
+├── STAGE14_TEST_REPORT.md      # 阶段十四测试报告
+├── STAGE14_CHAT_ROUTING_AUDIT.md # 连续对话模型路由专项
+├── EMOTION_ARCHITECTURE.md     # 情绪状态与动作调度
+├── ANIMATION_STATE_MACHINE.md  # 动画状态机
+├── STAGE15_AUDIT_REPORT.md     # 阶段十五审计
+├── STAGE15_IMPLEMENTATION_PLAN.md # 阶段十五方案
+├── STAGE15_TEST_REPORT.md      # 阶段十五测试报告
+├── LEARNING_ARCHITECTURE.md    # 学习助手架构
 ├── MEMORY_ARCHITECTURE.md      # 短期上下文与长期记忆架构
 ├── COPYRIGHT.md
 ├── .gitignore
@@ -213,9 +239,10 @@ liu-kanshan-pet/
 │   ├── intent-engine.js        # 阶段十二浏览器意图识别（共享目录 + 规则评分）
 │   ├── intent-router.js        # 阶段十二本地功能路由、确认与澄清
 │   ├── agent-api.js            # 页面侧 Agent Core 封装
+│   ├── learning.js             # 阶段十五学习助手逻辑/UI/本地档案
 │   └── content.js
 ├── shared/
-│   └── intent-catalog.json     # Node/浏览器共享的 43 类意图目录
+│   └── intent-catalog.json     # Node/浏览器共享的 48 类意图目录
 ├── agent-core/                 # 独立本机后端（Node.js）
 │   ├── server.js
 │   ├── config.js
@@ -232,6 +259,9 @@ liu-kanshan-pet/
 │   ├── memory.js               # 长期记忆清洗、Prompt 记忆块与摘要清洗
 │   ├── memory-semantic.js      # GLM 语义记忆提取、校验与降级
 │   ├── memory-update.js        # 旧记忆更新关系、候选与确认后应用
+│   ├── learning-config.js      # 阶段十五学习动作、模式、学科与限制
+│   ├── learning-prompts.js     # 8 类学习 Prompt 与 JSON schema
+│   ├── learning-engine.js      # 学习请求归一化、解析、校验与三级降级
 │   ├── stats.js                # 本地调用统计
 │   ├── summary/                # 阶段十长文流水线（分段/解析/汇总/编排）
 │   ├── providers/
@@ -262,6 +292,7 @@ liu-kanshan-pet/
 │       ├── stage13.js          # 阶段十三记忆中心、候选、注入、开关与短期摘要测试
 │       ├── stage13-semantic.js # 语义提取、更新候选、降级、幂等与本地任务不触发测试
 │       ├── stage14.js          # 阶段十四情绪动作、设置、恢复与安全边界测试
+│       ├── stage15.js          # 阶段十五学习助手、练习、笔记、计划与服务失败测试
 │       ├── mock-pages.js       # 页面夹具（含专栏/想法/视频/多回答/受限页/多章节长文）
 │       ├── functional.js
 │       └── edge-cases.js
@@ -419,6 +450,9 @@ node tests/browser/stage13-semantic.js
 # 阶段十四情绪动作、设置、恢复与安全边界测试
 node tests/browser/stage14.js
 
+# 阶段十五学习入口、讲解、辅导、练习、笔记、计划与服务失败测试
+node tests/browser/stage15.js
+
 # 关闭浏览器后重新打开的数据持久化
 node tests/browser/restart.js
 
@@ -434,7 +468,7 @@ npm test
 
 ### 测试结果说明
 
-- 后端 `npm test`：**313/313 PASS**（20 个测试文件，Mock Provider，不代表真实模型调用）。
+- 后端 `npm test`：**315/315 PASS**（21 个测试文件，Mock Provider，不代表真实模型调用）。
 - 浏览器阶段七接入测试：**7/7 PASS**（Mock Agent Core）。
 - 浏览器阶段八清空对话测试：**5/5 PASS**（Mock Agent Core）。
 - 浏览器阶段九多类型内容测试：**16/16 PASS**（Mock Agent Core；覆盖问题/回答/专栏/想法/视频/未知页识别、普通网页不注入、专栏结构与标题顺序、想法、视频有无文字稿、选中文字、区域多选、用户主动选择评论区域、多回答、受限页、知乎直答降级、本地预设、离线、重复点击）。
@@ -444,6 +478,7 @@ npm test
 - 浏览器阶段十三记忆测试：**6/6 PASS**（Mock Agent Core；覆盖记忆中心手动增改删清空与刷新、候选确认/拒绝、敏感信息与“不要记住”、记忆注入与关闭调用、关闭自动记忆、短期摘要与清空对话边界）。
 - 浏览器阶段十三语义记忆测试：**6/6 PASS**（Mock Agent Core；覆盖含蓄表达的语义候选、替换候选确认与 history、冲突保持旧记忆、模型失败规则降级、敏感信息不调用、幂等与本地任务不触发）。真实 GLM 语义分析在本机实测 **PASS**：含蓄表达生成学习偏好候选（6.7 秒，prompt 464 / completion 116）；直接表达“详细推导”生成 preference 候选（3.8 秒，458/114）；“Spark 换成 GLM-4-Flash”生成 replace 更新（8.4 秒，485/146）；“数学题详细、普通问题简洁”生成 refine 更新（7.6 秒，571/118），旧内容均来自本地记忆。
 - 浏览器阶段十四情绪动作测试：**9/9 PASS**（Mock Agent Core；覆盖动作设置与持久化、AI happy→happy_wave/wave 与恢复、非法建议回退、任务完成、番茄钟 focus 优先、知识纸条、手动锁定/勿扰、关闭联动/动画、安全边界）。
+- 浏览器阶段十五学习助手测试：**6/6 PASS**（Mock Agent Core；覆盖第 8 标签与 6 种方式、讲解结果与 provider、辅导提示等待、练习生成/批改/薄弱点观察、知识卡片保存与刷新、计划确认写入任务、服务失败不伪造结果）。真实 GLM `/learn` 本机实测 **PASS**：`explain` 15.9 秒（449/293/742 tokens）、`plan` 9.0 秒（497/220/717）、`practice_generate` 12.3 秒（462/298/760），均为 `provider=glm`、`fallback_level=1`。真实 `practice_evaluate`、真实 tutor/weakness 与真实浏览器学习 UI 为 `NOT TESTED`。
 - 连续对话 GLM 路由专项：后端 **313/313 PASS**（新增纯文本解析、历史协议归一化、下一轮恢复、429 冷却等用例）；真实 GLM `/chat` 连续 **5/5**、**10/10** 均为 `provider=glm`；真实浏览器 UI 连续 **3/3** 均显示 `GLM 主模型`。真实浏览器 UI 的 10 轮未单独执行，后端真实 10 轮已通过。
 - 浏览器功能测试：**28 PASS / 0 FAIL**（包含今日任务文本编辑、保存/取消/空值/完成状态/长文本/刷新持久化）。
 - 浏览器边界测试：**7/7 PASS**。
@@ -451,7 +486,7 @@ npm test
 - 真实后端：`GET /health` **PASS**、`GET /stats` **PASS**；阶段十四真实 GLM `/chat` **PASS**（输入“我今天终于把这道题做出来了，好开心！”→ `pet_state=happy_wave`、`emotion=happy/0.8/2400ms`、`action=happy_wave/wave/2400ms`，约 5.2 秒，881/67/948 tokens）；阶段十二真实 GLM 问候冒烟 **PASS**（`/chat`、`provider=glm`、`fallback_level=1`，回复“我是刘看山，知乎吉祥物，安静温和的北极狐。”）；阶段十真实 GLM 冒烟：短文本 `/summary`（direct）**PASS**（1 次调用、10.2 秒、`provider=glm`），5091 字符长文 **PARTIAL**（6 个分块真实成功，全文综合 12 秒超时后按设计回退本地整合并标记 partial）。阶段九真实 `POST /chat` 曾 PASS；知乎直答真实调用 **PASS**（`complete` 返回“可以”，约 1.7 秒；额度接口显示 100/100，统计可能延迟）。真实 `glm-4.7-flash`、真实知乎长页面、阶段十二六场景人格一致性、阶段十三真实记忆注入效果仍为 **NOT TESTED / PARTIAL**。
 - Mock 测试通过不等于真实 API 通过；真实结果以实际调用记录为准。
 
-完整结果见 [STAGE14_TEST_REPORT.md](STAGE14_TEST_REPORT.md)、[STAGE13_SEMANTIC_TEST_REPORT.md](STAGE13_SEMANTIC_TEST_REPORT.md)、[STAGE13_TEST_REPORT.md](STAGE13_TEST_REPORT.md)、[STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)、[STAGE11_TEST_REPORT.md](STAGE11_TEST_REPORT.md)、[STAGE10_TEST_REPORT.md](STAGE10_TEST_REPORT.md)、[STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)、[AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
+完整结果见 [STAGE15_TEST_REPORT.md](STAGE15_TEST_REPORT.md)、[STAGE14_TEST_REPORT.md](STAGE14_TEST_REPORT.md)、[STAGE13_SEMANTIC_TEST_REPORT.md](STAGE13_SEMANTIC_TEST_REPORT.md)、[STAGE13_TEST_REPORT.md](STAGE13_TEST_REPORT.md)、[STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)、[STAGE11_TEST_REPORT.md](STAGE11_TEST_REPORT.md)、[STAGE10_TEST_REPORT.md](STAGE10_TEST_REPORT.md)、[STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)、[AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
 
 ## 已知问题
 
@@ -472,7 +507,7 @@ npm test
 15. **文章对话使用摘要上下文而非全文**：为保证速度与额度，提问时优先发送标题、概括、相关章节摘要、观点和必要原文（≤5000 字符），不保证覆盖文章每一个细节；需要精确原文时可先选中文字再分析。
 16. **阅读界面只在 Edge 无头环境做确定性验收**：小窗口、长文本与面板滚动已有自动化断言和截图，但真实浏览器字体、缩放和触控板滚动仍需人工体验确认（`NOT TESTED`）。
 17. **前端低置信度暂未调用 `/intent` 模型辅助**：浏览器侧规则无法确定时会先澄清，不会为了分类额外调用模型；后端 `/intent` 已实现并有单元测试，前端接入记为 `PARTIAL`。
-18. **意图识别是规则优先的有限分类**：43 类意图覆盖常见说法，但同义表达、反问、省略和跨轮上下文仍可能落到 `ambiguous`；不会猜测执行删除等不可逆操作。
+18. **意图识别是规则优先的有限分类**：48 类意图覆盖常见说法，但同义表达、反问、省略和跨轮上下文仍可能落到 `ambiguous`；不会猜测执行删除等不可逆操作。
 19. **人格一致性以 Mock 与 Prompt 断言为主**：已检查 Prompt 分区、人格字段和本地表达，但没有用真实 GLM 对同一问题做多轮风格对照；真实模型人格稳定性记为 `NOT TESTED`。
 20. **语义提取以单次 GLM 分析为限**：每条进入语义分析的消息只调用一次 `/memory/analyze`；模型不可用时回退本地规则，不会在后台连续重试。复杂复述、跨会话推断仍可能漏提或误判；模型置信度不等于真实准确率，正式写入仍必须由用户确认。语义调用会增加 GLM 用量（实测单次约 464–485 prompt tokens、116–146 completion tokens），高频聊天时成本需自行评估。
 21. **记忆检索是本地词面/分类加权**：没有向量检索；同义改写或完全不共享关键词时可能检索不到，相关记忆数量上限为每场景 2–8 条。
@@ -499,6 +534,11 @@ npm test
 - [阶段七测试与交付记录](docs/PHASE7_TEST_REPORT.md)
 - [素材与状态映射](docs/ASSET_MAPPING.md)
 - [开发计划](docs/DEVELOPMENT_PLAN.md)
+- [阶段十五测试报告](STAGE15_TEST_REPORT.md)
+- [学习助手架构](LEARNING_ARCHITECTURE.md)
+- [阶段十五审计](STAGE15_AUDIT_REPORT.md)
+- [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md)
+- [阶段十四测试报告](STAGE14_TEST_REPORT.md)
 - [阶段十三测试报告](STAGE13_TEST_REPORT.md)
 - [连续对话 GLM 路由专项审计与修复](STAGE14_CHAT_ROUTING_AUDIT.md)
 - [语义记忆专项测试报告](STAGE13_SEMANTIC_TEST_REPORT.md)

@@ -12,6 +12,7 @@
 
   const TASK_LIMIT = 50;
   const TASK_TEXT_LIMIT = 80;
+  const SEARCH_LEVELS = ["L1", "L2", "L3", "L4"];
   const USAGE_LIMIT = 30;
   const FOCUS_MINUTES = [5, 15, 25, 45, 60];
   const FOCUS_MINUTES_MIN = 1;
@@ -120,6 +121,29 @@
     return text.trim().slice(0, TASK_TEXT_LIMIT);
   }
 
+  function normalizeTaskMeta(item) {
+    const meta = {};
+    const subject = String(item.subject == null ? "" : item.subject).trim().slice(0, 24);
+    const topic = String(item.topic == null ? "" : item.topic).trim().slice(0, 40);
+    const source = String(item.source == null ? "" : item.source).trim().slice(0, 24);
+    const linked = String(item.linked_note_id == null ? "" : item.linked_note_id).trim().slice(0, 64);
+    const level = String(item.level == null ? "" : item.level).trim().toUpperCase();
+    const priority = String(item.priority == null ? "" : item.priority).trim().toLowerCase();
+    const minutes = Number(item.estimated_minutes);
+    if (subject) meta.subject = subject;
+    if (topic) meta.topic = topic;
+    if (source) meta.source = source;
+    if (linked) meta.linked_note_id = linked;
+    if (SEARCH_LEVELS && SEARCH_LEVELS.indexOf(level) >= 0) meta.level = level;
+    if (priority === "high" || priority === "normal" || priority === "low") {
+      meta.priority = priority;
+    }
+    if (Number.isFinite(minutes) && minutes > 0) {
+      meta.estimated_minutes = Math.min(480, Math.round(minutes));
+    }
+    return meta;
+  }
+
   function normalizeTasks(value) {
     if (!value || typeof value !== "object" || !Array.isArray(value.items)) {
       return null;
@@ -127,11 +151,14 @@
 
     const items = value.items
       .filter((item) => item && typeof item === "object")
-      .map((item) => ({
-        id: typeof item.id === "string" ? item.id : createId(),
-        text: normalizeTaskText(item.text),
-        done: Boolean(item.done),
-      }))
+      .map((item) => Object.assign(
+        {
+          id: typeof item.id === "string" ? item.id : createId(),
+          text: normalizeTaskText(item.text),
+          done: Boolean(item.done),
+        },
+        normalizeTaskMeta(item)
+      ))
       .filter((item) => item.text)
       .slice(0, TASK_LIMIT);
 

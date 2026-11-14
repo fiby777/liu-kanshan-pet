@@ -46,6 +46,11 @@ import { createStatsRecorder, defaultStatsPath } from "./stats.js";
 import { generateReply as defaultGenerateReply } from "./fallback.js";
 import { recognizeIntent } from "./intent-engine.js";
 import { createIntentAssist } from "./intent-assist.js";
+import {
+  generateLearningReply as defaultGenerateLearning,
+  normalizeLearningRequest,
+} from "./learning-engine.js";
+import { LEARNING_LIMITS } from "./learning-config.js";
 import { MEMORY_CATEGORIES } from "./memory.js";
 import {
   analyzeSemanticMemory,
@@ -268,6 +273,7 @@ export function createApp(options = {}) {
     generateReply = defaultGenerateReply,
     summaryGenerator = generateSummary,
     semanticAnalyzer = generateSemanticAnalysis,
+    learningGenerator = defaultGenerateLearning,
     intentAssist = null,
     logger = createLogger(),
     allowedOrigins = ALLOWED_ORIGINS,
@@ -281,6 +287,9 @@ export function createApp(options = {}) {
 
   if (typeof generateReply !== "function") {
     throw new AppError("createApp 需要 generateReply 函数", ERROR_CODES.INTERNAL_ERROR);
+  }
+  if (typeof learningGenerator !== "function") {
+    throw new AppError("createApp 需要 learningGenerator 函数", ERROR_CODES.INTERNAL_ERROR);
   }
 
   const assistIntent =
@@ -407,6 +416,16 @@ export function createApp(options = {}) {
     "/memory",
     express.json({
       limit: MEMORY.bodyLimitBytes,
+      strict: true,
+      type: "application/json",
+    }),
+  );
+
+  // 3a-3) 学习助手请求一般只有问题/材料与短历史，单独限制 36KB。
+  app.use(
+    "/learn",
+    express.json({
+      limit: LEARNING_LIMITS.bodyLimitBytes,
       strict: true,
       type: "application/json",
     }),
@@ -850,6 +869,84 @@ export function createApp(options = {}) {
           code: "SEMANTIC_UNAVAILABLE",
           fallback: "local_rule",
           message: "语义记忆服务暂时不可用，已保留本地规则结果。",
+        });
+      }
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (onClientClose) res.off("close", onClientClose);
+    }
+  });
+
+  // 7b) 阶段十五：学习助手结构化接口。与 /chat 独立，不改变聊天契约。
+  app.post("/learn", async (req, res, next) => {
+    let controller = null;
+    let timer = null;
+    let onClientClose = null;
+    try {
+      if (!req.is("application/json")) {
+        throw new AppError("Content-Type 必须是 application/json", ERROR_CODES.INVALID_REQUEST);
+      }
+      const body = req.body;
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        throw new AppError("请求体必须是 JSON 对象", ERROR_CODES.INVALID_REQUEST);
+      }
+
+      let request;
+      try {
+        request = normalizeLearningRequest(body);
+      } catch (error) {
+        throw new AppError(error?.message || "学习请求不完整", ERROR_CODES.INVALID_REQUEST);
+      }
+
+      controller = new AbortController();
+      onClientClose = () => {
+        if (!res.writableEnded) controller.abort();
+      };
+      res.on("close", onClientClose);
+      timer = setTimeout(() => controller.abort(), LEARNING_LIMITS.deadlineMs);
+
+      const result = await learningGenerator({
+        request,
+        signal: controller.signal,
+        logger,
+      });
+
+      res.json({
+        ok: true,
+        action: request.action,
+        result: result?.result || {},
+        provider: result?.provider || "local",
+        fallback_level: Number.isInteger(result?.fallback_level) ? result.fallback_level : 3,
+        warnings: Array.isArray(result?.warnings) ? result.warnings : [],
+        duration_ms: Number.isFinite(result?.duration_ms) ? result.duration_ms : null,
+        usage: result?.usage || null,
+        request_id:
+          typeof body.request_id === "string" ? body.request_id.trim().slice(0, 64) : randomUUID(),
+      });
+    } catch (error) {
+      if (isAppError(error)) {
+        next(error);
+        return;
+      }
+      if (controller?.signal.aborted) {
+        logger.warn("学习请求已中止", { reason: timer ? "timeout" : "client" });
+        if (!res.headersSent) {
+          res.json({
+            ok: false,
+            code: "LEARNING_TIMEOUT",
+            fallback: "local",
+            message: "学习请求超时，请稍后再试。",
+          });
+        }
+        return;
+      }
+      logger.warn("学习请求失败", { message: error?.message || "unknown" });
+      if (!res.headersSent) {
+        res.json({
+          ok: false,
+          code: "LEARNING_UNAVAILABLE",
+          fallback: "local",
+          message: "学习助手暂时不可用，请稍后再试。",
         });
       }
     } finally {

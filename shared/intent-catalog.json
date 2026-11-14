@@ -273,114 +273,6 @@
       "requires_confirmation": false
     },
     {
-      "id": "learning_help",
-      "category": "learning",
-      "label": "学习帮助",
-      "target_module": "agent.learning",
-      "scene": "study",
-      "priority": 60,
-      "keywords": [
-        "学习方法",
-        "怎么学",
-        "学习计划",
-        "备考",
-        "复习方法",
-        "学不会",
-        "理解不了",
-        "帮我学",
-        "教我学"
-      ],
-      "patterns": [],
-      "requires_model": true,
-      "requires_context": false,
-      "requires_confirmation": false
-    },
-    {
-      "id": "homework_help",
-      "category": "learning",
-      "label": "作业讲解",
-      "target_module": "agent.learning",
-      "scene": "study",
-      "priority": 75,
-      "keywords": [
-        "这道题",
-        "作业",
-        "做题",
-        "题目",
-        "解题",
-        "答案",
-        "不会做"
-      ],
-      "patterns": [
-        "(这道|那道|这个|那个).*(题|题目)"
-      ],
-      "requires_model": true,
-      "requires_context": false,
-      "requires_confirmation": false
-    },
-    {
-      "id": "step_by_step",
-      "category": "learning",
-      "label": "逐步引导",
-      "target_module": "agent.learning",
-      "scene": "study",
-      "priority": 85,
-      "keywords": [
-        "一步一步",
-        "逐步",
-        "分步",
-        "详细讲",
-        "推导",
-        "带我做",
-        "先给提示",
-        "别直接给答案",
-        "一步步"
-      ],
-      "patterns": [],
-      "requires_model": true,
-      "requires_context": false,
-      "requires_confirmation": false
-    },
-    {
-      "id": "knowledge_review",
-      "category": "learning",
-      "label": "知识复习",
-      "target_module": "agent.learning",
-      "scene": "study",
-      "priority": 35,
-      "keywords": [
-        "复习一下",
-        "回顾",
-        "知识点",
-        "总结一下我学的",
-        "梳理"
-      ],
-      "patterns": [],
-      "requires_model": true,
-      "requires_context": false,
-      "requires_confirmation": false
-    },
-    {
-      "id": "practice_request",
-      "category": "learning",
-      "label": "练习训练",
-      "target_module": "agent.learning",
-      "scene": "study",
-      "priority": 70,
-      "keywords": [
-        "出题",
-        "练习",
-        "测试我",
-        "考考我",
-        "来几道",
-        "做几道题"
-      ],
-      "patterns": [],
-      "requires_model": true,
-      "requires_context": false,
-      "requires_confirmation": false
-    },
-    {
       "id": "summarize_article",
       "category": "reading",
       "label": "总结文章",
@@ -965,6 +857,235 @@
       "keywords": [],
       "patterns": [],
       "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "knowledge_explanation",
+      "category": "learning",
+      "label": "知识讲解",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 80,
+      "keywords": [
+        "什么是",
+        "是什么",
+        "解释一下",
+        "为什么",
+        "原理",
+        "概念",
+        "定义",
+        "怎么理解",
+        "通俗解释"
+      ],
+      "patterns": [
+        "(什么是|解释一下|怎么理解).+"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "problem_solving",
+      "category": "learning",
+      "label": "题目求解",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 76,
+      "keywords": [
+        "这道题",
+        "这道题怎么",
+        "帮我分析",
+        "求解",
+        "证明",
+        "计算",
+        "不会做",
+        "解一下"
+      ],
+      "patterns": [
+        "(这道|那道|这个|那个).*(题|题目)"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "guided_tutoring",
+      "category": "learning",
+      "label": "循序渐进辅导",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 90,
+      "keywords": [
+        "一步一步",
+        "逐步",
+        "分步",
+        "别直接给答案",
+        "不要直接告诉我答案",
+        "先给提示",
+        "引导我",
+        "带我做",
+        "一步步"
+      ],
+      "patterns": [
+        "(一步步|一步一步|逐步).*(引导|讲|做)"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "practice_training",
+      "category": "learning",
+      "label": "专项练习",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 74,
+      "keywords": [
+        "出题",
+        "练习题",
+        "给我几道",
+        "来几道",
+        "专项练习",
+        "考考我",
+        "训练我",
+        "做题"
+      ],
+      "patterns": [
+        "(给我|来|出).*(道|题)"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "knowledge_summary",
+      "category": "learning",
+      "label": "知识总结",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 66,
+      "keywords": [
+        "总结",
+        "归纳",
+        "梳理",
+        "知识点总结",
+        "重点是什么",
+        "知识总结"
+      ],
+      "patterns": [
+        "(总结|归纳|梳理).*(知识点|公式|方法|题型|概念|定理)"
+      ],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "knowledge_organization",
+      "category": "learning",
+      "label": "知识整理",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 62,
+      "keywords": [
+        "知识体系",
+        "思维导图",
+        "复习提纲",
+        "知识卡片",
+        "整理成",
+        "知识框架",
+        "笔记"
+      ],
+      "patterns": [
+        "(整理成|做成|生成).*(体系|提纲|卡片|笔记)"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "study_planning",
+      "category": "learning",
+      "label": "学习计划",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 82,
+      "keywords": [
+        "学习计划",
+        "安排今天",
+        "制定计划",
+        "一周计划",
+        "复习计划",
+        "安排学习",
+        "学习任务"
+      ],
+      "patterns": [
+        "(帮我|制定|安排).*(计划|任务)"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": true
+    },
+    {
+      "id": "review_and_reinforcement",
+      "category": "learning",
+      "label": "复习巩固",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 52,
+      "keywords": [
+        "复习",
+        "巩固",
+        "检查我是否掌握",
+        "薄弱环节",
+        "再练一下",
+        "回顾一下"
+      ],
+      "patterns": [
+        "(复习|巩固|检查).+"
+      ],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "learning_progress_query",
+      "category": "learning",
+      "label": "学习进度",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 58,
+      "keywords": [
+        "学习进度",
+        "完成多少",
+        "最近哪些",
+        "练习得怎么样",
+        "学了什么",
+        "掌握情况"
+      ],
+      "patterns": [
+        "(进度|完成多少|掌握情况)"
+      ],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "learning_general_chat",
+      "category": "learning",
+      "label": "学习闲聊",
+      "target_module": "agent.chat",
+      "scene": "study",
+      "priority": 18,
+      "keywords": [
+        "学习",
+        "怎么学",
+        "教我",
+        "学习好难",
+        "学不进去"
+      ],
+      "patterns": [],
+      "requires_model": true,
       "requires_context": false,
       "requires_confirmation": false
     }
