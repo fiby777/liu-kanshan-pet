@@ -164,6 +164,22 @@ export const SUMMARY = Object.freeze({
   deadlineMs: 150000,
 });
 
+/** 阶段十三语义记忆专项：只接受短文本 + 少量上下文和旧记忆。 */
+export const MEMORY = Object.freeze({
+  /** POST /memory/analyze 的独立请求体上限（32KB）。 */
+  bodyLimitBytes: 32 * 1024,
+  maxTextChars: 1000,
+  maxRecentMessages: 6,
+  maxRecentMessageChars: 500,
+  maxRelatedMemories: 10,
+  maxMemoryChars: 220,
+  maxCandidates: 5,
+  maxTokens: 700,
+  deadlineMs: 20000,
+  /** 模型置信度低于该值时，候选仍然展示但强制需要确认。 */
+  minConfidence: 0.35,
+});
+
 /** 统计数据的落盘位置（相对 agent-core 目录）。 */
 export const STATS = Object.freeze({
   file: process.env.STATS_FILE || ".data/stats.json",

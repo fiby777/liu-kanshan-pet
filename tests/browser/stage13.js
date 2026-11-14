@@ -120,7 +120,7 @@ async function candidateVisible() {
 }
 
 async function main() {
-  mockAgent = await startMockAgentCore({ mode: "glm" });
+  mockAgent = await startMockAgentCore({ mode: "glm", memoryMode: "error" });
   api = await launch({ extension: path.resolve(__dirname, "../.."), mock: true });
   for (const [key, value] of Object.entries(routes)) api.setRoute(key, value);
   try {

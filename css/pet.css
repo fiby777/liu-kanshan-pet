@@ -2076,3 +2076,142 @@
   border-color: #cf8e8e;
   background: #fff0f0;
 }
+
+/* 阶段十三语义专项：记忆更新候选。 */
+#liu-kanshan-pet .lks-memory-update-card {
+  flex: 0 0 auto;
+  margin: 0 10px 6px;
+  padding: 8px 9px;
+  border: 1px solid #ead7b4;
+  border-radius: 9px;
+  background: #fffdf7;
+}
+
+#liu-kanshan-pet .lks-memory-update-card[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-memory-update-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6d542c;
+}
+
+#liu-kanshan-pet .lks-memory-update-compare {
+  display: grid;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+#liu-kanshan-pet .lks-memory-update-label {
+  display: block;
+  font-size: 9px;
+  color: #9b835d;
+}
+
+#liu-kanshan-pet .lks-memory-update-text {
+  margin: 2px 0 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #6b6252;
+  text-decoration: line-through;
+  word-break: break-word;
+}
+
+#liu-kanshan-pet .lks-memory-update-input {
+  width: 100%;
+  min-height: 46px;
+  max-height: 96px;
+  margin-top: 2px;
+  padding: 5px 6px;
+  border: 1px solid #ddc9a4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #4e4638;
+  font: inherit;
+  font-size: 10px;
+  line-height: 1.45;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+#liu-kanshan-pet .lks-memory-update-meta {
+  margin-top: 4px;
+  font-size: 9px;
+  line-height: 1.4;
+  color: #9b835d;
+}
+
+#liu-kanshan-pet .lks-memory-update-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+#liu-kanshan-pet .lks-memory-updates {
+  flex: 0 0 auto;
+  margin: 2px 0 4px;
+}
+
+#liu-kanshan-pet .lks-memory-updates-title {
+  margin: 2px 0 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #6d542c;
+}
+
+#liu-kanshan-pet .lks-memory-updates-title[hidden],
+#liu-kanshan-pet .lks-memory-updates-list:empty {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-memory-update-item {
+  margin-bottom: 5px;
+  padding: 7px 8px;
+  border: 1px solid #ead7b4;
+  border-radius: 8px;
+  background: #fffdf7;
+}
+
+#liu-kanshan-pet .lks-memory-update-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+#liu-kanshan-pet .lks-memory-update-item-old,
+#liu-kanshan-pet .lks-memory-update-item-new {
+  margin: 4px 0 0;
+  font-size: 10px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+#liu-kanshan-pet .lks-memory-update-item-old {
+  color: #8d8272;
+}
+
+#liu-kanshan-pet .lks-memory-update-item-new {
+  color: #4e4638;
+}
+
+#liu-kanshan-pet .lks-memory-update-item-reason {
+  margin: 3px 0 0;
+  font-size: 9px;
+  color: #9b835d;
+}
+
+#liu-kanshan-pet .lks-memory-update-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+@media (max-height: 560px) {
+  #liu-kanshan-pet .lks-memory-update-input {
+    min-height: 38px;
+  }
+}

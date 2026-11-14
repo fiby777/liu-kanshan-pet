@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · 短期上下文与长期记忆架构
 
-> 版本：0.12.0（阶段十三）
+> 版本：0.12.1（阶段十三 + 语义记忆专项）
 > 范围：本地单用户运行，浏览器 `chrome.storage.local` + 本机 Agent Core
 > 相关文档：[README](README.md) · [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md) · [阶段十三审计](STAGE13_AUDIT_REPORT.md) · [阶段十三实施方案](STAGE13_IMPLEMENTATION_PLAN.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md)
 
@@ -26,10 +26,14 @@
   │
   ├─ 意图路由（阶段十二）：本地功能命中 → 直接执行，不调用模型
   │
-  ├─ 记忆候选提取（规则）
-  │    ├─ 显式“记住…” → user_explicit 候选
-  │    ├─ 稳定偏好/项目决策 → inferred 候选（仍需确认）
-  │    └─ 敏感/“不要记住” → 丢弃
+  ├─ 规则初筛（是否值得分析；敏感/“不要记住”直接丢弃）
+  │
+  ├─ 语义记忆分析（GLM，POST /memory/analyze）
+  │    ├─ 含蓄表达 → learning/preference 候选
+  │    ├─ 与相关旧记忆比较 → add / replace / refine / conflict
+  │    └─ 模型失败 → 本地规则候选，source=local_rule
+  │
+  ├─ 候选/更新提案写入 memoryCandidates / memoryUpdates（等待确认）
   │
   ├─ 检索长期记忆：意图/场景 + 关键词 + 重要性 + 新近度
   │
@@ -76,14 +80,15 @@
   category: "preference" | "learning" | "project" | "interaction" | "task",
   content: "用户偏好中文交流",
   summary: "偏好中文交流",
-  source: "user_explicit" | "user_confirmed" | "inferred",
+  source: "semantic_model" | "user_confirmed" | "local_rule" | "fallback" | "user_explicit" | "inferred",
   confidence: 1,
   importance: 0.8,
   created_at: "ISO_DATE",
   updated_at: "ISO_DATE",
   last_used_at: null,
   expires_at: null | "ISO_DATE",
-  status: "active" | "expired"
+  status: "active" | "expired",
+  history: [{ content, summary, updated_at, reason }]
 }
 ```
 
@@ -109,6 +114,35 @@
 6. 生成候选 id、内容、摘要、置信度、重要性、过期时间与上下文。
 
 候选只进入 `memoryCandidates`，**不会自动写入 `memories`**。
+
+### 5.1 语义提取（0.12.1）
+
+普通 AI 聊天成功后，前端异步触发语义分析，不阻塞回复；本地任务/番茄钟/随手记/情绪不触发，避免把一次性操作误当长期记忆。流程：
+
+```text
+用户消息
+→ shouldAnalyzeText（长度/寒暄/敏感/引用/“不要记住”）
+→ 检索相关旧记忆（最多 8 条）
+→ POST /memory/analyze（text + 最近 6 条 + 旧记忆）
+→ GLM 返回 JSON
+→ 本地校验类别/置信度/敏感/目标 ID/去重
+→ 候选或更新候选
+→ 用户确认后写入
+```
+
+模型只能提案：不直接写 storage，不执行任何功能；`old_content` 必须来自本地旧记忆，不能信任模型复述。模型失败时回退本地规则并标注 `local_rule`，不把规则结果伪装成语义结果。
+
+### 5.2 旧记忆更新关系
+
+| 关系 | 含义 | 行为 |
+| --- | --- | --- |
+| `add` | 新信息，无相关旧记忆 | 生成新增候选 |
+| `replace` | 明确改口/纠正 | 生成替换候选，必须带旧记忆 id |
+| `refine` | 场景补充，不推翻旧记忆 | 生成补充候选 |
+| `conflict` | 与旧记忆矛盾但意图不明确 | 生成冲突候选，询问用户 |
+| `temporary` | 只针对当前任务 | 不生成长期记忆 |
+
+确认更新后，`applyUpdateToMemories()` 只修改目标记忆，保留 `history`（最多 5 条旧内容与原因），不批量覆盖、不删除其他记忆。用户忽略后写入 `memoryDismissed` 指纹，不再反复提示。
 
 ---
 
@@ -157,7 +191,9 @@ Prompt 顺序：
 
 | 键 | 内容 | 清理方式 |
 | --- | --- | --- |
-| `memories` | 用户确认的长期记忆 | 单条删除 / 清空记忆 |
+| `memories` | 用户确认的长期记忆（含 history） | 单条删除 / 清空记忆 |
+| `memoryUpdates` | 待确认的旧记忆更新提案 | 确认/忽略/清空 |
+| `memoryAnalyzed` | 已语义分析的消息指纹（≤100） | 清空对话时清理 |
 | `memoryCandidates` | 待确认候选 | 保存、忽略、关闭自动记忆、清空记忆 |
 | `memorySettings` | `autoCapture` / `useMemories` / `maxPerChat` | 记忆中心开关 |
 | `memoryDismissed` | 已忽略候选键 | 清空记忆 |

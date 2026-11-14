@@ -37,6 +37,7 @@
   const INTENT_ENGINE = window.LiuKanshanIntentEngine;
   const INTENT_ROUTER = window.LiuKanshanIntentRouter;
   const MEMORY_API = window.LiuKanshanMemory;
+  const MEMORY_SEMANTIC = window.LiuKanshanMemorySemantic;
 
   if (
     !STATE_API ||
@@ -50,7 +51,8 @@
     !READING_API ||
     !INTENT_ENGINE ||
     !INTENT_ROUTER ||
-    !MEMORY_API
+    !MEMORY_API ||
+    !MEMORY_SEMANTIC
   ) {
     console.error(
       "[刘看山] 模块加载不完整，请检查 manifest.json 中的脚本顺序。",
@@ -66,6 +68,7 @@
         intentEngine: Boolean(INTENT_ENGINE),
         intentRouter: Boolean(INTENT_ROUTER),
         memory: Boolean(MEMORY_API),
+        memorySemantic: Boolean(MEMORY_SEMANTIC),
       }
     );
     return;
@@ -365,6 +368,49 @@
     memoryCandidate.appendChild(candidateMeta);
     memoryCandidate.appendChild(candidateActions);
     chatView.appendChild(memoryCandidate);
+
+    // 阶段十三语义专项：旧记忆更新候选卡（确认前不改正式记忆）。
+    const memoryUpdateCard = createElement("div", "lks-memory-update-card");
+    memoryUpdateCard.id = "lks-memory-update";
+    memoryUpdateCard.hidden = true;
+    const updateTitle = createElement("div", "lks-memory-update-title", "记忆更新建议");
+    const updateCompare = createElement("div", "lks-memory-update-compare");
+    const updateOld = createElement("div", "lks-memory-update-old");
+    const updateNew = createElement("div", "lks-memory-update-new");
+    const updateOldLabel = createElement("span", "lks-memory-update-label", "原有记忆");
+    const updateNewLabel = createElement("span", "lks-memory-update-label", "建议更新为");
+    const updateOldText = createElement("p", "lks-memory-update-text");
+    const updateInput = document.createElement("textarea");
+    updateInput.className = "lks-memory-update-input";
+    updateInput.id = "lks-memory-update-input";
+    updateInput.maxLength = MEMORY_API.MEMORY_CONTENT_LIMIT;
+    updateInput.setAttribute("aria-label", "修改后的记忆内容");
+    updateOld.appendChild(updateOldLabel);
+    updateOld.appendChild(updateOldText);
+    updateNew.appendChild(updateNewLabel);
+    updateNew.appendChild(updateInput);
+    updateCompare.appendChild(updateOld);
+    updateCompare.appendChild(updateNew);
+    const updateMeta = createElement("div", "lks-memory-update-meta");
+    const updateActions = createElement("div", "lks-memory-update-actions");
+    const updateConfirm = createElement("button", "lks-btn lks-btn--primary lks-btn--mini", "确认更新");
+    updateConfirm.type = "button";
+    const updateEditCancel = createElement("button", "lks-btn lks-btn--mini", "取消修改");
+    updateEditCancel.type = "button";
+    updateEditCancel.hidden = true;
+    const updateIgnore = createElement("button", "lks-btn lks-btn--mini", "保持旧记忆");
+    updateIgnore.type = "button";
+    updateConfirm.addEventListener("click", () => acceptMemoryUpdate());
+    updateEditCancel.addEventListener("click", () => cancelMemoryUpdateEdit());
+    updateIgnore.addEventListener("click", () => dismissMemoryUpdate());
+    updateActions.appendChild(updateConfirm);
+    updateActions.appendChild(updateEditCancel);
+    updateActions.appendChild(updateIgnore);
+    memoryUpdateCard.appendChild(updateTitle);
+    memoryUpdateCard.appendChild(updateCompare);
+    memoryUpdateCard.appendChild(updateMeta);
+    memoryUpdateCard.appendChild(updateActions);
+    chatView.appendChild(memoryUpdateCard);
 
     chatView.appendChild(form);
 
@@ -944,6 +990,7 @@
     const memoryCenterHead = createElement("div", "lks-memory-head");
     const memoryCenterTitle = createElement("div", "lks-memory-title", "记忆中心");
     const memoryClose = createElement("button", "lks-memory-close", "×");
+    memoryClose.id = "lks-memory-close";
     memoryClose.type = "button";
     memoryClose.setAttribute("aria-label", "关闭记忆中心");
     memoryClose.addEventListener("click", () => closeMemoryCenter());
@@ -982,7 +1029,9 @@
       });
       if (!memorySettings.autoCapture) {
         memoryCandidates = [];
+        memoryUpdates = [];
         STORAGE_API.saveMemoryCandidates(memoryCandidates).catch(() => {});
+        STORAGE_API.saveMemoryUpdates(memoryUpdates).catch(() => {});
       }
       renderMemoryCenter();
     });
@@ -1031,6 +1080,14 @@
       saveManualMemory();
     });
 
+    const memoryUpdatesBox = createElement("div", "lks-memory-updates");
+    memoryUpdatesBox.id = "lks-memory-updates";
+    const memoryUpdatesTitle = createElement("div", "lks-memory-updates-title", "待确认的更新");
+    const memoryUpdatesList = createElement("div", "lks-memory-updates-list");
+    memoryUpdatesList.id = "lks-memory-updates-list";
+    memoryUpdatesBox.appendChild(memoryUpdatesTitle);
+    memoryUpdatesBox.appendChild(memoryUpdatesList);
+
     const memoryList = createElement("div", "lks-memory-list");
     memoryList.id = "lks-memory-list";
     const memoryEmpty = createElement(
@@ -1064,6 +1121,7 @@
     memoryCenter.appendChild(memoryStatus);
     memoryCenter.appendChild(memoryToggles);
     memoryCenter.appendChild(memoryForm);
+    memoryCenter.appendChild(memoryUpdatesBox);
     memoryCenter.appendChild(memoryList);
     memoryCenter.appendChild(memoryEmpty);
     memoryCenter.appendChild(memoryClear);
@@ -1133,6 +1191,11 @@
     let memoryClearArmed = false;
     let memoryClearTimer = null;
     let memoryCenterOpen = false;
+    let memoryUpdates = [];
+    let memoryAnalyzed = [];
+    let memoryAnalysisBusy = false;
+    let memoryUpdateEditingId = "";
+    let lastMemoryAnalysisAt = 0;
     let isSending = false;
     let chatRequestSeq = 0;
     let loadingMessageRow = null;
@@ -1536,14 +1599,19 @@
     function renderMemoryCenter() {
       const total = memoryMemories.length;
       const pending = memoryCandidates.length;
-      memoryStats.textContent = `${total} 条长期记忆 · ${pending} 条待确认`;
+      const pendingUpdates = memoryUpdates.length;
+      memoryStats.textContent = `${total} 条长期记忆 · ${pending} 条待确认${
+        pendingUpdates ? ` · ${pendingUpdates} 条更新建议` : ""
+      }`;
       autoToggle.checked = memorySettings.autoCapture;
       useToggle.checked = memorySettings.useMemories;
       memoryAdd.textContent = memoryEditingId ? "保存修改" : "添加";
       memoryCancelEdit.hidden = !memoryEditingId;
       memoryEmpty.hidden = total > 0;
-      memoryClear.hidden = total === 0 && pending === 0;
+      memoryClear.hidden = total === 0 && pending === 0 && pendingUpdates === 0;
       memoryList.textContent = "";
+      memoryUpdatesTitle.hidden = pendingUpdates === 0;
+      memoryUpdatesList.textContent = "";
 
       memoryVisibleItems().forEach((memory) => {
         const row = createElement("div", "lks-memory-item");
@@ -1578,7 +1646,151 @@
       if (memoryButton.textContent !== countLabel) {
         memoryButton.textContent = countLabel;
       }
+      renderMemoryUpdates();
       renderMemoryCandidate();
+    }
+
+    function renderMemoryUpdates() {
+      memoryUpdatesTitle.hidden = memoryUpdates.length === 0;
+      memoryUpdatesList.textContent = "";
+      memoryUpdates.forEach((update) => {
+        const row = createElement("div", "lks-memory-update-item");
+        row.dataset.id = update.id;
+        const head = createElement("div", "lks-memory-update-item-head");
+        head.appendChild(
+          createElement(
+            "span",
+            "lks-memory-category",
+            update.relation === "conflict"
+              ? "存在冲突"
+              : update.relation === "refine"
+                ? "补充记忆"
+                : "替换记忆"
+          )
+        );
+        head.appendChild(
+          createElement(
+            "span",
+            "lks-memory-source",
+            `${Math.round(Number(update.confidence || 0) * 100)}% 置信`
+          )
+        );
+        const oldText = createElement("p", "lks-memory-update-item-old", `原：${update.old_content}`);
+        const newText = createElement("p", "lks-memory-update-item-new", `新：${update.new_content}`);
+        const actions = createElement("div", "lks-memory-update-item-actions");
+        const use = createElement("button", "lks-btn lks-btn--primary lks-btn--mini", "确认更新");
+        use.type = "button";
+        use.addEventListener("click", () => acceptMemoryUpdate(update.id));
+        const ignore = createElement("button", "lks-btn lks-btn--mini", "保持旧记忆");
+        ignore.type = "button";
+        ignore.addEventListener("click", () => dismissMemoryUpdate(update.id));
+        actions.appendChild(use);
+        actions.appendChild(ignore);
+        row.appendChild(head);
+        row.appendChild(oldText);
+        row.appendChild(newText);
+        if (update.reason) row.appendChild(createElement("p", "lks-memory-update-item-reason", update.reason));
+        row.appendChild(actions);
+        memoryUpdatesList.appendChild(row);
+      });
+    }
+
+    function visibleMemoryUpdate() {
+      const list = memoryUpdates.filter((update) =>
+        memoryMemories.some((memory) => memory.id === update.target_memory_id)
+      );
+      return list.length ? list[list.length - 1] : null;
+    }
+
+    function renderMemoryUpdateCard() {
+      const update = visibleMemoryUpdate();
+      if (!update || !memorySettings.autoCapture) {
+        memoryUpdateCard.hidden = true;
+        return;
+      }
+      memoryUpdateCard.hidden = false;
+      updateOldText.textContent = update.old_content;
+      if (memoryUpdateEditingId !== update.id) {
+        updateInput.value = update.new_content;
+        memoryUpdateEditingId = "";
+      }
+      updateMeta.textContent = `${MEMORY_API.CATEGORY_LABELS[update.category] || "记忆"} · ${
+        update.reason || "用户可能更改了原有信息"
+      }`;
+      updateConfirm.textContent = update.relation === "conflict" ? "确认改为新内容" : "确认更新";
+      updateEditCancel.hidden = updateInput.value === update.new_content;
+      memoryUpdateInput = updateInput;
+    }
+
+    function ensureMemoryUpdateInput(update) {
+      if (!update) return;
+      if (memoryUpdateEditingId !== update.id) {
+        updateInput.value = update.new_content;
+      }
+      memoryUpdateEditingId = update.id;
+      updateEditCancel.hidden = false;
+      updateInput.focus();
+      updateInput.select();
+    }
+
+    function cancelMemoryUpdateEdit() {
+      const update = visibleMemoryUpdate();
+      if (!update) return;
+      memoryUpdateEditingId = "";
+      renderMemoryUpdateCard();
+    }
+
+    let memoryUpdateInput = null;
+
+    async function acceptMemoryUpdate(updateId) {
+      const update = memoryUpdates.find((item) => item.id === updateId) || visibleMemoryUpdate();
+      if (!update) return;
+      const visible = visibleMemoryUpdate();
+      const content =
+        memoryUpdateInput && visible && visible.id === update.id
+          ? memoryUpdateInput.value.trim()
+          : update.new_content;
+      if (!content) {
+        setMemoryStatus("更新后的记忆内容不能为空。");
+        return;
+      }
+      const memory = memoryMemories.find((item) => item.id === update.target_memory_id);
+      if (!memory) {
+        memoryUpdates = memoryUpdates.filter((item) => item.id !== update.id);
+        STORAGE_API.saveMemoryUpdates(memoryUpdates).catch(() => {});
+        setMemoryStatus("找不到对应的旧记忆，已移除这条更新建议。");
+        renderMemoryCenter();
+        return;
+      }
+      memoryMemories = MEMORY_SEMANTIC.applyUpdate(memoryMemories, {
+        ...update,
+        new_content: content,
+      });
+      memoryUpdates = memoryUpdates.filter((item) => item.id !== update.id);
+      memoryUpdateEditingId = "";
+      STORAGE_API.saveMemories(memoryMemories).catch((error) => {
+        console.warn("[刘看山] 保存记忆更新失败：", error);
+      });
+      STORAGE_API.saveMemoryUpdates(memoryUpdates).catch(() => {});
+      setMemoryStatus("记忆已更新，旧内容已保留在历史中。");
+      renderMemoryCenter();
+      STATE_API.setPetState("note_push");
+    }
+
+    function dismissMemoryUpdate(updateId) {
+      const update = memoryUpdates.find((item) => item.id === updateId) || visibleMemoryUpdate();
+      if (!update) return;
+      const key = MEMORY_SEMANTIC.updateKey(update);
+      memoryDismissed = memoryDismissed
+        .filter((item) => item !== key)
+        .concat([key])
+        .slice(-MEMORY_API.DISMISSED_LIMIT);
+      memoryUpdates = memoryUpdates.filter((item) => item.id !== update.id);
+      memoryUpdateEditingId = "";
+      STORAGE_API.saveMemoryDismissed(memoryDismissed).catch(() => {});
+      STORAGE_API.saveMemoryUpdates(memoryUpdates).catch(() => {});
+      setMemoryStatus("已保持旧记忆，本次更新建议不再提示。");
+      renderMemoryCenter();
     }
 
     function renderMemoryCandidate() {
@@ -1587,11 +1799,13 @@
         : null;
       if (!candidate || !memorySettings.autoCapture) {
         memoryCandidate.hidden = true;
+        renderMemoryUpdateCard();
         return;
       }
       const key = MEMORY_API.candidateKey(candidate);
       if (memoryDismissed.includes(key)) {
         memoryCandidate.hidden = true;
+        renderMemoryUpdateCard();
         return;
       }
       memoryCandidate.hidden = false;
@@ -1599,6 +1813,7 @@
       candidateMeta.textContent = `${MEMORY_API.CATEGORY_LABELS[candidate.category]} · ${
         candidate.reason || "可能值得记住"
       }`;
+      renderMemoryUpdateCard();
     }
 
     async function loadMemoryData() {
@@ -1608,6 +1823,8 @@
         memoryCandidates = state.candidates;
         memorySettings = state.settings;
         memoryDismissed = state.dismissed;
+        memoryUpdates = state.updates || [];
+        memoryAnalyzed = state.analyzed || [];
         chatSummary = state.chatSummary || "";
       } catch (error) {
         console.warn("[刘看山] 读取记忆失败，将使用空记忆：", error);
@@ -1615,10 +1832,13 @@
         memoryCandidates = [];
         memorySettings = Object.assign({}, MEMORY_API.DEFAULT_SETTINGS);
         memoryDismissed = [];
+        memoryUpdates = [];
+        memoryAnalyzed = [];
         chatSummary = "";
       }
       renderMemoryCenter();
       renderMemoryCandidate();
+      renderMemoryUpdateCard();
     }
 
     function openMemoryCenter() {
@@ -1644,7 +1864,7 @@
       memoryCancelEdit.hidden = true;
     }
 
-    function extractMemoryForText(text, intent) {
+    function extractMemoryForText(text, intent, options = {}) {
       if (!memorySettings.autoCapture) return;
       const result = MEMORY_API.extractCandidate(text, { intent });
       if (!result || !result.candidate) {
@@ -1654,6 +1874,10 @@
         return;
       }
       const candidate = result.candidate;
+      if (options.source) candidate.source = options.source;
+      if (options.reasonPrefix) {
+        candidate.reason = options.reasonPrefix + String(candidate.reason || "本地规则提取");
+      }
       if (memoryDismissed.includes(MEMORY_API.candidateKey(candidate))) return;
       if (MEMORY_API.isDuplicate(candidate, memoryMemories)) {
         setMemoryStatus("这条信息已经在长期记忆里了。");
@@ -1664,6 +1888,66 @@
         console.warn("[刘看山] 保存记忆候选失败：", error);
       });
       renderMemoryCandidate();
+    }
+
+    function scheduleMemoryAnalysis(text, intent, requestId) {
+      if (!memorySettings.autoCapture || !MEMORY_SEMANTIC || memoryAnalysisBusy) return;
+      const value = String(text || "").trim();
+      if (!MEMORY_SEMANTIC.shouldAnalyzeText(value)) return;
+      const fingerprint = "msg_" + MEMORY_SEMANTIC.fingerprint(value);
+      if (memoryAnalyzed.includes(fingerprint)) return;
+      memoryAnalyzed = memoryAnalyzed.concat([fingerprint]).slice(-MEMORY_SEMANTIC.MAX_ANALYZED);
+      STORAGE_API.saveMemoryAnalyzed(memoryAnalyzed).catch(() => {});
+      memoryAnalysisBusy = true;
+      lastMemoryAnalysisAt = Date.now();
+      runMemoryAnalysis(value, intent, requestId)
+        .catch((error) => {
+          console.warn("[刘看山] 语义记忆分析失败：", error);
+        })
+        .finally(() => {
+          memoryAnalysisBusy = false;
+        });
+    }
+
+    async function runMemoryAnalysis(text, intent, requestId) {
+      const related = MEMORY_API.retrieveMemories(
+        memoryMemories,
+        text,
+        intent,
+        memorySettings,
+        8
+      );
+      const payload = MEMORY_SEMANTIC.buildAnalyzePayload({
+        text,
+        recentMessages: chatContext.slice(-6),
+        memories: related,
+      });
+      const result = await AGENT_API.analyzeMemory(payload);
+      if (requestId !== undefined && requestId !== chatRequestSeq) return;
+      if (!result || result.ok !== true) {
+        // 模型不可用时保留原有本地规则能力，并明确标记来源。
+        extractMemoryForText(text, intent, {
+          source: "local_rule",
+          reasonPrefix: "语义服务不可用，本地规则：",
+        });
+        return;
+      }
+      const normalized = MEMORY_SEMANTIC.normalizeRemoteResult(result, memoryMemories);
+      const candidates = normalized.candidates.filter(
+        (item) => !memoryDismissed.includes(MEMORY_SEMANTIC.fingerprint(`candidate|${item.category}|${item.content}`))
+      );
+      const updates = normalized.updates.filter(
+        (item) => !memoryDismissed.includes(MEMORY_SEMANTIC.updateKey(item))
+      );
+      memoryCandidates = MEMORY_SEMANTIC.mergeCandidates(memoryCandidates, candidates);
+      memoryUpdates = MEMORY_SEMANTIC.mergeUpdates(memoryUpdates, updates);
+      STORAGE_API.saveMemoryCandidates(memoryCandidates).catch(() => {});
+      STORAGE_API.saveMemoryUpdates(memoryUpdates).catch(() => {});
+      renderMemoryCandidate();
+      renderMemoryCenter();
+      if (!candidates.length && !updates.length && memoryCenterOpen) {
+        setMemoryStatus("已检查，没有新的长期记忆。");
+      }
     }
 
     function acceptMemoryCandidate() {
@@ -1811,6 +2095,7 @@
     function clearAllMemories() {
       memoryMemories = [];
       memoryCandidates = [];
+      memoryUpdates = [];
       memoryDismissed = [];
       memoryDeleteArmedId = "";
       resetMemoryForm();
@@ -1818,7 +2103,10 @@
         console.warn("[刘看山] 清空记忆失败：", error);
       });
       STORAGE_API.saveMemoryCandidates([]).catch(() => {});
+      STORAGE_API.saveMemoryUpdates([]).catch(() => {});
       STORAGE_API.saveMemoryDismissed([]).catch(() => {});
+      memoryAnalyzed = [];
+      STORAGE_API.saveMemoryAnalyzed([]).catch(() => {});
       setMemoryStatus("长期记忆已清空（聊天记录不受影响）。");
       renderMemoryCenter();
     }
@@ -4829,10 +5117,15 @@
       chatContext = [];
       chatSummary = "";
       memoryCandidates = [];
+      memoryUpdates = [];
+      memoryAnalyzed = [];
       renderChatHistory();
       STORAGE_API.saveChatSummary("").catch(() => {});
       STORAGE_API.saveMemoryCandidates([]).catch(() => {});
+      STORAGE_API.saveMemoryUpdates([]).catch(() => {});
+      STORAGE_API.saveMemoryAnalyzed([]).catch(() => {});
       renderMemoryCandidate();
+      renderMemoryUpdateCard();
 
       STORAGE_API.clearChat()
         .catch((error) => {
@@ -4869,7 +5162,6 @@
       form.setAttribute("aria-busy", "true");
 
       appendChatEntry({ role: "user", text, kind: "chat" });
-      extractMemoryForText(text, null);
       input.value = "";
       STATE_API.setPetState("thinking");
 
@@ -4975,6 +5267,7 @@
           kind: "error",
           provider: errorProvider(error.code),
         });
+        extractMemoryForText(text, routedIntent);
         STATE_API.setPetState(getPomodoroVisualState());
         finishSending();
         return;
@@ -4998,6 +5291,7 @@
       );
       persistChat();
       updateChatSummary();
+      scheduleMemoryAnalysis(text, routedIntent, requestId);
 
       applyReplyPetState(data.pet_state);
       finishSending();

@@ -18,6 +18,8 @@
   /** 页面等待时间比 Service Worker 的 35s 多 3s，保证先收到 SW 的超时结果。 */
   const PAGE_CHAT_TIMEOUT_MS = 38000;
   const PAGE_SUMMARY_TIMEOUT_MS = 160000;
+  const MEMORY_ANALYZE_TIMEOUT_MS = 26000;
+  const MAX_MEMORY_ANALYZE_TEXT = 1000;
   const PAGE_HEALTH_TIMEOUT_MS = 8000;
 
   /** 阶段十：长文总结的正文上限，与 Agent Core SUMMARY.maxInputChars 保持一致。 */
@@ -437,6 +439,68 @@
     return validateChatResponse(result);
   }
 
+  function validateMemoryAnalyzePayload({ text, recentMessages, memories }) {
+    const value = typeof text === "string" ? text.trim() : "";
+    if (!value) return "消息内容不能为空。";
+    if (countChars(value) > MAX_MEMORY_ANALYZE_TEXT) return "消息内容过长，无法进行语义记忆分析。";
+    if (recentMessages !== undefined && !Array.isArray(recentMessages)) {
+      return "recentMessages 必须是数组。";
+    }
+    if (memories !== undefined && !Array.isArray(memories)) {
+      return "memories 必须是数组。";
+    }
+    return null;
+  }
+
+  async function analyzeMemory({ text, recentMessages, memories } = {}) {
+    const error = validateMemoryAnalyzePayload({ text, recentMessages, memories });
+    if (error) return makeError("INVALID_PARAMS", error);
+    const payload = {
+      text: String(text).trim(),
+      recent_messages: (Array.isArray(recentMessages) ? recentMessages : [])
+        .filter((item) => item && (item.role === "user" || item.role === "assistant"))
+        .slice(-6)
+        .map((item) => ({
+          role: item.role,
+          content: String(item.content || "").slice(0, 500),
+        }))
+        .filter((item) => item.content.trim()),
+      memories: (Array.isArray(memories) ? memories : [])
+        .filter((item) => item && typeof item.id === "string" && item.id)
+        .slice(0, 10)
+        .map((item) => ({
+          id: item.id.slice(0, 80),
+          category: MEMORY_CATEGORIES.includes(item.category) ? item.category : "preference",
+          content: String(item.content || "").slice(0, 220),
+          summary: String(item.summary || "").slice(0, 80),
+        }))
+        .filter((item) => item.content.trim()),
+    };
+    const result = await sendToBackground(
+      {
+        type: REQUEST_TYPE,
+        requestId: createRequestId(),
+        action: "memory-analyze",
+        payload,
+      },
+      MEMORY_ANALYZE_TIMEOUT_MS
+    );
+    if (result && result.ok === false) {
+      return normalizeResult(result, "语义记忆服务暂时不可用。", "SEMANTIC_UNAVAILABLE");
+    }
+    if (!result || result.ok !== true) {
+      return makeError("SEMANTIC_UNAVAILABLE", "语义记忆服务暂时不可用。");
+    }
+    return {
+      ok: true,
+      candidates: Array.isArray(result.candidates) ? result.candidates : [],
+      updates: Array.isArray(result.updates) ? result.updates : [],
+      warnings: Array.isArray(result.warnings) ? result.warnings : [],
+      source: result.source === "semantic_model" ? "semantic_model" : "fallback",
+      usage: result.usage || null,
+    };
+  }
+
   async function summary({
     title,
     content_type,
@@ -485,10 +549,12 @@
     PAGE_CHAT_TIMEOUT_MS,
     PAGE_SUMMARY_TIMEOUT_MS,
     PAGE_HEALTH_TIMEOUT_MS,
+    MEMORY_ANALYZE_TIMEOUT_MS,
     MAX_SUMMARY_CHARS,
     checkHealth,
     chat,
     summary,
+    analyzeMemory,
     cancel: cancelRequest,
   };
 })();

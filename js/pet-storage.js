@@ -363,8 +363,19 @@
   const MEMORY_SUMMARY_LIMIT = 80;
   const CONTEXT_SUMMARY_LIMIT = 600;
   const MEMORY_DISMISSED_LIMIT = 50;
+  const MEMORY_UPDATES_LIMIT = 20;
+  const MEMORY_ANALYZED_LIMIT = 100;
   const MEMORY_CATEGORIES = ["preference", "learning", "project", "interaction", "task"];
-  const MEMORY_SOURCES = ["user_explicit", "user_confirmed", "inferred", "manual"];
+  const MEMORY_SOURCES = [
+    "user_explicit",
+    "user_confirmed",
+    "inferred",
+    "manual",
+    "semantic_model",
+    "local_rule",
+    "fallback",
+  ];
+  const MEMORY_RELATIONS = ["replace", "refine", "conflict"];
 
   function normalizeIsoDate(value) {
     if (typeof value !== "string" || !value) return null;
@@ -399,7 +410,21 @@
       last_used_at: normalizeIsoDate(item.last_used_at),
       expires_at: normalizeIsoDate(item.expires_at),
       status: item.status === "expired" ? "expired" : "active",
+      history: normalizeMemoryHistory(item.history),
     };
+  }
+
+  function normalizeMemoryHistory(value) {
+    if (!Array.isArray(value)) return [];
+    return value
+      .filter((item) => item && typeof item.content === "string" && item.content.trim())
+      .map((item) => ({
+        content: item.content.trim().slice(0, MEMORY_TEXT_LIMIT),
+        summary: String(item.summary || item.content).trim().slice(0, MEMORY_SUMMARY_LIMIT),
+        updated_at: normalizeIsoDate(item.updated_at) || new Date().toISOString(),
+        reason: String(item.reason || "").trim().slice(0, 240),
+      }))
+      .slice(-5);
   }
 
   function normalizeMemoryCandidate(item) {
@@ -410,6 +435,46 @@
         typeof item.reason === "string" ? item.reason.trim().slice(0, 120) : "",
       context: typeof item.context === "string" ? item.context.slice(0, 40) : "",
     });
+  }
+
+  function normalizeMemoryUpdate(item) {
+    if (!item || typeof item !== "object") return null;
+    const relation = MEMORY_RELATIONS.includes(item.relation)
+      ? item.relation
+      : MEMORY_RELATIONS.includes(item.action)
+        ? item.action
+        : "";
+    if (!relation) return null;
+    if (typeof item.target_memory_id !== "string" || !item.target_memory_id) return null;
+    const newContent =
+      typeof item.new_content === "string" ? item.new_content.trim().slice(0, MEMORY_TEXT_LIMIT) : "";
+    if (newContent.length < 4) return null;
+    const fingerprint =
+      typeof item.fingerprint === "string" && item.fingerprint
+        ? item.fingerprint.slice(0, 80)
+        : `${relation}:${item.target_memory_id}:${newContent}`.slice(0, 80);
+    return {
+      id: typeof item.id === "string" && item.id ? item.id.slice(0, 100) : `upd_${fingerprint}`,
+      action: relation,
+      relation,
+      target_memory_id: item.target_memory_id.slice(0, 80),
+      category: MEMORY_CATEGORIES.includes(item.category) ? item.category : "preference",
+      old_content: String(item.old_content || "").trim().slice(0, MEMORY_TEXT_LIMIT),
+      new_content: newContent,
+      reason: String(item.reason || "").trim().slice(0, 240),
+      confidence: Number.isFinite(item.confidence)
+        ? Math.min(1, Math.max(0, item.confidence))
+        : 0.6,
+      evidence: Array.isArray(item.evidence)
+        ? item.evidence.filter((entry) => typeof entry === "string").slice(0, 5)
+        : [],
+      source_text: String(item.source_text || "").trim().slice(0, 300),
+      source: MEMORY_SOURCES.includes(item.source) ? item.source : "semantic_model",
+      needs_confirmation: true,
+      created_at: normalizeIsoDate(item.created_at) || new Date().toISOString(),
+      status: "pending",
+      fingerprint,
+    };
   }
 
   function normalizeMemorySettings(item) {
@@ -430,6 +495,8 @@
       "memoryCandidates",
       "memorySettings",
       "memoryDismissed",
+      "memoryUpdates",
+      "memoryAnalyzed",
       "chatSummary",
     ]);
     return {
@@ -445,6 +512,13 @@
       dismissed: (Array.isArray(raw.memoryDismissed) ? raw.memoryDismissed : [])
         .filter((item) => typeof item === "string")
         .slice(-MEMORY_DISMISSED_LIMIT),
+      updates: (Array.isArray(raw.memoryUpdates) ? raw.memoryUpdates : [])
+        .map(normalizeMemoryUpdate)
+        .filter(Boolean)
+        .slice(0, MEMORY_UPDATES_LIMIT),
+      analyzed: (Array.isArray(raw.memoryAnalyzed) ? raw.memoryAnalyzed : [])
+        .filter((item) => typeof item === "string")
+        .slice(-MEMORY_ANALYZED_LIMIT),
       chatSummary:
         typeof raw.chatSummary === "string"
           ? raw.chatSummary.trim().slice(0, CONTEXT_SUMMARY_LIMIT)
@@ -470,6 +544,23 @@
     return clone(normalized);
   }
 
+  async function saveMemoryUpdates(list) {
+    const normalized = (Array.isArray(list) ? list : [])
+      .map(normalizeMemoryUpdate)
+      .filter(Boolean)
+      .slice(0, MEMORY_UPDATES_LIMIT);
+    await storageSet({ memoryUpdates: normalized });
+    return clone(normalized);
+  }
+
+  async function saveMemoryAnalyzed(list) {
+    const normalized = (Array.isArray(list) ? list : [])
+      .filter((item) => typeof item === "string")
+      .slice(-MEMORY_ANALYZED_LIMIT);
+    await storageSet({ memoryAnalyzed: normalized });
+    return normalized.slice();
+  }
+
   async function saveMemorySettings(settings) {
     const normalized = normalizeMemorySettings(settings);
     await storageSet({ memorySettings: normalized });
@@ -485,8 +576,8 @@
   }
 
   async function clearMemories() {
-    await storageSet({ memories: [], memoryCandidates: [] });
-    return { memories: [], candidates: [] };
+    await storageSet({ memories: [], memoryCandidates: [], memoryUpdates: [] });
+    return { memories: [], candidates: [], updates: [] };
   }
 
   async function loadChatSummary() {
@@ -671,6 +762,8 @@
     READING_NOTE_LIMIT,
     QUICK_NOTE_LIMIT,
     MEMORY_LIMIT,
+    MEMORY_UPDATES_LIMIT,
+    MEMORY_ANALYZED_LIMIT,
     MEMORY_CANDIDATE_LIMIT,
     MEMORY_TEXT_LIMIT,
     MEMORY_SUMMARY_LIMIT,
@@ -685,6 +778,8 @@
     loadMemoryState,
     saveMemories,
     saveMemoryCandidates,
+    saveMemoryUpdates,
+    saveMemoryAnalyzed,
     saveMemorySettings,
     saveMemoryDismissed,
     clearMemories,

@@ -30,6 +30,8 @@ function readBody(req) {
 async function startMockAgentCore(options = {}) {
   let mode = options.mode || "glm";
   let summaryMode = options.summaryMode || "glm";
+  let memoryMode = options.memoryMode || "ok";
+  let memoryResponse = options.memoryResponse || null;
   const requests = [];
   const server = http.createServer(async (req, res) => {
     const body = await readBody(req);
@@ -141,6 +143,103 @@ async function startMockAgentCore(options = {}) {
       return;
     }
 
+    if (req.url === "/memory/analyze" && req.method === "POST") {
+      if (memoryMode === "error") {
+        sendJson(500, { error: { code: "INTERNAL_ERROR", message: "语义记忆服务异常（Mock）。" } });
+        return;
+      }
+      if (memoryMode === "slow") {
+        await new Promise((resolve) => setTimeout(resolve, options.slowMs || 1500));
+      }
+      if (memoryMode === "empty") {
+        sendJson(200, {
+          ok: true,
+          candidates: [],
+          updates: [],
+          warnings: [],
+          source: "semantic_model",
+          usage: { available: false, reason: "unavailable" },
+          request_id: "memory-mock-empty",
+        });
+        return;
+      }
+      if (memoryResponse) {
+        sendJson(200, {
+          ok: true,
+          candidates: [],
+          updates: [],
+          warnings: [],
+          source: "semantic_model",
+          usage: { available: false, reason: "unavailable" },
+          request_id: "memory-mock-custom",
+          ...memoryResponse,
+        });
+        return;
+      }
+      const text = payload && typeof payload.text === "string" ? payload.text : "";
+      const memories = payload && Array.isArray(payload.memories) ? payload.memories : [];
+      const candidates = [];
+      const updates = [];
+      const match = (keyword) => text.includes(keyword);
+      if (match("一步一步") || match("直接给") || match("引导")) {
+        candidates.push({
+          id: "cand_mock_guide",
+          category: "learning",
+          content: "用户在数学学习中偏好循序渐进的引导，而不是直接获得完整答案。",
+          summary: "偏好引导式数学学习",
+          source_text: text,
+          confidence: 0.91,
+          evidence: ["用户表达了希望被引导", "用户不希望直接得到答案"],
+          needs_confirmation: true,
+          reason: "检测到长期学习偏好",
+          suggested_action: "add",
+        });
+      }
+      if (match("换成") || match("改成")) {
+        const target = memories.find((item) => item.content.includes("Spark")) || memories[0];
+        if (target) {
+          updates.push({
+            id: "upd_mock_replace",
+            action: "replace",
+            relation: "replace",
+            target_memory_id: target.id,
+            old_content: target.content,
+            new_content: "当前主模型为 GLM-4-Flash。",
+            reason: "用户明确表示主模型已经更换",
+            confidence: 0.95,
+            evidence: [text],
+            needs_confirmation: true,
+          });
+        }
+      } else if (match("详细")) {
+        const target = memories.find((item) => item.content.includes("简洁"));
+        if (target) {
+          updates.push({
+            id: "upd_mock_refine",
+            action: "refine",
+            relation: "refine",
+            target_memory_id: target.id,
+            old_content: target.content,
+            new_content: "普通问题可简洁回答，高等数学推导需要详细展开。",
+            reason: "用户补充了具体场景下的偏好",
+            confidence: 0.88,
+            evidence: [text],
+            needs_confirmation: true,
+          });
+        }
+      }
+      sendJson(200, {
+        ok: true,
+        candidates,
+        updates,
+        warnings: [],
+        source: "semantic_model",
+        usage: { available: false, reason: "unavailable" },
+        request_id: "memory-mock-ok",
+      });
+      return;
+    }
+
     if (req.url !== "/chat" || req.method !== "POST") {
       sendJson(404, { error: { code: "INVALID_REQUEST", message: "接口不存在" } });
       return;
@@ -197,6 +296,14 @@ async function startMockAgentCore(options = {}) {
     getSummaryMode: () => summaryMode,
     setSummaryMode(next) {
       summaryMode = next;
+    },
+    getMemoryMode: () => memoryMode,
+    setMemoryMode(next) {
+      memoryMode = next;
+    },
+    getMemoryResponse: () => memoryResponse,
+    setMemoryResponse(next) {
+      memoryResponse = next;
     },
     close() {
       return new Promise((resolve) => {

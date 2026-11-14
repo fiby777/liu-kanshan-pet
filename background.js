@@ -21,6 +21,9 @@ const CANCEL_TYPE = "lks:agent-core-cancel";
 /** 后端最坏情况：GLM 排队 12s + 请求 12s + 过载重试 + 知乎 5s，35s 留出余量。 */
 const CHAT_TIMEOUT_MS = 35000;
 const SUMMARY_TIMEOUT_MS = 160000;
+const MEMORY_ANALYZE_TIMEOUT_MS = 30000;
+const MAX_MEMORY_ANALYZE_TEXT = 1000;
+const MEMORY_ANALYZE_CATEGORIES = ["preference", "learning", "project", "interaction", "task"];
 const HEALTH_TIMEOUT_MS = 5000;
 
 const MAX_SUMMARY_CHARS = 60000;
@@ -429,6 +432,91 @@ async function handleChat(requestId, payload) {
   return validateChatResponse(result.data);
 }
 
+function validateMemoryAnalyzePayload(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return "请求参数必须是对象。";
+  }
+  const text = typeof payload.text === "string" ? payload.text.trim() : "";
+  if (!text) return "消息内容不能为空。";
+  if (countChars(text) > MAX_MEMORY_ANALYZE_TEXT) return "消息内容过长。";
+  if (payload.recent_messages !== undefined && !Array.isArray(payload.recent_messages)) {
+    return "recent_messages 必须是数组。";
+  }
+  if (payload.memories !== undefined && !Array.isArray(payload.memories)) {
+    return "memories 必须是数组。";
+  }
+  return null;
+}
+
+async function handleMemoryAnalyze(requestId, payload) {
+  const payloadError = validateMemoryAnalyzePayload(payload);
+  if (payloadError) return failure("INVALID_PARAMS", payloadError);
+
+  const recentMessages = Array.isArray(payload.recent_messages)
+    ? payload.recent_messages
+        .filter((item) => item && (item.role === "user" || item.role === "assistant"))
+        .slice(-6)
+        .map((item) => ({
+          role: item.role,
+          content: String(item.content || "").trim().slice(0, 500),
+        }))
+        .filter((item) => item.content)
+    : [];
+  const memories = Array.isArray(payload.memories)
+    ? payload.memories
+        .filter(
+          (item) =>
+            item &&
+            typeof item.id === "string" &&
+            item.id &&
+            MEMORY_ANALYZE_CATEGORIES.includes(item.category) &&
+            typeof item.content === "string" &&
+            item.content.trim()
+        )
+        .slice(0, 10)
+        .map((item) => ({
+          id: item.id.slice(0, 80),
+          category: item.category,
+          content: item.content.trim().slice(0, 220),
+          summary: String(item.summary || "").trim().slice(0, 80),
+        }))
+    : [];
+
+  const result = await requestAgentCore({
+    requestId,
+    path: "/memory/analyze",
+    method: "POST",
+    timeoutMs: MEMORY_ANALYZE_TIMEOUT_MS,
+    body: {
+      text: payload.text,
+      recent_messages: recentMessages,
+      memories,
+      request_id: requestId,
+      session_id: AGENT_SESSION_ID,
+    },
+  });
+
+  if (!result.ok) return result;
+  const data = result.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return failure("INVALID_RESPONSE", "Agent Core 返回的结构不合法。");
+  }
+  if (data.ok === false) {
+    return failure(
+      data.code === "SEMANTIC_TIMEOUT" ? "SEMANTIC_TIMEOUT" : "SEMANTIC_UNAVAILABLE",
+      data.message || "语义记忆服务暂时不可用。",
+    );
+  }
+  return {
+    ok: true,
+    candidates: Array.isArray(data.candidates) ? data.candidates : [],
+    updates: Array.isArray(data.updates) ? data.updates : [],
+    warnings: Array.isArray(data.warnings) ? data.warnings : [],
+    source: data.source === "semantic_model" ? "semantic_model" : "fallback",
+    usage: data.usage || null,
+  };
+}
+
 async function handleSummary(requestId, payload) {
   const payloadError = validateSummaryPayload(payload);
   if (payloadError) {
@@ -513,6 +601,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.action === "summary") {
     handleSummary(requestId, message.payload).then(respond);
+    return true;
+  }
+
+  if (message.action === "memory-analyze") {
+    handleMemoryAnalyze(requestId, message.payload).then(respond);
     return true;
   }
 

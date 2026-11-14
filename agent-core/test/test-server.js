@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import test from "node:test";
 
-import { createApp, startServer } from "../server.js";
+import { createApp, createSemanticAnalyzer, startServer } from "../server.js";
 import { AppError, ERROR_CODES } from "../providers/errors.js";
 
 const silentLogger = { info() {}, warn() {}, error() {} };
@@ -729,5 +729,132 @@ test("POST /intent：空文本返回 400，不执行任何功能", async () => {
     assert.equal(res.status, 400);
     const json = await res.json();
     assertErrorShape(json, ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("POST /memory/analyze：返回候选与更新，不写正式记忆", async () => {
+  let captured = null;
+  await withApp(
+    {
+      generateReply: defaultReply,
+      semanticAnalyzer: async (input) => {
+        captured = input;
+        return {
+          candidates: [
+            {
+              id: "cand_1",
+              category: "learning",
+              content: "用户偏好循序渐进的数学讲解。",
+              confidence: 0.9,
+              source: "semantic_model",
+            },
+          ],
+          updates: [
+            {
+              id: "upd_1",
+              action: "replace",
+              target_memory_id: "mem_1",
+              old_content: "当前主模型是 Spark。",
+              new_content: "当前主模型是 GLM-4-Flash。",
+            },
+          ],
+          warnings: [],
+          usage: { available: false },
+        };
+      },
+    },
+    async ({ base }) => {
+      const res = await fetch(`${base}/memory/analyze`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: "以后讲数学先给提示",
+          recent_messages: [{ role: "user", content: "不要直接给答案" }],
+          memories: [{ id: "mem_1", category: "project", content: "当前主模型是 Spark。" }],
+        }),
+      });
+      assert.equal(res.status, 200);
+      const json = await res.json();
+      assert.equal(json.ok, true);
+      assert.equal(json.source, "semantic_model");
+      assert.equal(json.candidates.length, 1);
+      assert.equal(json.updates[0].target_memory_id, "mem_1");
+      assert.equal(captured.text, "以后讲数学先给提示");
+      assert.equal(captured.recentMessages.length, 1);
+      assert.equal(captured.memories.length, 1);
+    },
+  );
+});
+
+test("generateSemanticAnalyzer：GLM 失败时使用知乎直答兜底", async () => {
+  const calls = [];
+  const analyzer = createSemanticAnalyzer({
+    primary: async () => {
+      calls.push("glm");
+      throw new Error("glm down");
+    },
+    secondary: async () => {
+      calls.push("zhihu");
+      return {
+        text: JSON.stringify({
+          candidates: [
+            {
+              category: "learning",
+              content: "用户偏好逐步引导的数学讲解。",
+              source_text: "一步一步引导我",
+              confidence: 0.9,
+              relation: "add",
+            },
+          ],
+        }),
+      };
+    },
+  });
+  const result = await analyzer({ text: "一步一步引导我", recentMessages: [], memories: [] });
+  assert.deepEqual(calls, ["glm", "zhihu"]);
+  assert.equal(result.source, "semantic_model");
+  assert.equal(result.candidates.length, 1);
+  assert.equal(result.candidates[0].category, "learning");
+});
+
+test("POST /memory/analyze：模型失败返回可降级结果而不是 500", async () => {
+  await withApp(
+    {
+      generateReply: defaultReply,
+      semanticAnalyzer: async () => {
+        throw new Error("provider down");
+      },
+    },
+    async ({ base }) => {
+      const res = await fetch(`${base}/memory/analyze`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: "以后尽量详细一点" }),
+      });
+      assert.equal(res.status, 200);
+      const json = await res.json();
+      assert.equal(json.ok, false);
+      assert.equal(json.code, "SEMANTIC_UNAVAILABLE");
+      assert.equal(json.fallback, "local_rule");
+    },
+  );
+});
+
+test("POST /memory/analyze：空文本 400，超长文本 413", async () => {
+  await withApp({ generateReply: defaultReply }, async ({ base }) => {
+    const empty = await fetch(`${base}/memory/analyze`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "   " }),
+    });
+    assert.equal(empty.status, 400);
+    assertErrorShape(await empty.json(), ERROR_CODES.INVALID_REQUEST);
+
+    const long = await fetch(`${base}/memory/analyze`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "字".repeat(1001) }),
+    });
+    assert.equal(long.status, 413);
   });
 });

@@ -29,6 +29,7 @@ import {
   CONTEXT,
   HOST,
   LIMITS,
+  MEMORY,
   PORT,
   SUMMARY,
 } from "./config.js";
@@ -45,6 +46,15 @@ import { createStatsRecorder, defaultStatsPath } from "./stats.js";
 import { generateReply as defaultGenerateReply } from "./fallback.js";
 import { recognizeIntent } from "./intent-engine.js";
 import { createIntentAssist } from "./intent-assist.js";
+import { MEMORY_CATEGORIES } from "./memory.js";
+import {
+  analyzeSemanticMemory,
+  MAX_RECENT_MESSAGES,
+  MAX_RELATED_MEMORIES,
+  MAX_SEMANTIC_TEXT_CHARS,
+} from "./memory-semantic.js";
+import { complete as completeGlm } from "./providers/glm.js";
+import { complete as completeZhihu } from "./providers/zhihu.js";
 import { AppError, ERROR_CODES, PUBLIC_MESSAGES, isAppError } from "./providers/errors.js";
 
 const LOG_PREFIX = "[agent-core]";
@@ -224,6 +234,30 @@ export function generateSummary(input = {}) {
 }
 
 /**
+ * 阶段十三语义专项：生产环境默认语义记忆分析入口。
+ * 只使用现有 GLM Provider（同一 Key / 队列 / 超时），不新建客户端。
+ */
+export function createSemanticAnalyzer({ primary = completeGlm, secondary = completeZhihu } = {}) {
+  return async function semanticAnalyzer(input = {}) {
+    // 主模型优先；失败时沿用现有辅助模型（知乎直答）做一次同任务兜底，
+    // 仍失败才由路由层返回 SEMANTIC_UNAVAILABLE，前端降级本地规则。
+    try {
+      return await analyzeSemanticMemory({ ...input, complete: primary });
+    } catch (primaryError) {
+      try {
+        return await analyzeSemanticMemory({ ...input, complete: secondary });
+      } catch {
+        throw primaryError;
+      }
+    }
+  };
+}
+
+export function generateSemanticAnalysis(input = {}) {
+  return createSemanticAnalyzer()(input);
+}
+
+/**
  * 创建 Express 应用。
  *
  * 依赖注入（generateReply / logger / allowedOrigins / limits）是为了自动化测试，
@@ -233,6 +267,7 @@ export function createApp(options = {}) {
   const {
     generateReply = defaultGenerateReply,
     summaryGenerator = generateSummary,
+    semanticAnalyzer = generateSemanticAnalysis,
     intentAssist = null,
     logger = createLogger(),
     allowedOrigins = ALLOWED_ORIGINS,
@@ -362,6 +397,16 @@ export function createApp(options = {}) {
     "/summary",
     express.json({
       limit: SUMMARY.bodyLimitBytes,
+      strict: true,
+      type: "application/json",
+    }),
+  );
+
+  // 3a-2) 记忆语义分析只需短文本，单独限制 32KB；其余接口仍 64KB。
+  app.use(
+    "/memory",
+    express.json({
+      limit: MEMORY.bodyLimitBytes,
       strict: true,
       type: "application/json",
     }),
@@ -690,6 +735,126 @@ export function createApp(options = {}) {
       res.json({ intent: result, source });
     } catch (error) {
       next(error);
+    }
+  });
+
+  // 7) 语义记忆分析：只返回候选/更新建议，永远不写正式记忆。
+  app.post("/memory/analyze", async (req, res, next) => {
+    let controller = null;
+    let timer = null;
+    let onClientClose = null;
+    try {
+      if (!req.is("application/json")) {
+        throw new AppError("Content-Type 必须是 application/json", ERROR_CODES.INVALID_REQUEST);
+      }
+      const body = req.body;
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        throw new AppError("请求体必须是 JSON 对象", ERROR_CODES.INVALID_REQUEST);
+      }
+      const text = typeof body.text === "string" ? body.text.trim() : "";
+      if (!text) {
+        throw new AppError("text 不能为空", ERROR_CODES.INVALID_REQUEST);
+      }
+      if (Array.from(text).length > MAX_SEMANTIC_TEXT_CHARS) {
+        throw new AppError(
+          `text 超过 ${MAX_SEMANTIC_TEXT_CHARS} 个字符上限`,
+          ERROR_CODES.INVALID_REQUEST,
+          { status: 413 },
+        );
+      }
+
+      const recentMessages = Array.isArray(body.recent_messages)
+        ? body.recent_messages
+            .filter(
+              (item) =>
+                item &&
+                (item.role === "user" || item.role === "assistant") &&
+                typeof item.content === "string" &&
+                item.content.trim() !== "",
+            )
+            .slice(-MAX_RECENT_MESSAGES)
+            .map((item) => ({
+              role: item.role,
+              content: item.content.trim().slice(0, MEMORY.maxRecentMessageChars),
+            }))
+        : [];
+
+      const memories = Array.isArray(body.memories)
+        ? body.memories
+            .filter(
+              (item) =>
+                item &&
+                typeof item.id === "string" &&
+                item.id.trim() !== "" &&
+                MEMORY_CATEGORIES.includes(item.category) &&
+                typeof item.content === "string" &&
+                item.content.trim() !== "",
+            )
+            .slice(0, MAX_RELATED_MEMORIES)
+            .map((item) => ({
+              id: item.id.trim().slice(0, 80),
+              category: item.category,
+              content: item.content.trim().slice(0, MEMORY.maxMemoryChars),
+              summary: typeof item.summary === "string" ? item.summary.trim().slice(0, 80) : "",
+            }))
+        : [];
+
+      controller = new AbortController();
+      onClientClose = () => {
+        if (!res.writableEnded) controller.abort();
+      };
+      res.on("close", onClientClose);
+      timer = setTimeout(() => controller.abort(), MEMORY.deadlineMs);
+
+      const result = await semanticAnalyzer({
+        text,
+        recentMessages,
+        memories,
+        signal: controller.signal,
+        logger,
+      });
+
+      res.json({
+        ok: true,
+        candidates: Array.isArray(result?.candidates) ? result.candidates : [],
+        updates: Array.isArray(result?.updates) ? result.updates : [],
+        warnings: Array.isArray(result?.warnings) ? result.warnings : [],
+        source: "semantic_model",
+        usage: result?.usage || null,
+        request_id:
+          typeof body.request_id === "string" ? body.request_id.trim().slice(0, 64) : randomUUID(),
+      });
+    } catch (error) {
+      if (isAppError(error)) {
+        next(error);
+        return;
+      }
+      if (controller?.signal.aborted) {
+        logger.warn("语义记忆分析已中止", { reason: timer ? "timeout" : "client" });
+        if (!res.headersSent) {
+          res.json({
+            ok: false,
+            code: "SEMANTIC_TIMEOUT",
+            fallback: "local_rule",
+            message: "语义记忆分析超时，已保留本地规则结果。",
+          });
+        }
+        return;
+      }
+      logger.warn("语义记忆分析失败，前端可降级到本地规则", {
+        message: error?.message || "unknown",
+      });
+      if (!res.headersSent) {
+        res.json({
+          ok: false,
+          code: "SEMANTIC_UNAVAILABLE",
+          fallback: "local_rule",
+          message: "语义记忆服务暂时不可用，已保留本地规则结果。",
+        });
+      }
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (onClientClose) res.off("close", onClientClose);
     }
   });
 

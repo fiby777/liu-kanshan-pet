@@ -20,6 +20,9 @@
     user_confirmed: "用户确认",
     inferred: "规则推断",
     manual: "手动添加",
+    semantic_model: "语义记忆",
+    local_rule: "本地规则",
+    fallback: "降级结果",
   };
 
   const MEMORY_LIMIT = 100;
@@ -99,7 +102,7 @@
   }
 
   function normalizeSource(value) {
-    return ["user_explicit", "user_confirmed", "inferred", "manual"].includes(value)
+    return ["user_explicit", "user_confirmed", "inferred", "manual", "semantic_model", "local_rule", "fallback"].includes(value)
       ? value
       : "inferred";
   }
@@ -132,7 +135,21 @@
       last_used_at: normalizeDate(raw.last_used_at),
       expires_at: normalizeDate(raw.expires_at),
       status: raw.status === "expired" ? "expired" : "active",
+      history: normalizeHistory(raw.history),
     };
+  }
+
+  function normalizeHistory(value) {
+    if (!Array.isArray(value)) return [];
+    return value
+      .filter((item) => item && typeof item.content === "string" && item.content.trim())
+      .map((item) => ({
+        content: truncate(item.content, MEMORY_CONTENT_LIMIT),
+        summary: truncate(item.summary || item.content, MEMORY_SUMMARY_LIMIT),
+        updated_at: normalizeDate(item.updated_at) || nowIso(),
+        reason: truncate(item.reason || "", 240),
+      }))
+      .slice(-5);
   }
 
   function normalizeMemories(list) {
