@@ -398,12 +398,15 @@ export function createGlmProvider(options = {}) {
     const parsed = parseModelReply(text, { provider: PROVIDER, maxReplyChars });
 
     // 只有上游真的返回 usage 时才带上，否则 normalizeUsage 会标记 unavailable。
-    return {
+    const normalized = {
       reply: parsed.reply,
       pet_state: parsed.pet_state,
       provider: PROVIDER,
       usage,
     };
+    if (parsed.emotion !== undefined) normalized.emotion = parsed.emotion;
+    if (parsed.action !== undefined) normalized.action = parsed.action;
+    return normalized;
   }
 
   return {

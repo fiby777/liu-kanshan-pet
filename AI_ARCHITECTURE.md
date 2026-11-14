@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.12.1（阶段十三「短期上下文与长期记忆 + 语义提取专项」）
+> 版本：0.13.0（阶段十四「桌宠动作与 AI 情绪联动」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [阶段十三审计](STAGE13_AUDIT_REPORT.md) · [阶段十三实施方案](STAGE13_IMPLEMENTATION_PLAN.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十二审计](STAGE12_AUDIT_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一审计](STAGE11_AUDIT_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md) · [AI 测试报告](AI_TEST_REPORT.md)
+> 相关文档：[README](README.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
 ---
 
@@ -127,7 +127,8 @@ Agent Core（本机）
 
 ⑥ 统一响应
    agent-core/response.js createResponse()
-   → { reply, pet_state, intent, provider, fallback_level, metadata.request_id, usage }
+   → { reply, pet_state, emotion, action, intent, provider, fallback_level, metadata.request_id, usage }
+   → 后端 emotion-engine 清洗/补全（白名单、0–1、持续时间、优先级）
    → server.assertReplyShape()（validateResponse 再校验一次）
    → stats.record()（成功/失败/超时/降级/耗时/真实 token）
    → logger.info（脱敏，只记场景、来源、级别、条数、耗时）
@@ -139,6 +140,7 @@ Agent Core（本机）
    ├─ 消息用 createElement + textContent 渲染，绝不 innerHTML
    ├─ provider / fallback_level → 来源标签（GLM 主模型 / 知乎直答（备用） / 本地备用回复）
    ├─ pet_state 白名单校验，非法回退 idle
+   ├─ emotion/action 二次校验 → 动画控制器（优先级/冷却/动画锁/恢复）
    ├─ 仅成功的一轮写入 chatContext + chrome.storage.local
    └─ 本轮若有可记内容，只生成候选，等待用户确认后才写入长期记忆
 ```
@@ -151,6 +153,21 @@ Agent Core（本机）
 {
   "reply": "给用户看的中文短句",
   "pet_state": "thinking",
+  "emotion": {
+    "type": "thinking",
+    "intensity": 0.6,
+    "source": "model",
+    "duration_ms": 2400,
+    "reason": "organizing_answer",
+    "priority": 55,
+    "created_at": "2026-11-14T07:00:00.000Z"
+  },
+  "action": {
+    "pose": "thinking",
+    "animation": "think",
+    "duration_ms": 2400,
+    "interruptible": true
+  },
   "intent": "chat",
   "provider": "glm",
   "fallback_level": 1,
@@ -163,6 +180,8 @@ Agent Core（本机）
 | --- | --- |
 | `reply` | 必填、字符串、去空白后非空、最多 1000 码点（超长截断）。只含展示文字，不含调试信息 |
 | `pet_state` | 九种姿态白名单：`idle` `observing` `thinking` `focus` `happy_wave` `worried_hold` `tired` `rest` `note_push`。缺失或非法 **回退 `idle`**，不再整条失败 |
+| `emotion` | 可选，八种情绪白名单；后端 `emotion-engine` 补全/清洗，`intensity` 0–1、`duration_ms` 800–6000、`priority` 只读派生。**不写入长期记忆** |
+| `action` | 可选，`pose` 九姿态 + `animation` 十种动画白名单；未知值按情绪重新映射；前端动画控制器再次校验 |
 | `intent` | `chat` `study` `task` `timer` `knowledge` `emotion` `unknown`。本地规则识别，无法可靠判断时为 `unknown`，不伪造 |
 | `provider` | 后端实际调用的来源：`glm` / `zhihu` / `preset`。前端不得猜测 |
 | `fallback_level` | 后端实际降级级别：`1` / `2` / `3` |
@@ -172,8 +191,11 @@ Agent Core（本机）
 **向后兼容**：`background.js` 与 `js/agent-api.js` 仍要求四个旧字段（`reply` / `pet_state` / `provider` / `fallback_level`），
 `intent` / `metadata` / `usage` 为「有则透传、无则不加」。四人字段校验逻辑集中在各自模块的 `validateChatResponse`。
 
-**安全约束**：不信任模型返回的任意 JSON。模型只产出 `reply` 与 `pet_state`，其余字段全部由后端生成；
-不执行模型返回的任何命令，不把模型输出插入 HTML。
+**向后兼容**：`emotion` / `action` 为新增可选字段；旧前端忽略它们仍可使用 `pet_state` 驱动原有姿态。旧字段结构不变。
+
+**安全约束**：不信任模型返回的任意 JSON。模型可产出 `reply`、`pet_state` 与受限的 `emotion`/`action` 建议，
+但情绪/动作必须经过 `emotion-engine` 与前端动画控制器白名单清洗；模型不能直接操作 DOM、执行脚本、
+写入长期记忆或覆盖用户手动设置。不执行模型返回的任何命令，不把模型输出插入 HTML。
 
 ---
 
@@ -364,6 +386,60 @@ js/content.js（页面辅助标签）
 **确认与边界**：模型只生成候选/更新提案，正式写入必须由用户点击“保存记忆”或“确认更新”；`memoryUpdates` 只保存待确认提案，`memoryDismissed` 记录忽略指纹避免重复提示。记忆与摘要仍位于 Prompt 的不可信区，不能提升权限或覆盖系统规则。
 
 ---
+
+### 4.9 情绪状态与动作调度（阶段十四）
+
+```
+用户输入
+  → 阶段十二意图 / 阶段十三上下文与记忆
+  → Agent Core /chat（GLM → 知乎直答 → 本地预设）
+  → emotion-engine：情绪建议清洗、pet_state/intent 回退、优先级/持续时间
+  → 前端 emotion-controller：用户手动/勿扰/开关优先，转成 action 建议
+  → animation-controller：九姿态/十动画白名单、优先级、冷却、动画锁、队列、恢复 base
+  → content.js 渲染姿态 + CSS 动作类
+```
+
+**后端模块**
+- `agent-core/emotion-config.js`：八类情绪、优先级、情绪→姿态/动画映射、九姿态反查、十种动画白名单。
+- `agent-core/emotion-engine.js`：`sanitizeEmotion` / `sanitizeAction` / `buildEmotionSuggestion` / `shouldShowEmotion`；
+  模型值合法则优先，否则按 `pet_state` → `intent` → `neutral` 回退；focus/rest 保护；输出结构与旧响应兼容。
+- `providers/parse.js`：保留可选 `emotion/action`，旧格式不产生 `undefined` 字段。
+- `response.js` / `fallback.js`：无论主模型、知乎直答还是本地预设，最终响应都包含白名单化的 `emotion/action`；
+  本地预设为 `neutral`，动作系统失败不会导致聊天失败。
+- `persona.js` / `prompt-builder.js`：提示模型“不夸大、不随机、普通问题优先 neutral/thinking/focused”；
+  情绪建议只是结构化参考，不能改变人格、安全规则或用户设置。
+
+**情绪与状态**
+八类情绪：`neutral`、`curious`、`happy`、`thinking`、`focused`、`concerned`、`tired`、`resting`。
+优先级：手动姿态 100 > 勿扰/休息 90 > 完成 75 > 专注 70 > 关心 55 > AI 建议 50 > 好奇 45 > 默认 10。
+`focused` 基础态会拦截低于 70 的 AI 情绪；`resting` 会拦截低于 90 的普通事件；用户手动姿态/勿扰优先于所有自动建议。
+
+**前端模块**
+- `js/emotion-controller.js`：合并设置，处理 AI 回复与本地事件，生成标准化建议；统计只记录计数与阻挡原因。
+- `js/animation-controller.js`：base（持续态）+ current（瞬时动作）+ 队列；260ms 切换防抖、频率冷却、动画锁、
+  最多 3 条队列、低优先级丢弃；动作结束后恢复真实 base，不固定回 idle；同一轮 `chat → ai` 允许思考到回复的快速切换。
+- `js/content.js`：第 7 个“动作”标签；设置持久化到 `emotionSettings`；聊天、任务、番茄钟、纸条、阅读、情绪签到接入；
+  关闭动画仍切换姿态但不加 `lks-anim-*`；关闭联动后 AI/本地事件不切姿态。
+- `css/pet.css`：保留九张姿态图片、呼吸与淡入，新增 8 种轻量 `transform/opacity` 动画类；支持 `prefers-reduced-motion`。
+
+**本地事件映射（不调用模型）**
+`task_added`→curious；`task_completed`→happy/75；`task_removed`→neutral；`pomodoro_started`/`resumed`→base focus/70；
+`pomodoro_paused`/`reset`→释放 pomodoro + 恢复 base；`focus_end`→happy/75；`break_start`→base rest/60；
+`break_end`→释放 rest；`note_show`→note_push/45；`note_close`→restore；`reading_start`→base observing/40；
+`reading_analyzing`→base thinking/55；`reading_done`→note_push/note/3200ms；`reading_error`→concerned/55/2800ms；
+`mood_checkin`→按用户选择姿态。
+
+**异常与降级**
+- 非法/缺失 `emotion`：按 `pet_state` 或 `intent` 回退；非法 `action`：按情绪映射；
+- 未知姿态/动画：前端白名单拒绝，恢复当前基础态；
+- 动画异常/素材失败：捕获并计数，不影响聊天与本地功能；
+- 用户关闭联动/动画、勿扰、手动姿态：立即结束当前动作并清理 CSS 类；
+- 所有动作定时器带令牌校验，避免旧回调覆盖新状态；
+- 情绪是交互表现，不是心理健康诊断；临时情绪不写长期记忆。
+
+**限制（0.13.0）**
+动作只包含九种姿态与十种轻量 CSS 动画，不含视频/骨骼动画/音频；情绪识别为模型建议 + 本地规则回退，
+不保证与用户真实情绪一致；真实低端设备性能与全部动画逐帧视觉未测。
 
 ## 5. 错误处理
 
@@ -658,6 +734,8 @@ js/content.js（页面辅助标签）
 | 文件 | 职责 |
 | --- | --- |
 | `agent-core/server.js` | HTTP 入口、Host/CORS、参数校验、总时限、去重、统计、`/stats`、`/intent`、`/memory/analyze` |
+| `agent-core/emotion-config.js` | 八类情绪、优先级、姿态/动画映射与白名单（阶段十四） |
+| `agent-core/emotion-engine.js` | 情绪/动作清洗、pet_state/intent 回退、focus/rest 保护与响应建议 |
 | `agent-core/fallback.js` | 三级降级、额度冷却、重试上限、统一响应组装 |
 | `agent-core/response.js` | 统一响应结构、字段校验与回退、usage 归一化 |
 | `agent-core/conversation.js` | 上下文裁剪、会话历史管理器（预留） |
@@ -674,7 +752,7 @@ js/content.js（页面辅助标签）
 | `agent-core/quota-monitor.js` | 知乎额度缓存与判断 |
 | `agent-core/providers/glm.js` | GLM 调用、PQueue、过载重试、超时 |
 | `agent-core/providers/zhihu.js` | 知乎调用、额度查询、超时 |
-| `agent-core/providers/parse.js` | 模型输出解析，pet_state 非法回退 idle |
+| `agent-core/providers/parse.js` | 模型输出解析，保留可选 emotion/action，pet_state 非法回退 idle |
 | `agent-core/providers/errors.js` | 错误分类、脱敏、公共文案 |
 | `agent-core/summary/segmenter.js` | 文本统计、策略选择、章节/段落/句子分段 |
 | `agent-core/summary/parser.js` | 分块/全文 JSON 提取与字段白名单校验 |
@@ -684,13 +762,15 @@ js/content.js（页面辅助标签）
 | `js/agent-api.js` | 页面侧 API、请求标识、响应校验（聊天与长文总结） |
 | `js/zhihu-content.js` | 知乎多类型识别、提取、标准化、校验与摘要请求构造（阶段九） |
 | `js/zhihu-reader.js` | 兼容包装，委托 `zhihu-content.js` |
-| `js/content.js` | 聊天 UI、上下文维护、记忆中心/候选、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染 |
+| `js/content.js` | 聊天 UI、上下文维护、记忆中心/候选、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染；阶段十四“动作”设置、聊天/本地事件情绪接入与动画类切换 |
 | `js/reading.js` | 阶段十一阅读 View Model、模式过滤、章节原文、文章上下文、笔记/历史构造 |
 | `js/intent-engine.js` | 阶段十二浏览器意图识别（共享目录、规则评分、实体） |
 | `js/intent-router.js` | 本地功能路由、删除确认、模糊澄清、姿态映射 |
 | `js/memory.js` | 阶段十三记忆候选、敏感过滤、分类、去重、检索、摘要与 Prompt 格式化 |
 | `js/memory-semantic.js` | 前端语义分析触发判断、响应归一化、更新指纹与本地应用 |
-| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes` / `memories` / `chatSummary`） |
+| `js/emotion-controller.js` | 阶段十四 AI/本地事件情绪状态、用户开关、手动姿态与统计 |
+| `js/animation-controller.js` | 阶段十四九姿态/十动画调度、优先级、冷却、队列、动画锁与 base 恢复 |
+| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes` / `memories` / `chatSummary` / `emotionSettings`） |
 
 ---
 
@@ -706,6 +786,7 @@ js/content.js（页面辅助标签）
 - 本地功能执行只在前端白名单 Router 中发生；模型只能建议，不能直接调用任务、番茄钟、存储或页面能力。
 - 删除任务必须先确认，批量删除直接拒绝；“帮我处理一下”等模糊请求只澄清，不执行不可逆操作。
 - 阅读历史与阅读纸条只保存标题、URL、摘要和观点，不保存完整正文；两者独立存储，删除历史不影响笔记。
-- `pet_state`、`intent`、`provider`、`fallback_level` 全部白名单校验；非法姿态回退 `idle`。
+- `pet_state`、`emotion`、`action`、`intent`、`provider`、`fallback_level` 全部白名单校验；非法姿态/动画回退当前基础态，非法情绪回退 `pet_state`/`intent`。
+- 情绪与动作只是交互建议：模型不能写入长期记忆、不能覆盖手动姿态/勿扰/开关，不能操作 DOM 或执行脚本；动作系统异常不影响聊天。
 - 服务只监听 `127.0.0.1`，CORS 白名单，Host 校验；`/chat` 等接口请求体 64KB 上限，`/summary` 使用独立的 256KB 上限与 60000 字符正文校验。
 - 不建立数据库、不上传云端、不保存知乎账号或浏览记录。

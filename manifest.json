@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "刘看山 AI 桌宠",
-  "version": "0.12.1",
-  "description": "在知乎网页右下角陪伴你的刘看山桌宠（统一人格、智能意图识别、短期上下文与本地长期记忆、GLM 主模型聊天、任务、番茄钟、纸条、情绪签到、智能阅读与长文总结）。",
+  "version": "0.13.0",
+  "description": "在知乎网页右下角陪伴你的刘看山桌宠（统一人格、智能意图识别、本地长期记忆、GLM 主模型聊天、任务、番茄钟、纸条、情绪签到、智能阅读、长文总结与情绪动作联动）。",
   "permissions": [
     "storage"
   ],
@@ -20,6 +20,8 @@
       ],
       "js": [
         "js/pet-state.js",
+        "js/animation-controller.js",
+        "js/emotion-controller.js",
         "js/pet-storage.js",
         "js/memory.js",
         "js/memory-semantic.js",

@@ -258,6 +258,8 @@ export function createGenerateReply(deps = {}) {
       return createResponse({
         reply: primary.value.reply,
         pet_state: primary.value.pet_state,
+        emotion: primary.value.emotion,
+        action: primary.value.action,
         intent,
         provider: primaryName,
         fallback_level: 1,
@@ -276,6 +278,8 @@ export function createGenerateReply(deps = {}) {
         return createResponse({
           reply: secondary.value.reply,
           pet_state: secondary.value.pet_state,
+          emotion: secondary.value.emotion,
+          action: secondary.value.action,
           intent,
           provider: secondaryName,
           fallback_level: 2,

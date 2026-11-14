@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠
 
-> 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到，以及面向知乎问答、专栏文章、想法、视频页面和选中文字的智能阅读；支持快速概览/完整阅读/重点提取、章节导航、文章追问、阅读纸条与历史，长文自动分段并生成覆盖全文的结构化总结。
+> 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，以及面向知乎问答、专栏文章、想法、视频页面和选中文字的智能阅读；支持快速概览/完整阅读/重点提取、章节导航、文章追问、阅读纸条与历史，长文自动分段并生成覆盖全文的结构化总结。
 
-- **版本**：0.12.1（阶段十三 短期上下文与长期记忆 + 语义提取专项）
+- **版本**：0.13.0（阶段十四 桌宠动作与 AI 情绪联动）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）
@@ -53,6 +53,18 @@
 - **旧记忆更新候选（0.12.1 专项）**：语义分析会同时检索相关旧记忆，判断新增、替换、补充或冲突；`replace`/`refine`/`conflict` 生成带旧记忆 ID 的更新候选，展示原内容与建议内容，支持修改后确认、保持旧记忆。确认前不写正式记忆；替换时保留 `history`，不无痕覆盖。
 - **语义失败降级**：语义分析优先 GLM，失败时先尝试知乎直答兜底；两级都失败/超时或无 Key 时，聊天不受影响；自动回退本地规则候选并标注 `local_rule`，不把规则结果伪装成语义模型结果。前端只通过 Background 访问本机 `/memory/analyze`，不直接调用模型。
 
+阶段十四新增（详见 [STAGE14_AUDIT_REPORT.md](STAGE14_AUDIT_REPORT.md)、[STAGE14_IMPLEMENTATION_PLAN.md](STAGE14_IMPLEMENTATION_PLAN.md)、[STAGE14_TEST_REPORT.md](STAGE14_TEST_REPORT.md)、[EMOTION_ARCHITECTURE.md](EMOTION_ARCHITECTURE.md) 与 [ANIMATION_STATE_MACHINE.md](ANIMATION_STATE_MACHINE.md)）：
+
+- **八类情绪**：`neutral` / `curious` / `happy` / `thinking` / `focused` / `concerned` / `tired` / `resting`；情绪与姿态、动画分离，只有经过白名单的结构化建议才能触发动作。
+- **情绪状态管理**：区分持续基础态（面板/番茄钟/阅读/勿扰/手动）与瞬时动作；动作结束后恢复当前真实基础态，不再固定回 idle。手动姿态、勿扰、番茄钟 focus/rest 拥有更高优先级。
+- **动作决策与调度**：后端给出可选 `emotion/action`，前端动画控制器再次校验九姿态与十种动画；包含优先级、260ms 切换防抖、频率冷却（low/normal/high）、动画锁、最多 3 条队列、低优先级丢弃与恢复目标。
+- **AI 联动**：`/chat` 保留原 `reply/pet_state` 字段，并新增可选 `emotion` 与 `action`；模型不给情绪时按 `pet_state` 或意图回退，非法/越界字段被本地清洗，动作系统失败不影响聊天与模型三级降级。
+- **本地事件联动**：今日任务新建/完成/删除、番茄钟开始/暂停/重置/专注结束/休息、知识纸条、阅读开始/分析/完成/失败、情绪签到均触发本地动作；本地事件不调用模型，也不产生额外网络请求。
+- **用户控制**：新增“动作”标签，支持情绪联动、AI 建议、本地事件、动画开关，动作频率，勿扰模式，手动姿态（最高优先级）与恢复默认；设置写入 `chrome.storage.local`，刷新后保留。
+- **动画表现**：保留九张姿态素材与呼吸/淡入，新增 `wave/peek/think/focus/hold/droop/sleep/note` 八种轻量 CSS 动画；关闭动画后仍切换姿态但不播放动作，`prefers-reduced-motion` 保持生效。
+- **安全与隐私**：情绪不写入长期记忆，不做心理健康诊断；模型只能建议，不能操作 DOM/执行脚本；动作统计不记录用户原文，刷新重置。
+- **兼容性**：阶段九至十三的提取、总结、阅读、意图、记忆与模型路由接口未改变；新增字段均为可选，旧响应形状继续兼容。
+
 阶段十二新增（详见 [STAGE12_AUDIT_REPORT.md](STAGE12_AUDIT_REPORT.md)、[STAGE12_IMPLEMENTATION_PLAN.md](STAGE12_IMPLEMENTATION_PLAN.md) 与 [STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)）：
 
 - **统一人格**：`agent-core/persona.js` 集中维护身份、七维性格、场景语气、回答长度与禁止行为；`getBaseRules()` 仍保留原有 9 行输出合同，新增字段只供 Prompt Builder 使用。
@@ -92,6 +104,7 @@
 - **AI 对话**：默认使用 GLM 主模型；GLM 不可用时由 Agent Core 自动尝试知乎直答，最后回退到本地预设。回复气泡标注实际来源（`GLM 主模型` / `知乎直答（备用）` / `本地备用回复`）。
 - **本地功能问答**：询问任务、番茄钟、纸条、情绪或功能帮助时，仍由本地规则直接回答，不发送给模型，也不进入模型上下文。
 - **桌宠与九种姿态**：待机、观察、思考、专注、开心挥手、担忧、疲惫、休息、纸条推送；支持呼吸动画、眨眼、休息时的 `Zzz` 装饰。
+- **情绪动作联动（阶段十四）**：AI 回复可携带经过白名单校验的情绪/动作建议，本地任务、番茄钟、纸条、阅读、情绪签到也会触发动作；具备优先级、冷却、动画锁、队列与基础态恢复。用户可在“动作”标签关闭联动/动画、调整频率、开启勿扰、手动锁定姿态；设置刷新后保留，动作异常不影响聊天。
 - **今日任务**：添加、编辑文字、勾选完成、删除、完成数量统计；按本地日期保存，跨天自动重置；最多 50 条，单条最多 80 字。也可以通过聊天直接创建、查询、修改或确认删除任务。
 - **番茄钟**：5/15/25/45/60 分钟预设与 1–120 分钟自定义；开始、暂停、继续、重置；休息固定 5 分钟；基于结束时间计算，页面恢复时校正。聊天中的开始/暂停/状态查询会直接操作计时器。
 - **知识纸条**：8 条本地知识纸条，打开、切换、关闭；另有用户主动保存的“阅读纸条”列表（保存在 `readingNotes`）与聊天中保存的“随手记”（`quickNotes`），可查看、删除，不写入完整正文。
@@ -186,6 +199,8 @@ liu-kanshan-pet/
 │   └── pet.css
 ├── js/
 │   ├── pet-state.js
+│   ├── animation-controller.js  # 阶段十四动画状态机、优先级、冷却与恢复
+│   ├── emotion-controller.js    # 阶段十四情绪状态、AI/本地事件与设置
 │   ├── pet-storage.js
 │   ├── memory.js              # 阶段十三记忆候选、敏感过滤、检索与摘要
 │   ├── memory-semantic.js     # 语义候选/更新响应归一化、指纹与更新应用
@@ -246,6 +261,7 @@ liu-kanshan-pet/
 │       ├── stage12.js          # 阶段十二本地意图路由、确认、姿态与知识问答测试
 │       ├── stage13.js          # 阶段十三记忆中心、候选、注入、开关与短期摘要测试
 │       ├── stage13-semantic.js # 语义提取、更新候选、降级、幂等与本地任务不触发测试
+│       ├── stage14.js          # 阶段十四情绪动作、设置、恢复与安全边界测试
 │       ├── mock-pages.js       # 页面夹具（含专栏/想法/视频/多回答/受限页/多章节长文）
 │       ├── functional.js
 │       └── edge-cases.js
@@ -400,6 +416,9 @@ node tests/browser/stage13.js
 # 阶段十三语义记忆提取、更新候选、降级与幂等测试
 node tests/browser/stage13-semantic.js
 
+# 阶段十四情绪动作、设置、恢复与安全边界测试
+node tests/browser/stage14.js
+
 # 关闭浏览器后重新打开的数据持久化
 node tests/browser/restart.js
 
@@ -415,7 +434,7 @@ npm test
 
 ### 测试结果说明
 
-- 后端 `npm test`：**289/289 PASS**（18 个测试文件，Mock Provider，不代表真实模型调用）。
+- 后端 `npm test`：**302/302 PASS**（20 个测试文件，Mock Provider，不代表真实模型调用）。
 - 浏览器阶段七接入测试：**7/7 PASS**（Mock Agent Core）。
 - 浏览器阶段八清空对话测试：**5/5 PASS**（Mock Agent Core）。
 - 浏览器阶段九多类型内容测试：**16/16 PASS**（Mock Agent Core；覆盖问题/回答/专栏/想法/视频/未知页识别、普通网页不注入、专栏结构与标题顺序、想法、视频有无文字稿、选中文字、区域多选、用户主动选择评论区域、多回答、受限页、知乎直答降级、本地预设、离线、重复点击）。
@@ -424,13 +443,14 @@ npm test
 - 浏览器阶段十二人格与意图测试：**8/8 PASS**（Mock Agent Core；覆盖任务创建/查询/修改/确认删除、批量删除拒绝、番茄钟开始/暂停/状态、随手记、情绪签到、模糊与不支持请求、无阅读上下文、阅读上下文带入、知识问答路由）。
 - 浏览器阶段十三记忆测试：**6/6 PASS**（Mock Agent Core；覆盖记忆中心手动增改删清空与刷新、候选确认/拒绝、敏感信息与“不要记住”、记忆注入与关闭调用、关闭自动记忆、短期摘要与清空对话边界）。
 - 浏览器阶段十三语义记忆测试：**6/6 PASS**（Mock Agent Core；覆盖含蓄表达的语义候选、替换候选确认与 history、冲突保持旧记忆、模型失败规则降级、敏感信息不调用、幂等与本地任务不触发）。真实 GLM 语义分析在本机实测 **PASS**：含蓄表达生成学习偏好候选（6.7 秒，prompt 464 / completion 116）；直接表达“详细推导”生成 preference 候选（3.8 秒，458/114）；“Spark 换成 GLM-4-Flash”生成 replace 更新（8.4 秒，485/146）；“数学题详细、普通问题简洁”生成 refine 更新（7.6 秒，571/118），旧内容均来自本地记忆。
+- 浏览器阶段十四情绪动作测试：**9/9 PASS**（Mock Agent Core；覆盖动作设置与持久化、AI happy→happy_wave/wave 与恢复、非法建议回退、任务完成、番茄钟 focus 优先、知识纸条、手动锁定/勿扰、关闭联动/动画、安全边界）。
 - 浏览器功能测试：**28 PASS / 0 FAIL**（包含今日任务文本编辑、保存/取消/空值/完成状态/长文本/刷新持久化）。
 - 浏览器边界测试：**7/7 PASS**。
 - 摘要算法回归：`tests/run-summary-tests.js` **全部通过**。
-- 真实后端：`GET /health` **PASS**、`GET /stats` **PASS**；阶段十二真实 GLM 问候冒烟 **PASS**（`/chat`、`provider=glm`、`fallback_level=1`，回复“我是刘看山，知乎吉祥物，安静温和的北极狐。”）；阶段十真实 GLM 冒烟：短文本 `/summary`（direct）**PASS**（1 次调用、10.2 秒、`provider=glm`），5091 字符长文 **PARTIAL**（6 个分块真实成功，全文综合 12 秒超时后按设计回退本地整合并标记 partial）。阶段九真实 `POST /chat` 曾 PASS；知乎直答真实调用 **PASS**（`complete` 返回“可以”，约 1.7 秒；额度接口显示 100/100，统计可能延迟）。真实 `glm-4.7-flash`、真实知乎长页面、阶段十二六场景人格一致性、阶段十三真实记忆注入效果仍为 **NOT TESTED / PARTIAL**。
+- 真实后端：`GET /health` **PASS**、`GET /stats` **PASS**；阶段十四真实 GLM `/chat` **PASS**（输入“我今天终于把这道题做出来了，好开心！”→ `pet_state=happy_wave`、`emotion=happy/0.8/2400ms`、`action=happy_wave/wave/2400ms`，约 5.2 秒，881/67/948 tokens）；阶段十二真实 GLM 问候冒烟 **PASS**（`/chat`、`provider=glm`、`fallback_level=1`，回复“我是刘看山，知乎吉祥物，安静温和的北极狐。”）；阶段十真实 GLM 冒烟：短文本 `/summary`（direct）**PASS**（1 次调用、10.2 秒、`provider=glm`），5091 字符长文 **PARTIAL**（6 个分块真实成功，全文综合 12 秒超时后按设计回退本地整合并标记 partial）。阶段九真实 `POST /chat` 曾 PASS；知乎直答真实调用 **PASS**（`complete` 返回“可以”，约 1.7 秒；额度接口显示 100/100，统计可能延迟）。真实 `glm-4.7-flash`、真实知乎长页面、阶段十二六场景人格一致性、阶段十三真实记忆注入效果仍为 **NOT TESTED / PARTIAL**。
 - Mock 测试通过不等于真实 API 通过；真实结果以实际调用记录为准。
 
-完整结果见 [STAGE13_SEMANTIC_TEST_REPORT.md](STAGE13_SEMANTIC_TEST_REPORT.md)、[STAGE13_TEST_REPORT.md](STAGE13_TEST_REPORT.md)、[STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)、[STAGE11_TEST_REPORT.md](STAGE11_TEST_REPORT.md)、[STAGE10_TEST_REPORT.md](STAGE10_TEST_REPORT.md)、[STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)、[AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
+完整结果见 [STAGE14_TEST_REPORT.md](STAGE14_TEST_REPORT.md)、[STAGE13_SEMANTIC_TEST_REPORT.md](STAGE13_SEMANTIC_TEST_REPORT.md)、[STAGE13_TEST_REPORT.md](STAGE13_TEST_REPORT.md)、[STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)、[STAGE11_TEST_REPORT.md](STAGE11_TEST_REPORT.md)、[STAGE10_TEST_REPORT.md](STAGE10_TEST_REPORT.md)、[STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)、[AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
 
 ## 已知问题
 

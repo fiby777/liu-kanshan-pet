@@ -13,6 +13,7 @@
 
 import { LIMITS, PET_STATES } from "./config.js";
 import { AppError, ERROR_CODES } from "./providers/errors.js";
+import { buildEmotionSuggestion } from "./emotion-engine.js";
 
 /** 允许的意图集合（阶段八只做预留与本地规则分类）。 */
 export const INTENTS = Object.freeze([
@@ -119,6 +120,8 @@ function invalid(reason) {
  *   fallback_level: number,
  *   request_id?: string|null,
  *   usage?: object|null,
+ *   emotion?: object|null,
+ *   action?: object|null,
  * }} input
  */
 export function createResponse(input = {}) {
@@ -131,10 +134,22 @@ export function createResponse(input = {}) {
   const level = input.fallback_level;
   if (!FALLBACK_LEVELS.includes(level)) throw invalid("fallback_level 非法");
 
+  const petState = sanitizePetState(input.pet_state);
+  const intent = normalizeIntent(input.intent);
+  const suggestion = buildEmotionSuggestion({
+    modelEmotion: input.emotion,
+    modelAction: input.action,
+    petState,
+    intent,
+    source: level === 3 ? "fallback" : "ai_reply",
+  });
+
   return {
     reply,
-    pet_state: sanitizePetState(input.pet_state),
-    intent: normalizeIntent(input.intent),
+    pet_state: petState,
+    intent,
+    emotion: suggestion.emotion,
+    action: suggestion.action,
     provider,
     fallback_level: level,
     metadata: Object.freeze({ request_id: normalizeRequestId(input.request_id) }),
@@ -173,10 +188,22 @@ export function validateResponse(value) {
       ? value.metadata
       : {};
 
+  const petState = sanitizePetState(value.pet_state);
+  const intent = normalizeIntent(value.intent);
+  const suggestion = buildEmotionSuggestion({
+    modelEmotion: value.emotion,
+    modelAction: value.action,
+    petState,
+    intent,
+    source: value.fallback_level === 3 ? "fallback" : "ai_reply",
+  });
+
   return {
     reply,
-    pet_state: sanitizePetState(value.pet_state),
-    intent: normalizeIntent(value.intent),
+    pet_state: petState,
+    intent,
+    emotion: suggestion.emotion,
+    action: suggestion.action,
     provider,
     fallback_level: value.fallback_level,
     metadata: Object.freeze({ request_id: normalizeRequestId(metadata.request_id) }),

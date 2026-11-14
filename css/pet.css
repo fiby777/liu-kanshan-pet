@@ -2215,3 +2215,179 @@
     min-height: 38px;
   }
 }
+
+/* 阶段十四：情绪与动作设置 */
+#liu-kanshan-pet .lks-view--emotion {
+  gap: 10px;
+  padding: 12px;
+}
+
+#liu-kanshan-pet .lks-emotion-status {
+  margin: 0;
+  padding: 7px 9px;
+  border: 1px solid #e3ecfb;
+  border-radius: 9px;
+  background: #f5f9ff;
+  color: #2f5f9f;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+#liu-kanshan-pet .lks-emotion-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  border: 1px solid var(--lks-line);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+#liu-kanshan-pet .lks-emotion-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lks-ink);
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-emotion-toggle input {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--lks-accent);
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-emotion-toggle input:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+#liu-kanshan-pet .lks-emotion-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 1px;
+}
+
+#liu-kanshan-pet .lks-emotion-field-label {
+  color: var(--lks-muted);
+  font-size: 11px;
+}
+
+#liu-kanshan-pet .lks-emotion-field .lks-select {
+  max-width: 58%;
+}
+
+#liu-kanshan-pet .lks-emotion-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+#liu-kanshan-pet .lks-emotion-stats {
+  margin: 0;
+  padding-top: 2px;
+  color: var(--lks-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* 阶段十四：轻量动作。只改变 transform，不改变图片资源。 */
+#liu-kanshan-pet .lks-pet-float.lks-anim-wave {
+  animation: lks-anim-wave 1.15s ease-in-out 2;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-peek {
+  animation: lks-anim-peek 0.9s ease-in-out 2;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-think {
+  animation: lks-anim-think 1.5s ease-in-out 2;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-focus {
+  animation: lks-anim-focus 1.8s ease-in-out 2;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-hold {
+  animation: lks-anim-hold 1.4s ease-in-out 2;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-droop {
+  animation: lks-anim-droop 1.6s ease-in-out 2;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-sleep {
+  animation: lks-anim-sleep 2.6s ease-in-out infinite;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-note {
+  animation: lks-anim-note 1.1s ease-in-out 2;
+}
+
+@keyframes lks-anim-wave {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-2px) rotate(-2deg); }
+  55% { transform: translateY(-1px) rotate(2deg); }
+  80% { transform: translateY(0) rotate(-1deg); }
+}
+
+@keyframes lks-anim-peek {
+  0%, 100% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(3px) scale(1.02); }
+  70% { transform: translateX(-2px) scale(1.01); }
+}
+
+@keyframes lks-anim-think {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  40% { transform: rotate(-1.5deg) translateY(-2px); }
+  75% { transform: rotate(1deg) translateY(0); }
+}
+
+@keyframes lks-anim-focus {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+
+@keyframes lks-anim-hold {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes lks-anim-droop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  55% { transform: translateY(3px) scale(0.99); }
+}
+
+@keyframes lks-anim-sleep {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(1px) rotate(0.6deg); }
+}
+
+@keyframes lks-anim-note {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-4px); }
+  70% { transform: translateY(-1px); }
+}
+
+@media (max-width: 380px) {
+  #liu-kanshan-pet .lks-view--emotion {
+    padding: 9px;
+    gap: 8px;
+  }
+
+  #liu-kanshan-pet .lks-emotion-field .lks-select {
+    max-width: 62%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #liu-kanshan-pet .lks-pet-float[class*="lks-anim-"] {
+    animation: none;
+  }
+}

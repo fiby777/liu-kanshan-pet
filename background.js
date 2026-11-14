@@ -312,6 +312,33 @@ function withOptionalFields(data, payload) {
         : { available: false, reason: "unavailable" };
   }
 
+  // 阶段十四：只透传结构化情绪/动作建议的标量字段；
+  // 具体白名单仍由 emotion-controller 和 animation-controller 二次校验。
+  if (data.emotion && typeof data.emotion === "object" && !Array.isArray(data.emotion)) {
+    const emotion = {};
+    if (typeof data.emotion.type === "string") emotion.type = data.emotion.type;
+    if (Number.isFinite(Number(data.emotion.intensity))) {
+      emotion.intensity = Number(data.emotion.intensity);
+    }
+    if (typeof data.emotion.reason === "string") emotion.reason = data.emotion.reason;
+    if (typeof data.emotion.duration_ms !== "undefined") {
+      emotion.duration_ms = Number(data.emotion.duration_ms);
+    }
+    payload.emotion = emotion;
+  }
+  if (data.action && typeof data.action === "object" && !Array.isArray(data.action)) {
+    const action = {};
+    if (typeof data.action.pose === "string") action.pose = data.action.pose;
+    if (typeof data.action.animation === "string") action.animation = data.action.animation;
+    if (Number.isFinite(Number(data.action.duration_ms))) {
+      action.duration_ms = Number(data.action.duration_ms);
+    }
+    if (typeof data.action.interruptible === "boolean") {
+      action.interruptible = data.action.interruptible;
+    }
+    payload.action = action;
+  }
+
   return payload;
 }
 

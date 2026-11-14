@@ -393,7 +393,7 @@ async function main() {
     eq(await text(".lks-msg--pet .lks-source"), "GLM 主模型", "模型来源标签不正确");
     eq(await petState(), "happy_wave", "回复后应切换 happy_wave");
     await sleep(1800);
-    eq(await petState(), "idle", "回复动画结束后应回到 idle");
+    eq(await petState(), "observing", "回复动画结束后应回到面板观察基础态");
   });
 
   await test("聊天空输入与不可信文本安全处理", async () => {
@@ -882,7 +882,7 @@ async function main() {
       false,
       "关闭后应显示空状态"
     );
-    eq(await petState(), "idle", "关闭纸条应回到 idle");
+    eq(await petState(), "observing", "关闭纸条应回到面板观察基础态");
 
     await api.clickByText(".lks-note-empty", "打开纸条");
     await sleep(250);

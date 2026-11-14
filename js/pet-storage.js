@@ -25,6 +25,17 @@
   const READ_HISTORY_LIMIT = 20;
   const READING_NOTE_LIMIT = 50;
   const QUICK_NOTE_LIMIT = 50;
+  const EMOTION_POSES = [
+    "idle",
+    "observing",
+    "thinking",
+    "focus",
+    "happy_wave",
+    "worried_hold",
+    "tired",
+    "rest",
+    "note_push",
+  ];
 
   const memoryStore = {};
 
@@ -489,6 +500,36 @@
     };
   }
 
+  function normalizeEmotionSettings(item) {
+    const source = item && typeof item === "object" ? item : {};
+    return {
+      enabled: source.enabled !== false,
+      aiEmotion: source.aiEmotion !== false,
+      localEvents: source.localEvents !== false,
+      animations: source.animations !== false,
+      frequency: ["low", "normal", "high"].includes(source.frequency)
+        ? source.frequency
+        : "normal",
+      dnd: source.dnd === true,
+      manualPose: EMOTION_POSES.includes(source.manualPose)
+        ? source.manualPose
+        : "",
+      updated_at: normalizeIsoDate(source.updated_at),
+    };
+  }
+
+  async function loadEmotionSettings() {
+    const raw = await storageGet("emotionSettings");
+    return normalizeEmotionSettings(raw.emotionSettings);
+  }
+
+  async function saveEmotionSettings(settings) {
+    const normalized = normalizeEmotionSettings(settings);
+    normalized.updated_at = new Date().toISOString();
+    await storageSet({ emotionSettings: normalized });
+    return clone(normalized);
+  }
+
   async function loadMemoryState() {
     const raw = await storageGet([
       "memories",
@@ -689,7 +730,13 @@
    * 如果任务日期不是今天，会新建今天的空任务列表（旧的今日任务不跨天混用）。
    */
   async function loadAll() {
-    const raw = await storageGet(["tasks", "pomodoro", "mood", "usage"]);
+    const raw = await storageGet([
+      "tasks",
+      "pomodoro",
+      "mood",
+      "usage",
+      "emotionSettings",
+    ]);
     const today = getDateKey();
 
     let tasks = normalizeTasks(raw.tasks);
@@ -703,6 +750,7 @@
       pomodoro: normalizePomodoro(raw.pomodoro),
       mood: normalizeMood(raw.mood),
       usage: normalizeUsage(raw.usage),
+      emotionSettings: normalizeEmotionSettings(raw.emotionSettings),
     };
   }
 
@@ -761,6 +809,7 @@
     READ_HISTORY_LIMIT,
     READING_NOTE_LIMIT,
     QUICK_NOTE_LIMIT,
+    EMOTION_POSES,
     MEMORY_LIMIT,
     MEMORY_UPDATES_LIMIT,
     MEMORY_ANALYZED_LIMIT,
@@ -776,6 +825,8 @@
     saveChat,
     clearChat,
     loadMemoryState,
+    loadEmotionSettings,
+    saveEmotionSettings,
     saveMemories,
     saveMemoryCandidates,
     saveMemoryUpdates,

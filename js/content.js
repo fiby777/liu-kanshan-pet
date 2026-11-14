@@ -38,6 +38,8 @@
   const INTENT_ROUTER = window.LiuKanshanIntentRouter;
   const MEMORY_API = window.LiuKanshanMemory;
   const MEMORY_SEMANTIC = window.LiuKanshanMemorySemantic;
+  const ANIMATION_API = window.LiuKanshanAnimation;
+  const EMOTION_API = window.LiuKanshanEmotion;
 
   if (
     !STATE_API ||
@@ -52,7 +54,9 @@
     !INTENT_ENGINE ||
     !INTENT_ROUTER ||
     !MEMORY_API ||
-    !MEMORY_SEMANTIC
+    !MEMORY_SEMANTIC ||
+    !ANIMATION_API ||
+    !EMOTION_API
   ) {
     console.error(
       "[刘看山] 模块加载不完整，请检查 manifest.json 中的脚本顺序。",
@@ -69,6 +73,8 @@
         intentRouter: Boolean(INTENT_ROUTER),
         memory: Boolean(MEMORY_API),
         memorySemantic: Boolean(MEMORY_SEMANTIC),
+        animation: Boolean(ANIMATION_API),
+        emotion: Boolean(EMOTION_API),
       }
     );
     return;
@@ -216,6 +222,7 @@
       { id: "pomodoro", label: "番茄钟" },
       { id: "note", label: "知识纸条" },
       { id: "mood", label: "情绪签到" },
+      { id: "emotion", label: "动作" },
       { id: "page", label: "页面辅助" },
     ];
 
@@ -661,6 +668,151 @@
     moodView.appendChild(moodGrid);
     moodView.appendChild(moodHint);
 
+    // 阶段十四：情绪与动作设置。设置只保存在本地，不发送给模型。
+    const emotionView = createElement("div", "lks-view lks-view--emotion");
+    emotionView.id = "lks-view-emotion";
+    emotionView.hidden = true;
+    emotionView.setAttribute("role", "tabpanel");
+    emotionView.setAttribute("aria-labelledby", "lks-tab-emotion");
+
+    emotionView.appendChild(
+      createElement(
+        "p",
+        "lks-page-intro",
+        "让刘看山根据对话和本地事件表现情绪。情绪只影响姿态，不会写入长期记忆，也不会改变聊天内容。"
+      )
+    );
+
+    const emotionStatus = createElement(
+      "p",
+      "lks-emotion-status",
+      "正在读取动作设置…"
+    );
+    emotionStatus.id = "lks-emotion-status";
+    emotionStatus.setAttribute("role", "status");
+    emotionStatus.setAttribute("aria-live", "polite");
+
+    const emotionToggles = createElement("div", "lks-emotion-toggles");
+    const emotionToggleRefs = {};
+
+    function createEmotionToggle(id, labelText) {
+      const label = createElement("label", "lks-emotion-toggle");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.id = id;
+      label.appendChild(input);
+      label.appendChild(createElement("span", "", labelText));
+      emotionToggles.appendChild(label);
+      emotionToggleRefs[id] = input;
+      return input;
+    }
+
+    const emotionEnabled = createEmotionToggle(
+      "lks-emotion-enabled",
+      "开启情绪联动"
+    );
+    const emotionAi = createEmotionToggle(
+      "lks-emotion-ai",
+      "采用 AI 的情绪建议"
+    );
+    const emotionLocal = createEmotionToggle(
+      "lks-emotion-local",
+      "本地事件触发动作"
+    );
+    const emotionAnimations = createEmotionToggle(
+      "lks-emotion-animations",
+      "播放入场动画"
+    );
+    const emotionDnd = createEmotionToggle("lks-emotion-dnd", "勿扰模式");
+
+    const emotionFrequencyRow = createElement("label", "lks-emotion-field");
+    emotionFrequencyRow.appendChild(
+      createElement("span", "lks-emotion-field-label", "动作频率")
+    );
+    const emotionFrequency = document.createElement("select");
+    emotionFrequency.className = "lks-select";
+    emotionFrequency.id = "lks-emotion-frequency";
+    [
+      { value: "low", label: "低（少切换）" },
+      { value: "normal", label: "标准" },
+      { value: "high", label: "高（更活跃）" },
+    ].forEach((item) => {
+      const option = document.createElement("option");
+      option.value = item.value;
+      option.textContent = item.label;
+      emotionFrequency.appendChild(option);
+    });
+    emotionFrequencyRow.appendChild(emotionFrequency);
+    emotionView.appendChild(emotionStatus);
+    emotionView.appendChild(emotionToggles);
+    emotionView.appendChild(emotionFrequencyRow);
+
+    const emotionPoseRow = createElement("label", "lks-emotion-field");
+    emotionPoseRow.appendChild(
+      createElement("span", "lks-emotion-field-label", "手动姿态")
+    );
+    const emotionPoseSelect = document.createElement("select");
+    emotionPoseSelect.className = "lks-select";
+    emotionPoseSelect.id = "lks-emotion-pose";
+    const autoPoseOption = document.createElement("option");
+    autoPoseOption.value = "";
+    autoPoseOption.textContent = "跟随当前状态";
+    emotionPoseSelect.appendChild(autoPoseOption);
+    STATE_ORDER.forEach((stateName) => {
+      const config = STATE_API.getStateConfig(stateName);
+      const option = document.createElement("option");
+      option.value = stateName;
+      option.textContent = config ? config.label : stateName;
+      emotionPoseSelect.appendChild(option);
+    });
+    emotionPoseRow.appendChild(emotionPoseSelect);
+    emotionView.appendChild(emotionPoseRow);
+
+    const emotionHint = createElement(
+      "p",
+      "lks-hint",
+      "手动姿态和勿扰模式优先级最高；关闭动画后仍会切换姿态，但不会播放动作。"
+    );
+    emotionView.appendChild(emotionHint);
+
+    const emotionActions = createElement("div", "lks-emotion-actions");
+    const emotionReset = createElement(
+      "button",
+      "lks-btn lks-btn--ghost lks-btn--mini",
+      "恢复默认设置"
+    );
+    emotionReset.type = "button";
+    emotionReset.id = "lks-emotion-reset";
+    emotionActions.appendChild(emotionReset);
+    emotionView.appendChild(emotionActions);
+
+    const emotionStats = createElement("p", "lks-emotion-stats", "");
+    emotionStats.id = "lks-emotion-stats";
+    emotionView.appendChild(emotionStats);
+
+    emotionEnabled.addEventListener("change", () => {
+      saveEmotionSettings({ enabled: emotionEnabled.checked });
+    });
+    emotionAi.addEventListener("change", () => {
+      saveEmotionSettings({ aiEmotion: emotionAi.checked });
+    });
+    emotionLocal.addEventListener("change", () => {
+      saveEmotionSettings({ localEvents: emotionLocal.checked });
+    });
+    emotionAnimations.addEventListener("change", () => {
+      saveEmotionSettings({ animations: emotionAnimations.checked });
+    });
+    emotionDnd.addEventListener("change", () => {
+      saveEmotionSettings({ dnd: emotionDnd.checked });
+    });
+    emotionFrequency.addEventListener("change", () => {
+      saveEmotionSettings({ frequency: emotionFrequency.value });
+    });
+    emotionPoseSelect.addEventListener("change", () => {
+      saveEmotionSettings({ manualPose: emotionPoseSelect.value });
+    });
+    emotionReset.addEventListener("click", resetEmotionSettings);
+
     // 页面辅助视图（阶段 4）：只在用户点击后读取当前知乎页面。
     const pageView = createElement("div", "lks-view lks-view--page");
     pageView.id = "lks-view-page";
@@ -977,6 +1129,7 @@
     views.appendChild(pomoView);
     views.appendChild(noteView);
     views.appendChild(moodView);
+    views.appendChild(emotionView);
     views.appendChild(pageView);
 
     panel.appendChild(header);
@@ -1196,9 +1349,154 @@
     let memoryAnalysisBusy = false;
     let memoryUpdateEditingId = "";
     let lastMemoryAnalysisAt = 0;
+    let emotionSettings = Object.assign({}, EMOTION_API.DEFAULT_SETTINGS);
+    let animationController = null;
+    let emotionController = null;
     let isSending = false;
     let chatRequestSeq = 0;
     let loadingMessageRow = null;
+
+    function initEmotionController() {
+      if (animationController) return;
+      animationController = ANIMATION_API.create({
+        onPose(pose, info) {
+          if (!info || info.kind === "base") {
+            Array.from(petFloat.classList)
+              .filter((item) => item.startsWith("lks-anim-"))
+              .forEach((item) => petFloat.classList.remove(item));
+          }
+          STATE_API.setPetState(pose);
+        },
+        onAnimation(name, phase) {
+          const classes = Array.from(petFloat.classList).filter((item) =>
+            item.startsWith("lks-anim-")
+          );
+          classes.forEach((item) => petFloat.classList.remove(item));
+          if (phase === "start" && name && name !== "none") {
+            petFloat.classList.add("lks-anim-" + name);
+          }
+        },
+      });
+      emotionController = EMOTION_API.create({
+        animation: animationController,
+        settings: emotionSettings,
+      });
+      renderEmotionSettings();
+    }
+
+    function emotionPose(pose, options) {
+      if (emotionController) {
+        return emotionController.handlePose(pose, options || {});
+      }
+      STATE_API.setPetState(pose);
+      return null;
+    }
+
+    function setEmotionBase(pose, options) {
+      if (emotionController) {
+        return emotionController.setBaseState(pose, options || {});
+      }
+      return null;
+    }
+
+    function handleEmotionLocal(eventName, payload) {
+      if (!emotionController) return null;
+      const result = emotionController.handleLocalEvent(eventName, payload || {});
+      updateEmotionStats();
+      return result;
+    }
+
+    function updateEmotionStats() {
+      if (!emotionStats) return;
+      if (!emotionController) {
+        emotionStats.textContent = "动作系统尚未初始化。";
+        return;
+      }
+      const stats = emotionController.getStats();
+      const animationStats = stats.animation || {};
+      emotionStats.textContent =
+        "本次会话：AI 建议 " +
+        stats.aiAccepted +
+        "/" +
+        stats.aiReplies +
+        " 次，本地动作 " +
+        stats.localAccepted +
+        "/" +
+        stats.localEvents +
+        " 次，播放 " +
+        (animationStats.played || 0) +
+        " 次，拦截 " +
+        (animationStats.blocked || 0) +
+        " 次。";
+    }
+
+    function renderEmotionSettings() {
+      if (!emotionStatus) return;
+      const settings = emotionController
+        ? emotionController.getSettings()
+        : emotionSettings;
+      emotionEnabled.checked = settings.enabled !== false;
+      emotionAi.checked = settings.aiEmotion !== false;
+      emotionLocal.checked = settings.localEvents !== false;
+      emotionAnimations.checked = settings.animations !== false;
+      emotionDnd.checked = settings.dnd === true;
+      emotionFrequency.value = settings.frequency || "normal";
+      emotionPoseSelect.value = settings.manualPose || "";
+
+      emotionAi.disabled = !emotionEnabled.checked;
+      emotionLocal.disabled = !emotionEnabled.checked;
+      emotionAnimations.disabled = !emotionEnabled.checked;
+      emotionFrequency.disabled = !emotionEnabled.checked;
+      emotionPoseSelect.disabled = false;
+
+      if (!emotionEnabled.checked) {
+        emotionStatus.textContent = "情绪联动已关闭，桌宠只显示基础状态。";
+      } else if (emotionDnd.checked) {
+        emotionStatus.textContent = "勿扰模式：普通对话和本地事件不会切换姿态。";
+      } else if (settings.manualPose) {
+        const config = STATE_API.getStateConfig(settings.manualPose);
+        emotionStatus.textContent =
+          "手动姿态：" + (config ? config.label : settings.manualPose) + "。";
+      } else {
+        emotionStatus.textContent = "跟随对话、任务和阅读状态。";
+      }
+      updateEmotionStats();
+    }
+
+    function saveEmotionSettings(patch) {
+      emotionSettings = Object.assign({}, emotionSettings, patch, {
+        updated_at: new Date().toISOString(),
+      });
+      if (emotionController) {
+        if (Object.prototype.hasOwnProperty.call(patch, "manualPose")) {
+          emotionController.setManualPose(patch.manualPose);
+        }
+        if (Object.prototype.hasOwnProperty.call(patch, "dnd")) {
+          emotionController.setDnd(patch.dnd === true);
+        }
+        emotionController.configure(emotionSettings);
+      }
+      renderEmotionSettings();
+      STORAGE_API.saveEmotionSettings(emotionSettings).catch((error) => {
+        console.warn("[刘看山] 保存动作设置失败：", error);
+        if (emotionStatus) {
+          emotionStatus.textContent = "动作设置保存失败，本次修改可能不会保留。";
+        }
+      });
+    }
+
+    function resetEmotionSettings() {
+      if (emotionController) {
+        emotionController.reset();
+      }
+      emotionSettings = Object.assign({}, EMOTION_API.DEFAULT_SETTINGS, {
+        updated_at: new Date().toISOString(),
+      });
+      renderEmotionSettings();
+      STORAGE_API.saveEmotionSettings(emotionSettings).catch((error) => {
+        console.warn("[刘看山] 重置动作设置失败：", error);
+      });
+    }
 
     function resolveImage(path) {
       try {
@@ -1321,7 +1619,7 @@
 
         const stateNow = STATE_API.getCurrentState();
         if (stateNow === "idle" || stateNow === "observing") {
-          STATE_API.setPetState("tired");
+          setEmotionBase("tired", { priority: 40, source: "inactivity" });
         }
       }, INACTIVITY_MS);
     }
@@ -1332,7 +1630,12 @@
       // 用户重新操作时，从疲惫或休息状态回到待机；
       // 如果番茄钟正在运行，则回到对应的专注/休息姿态。
       if (currentState === "tired" || currentState === "rest") {
-        STATE_API.setPetState(getPomodoroVisualState());
+        if (emotionController) {
+          emotionController.releaseBaseState("inactivity");
+          emotionController.restore();
+        } else {
+          STATE_API.setPetState(getPomodoroVisualState());
+        }
         return;
       }
 
@@ -1774,7 +2077,7 @@
       STORAGE_API.saveMemoryUpdates(memoryUpdates).catch(() => {});
       setMemoryStatus("记忆已更新，旧内容已保留在历史中。");
       renderMemoryCenter();
-      STATE_API.setPetState("note_push");
+      handleEmotionLocal("note_show");
     }
 
     function dismissMemoryUpdate(updateId) {
@@ -1981,7 +2284,7 @@
       STORAGE_API.saveMemoryCandidates(memoryCandidates).catch(() => {});
       setMemoryStatus("已保存到长期记忆。");
       renderMemoryCenter();
-      STATE_API.setPetState("note_push");
+      handleEmotionLocal("note_show");
     }
 
     function dismissMemoryCandidate() {
@@ -2346,11 +2649,30 @@
 
     function applyReplyPetState(petState) {
       const safeState = STATE_API.isValidState(petState) ? petState : "idle";
-      if (!isOpen) {
-        STATE_API.setPetState(getPomodoroVisualState());
+      if (!emotionController) {
+        STATE_API.setPetState(
+          isOpen ? safeState : getPomodoroVisualState()
+        );
         return;
       }
-      flashTemporaryState(safeState, HAPPY_RETURN_MS, getPomodoroVisualState);
+      const settings = emotionController.getSettings();
+      if (!settings.enabled) {
+        emotionController.restore();
+        return;
+      }
+      if (!isOpen) {
+        setEmotionBase(getPomodoroVisualState(), {
+          priority: 10,
+          source: "panel",
+        });
+        return;
+      }
+      emotionController.handlePose(safeState, {
+        priority: 50,
+        source: "feature",
+        duration_ms: HAPPY_RETURN_MS,
+      });
+      updateEmotionStats();
     }
 
     function errorProvider(code) {
@@ -2660,12 +2982,14 @@
       resetPageReadUi();
       setPageStatus(message || "已取消读取，本次临时内容已清除。");
 
-      const currentState = STATE_API.getCurrentState();
-      if (
-        currentState === "thinking" ||
-        currentState === "worried_hold" ||
-        currentState === "note_push"
-      ) {
+      if (emotionController) {
+        emotionController.releaseBaseState("reading");
+        emotionController.setBaseState(getPanelBaseState(), {
+          priority: 10,
+          source: "panel",
+        });
+        emotionController.restore();
+      } else {
         STATE_API.setPetState(getPanelBaseState());
       }
     }
@@ -2677,7 +3001,12 @@
         (prefix || "读取失败：") +
           (message || "无法识别当前页面正文，请稍后重试。")
       );
-      flashTemporaryState("worried_hold", 2800, getPanelBaseState);
+      if (emotionController) {
+        emotionController.releaseBaseState("reading");
+        handleEmotionLocal("reading_error");
+      } else {
+        flashTemporaryState("worried_hold", 2800, getPanelBaseState);
+      }
     }
 
     function formatGeneratedTime(timestamp) {
@@ -2851,7 +3180,11 @@
       readingChatStatus.textContent = "正在围绕本文组织回答…";
       appendReadingChat("user", text);
       readingChatMessages.push({ role: "user", content: text });
-      STATE_API.setPetState("thinking");
+      emotionPose("thinking", {
+        priority: 45,
+        source: "reading-chat",
+        duration_ms: 6000,
+      });
 
       try {
         const result = await AGENT_API.chat({
@@ -2878,7 +3211,11 @@
         readingChatContext.push({ role: "assistant", content: reply });
         readingChatContext = readingChatContext.slice(-READING_CHAT_LIMIT);
         readingChatStatus.textContent = "";
-        flashTemporaryState("happy_wave", 1600, getPanelBaseState);
+        emotionPose("happy_wave", {
+          priority: 50,
+          source: "reading-chat",
+          duration_ms: 1600,
+        });
       } catch (error) {
         if (requestSeq !== readingChatRequestSeq) return;
         console.warn("[刘看山] 文章对话失败：", error);
@@ -2886,12 +3223,12 @@
           error && error.code === "AGENT_CORE_OFFLINE"
             ? "本地 Agent Core 未连接，暂时无法围绕本文提问。"
             : "文章对话暂时不可用，请稍后重试。";
+        if (emotionController) {
+          emotionController.restore();
+        }
       } finally {
         if (requestSeq === readingChatRequestSeq) {
           readingChatSend.disabled = false;
-          if (STATE_API.getCurrentState() === "thinking") {
-            STATE_API.setPetState(getPanelBaseState());
-          }
         }
       }
     }
@@ -2903,7 +3240,11 @@
       readingChatLog.textContent = "";
       readingChatSend.disabled = false;
       readingChatStatus.textContent = "已清空本文对话。";
-      STATE_API.setPetState(getPanelBaseState());
+      if (emotionController) {
+        emotionController.restore();
+      } else {
+        STATE_API.setPetState(getPanelBaseState());
+      }
     }
 
     function pageViewIsCurrent() {
@@ -2962,7 +3303,7 @@
         pageSaveNote.textContent = "已保存";
         pageSaveNote.disabled = true;
         setPageStatus("已保存为知识纸条，可以在「知识纸条」标签查看。");
-        flashTemporaryState("note_push", 2400, getPanelBaseState);
+        handleEmotionLocal("note_show");
       } catch (error) {
         readingNotes = readingNotes.filter((item) => item.id !== note.id);
         console.warn("[刘看山] 保存阅读纸条失败：", error);
@@ -3052,7 +3393,7 @@
       ].concat(quickNotes);
       quickNotes = await STORAGE_API.saveQuickNotes(next);
       renderQuickNotes();
-      flashTemporaryState("note_push", 2400, getPanelBaseState);
+      handleEmotionLocal("note_show");
       return { ok: true, reply: "记下来了，已放进纸条页的「随手记」。" };
     }
 
@@ -3773,7 +4114,7 @@
           ? "文章内容较长，正在分段阅读并综合全文…"
           : "正在请 AI 分析当前页面…"
       );
-      STATE_API.setPetState("thinking");
+      handleEmotionLocal("reading_analyzing");
 
       let result = null;
       let activeSummaryAgentId = "";
@@ -4008,7 +4349,7 @@
         }
       }
 
-      flashTemporaryState("note_push", 3000, getPanelBaseState);
+      handleEmotionLocal("reading_done");
     }
 
     function beginPageRead(options) {
@@ -4066,7 +4407,7 @@
             ? "正在读取你选择的页面区域…"
             : "正在读取当前页面的可见正文…"
       );
-      STATE_API.setPetState("thinking");
+      handleEmotionLocal("reading_start");
 
       pageReadTimer = window.setTimeout(async () => {
         pageReadTimer = null;
@@ -4333,7 +4674,11 @@
         currentState === "thinking" ||
         currentState === "worried_hold"
       ) {
-        STATE_API.setPetState(getPanelBaseState());
+        if (emotionController) {
+          emotionController.restore();
+        } else {
+          STATE_API.setPetState(getPanelBaseState());
+        }
       }
     }
 
@@ -4413,6 +4758,9 @@
       }
       if (tabId === "mood") {
         renderMood();
+      }
+      if (tabId === "emotion") {
+        renderEmotionSettings();
       }
       if (tabId === "note") {
         renderReadingNotes();
@@ -4669,6 +5017,7 @@
       taskInput.value = "";
       persistTasks();
       renderTasks();
+      handleEmotionLocal("task_added");
       taskInput.focus();
     }
 
@@ -4677,15 +5026,20 @@
       if (!item) {
         return;
       }
+      const wasDone = item.done;
       item.done = Boolean(done);
       persistTasks();
       renderTasks();
+      if (!wasDone && item.done) {
+        handleEmotionLocal("task_completed");
+      }
     }
 
     function removeTask(id) {
       taskState.items = taskState.items.filter((item) => item.id !== id);
       persistTasks();
       renderTasks();
+      handleEmotionLocal("task_removed");
     }
 
     function updateTaskText(id, text) {
@@ -4847,10 +5201,10 @@
     function handlePomodoroPhaseEnd(finishedPhase) {
       if (finishedPhase === "focus") {
         addMessage("专注结束啦，起来活动一下，休息 5 分钟吧。", "pet");
-        flashPetState("note_push", REMINDER_STATE_MS);
+        handleEmotionLocal("focus_end");
       } else {
         addMessage("休息结束，准备好再开始下一轮专注吧。", "pet");
-        flashPetState("happy_wave", REMINDER_STATE_MS);
+        handleEmotionLocal("break_end");
       }
     }
 
@@ -4863,17 +5217,14 @@
       noteCard.hidden = false;
       noteEmpty.hidden = true;
       noteDismissed = false;
-      STATE_API.setPetState("note_push");
+      handleEmotionLocal("note_show");
     }
 
     function closeNote() {
       noteCard.hidden = true;
       noteEmpty.hidden = false;
       noteDismissed = true;
-
-      if (STATE_API.getCurrentState() === "note_push") {
-        STATE_API.setPetState(getPomodoroVisualState());
-      }
+      handleEmotionLocal("note_close");
     }
 
     function formatDateLabel(dateKey) {
@@ -4929,7 +5280,7 @@
       });
 
       renderMood();
-      STATE_API.setPetState(option.state);
+      handleEmotionLocal("mood_checkin", { pose: option.state });
     }
 
     async function loadStoredData() {
@@ -4941,6 +5292,11 @@
         savingTaskId = null;
         pomodoroSettings = data.pomodoro;
         currentMood = data.mood;
+        emotionSettings = data.emotionSettings || emotionSettings;
+        if (emotionController) {
+          emotionController.configure(emotionSettings);
+        }
+        renderEmotionSettings();
 
         syncFocusControl(pomodoroSettings.focusMinutes);
         pomodoro.setFocusMinutes(pomodoroSettings.focusMinutes);
@@ -4970,6 +5326,7 @@
         renderTasks();
         renderMood();
         renderPomodoro(pomodoro.getSnapshot());
+        renderEmotionSettings();
         setTaskStatus("本地数据读取失败，本次修改可能无法保存。");
       }
     }
@@ -5017,11 +5374,14 @@
       syncPageAssist();
 
       const pomoSnapshot = pomodoro.getSnapshot();
-      STATE_API.setPetState(
+      const panelPose =
         pomoSnapshot.status === "running"
           ? getPomodoroVisualState()
-          : "observing"
-      );
+          : "observing";
+      setEmotionBase(panelPose, {
+        priority: pomoSnapshot.status === "running" ? 70 : 10,
+        source: "panel",
+      });
 
       if (!hasGreeted) {
         ensureWelcomeMessage();
@@ -5067,18 +5427,14 @@
       }
 
       if (pomodoro.getSnapshot().status === "running") {
-        STATE_API.setPetState(getPomodoroVisualState());
+        setEmotionBase(getPomodoroVisualState(), {
+          priority: 70,
+          source: "panel",
+        });
         return;
       }
 
-      const currentState = STATE_API.getCurrentState();
-      if (
-        currentState === "observing" ||
-        currentState === "thinking" ||
-        currentState === "happy_wave"
-      ) {
-        STATE_API.setPetState("idle");
-      }
+      setEmotionBase("idle", { priority: 10, source: "panel" });
     }
 
     function delay(ms) {
@@ -5135,7 +5491,11 @@
           ensureWelcomeMessage();
         });
 
-      STATE_API.setPetState(getPomodoroVisualState());
+      if (emotionController) {
+        emotionController.restore();
+      } else {
+        STATE_API.setPetState(getPomodoroVisualState());
+      }
       input.focus();
     }
 
@@ -5163,7 +5523,11 @@
 
       appendChatEntry({ role: "user", text, kind: "chat" });
       input.value = "";
-      STATE_API.setPetState("thinking");
+      emotionPose("thinking", {
+        priority: 45,
+        source: "chat",
+        duration_ms: 6000,
+      });
 
       let routedIntent = null;
       // 先走本地意图路由：明确的本地功能直接执行，不调用模型。
@@ -5268,7 +5632,11 @@
           provider: errorProvider(error.code),
         });
         extractMemoryForText(text, routedIntent);
-        STATE_API.setPetState(getPomodoroVisualState());
+        if (emotionController) {
+          emotionController.restore();
+        } else {
+          STATE_API.setPetState(getPomodoroVisualState());
+        }
         finishSending();
         return;
       }
@@ -5293,7 +5661,17 @@
       updateChatSummary();
       scheduleMemoryAnalysis(text, routedIntent, requestId);
 
-      applyReplyPetState(data.pet_state);
+      if (emotionController) {
+        const emotionResult = emotionController.handleAIReply(data, {
+          intent: routedIntent,
+        });
+        if (!emotionResult || !emotionResult.accepted) {
+          emotionController.restore();
+        }
+        updateEmotionStats();
+      } else {
+        applyReplyPetState(data.pet_state);
+      }
       finishSending();
     }
 
@@ -5411,17 +5789,19 @@
       clearReminderTimer();
       const snapshot = pomodoro.getSnapshot();
       pomodoro.start();
-      STATE_API.setPetState(snapshot.phase === "focus" ? "focus" : "rest");
+      handleEmotionLocal(
+        snapshot.phase === "focus" ? "pomodoro_started" : "break_start"
+      );
     });
 
     pomoPause.addEventListener("click", () => {
       pomodoro.pause();
-      STATE_API.setPetState("idle");
+      handleEmotionLocal("pomodoro_paused");
     });
 
     pomoReset.addEventListener("click", () => {
       pomodoro.reset();
-      STATE_API.setPetState("idle");
+      handleEmotionLocal("pomodoro_reset");
       pomoStatus.textContent = "已重置。";
     });
 
@@ -5518,6 +5898,8 @@
     STATE_API.subscribe((stateName) => {
       renderState(stateName);
     });
+
+    initEmotionController();
 
     host.classList.toggle("lks-paused", document.hidden);
     renderState(STATE_API.getCurrentState(), { animate: false });

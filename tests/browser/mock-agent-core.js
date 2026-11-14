@@ -32,6 +32,7 @@ async function startMockAgentCore(options = {}) {
   let summaryMode = options.summaryMode || "glm";
   let memoryMode = options.memoryMode || "ok";
   let memoryResponse = options.memoryResponse || null;
+  let chatResponse = options.chatResponse || null;
   const requests = [];
   const server = http.createServer(async (req, res) => {
     const body = await readBody(req);
@@ -271,14 +272,25 @@ async function startMockAgentCore(options = {}) {
       fallbackLevel = 3;
     }
 
-    sendJson(200, {
-      reply:
-        options.reply ||
-        (zhihu && mode === "glm" ? ZHIHU_REPLY : DEFAULT_REPLY),
-      pet_state: options.petState || (zhihu ? "note_push" : "happy_wave"),
+    const baseReply =
+      (chatResponse && chatResponse.reply) ||
+      options.reply ||
+      (zhihu && mode === "glm" ? ZHIHU_REPLY : DEFAULT_REPLY);
+    const basePetState =
+      (chatResponse && chatResponse.pet_state) ||
+      options.petState ||
+      (zhihu ? "note_push" : "happy_wave");
+    const responseBody = {
+      reply: baseReply,
+      pet_state: basePetState,
       provider,
       fallback_level: fallbackLevel,
-    });
+    };
+    const emotion = chatResponse ? chatResponse.emotion : options.emotion;
+    const action = chatResponse ? chatResponse.action : options.action;
+    if (emotion !== undefined) responseBody.emotion = emotion;
+    if (action !== undefined) responseBody.action = action;
+    sendJson(200, responseBody);
   });
 
   await new Promise((resolve, reject) => {
@@ -304,6 +316,10 @@ async function startMockAgentCore(options = {}) {
     getMemoryResponse: () => memoryResponse,
     setMemoryResponse(next) {
       memoryResponse = next;
+    },
+    getChatResponse: () => chatResponse,
+    setChatResponse(next) {
+      chatResponse = next;
     },
     close() {
       return new Promise((resolve) => {

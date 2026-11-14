@@ -219,12 +219,15 @@ export function createZhihuProvider(options = {}) {
 
     const parsed = parseModelReply(text, { provider: PROVIDER, maxReplyChars });
 
-    return {
+    const normalized = {
       reply: parsed.reply,
       pet_state: parsed.pet_state,
       provider: PROVIDER,
       usage,
     };
+    if (parsed.emotion !== undefined) normalized.emotion = parsed.emotion;
+    if (parsed.action !== undefined) normalized.action = parsed.action;
+    return normalized;
   }
 
   /**

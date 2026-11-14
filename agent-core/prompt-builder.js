@@ -143,6 +143,9 @@ export function buildSystemPrompt(options = {}) {
     "【人格与表达】\n" + getPersonaPrompt(),
     `【场景要求】\n${sceneStyle}\n${scenePrompt}`,
     `【长度】本场景 reply 尽量不超过 ${maxLength} 个汉字；宁短勿长。`,
+    "【情绪与动作】emotion 是可选建议，不是事实判断：type 只能是 neutral、curious、happy、thinking、focused、concerned、tired、resting；" +
+      "intensity 在 0–1；action.pose 只能是九种姿态之一，action.animation 只能是 none、wave、peek、think、focus、hold、droop、sleep、note。" +
+      "不要每条回复都表现强烈情绪，不要随机切换，不要根据用户一句话推断其身心健康；动作建议不能覆盖用户手动设置。",
     buildIntentBlock(options.intent),
     buildContextBlock(context),
     buildShortTermBlock(summary),

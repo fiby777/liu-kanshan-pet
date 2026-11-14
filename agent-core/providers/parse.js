@@ -82,9 +82,12 @@ export function extractAssistantText(payload, options = {}) {
  *
  * pet_state 非法或缺失时会回退成 idle（阶段八规则），不会因此丢回复。
  *
+ * 阶段十四：额外保留可选的 emotion/action 原始对象，由 response 层统一白名单校验。
+ * 这里不信任模型内容，只负责结构解析；缺失时字段为 undefined。
+ *
  * @param {unknown} text
  * @param {{ provider?: string, maxReplyChars?: number }} [options]
- * @returns {{ reply: string, pet_state: string }}
+ * @returns {{ reply: string, pet_state: string, emotion?: object, action?: object }}
  */
 export function parseModelReply(text, options = {}) {
   const provider = typeof options.provider === "string" ? options.provider : "unknown";
@@ -108,6 +111,14 @@ export function parseModelReply(text, options = {}) {
   }
 
   const { reply, pet_state: petState } = parsed;
+  const emotion =
+    parsed.emotion && typeof parsed.emotion === "object" && !Array.isArray(parsed.emotion)
+      ? parsed.emotion
+      : undefined;
+  const action =
+    parsed.action && typeof parsed.action === "object" && !Array.isArray(parsed.action)
+      ? parsed.action
+      : undefined;
 
   if (typeof reply !== "string") {
     throw new AppError("模型输出缺少字符串类型的 reply", INVALID, { provider });
@@ -124,10 +135,15 @@ export function parseModelReply(text, options = {}) {
     );
   }
 
+  // 旧格式不额外增加 undefined 字段，避免破坏阶段八的严格 deepEqual 断言。
+  const extras = {};
+  if (emotion) extras.emotion = emotion;
+  if (action) extras.action = action;
+
   if (typeof petState !== "string" || !PET_STATES.includes(petState)) {
     // 阶段八：非法/缺失姿态回退 idle（保留回复），不再整条判失败。
-    return { reply: trimmedReply, pet_state: "idle" };
+    return { reply: trimmedReply, pet_state: "idle", ...extras };
   }
 
-  return { reply: trimmedReply, pet_state: petState };
+  return { reply: trimmedReply, pet_state: petState, ...extras };
 }
