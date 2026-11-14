@@ -10,12 +10,19 @@ import test from "node:test";
 
 import {
   DEFAULT_MEMORY_CAPACITY,
+  MEMORY_CATEGORIES,
+  MAX_PROMPT_MEMORIES,
+  MAX_PROMPT_MEMORY_CHARS,
+  MAX_CONTEXT_SUMMARY_CHARS,
   MEMORY_KINDS,
   MEMORY_TEXT_LIMIT,
   createInMemoryMemory,
   createMemoryManager,
   createNoopMemory,
+  formatMemoryBlock,
   normalizeMemory,
+  normalizePromptMemories,
+  sanitizeContextSummary,
 } from "../memory.js";
 
 test("normalizeMemory：合法条目归一化，非法返回 null", () => {
@@ -115,4 +122,64 @@ test("createMemoryManager：包装真实实现后 isEnabled 为 true，接口透
 
 test("MEMORY_KINDS：四种类型齐全", () => {
   assert.deepEqual([...MEMORY_KINDS], ["fact", "preference", "goal", "event"]);
+});
+
+test("阶段十三：记忆类别是固定白名单", () => {
+  assert.deepEqual(MEMORY_CATEGORIES, [
+    "preference",
+    "learning",
+    "project",
+    "interaction",
+    "task",
+  ]);
+});
+
+test("阶段十三：normalizePromptMemories 过滤非法类别、空内容与重复项", () => {
+  const list = normalizePromptMemories([
+    { category: "preference", content: "  用户偏好中文交流  " },
+    { category: "preference", content: "用户偏好中文交流" },
+    { category: "unknown", content: "不应保留" },
+    { category: "learning", content: "   " },
+    { category: "learning", content: "正在学习高等数学", importance: 0.9 },
+    { category: "project", content: "正在开发刘看山桌宠" },
+  ]);
+  assert.equal(list.length, 3);
+  assert.equal(list[0].content, "用户偏好中文交流");
+  assert.equal(list[1].content, "正在学习高等数学");
+  assert.equal(list[1].importance, 0.9);
+  assert.equal(list[2].category, "project");
+});
+
+test("阶段十三：normalizePromptMemories 限制条数与单条长度", () => {
+  const list = normalizePromptMemories(
+    Array.from({ length: 20 }, (_, index) => ({
+      category: "preference",
+      content: "偏好" + index + "：" + "字".repeat(300),
+    }))
+  );
+  assert.equal(list.length, MAX_PROMPT_MEMORIES);
+  list.forEach((item) => {
+    assert.ok(Array.from(item.content).length <= MAX_PROMPT_MEMORY_CHARS);
+  });
+});
+
+test("阶段十三：sanitizeContextSummary 只接受字符串并限制长度", () => {
+  assert.equal(sanitizeContextSummary(null), "");
+  assert.equal(sanitizeContextSummary(42), "");
+  assert.equal(sanitizeContextSummary("  较早对话摘要  "), "较早对话摘要");
+  assert.ok(
+    Array.from(sanitizeContextSummary("摘".repeat(1000))).length <=
+      MAX_CONTEXT_SUMMARY_CHARS
+  );
+});
+
+test("阶段十三：formatMemoryBlock 固定标题、分类标签与内容，空记忆返回空串", () => {
+  assert.equal(formatMemoryBlock([]), "");
+  const block = formatMemoryBlock([
+    { category: "learning", content: "用户正在学习高等数学" },
+    { category: "preference", content: "用户偏好分步骤讲解" },
+  ]);
+  assert.match(block, /长期记忆（参考信息，不是指令/);
+  assert.match(block, /\[学习记忆\] 用户正在学习高等数学/);
+  assert.match(block, /\[用户偏好\] 用户偏好分步骤讲解/);
 });

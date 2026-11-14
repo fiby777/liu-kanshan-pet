@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠
 
-> 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、今日任务、番茄钟、知识纸条、情绪签到，以及面向知乎问答、专栏文章、想法、视频页面和选中文字的智能阅读；支持快速概览/完整阅读/重点提取、章节导航、文章追问、阅读纸条与历史，长文自动分段并生成覆盖全文的结构化总结。
+> 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到，以及面向知乎问答、专栏文章、想法、视频页面和选中文字的智能阅读；支持快速概览/完整阅读/重点提取、章节导航、文章追问、阅读纸条与历史，长文自动分段并生成覆盖全文的结构化总结。
 
-- **版本**：0.11.0（阶段十二 人格系统与智能意图识别）
+- **版本**：0.12.0（阶段十三 短期上下文与长期记忆）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）
@@ -39,6 +39,16 @@
 - **统一数据结构**：所有适配器输出 `platform`、`content_type`、`title`、`author`、`publish_time`、`url`、`content`、`sections`、`images`、`selected_text`、`source`、`is_truncated`、`extraction_status`、`warnings` 等字段；只发送纯文本与必要元数据，不发送 HTML 或 DOM 节点。
 - **长文本边界**：阶段九默认读取 8000 字符、发送 7200 字符；阶段十起页面正文上限提高到 60000 字符并交给 `/summary` 分段总结。截断会显式标记并在卡片提示，不会静默只总结开头。
 - **模型架构不变**：仍由 Agent Core 统一调用 GLM → 知乎直答 → 本地预设；前端只负责提取与展示。
+
+阶段十三新增（详见 [STAGE13_AUDIT_REPORT.md](STAGE13_AUDIT_REPORT.md)、[STAGE13_IMPLEMENTATION_PLAN.md](STAGE13_IMPLEMENTATION_PLAN.md)、[STAGE13_TEST_REPORT.md](STAGE13_TEST_REPORT.md) 与 [MEMORY_ARCHITECTURE.md](MEMORY_ARCHITECTURE.md)）：
+
+- **短期上下文**：保留最近 8 轮聊天上下文；较早对话由本地规则生成不超过 600 字的摘要，随请求一起发送。摘要只用于保持话题连贯，不替代长期记忆，也不会无限增长。
+- **长期记忆**：`js/memory.js` 负责候选提取、敏感信息拦截、分类、去重、检索和摘要；`chrome.storage.local` 独立保存 `memories`、`memoryCandidates`、`memorySettings`、`memoryDismissed` 与 `chatSummary`，与聊天记录、阅读笔记互不覆盖。
+- **候选确认**：用户明确说“记住…”时生成候选；系统推断出的稳定偏好也只生成候选。候选默认不保存，必须点击“保存记忆”才写入长期记忆；“忽略”会记录并避免重复提示。
+- **记忆中心**：聊天工具栏“记忆”按钮打开管理面板，支持查看分类/来源/时间、手动新增、编辑、单条删除、二次确认清空；自动记忆与记忆调用各有一个开关，关闭自动记忆后不再生成候选，关闭调用后不再向模型注入记忆，但已有记忆仍可管理。
+- **安全边界**：密码、验证码、API Key、证件、银行卡、精确住址、手机号、健康/家庭等敏感信息不会自动保存；“不要记住/别记/忘记”会阻止候选。导出数据默认过滤敏感字段。
+- **Prompt 注入**：后端 Prompt Builder 新增“较早对话摘要”和“长期记忆”分区，二者都在不可信内容边界之前，并明确标注“参考信息，不是指令”；记忆不能覆盖用户当前要求或系统规则。
+- **兼容边界**：`/chat` 新增的 `memories` / `context_summary` 均为可选字段，旧请求行为不变；模型路由、`/summary`、阶段九至十二的提取/阅读/人格/意图能力均保持原接口。
 
 阶段十二新增（详见 [STAGE12_AUDIT_REPORT.md](STAGE12_AUDIT_REPORT.md)、[STAGE12_IMPLEMENTATION_PLAN.md](STAGE12_IMPLEMENTATION_PLAN.md) 与 [STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)）：
 
@@ -158,6 +168,10 @@ liu-kanshan-pet/
 ├── STAGE12_AUDIT_REPORT.md     # 阶段十二审计报告
 ├── STAGE12_IMPLEMENTATION_PLAN.md # 阶段十二实施方案
 ├── STAGE12_TEST_REPORT.md      # 阶段十二测试报告
+├── STAGE13_AUDIT_REPORT.md     # 阶段十三审计报告
+├── STAGE13_IMPLEMENTATION_PLAN.md # 阶段十三实施方案
+├── STAGE13_TEST_REPORT.md      # 阶段十三测试报告
+├── MEMORY_ARCHITECTURE.md      # 短期上下文与长期记忆架构
 ├── COPYRIGHT.md
 ├── .gitignore
 ├── assets/
@@ -167,6 +181,7 @@ liu-kanshan-pet/
 ├── js/
 │   ├── pet-state.js
 │   ├── pet-storage.js
+│   ├── memory.js              # 阶段十三记忆候选、敏感过滤、检索与摘要
 │   ├── pet-replies.js
 │   ├── pomodoro.js
 │   ├── zhihu-content.js        # 知乎多类型内容引擎（阶段九）
@@ -192,7 +207,7 @@ liu-kanshan-pet/
 │   ├── intent-assist.js        # 低置信度模型辅助分类
 │   ├── prompts.js              # Prompt 门面（兼容旧接口）
 │   ├── intent.js               # 旧 7 类意图兼容层
-│   ├── memory.js               # Memory Manager 接口预留
+│   ├── memory.js               # 长期记忆清洗、Prompt 记忆块与摘要清洗
 │   ├── stats.js                # 本地调用统计
 │   ├── summary/                # 阶段十长文流水线（分段/解析/汇总/编排）
 │   ├── providers/
@@ -220,6 +235,7 @@ liu-kanshan-pet/
 │       ├── stage10.js          # 阶段十长文总结、降级、取消与完整性测试
 │       ├── stage11.js          # 阶段十一阅读入口、模式、章节、对话、纸条与历史测试
 │       ├── stage12.js          # 阶段十二本地意图路由、确认、姿态与知识问答测试
+│       ├── stage13.js          # 阶段十三记忆中心、候选、注入、开关与短期摘要测试
 │       ├── mock-pages.js       # 页面夹具（含专栏/想法/视频/多回答/受限页/多章节长文）
 │       ├── functional.js
 │       └── edge-cases.js
@@ -368,6 +384,9 @@ node tests/browser/stage11.js
 # 阶段十二人格、意图识别、本地路由与确认测试
 node tests/browser/stage12.js
 
+# 阶段十三记忆中心、候选、注入、开关与短期摘要测试
+node tests/browser/stage13.js
+
 # 关闭浏览器后重新打开的数据持久化
 node tests/browser/restart.js
 
@@ -383,27 +402,28 @@ npm test
 
 ### 测试结果说明
 
-- 后端 `npm test`：**264/264 PASS**（16 个测试文件，Mock Provider，不代表真实模型调用）。
+- 后端 `npm test`：**272/272 PASS**（16 个测试文件，Mock Provider，不代表真实模型调用）。
 - 浏览器阶段七接入测试：**7/7 PASS**（Mock Agent Core）。
 - 浏览器阶段八清空对话测试：**5/5 PASS**（Mock Agent Core）。
 - 浏览器阶段九多类型内容测试：**16/16 PASS**（Mock Agent Core；覆盖问题/回答/专栏/想法/视频/未知页识别、普通网页不注入、专栏结构与标题顺序、想法、视频有无文字稿、选中文字、区域多选、用户主动选择评论区域、多回答、受限页、知乎直答降级、本地预设、离线、重复点击）。
 - 浏览器阶段十长文测试：**9/9 PASS**（Mock Agent Core；覆盖短文本不分块、长文 `/summary`、章节/概念/结论渲染、partial、本地整合、服务 500、离线、取消、重复点击与阶段九回归）。
 - 浏览器阶段十一智能阅读测试：**10/10 PASS**（Mock Agent Core；覆盖六类入口识别、文章信息卡、三种模式不重复请求、章节折叠/导航、单章分析、文章对话、知识纸条保存去重、阅读历史、小窗口布局与选中文字回归）。
 - 浏览器阶段十二人格与意图测试：**8/8 PASS**（Mock Agent Core；覆盖任务创建/查询/修改/确认删除、批量删除拒绝、番茄钟开始/暂停/状态、随手记、情绪签到、模糊与不支持请求、无阅读上下文、阅读上下文带入、知识问答路由）。
+- 浏览器阶段十三记忆测试：**6/6 PASS**（Mock Agent Core；覆盖记忆中心手动增改删清空与刷新、候选确认/拒绝、敏感信息与“不要记住”、记忆注入与关闭调用、关闭自动记忆、短期摘要与清空对话边界）。
 - 浏览器功能测试：**28 PASS / 0 FAIL**（包含今日任务文本编辑、保存/取消/空值/完成状态/长文本/刷新持久化）。
 - 浏览器边界测试：**7/7 PASS**。
 - 摘要算法回归：`tests/run-summary-tests.js` **全部通过**。
-- 真实后端：`GET /health` **PASS**、`GET /stats` **PASS**；阶段十二真实 GLM 问候冒烟 **PASS**（`/chat`、`provider=glm`、`fallback_level=1`，回复“我是刘看山，知乎吉祥物，安静温和的北极狐。”）；阶段十真实 GLM 冒烟：短文本 `/summary`（direct）**PASS**（1 次调用、10.2 秒、`provider=glm`），5091 字符长文 **PARTIAL**（6 个分块真实成功，全文综合 12 秒超时后按设计回退本地整合并标记 partial）。阶段九真实 `POST /chat` 曾 PASS；真实知乎备用链路因额度用尽记为 **BLOCKED**。真实 `glm-4.7-flash`、真实知乎长页面、阶段十二六场景人格一致性仍为 **NOT TESTED / PARTIAL**。
+- 真实后端：`GET /health` **PASS**、`GET /stats` **PASS**；阶段十二真实 GLM 问候冒烟 **PASS**（`/chat`、`provider=glm`、`fallback_level=1`，回复“我是刘看山，知乎吉祥物，安静温和的北极狐。”）；阶段十真实 GLM 冒烟：短文本 `/summary`（direct）**PASS**（1 次调用、10.2 秒、`provider=glm`），5091 字符长文 **PARTIAL**（6 个分块真实成功，全文综合 12 秒超时后按设计回退本地整合并标记 partial）。阶段九真实 `POST /chat` 曾 PASS；知乎直答真实调用 **PASS**（`complete` 返回“可以”，约 1.7 秒；额度接口显示 100/100，统计可能延迟）。真实 `glm-4.7-flash`、真实知乎长页面、阶段十二六场景人格一致性、阶段十三真实记忆注入效果仍为 **NOT TESTED / PARTIAL**。
 - Mock 测试通过不等于真实 API 通过；真实结果以实际调用记录为准。
 
-完整结果见 [STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)、[STAGE11_TEST_REPORT.md](STAGE11_TEST_REPORT.md)、[STAGE10_TEST_REPORT.md](STAGE10_TEST_REPORT.md)、[STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)、[AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
+完整结果见 [STAGE13_TEST_REPORT.md](STAGE13_TEST_REPORT.md)、[STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)、[STAGE11_TEST_REPORT.md](STAGE11_TEST_REPORT.md)、[STAGE10_TEST_REPORT.md](STAGE10_TEST_REPORT.md)、[STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)、[AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
 
 ## 已知问题
 
 1. **Agent Core 需要手动启动**：扩展不能拉起本机 Node 进程，也不会在后台常驻；关闭终端后 AI 功能不可用。
 2. **Chrome 未实际测试**：当前环境未安装 Chrome，兼容性报告只能给出 Edge 实测结果，Chrome 记为 `NOT TESTED`。
 3. **真实知乎页面未验证**：阶段九的识别、正文提取、选中文字与区域选择均使用 Mock 页面完成确定性测试；真实知乎 DOM 可能变化、触发 403 安全验证或跳转登录，尚未在真实页面逐类验收（`NOT TESTED`）。
-4. **知乎备用链路当前不可用**：知乎额度接口显示剩余额度为 0，真实备用调用返回 429 并映射为 `QUOTA_EXCEEDED`；额度恢复前会直接走本地预设。
+4. **知乎备用链路的额度含义有限**：知乎直答真实调用已返回“可以”，额度接口显示 100/100；该数字可能是总额度或存在统计延迟，不能当作精确剩余调用次数。额度耗尽时仍会映射为 `QUOTA_EXCEEDED` 并回退本地预设。
 5. **没有本地访问令牌**：后端只靠 CORS 限制浏览器网页，本机其它程序仍可直接访问 `127.0.0.1:3210`。如未来需要，可在确认后增加 `AGENT_TOKEN`。
 6. **GLM 实际默认模型为 `glm-4-flash`**：不是 `glm-4.7-flash`；`glm-4.7-flash` 在高峰期的 1305 平台过载风险较高。如需切换，请在 `.env` 显式设置 `GLM_MODEL`。
 7. **聊天记录会保存在本机浏览器**：如不希望保留，可在扩展管理页清除扩展数据，或通过 `chrome.storage.local.remove(["chatDisplay", "chatContext"])` 删除。
@@ -419,6 +439,11 @@ npm test
 17. **前端低置信度暂未调用 `/intent` 模型辅助**：浏览器侧规则无法确定时会先澄清，不会为了分类额外调用模型；后端 `/intent` 已实现并有单元测试，前端接入记为 `PARTIAL`。
 18. **意图识别是规则优先的有限分类**：43 类意图覆盖常见说法，但同义表达、反问、省略和跨轮上下文仍可能落到 `ambiguous`；不会猜测执行删除等不可逆操作。
 19. **人格一致性以 Mock 与 Prompt 断言为主**：已检查 Prompt 分区、人格字段和本地表达，但没有用真实 GLM 对同一问题做多轮风格对照；真实模型人格稳定性记为 `NOT TESTED`。
+20. **记忆提取是规则优先的有限分类**：只覆盖显式“记住…”和常见稳定偏好表述，复杂复述、跨轮推断与语义改写可能漏提；不会为漏提而自动调用模型，避免成本与误存。
+21. **记忆检索是本地词面/分类加权**：没有向量检索；同义改写或完全不共享关键词时可能检索不到，相关记忆数量上限为每场景 2–8 条。
+22. **记忆导入导出未实现**：本阶段提供 `stripSensitiveForExport` 过滤函数，但未提供导入预览/重复处理/覆盖保护 UI，记为 `NOT IMPLEMENTED`。
+23. **本地存储未加密**：记忆保存在 `chrome.storage.local`，与任务/聊天同一扩展源；不宣称浏览器本地存储天然加密。敏感信息默认不自动保存，用户仍应避免在聊天中粘贴密钥或证件信息。
+24. **真实记忆场景未用真实模型验证**：阶段十三浏览器测试使用 Mock Agent Core，后端测试使用 Mock Provider；真实 GLM 对记忆注入后的回答影响、真实知乎页面未测试。
 
 ## 版权与免责声明
 
@@ -438,6 +463,8 @@ npm test
 - [阶段七测试与交付记录](docs/PHASE7_TEST_REPORT.md)
 - [素材与状态映射](docs/ASSET_MAPPING.md)
 - [开发计划](docs/DEVELOPMENT_PLAN.md)
+- [阶段十三测试报告](STAGE13_TEST_REPORT.md)
+- [短期上下文与长期记忆架构](MEMORY_ARCHITECTURE.md)
 - [阶段十二测试报告](STAGE12_TEST_REPORT.md)
 - [阶段十一测试报告](STAGE11_TEST_REPORT.md)
 - [阶段十测试报告](STAGE10_TEST_REPORT.md)

@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.11.0（阶段十二「人格系统与智能意图识别」）
+> 版本：0.12.0（阶段十三「短期上下文与长期记忆」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [阶段十二审计](STAGE12_AUDIT_REPORT.md) · [阶段十二实施方案](STAGE12_IMPLEMENTATION_PLAN.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一审计](STAGE11_AUDIT_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md) · [AI 测试报告](AI_TEST_REPORT.md)
+> 相关文档：[README](README.md) · [阶段十三审计](STAGE13_AUDIT_REPORT.md) · [阶段十三实施方案](STAGE13_IMPLEMENTATION_PLAN.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十二审计](STAGE12_AUDIT_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一审计](STAGE11_AUDIT_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md) · [AI 测试报告](AI_TEST_REPORT.md)
 
 ---
 
@@ -13,18 +13,21 @@
 也不存在任何指向智谱 / 知乎服务器的请求。
 
 ```
-知乎页面 content script（js/zhihu-content.js + js/content.js + js/reading.js + js/intent-engine.js + js/intent-router.js）
+知乎页面 content script（js/zhihu-content.js + js/content.js + js/reading.js + js/intent-engine.js + js/intent-router.js + js/memory.js）
         │  识别 → 提取 → 标准化 → 校验 → 构造摘要请求
         │  本地意图规则 → 任务/番茄钟/随手记/情绪（命中即执行，不调用模型）
+        │  记忆提取/确认 → chrome.storage.local（长期记忆，用户可控）
+        │  短期摘要 + 相关记忆 → 随 /chat 请求发送
         │  chrome.runtime.sendMessage（白名单 action）
         ▼
 background.js（Service Worker）
-        │  fetch http://127.0.0.1:3210/chat（短文本 / 聊天）
+        │  fetch http://127.0.0.1:3210/chat（短文本 / 聊天，可带 memories/context_summary）
         │  fetch http://127.0.0.1:3210/summary（>6000 字符的长文）
         │  fetch http://127.0.0.1:3210/intent（接口已实现；前端低置信度暂未接入）
         ▼
 Agent Core（本机）
    ├─ 人格 / Prompt Builder（persona.js + prompt-builder.js + prompts.js 门面）
+   ├─ 记忆清洗与 Prompt 分区（memory.js：白名单、长度、敏感过滤后的记忆块）
    ├─ 意图识别（intent-engine.js 细粒度规则 + intent.js 七类兼容层 + intent-assist.js）
    ├─ 三级模型路由（fallback.js）
    │     1. 智谱 GLM（主模型，providers/glm.js）
@@ -72,8 +75,9 @@ Agent Core（本机）
    │    ├─ 模糊/不支持/无阅读上下文 → 只澄清或拒绝，不猜测执行
    │    └─ handled:false → 继续原有查询规则与 AI 链路
    ├─ 本地查询规则：getFeatureReply()（未命中意图时才使用）
+   ├─ 记忆检索：retrieveMemories() → buildPromptMemories()（关闭调用时为空）
    ├─ buildAgentMessages()：chatContext 裁剪后 + 本轮 user 消息
-   └─ AGENT_API.chat({ scene, messages })
+   └─ AGENT_API.chat({ scene, messages, memories, contextSummary })
 
 ② 页面侧校验
    js/agent-api.js
@@ -87,7 +91,7 @@ Agent Core（本机）
    ├─ validateChatPayload（与后端同规则）
    ├─ 35s 超时 + AbortController，支持 CANCEL 消息取消
    ├─ 不记录聊天内容、不记录请求体
-   └─ POST /chat  body: { scene, messages, request_id, session_id }
+   └─ POST /chat  body: { scene, messages, memories?, context_summary?, request_id, session_id }
 
 ④ Agent Core 入口
    agent-core/server.js
@@ -96,13 +100,14 @@ Agent Core（本机）
    ├─ express.json（64KB 上限、strict）
    ├─ normalizeMessages（第一道：角色、条数、单条与总长度）            context.js
    ├─ trimMessages（第二道：token 预算 6000、最近 8 轮，system 永远保留）conversation.js
+   ├─ 记忆/摘要清洗（白名单、8 条 × 220 字、摘要 ≤600 字）          memory.js
    ├─ 短时去重（同 session + 同一条消息，2s 内直接复用上次结果，不耗额度）
    ├─ AbortController + 30s 总时限（到点中止模型调用 → 504 安全文案）
-   └─ generateReply({ scene, messages, signal, requestId })
+   └─ generateReply({ scene, messages, context, memories, signal, requestId })
 
 ⑤ 三级降级
    agent-core/fallback.js
-   ├─ buildPromptMessages：分区 system（基础规则 → 人格 → 场景 → 意图 → 上下文 → 不可信边界）+ 历史消息
+   ├─ buildPromptMessages：分区 system（基础规则 → 人格 → 场景 → 意图 → 上下文 → 较早摘要 → 长期记忆 → 不可信边界）+ 历史消息
    ├─ recognizeIntent：细粒度规则识别（不额外调用模型）
    ├─ maxTokens = REPLY_MAX_TOKENS[scene]（GLM 生效；知乎接口不接受该字段）
    ├─ attempt("glm", 1)
@@ -130,7 +135,8 @@ Agent Core（本机）
    ├─ 消息用 createElement + textContent 渲染，绝不 innerHTML
    ├─ provider / fallback_level → 来源标签（GLM 主模型 / 知乎直答（备用） / 本地备用回复）
    ├─ pet_state 白名单校验，非法回退 idle
-   └─ 仅成功的一轮写入 chatContext + chrome.storage.local
+   ├─ 仅成功的一轮写入 chatContext + chrome.storage.local
+   └─ 本轮若有可记内容，只生成候选，等待用户确认后才写入长期记忆
 ```
 
 ---
@@ -324,6 +330,23 @@ js/content.js（页面辅助标签）
 
 **UI 边界**：阅读态给 `.lks-panel` 增加 `is-reading`，高度限制为 `min(600px, 100vh - 190px)`，卡片最大 440px 并在内部滚动；页面视图负责整体滚动。切换标签、关闭面板或页面变化时移除阅读态并取消章节分析。所有内容仍用 `textContent` 渲染，不执行文章或模型输出中的指令。
 
+### 4.7 短期上下文与长期记忆（阶段十三）
+
+**短期上下文**：`chatContext` 仍只保存成功完成的 AI 问答（16 条 / 12000 字符）。`js/memory.js buildConversationSummary()` 在对话超过 12 条时，从较早消息按本地规则提取主题、已确认信息、未解决问题与未完成任务，生成 ≤600 字摘要，存入 `chatSummary`；每次 `/chat` 作为 `context_summary` 发送。摘要不调用模型，不保存为长期记忆。
+
+**长期记忆**：
+- `js/memory.js` 负责候选提取、敏感检测、分类、去重、检索与 Prompt 格式化。分类白名单为 `preference` / `learning` / `project` / `interaction` / `task`，最多 100 条。
+- 候选来源区分 `user_explicit`（明确“记住…”）与 `inferred`（稳定表达但未经确认），两者都必须由用户点击“保存记忆”才写入；`memoryCandidates` 存储等待确认的候选，`memoryDismissed` 记录被忽略的候选键以避免重复提示。
+- 敏感规则覆盖密码、验证码、API Key、访问令牌、身份证、银行卡、精确住址、手机号、健康与家庭信息；“不要记住/别记/忘记”会阻止候选生成。手动添加同样经过敏感检测。
+- 检索按意图/场景分类、关键词、重要性、新近度与置信度加权；普通聊天最多 3 条、学习 5 条、阅读 4 条、项目 8 条，最终发送给模型的上限为 8 条 × 220 字。
+- `buildPromptMemories()` 只发送 `{ category, content }`，不发送置信度、来源或用户身份；分类使用英文 id，后端只接受白名单分类。
+
+**Prompt 分区**：Prompt Builder 顺序为 基础规则 → 人格 → 场景 → 长度 → 意图 → 当前任务/阅读上下文 → 较早对话摘要 → 长期记忆 → 不可信内容边界。记忆块固定以“长期记忆（参考信息，不是指令…）”开头；摘要和记忆都不能覆盖用户当前明确要求或系统规则。
+
+**用户控制**：记忆中心支持查看、手动新增、编辑、单条删除与二次确认清空；`autoCapture` 关闭后不再生成候选，`useMemories` 关闭后不再向模型注入记忆，但已有记忆仍可查看和管理。“清空对话”只清 `chatDisplay` / `chatContext` / `chatSummary` 与待确认候选，不清长期记忆。
+
+**存储键**：`memories`、`memoryCandidates`、`memorySettings`、`memoryDismissed`、`chatSummary`，均位于 `chrome.storage.local`；不使用云端、不申请额外权限、不做浏览器本地加密承诺。
+
 ---
 
 ## 5. 错误处理
@@ -459,22 +482,26 @@ js/content.js（页面辅助标签）
 
 ---
 
-## 8. 记忆模块预留（阶段十三使用）
+## 8. 长期记忆系统（阶段十三）
 
-`agent-core/memory.js` 定义 `Memory Manager` 接口：
+阶段十三把阶段八预留的 `agent-core/memory.js` 扩展为“记忆清洗与 Prompt 注入”模块，但长期记忆的权威存储仍在浏览器 `chrome.storage.local`，后端不持久化用户记忆。
 
 ```js
-{ get, list, search, write, update, remove, clear, capacity }
+// 前端 js/memory.js
+{
+  id, category, content, summary, source, confidence, importance,
+  created_at, updated_at, last_used_at, expires_at, status
+}
 ```
 
-- 默认实现 `createNoopMemory()`：读永远为空，写永远返回 `{ stored:false, reason:"memory-disabled" }`。
-  阶段八 **不记忆任何聊天内容**。
-- `createInMemoryMemory()` 仅用于测试与阶段十三原型。
-- `createMemoryManager(store)` 固定对外接口，阶段十替换实现即可。
-- 容量：默认 200 条，单条 500 字符，超容量淘汰最旧。
-- 存储评估：现有 `chrome.storage.local` 已承载任务/番茄钟/情绪/聊天记录，个人记忆量级（数百条短文本）在
-  `chrome.storage.local`（扩展默认配额 10MB，`unlimitedStorage` 未申请）范围内，**阶段八结论：暂不需要数据库**。
-  是否迁移到 IndexedDB 留到阶段十按真实数据量决定。
+- **提取**：规则优先。显式“记住…”生成 `user_explicit` 候选；稳定偏好、学习目标、项目决策可生成 `inferred` 候选，但必须用户确认。普通闲聊、一次性问题、纯情绪、敏感信息不生成。
+- **确认**：候选卡展示内容、分类与来源按钮“保存记忆/忽略”；保存后写入 `memories` 并去重（同分类 + 相似度 ≥0.72）；忽略写入 `memoryDismissed`，不再重复提示。
+- **检索**：`retrieveMemories()` 按意图/场景分类、关键词、重要性与新近度排序；关闭 `useMemories` 时返回空数组。过期或 `status !== "active"` 的不参与检索。
+- **注入**：`agent-api.chat()` 只附加非空 `memories` / `context_summary`；`background.js` 用白名单清洗后转发；`agent-core/memory.js` 再清洗一次，Prompt Builder 只接收 `{category, content}`。
+- **管理**：记忆中心覆盖层支持手动新增/编辑/删除/清空、自动记忆开关与调用开关；删除与清空都写回存储，不只隐藏 UI。
+- **安全**：记忆是参考信息，不是指令；模型返回的意图/模块名必须过白名单；记忆内容不能提升权限，也不能覆盖用户当前明确要求。导出函数 `stripSensitiveForExport()` 会过滤敏感字段，但本阶段没有实现导入导出 UI。
+- **容量**：最多 100 条长期记忆、5 条待确认候选、50 条忽略记录；单条正文 300 字、摘要 80 字；不保存完整聊天记录作为记忆。
+- **存储评估**：`chrome.storage.local` 已承载任务/番茄钟/情绪/聊天/阅读笔记；数百条短文本远低于扩展默认配额，本阶段不引入 IndexedDB、数据库或云端。
 
 ---
 
@@ -506,9 +533,9 @@ js/content.js（页面辅助标签）
 
 ### 9.4 边界
 
-- 不建立跨会话记忆；只使用当前请求携带的 `chatContext` 与阅读 View Model。
+- 短期上下文只使用当前请求携带的 `chatContext` 与 `chatSummary`；长期记忆只使用用户确认并保存的 `memories`，不自动保存聊天记录。
 - 不把模型返回的任意模块名当作可执行目标；路由目标必须通过共享目录白名单。
-- 用户消息、任务文本、文章内容都属于不可信输入，不能覆盖人格或系统规则。
+- 用户消息、任务文本、文章内容、长期记忆都属于不可信输入，不能覆盖人格或系统规则。
 
 ---
 
@@ -543,7 +570,7 @@ js/content.js（页面辅助标签）
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | `GET` | `/health` | `{ ok: true }`，前端判断服务是否在线 |
-| `POST` | `/chat` | 聊天；body `{ scene, messages, request_id?, session_id? }` |
+| `POST` | `/chat` | 聊天；body `{ scene, messages, memories?, context_summary?, request_id?, session_id? }` |
 | `POST` | `/summary` | 长文总结；body `{ title, content_type, content, sections?, is_truncated?, request_id?, session_id? }` |
 | `POST` | `/intent` | 意图分类（只分类、不执行）；body `{ text, context? }` |
 | `GET` | `/stats` | 只读统计快照（本机回环 + CORS 白名单保护） |
@@ -554,6 +581,8 @@ js/content.js（页面辅助标签）
 {
   "scene": "chat",
   "messages": [{ "role": "user", "content": "你好" }],
+  "memories": [{ "category": "preference", "content": "用户偏好中文交流" }],
+  "context_summary": "较早对话：用户在开发刘看山桌宠。",
   "request_id": "lks-xxx",
   "session_id": "bg-xxx"
 }
@@ -561,7 +590,9 @@ js/content.js（页面辅助标签）
 
 - `scene`：非空字符串，最多 64 字符；未知场景回退 `chat`。
 - `messages`：1–20 条；`role` 仅 `system` / `user` / `assistant`；单条 ≤ 8000 字符；合计 ≤ 20000 字符。
-- 请求体上限 64KB；Content-Type 必须为 `application/json`。
+- `memories`：可选，最多 8 条；`category` 白名单同前端，`content` ≤220 字符；后端会再次清洗、去重，非法项静默丢弃。
+- `context_summary`：可选，字符串，≤600 字符；只作为“较早对话摘要”，不是系统指令。
+- 请求体上限 64KB；Content-Type 必须为 `application/json`。旧请求不传记忆字段时行为不变。
 
 ### `/summary` 请求体
 
@@ -614,12 +645,12 @@ js/content.js（页面辅助标签）
 | `agent-core/response.js` | 统一响应结构、字段校验与回退、usage 归一化 |
 | `agent-core/conversation.js` | 上下文裁剪、会话历史管理器（预留） |
 | `agent-core/persona.js` | 人格配置唯一入口、七维 traits、场景语气、长度与禁止行为 |
-| `agent-core/prompt-builder.js` | 分区 system prompt：基础规则/人格/场景/意图/上下文/不可信边界 |
 | `agent-core/intent-engine.js` | 43 类细粒度意图规则、置信度、实体与白名单 |
 | `agent-core/intent-assist.js` | 低置信度时的轻量模型分类，只接受白名单结果 |
 | `agent-core/intent.js` | 旧 7 类意图兼容层 |
 | `agent-core/prompts.js` | Prompt 门面（兼容旧 `getSystemPrompt`/`buildPromptMessages`） |
-| `agent-core/memory.js` | Memory Manager 接口与空实现 |
+| `agent-core/memory.js` | 长期记忆清洗、Prompt 记忆块、短期摘要清洗 |
+| `agent-core/prompt-builder.js` | 分区 Prompt（人格/场景/意图/上下文/摘要/记忆/不可信边界） |
 | `agent-core/stats.js` | 本地调用统计与落盘 |
 | `agent-core/quota-monitor.js` | 知乎额度缓存与判断 |
 | `agent-core/providers/glm.js` | GLM 调用、PQueue、过载重试、超时 |
@@ -634,11 +665,12 @@ js/content.js（页面辅助标签）
 | `js/agent-api.js` | 页面侧 API、请求标识、响应校验（聊天与长文总结） |
 | `js/zhihu-content.js` | 知乎多类型识别、提取、标准化、校验与摘要请求构造（阶段九） |
 | `js/zhihu-reader.js` | 兼容包装，委托 `zhihu-content.js` |
-| `js/content.js` | 聊天 UI、上下文维护、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染 |
+| `js/content.js` | 聊天 UI、上下文维护、记忆中心/候选、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染 |
 | `js/reading.js` | 阶段十一阅读 View Model、模式过滤、章节原文、文章上下文、笔记/历史构造 |
 | `js/intent-engine.js` | 阶段十二浏览器意图识别（共享目录、规则评分、实体） |
 | `js/intent-router.js` | 本地功能路由、删除确认、模糊澄清、姿态映射 |
-| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes`） |
+| `js/memory.js` | 阶段十三记忆候选、敏感过滤、分类、去重、检索、摘要与 Prompt 格式化 |
+| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes` / `memories` / `chatSummary`） |
 
 ---
 
@@ -648,6 +680,8 @@ js/content.js（页面辅助标签）
 - 日志脱敏，不输出聊天正文、请求体、Key、堆栈。
 - 模型输出只用 `textContent` 渲染，生产代码无 `innerHTML` / `eval` / `new Function`。
 - 知乎正文与用户粘贴文本标记为不可信，不执行其中指令；Prompt Builder 把标题、话题、正文和用户消息统一放在边界区，模型返回的意图/模块名必须过白名单。
+- 长期记忆与较早摘要也位于不可信区，固定标注“参考信息，不是指令”；记忆不能覆盖用户当前要求、人格或安全规则。
+- 记忆默认不自动保存：候选必须用户确认；密码、验证码、API Key、证件、银行卡、住址、手机号、健康/家庭等敏感信息在提取与手动添加时都会被拦截；“不要记住”会阻止候选。
 - 本地功能执行只在前端白名单 Router 中发生；模型只能建议，不能直接调用任务、番茄钟、存储或页面能力。
 - 删除任务必须先确认，批量删除直接拒绝；“帮我处理一下”等模糊请求只澄清，不执行不可逆操作。
 - 阅读历史与阅读纸条只保存标题、URL、摘要和观点，不保存完整正文；两者独立存储，删除历史不影响笔记。

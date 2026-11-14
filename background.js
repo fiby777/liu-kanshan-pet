@@ -49,6 +49,10 @@ const MAX_MESSAGES = 20;
 const MAX_MESSAGE_CHARS = 8000;
 const MAX_TOTAL_CHARS = 20000;
 const MAX_REPLY_CHARS = 1000;
+const MAX_MEMORIES = 8;
+const MAX_MEMORY_CHARS = 220;
+const MAX_CONTEXT_SUMMARY_CHARS = 600;
+const MEMORY_CATEGORIES = ["preference", "learning", "project", "interaction", "task"];
 
 /** 阶段八新增：意图白名单与 request_id 长度（与 Agent Core 保持一致）。 */
 const INTENTS = ["chat", "study", "task", "timer", "knowledge", "emotion", "unknown"];
@@ -143,6 +147,41 @@ function validateChatPayload(payload) {
   }
 
   return null;
+}
+
+/** 阶段十三：可选记忆/摘要字段。非法字段不阻断聊天，只丢弃。 */
+function normalizeChatExtras(payload) {
+  const extras = {};
+  const memories = [];
+  const seen = new Set();
+  if (Array.isArray(payload.memories)) {
+    for (const item of payload.memories) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      if (!MEMORY_CATEGORIES.includes(item.category)) continue;
+      const content = typeof item.content === "string" ? item.content.trim() : "";
+      if (content.length < 2) continue;
+      const trimmed = countChars(content) > MAX_MEMORY_CHARS
+        ? Array.from(content).slice(0, MAX_MEMORY_CHARS).join("")
+        : content;
+      const key = item.category + "\u0000" + trimmed;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      memories.push({ category: item.category, content: trimmed });
+      if (memories.length >= MAX_MEMORIES) break;
+    }
+  }
+  if (memories.length) extras.memories = memories;
+  if (typeof payload.context_summary === "string") {
+    const summary = payload.context_summary
+      .replace(/[\u0000-\u001f\u007f]/g, "")
+      .trim();
+    if (summary) {
+      extras.context_summary = Array.from(summary)
+        .slice(0, MAX_CONTEXT_SUMMARY_CHARS)
+        .join("");
+    }
+  }
+  return extras;
 }
 
 /** 阶段十：校验长文总结请求，正文只允许纯文本与少量章节结构。 */
@@ -378,6 +417,7 @@ async function handleChat(requestId, payload) {
         role: item.role,
         content: item.content,
       })),
+      ...normalizeChatExtras(payload),
       // 阶段八：带上请求标识与稳定的本地会话标识。
       // session_id 只用于后端短时去重，不包含任何聊天内容。
       request_id: requestId,

@@ -46,6 +46,10 @@
   const MAX_MESSAGES = 20;
   const MAX_MESSAGE_CHARS = 8000;
   const MAX_TOTAL_CHARS = 20000;
+  const MAX_MEMORIES = 8;
+  const MAX_MEMORY_CHARS = 220;
+  const MAX_CONTEXT_SUMMARY_CHARS = 600;
+  const MEMORY_CATEGORIES = ["preference", "learning", "project", "interaction", "task"];
 
   /** 阶段八新增：可选字段白名单（与 Background / Agent Core 一致）。 */
   const INTENTS = ["chat", "study", "task", "timer", "knowledge", "emotion", "unknown"];
@@ -370,12 +374,51 @@
     );
   }
 
-  async function chat({ scene, messages } = {}) {
+  /** 阶段十三：只把白名单字段发给 Background；非法条目静默丢弃。 */
+  function normalizeMemoryPayload(memories) {
+    if (!Array.isArray(memories)) return [];
+    const output = [];
+    const seen = new Set();
+    for (const item of memories) {
+      if (!item || typeof item !== "object") continue;
+      if (!MEMORY_CATEGORIES.includes(item.category)) continue;
+      const content = typeof item.content === "string" ? item.content.trim() : "";
+      if (content.length < 2) continue;
+      const trimmed = Array.from(content).slice(0, MAX_MEMORY_CHARS).join("");
+      const key = item.category + "\u0000" + trimmed;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      output.push({ category: item.category, content: trimmed });
+      if (output.length >= MAX_MEMORIES) break;
+    }
+    return output;
+  }
+
+  function normalizeContextSummary(value) {
+    if (typeof value !== "string") return "";
+    return Array.from(value.replace(/[\u0000-\u001f\u007f]/g, "").trim())
+      .slice(0, MAX_CONTEXT_SUMMARY_CHARS)
+      .join("");
+  }
+
+  async function chat({ scene, messages, memories, contextSummary } = {}) {
     const sceneError = validateScene(scene);
     if (sceneError) return makeError("INVALID_PARAMS", sceneError);
 
     const messagesError = validateMessages(messages);
     if (messagesError) return makeError("INVALID_PARAMS", messagesError);
+
+    const payload = {
+      scene: scene.trim(),
+      messages: messages.map((item) => ({
+        role: item.role,
+        content: item.content,
+      })),
+    };
+    const promptMemories = normalizeMemoryPayload(memories);
+    if (promptMemories.length) payload.memories = promptMemories;
+    const summary = normalizeContextSummary(contextSummary);
+    if (summary) payload.context_summary = summary;
 
     const requestId = createRequestId();
     const result = await sendToBackground(
@@ -383,13 +426,7 @@
         type: REQUEST_TYPE,
         requestId,
         action: "chat",
-        payload: {
-          scene: scene.trim(),
-          messages: messages.map((item) => ({
-            role: item.role,
-            content: item.content,
-          })),
-        },
+        payload,
       },
       PAGE_CHAT_TIMEOUT_MS
     );

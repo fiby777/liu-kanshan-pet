@@ -161,7 +161,7 @@ export function createGenerateReply(deps = {}) {
     return error?.code === ERROR_CODES.INVALID_REQUEST;
   }
 
-  return async function generateReply({ scene, messages, signal, requestId } = {}) {
+  return async function generateReply({ scene, messages, signal, requestId, context = null, memories = [] } = {}) {
     // 1) 入参不合法直接抛 INVALID_REQUEST，不进入模型降级（这不是模型故障）。
     const normalizedScene = normalizeScene(scene);
     const normalizedMessages = normalizeMessages(messages);
@@ -175,6 +175,8 @@ export function createGenerateReply(deps = {}) {
       scene: normalizedScene,
       messages: normalizedMessages,
       intent: intentResult,
+      context,
+      memories,
     });
 
     const primaryName = getPrimaryProvider(normalizedScene);

@@ -1843,3 +1843,236 @@
 #liu-kanshan-pet .lks-reading-doc-link[hidden] {
   display: none;
 }
+
+/* 阶段十三：记忆中心与候选卡 */
+#liu-kanshan-pet .lks-memory-open {
+  margin-left: auto;
+}
+
+#liu-kanshan-pet .lks-memory-center {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 13px 12px;
+  background: #ffffff;
+  color: #2c3a4a;
+}
+
+#liu-kanshan-pet .lks-memory-center[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-memory-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+}
+
+#liu-kanshan-pet .lks-memory-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#liu-kanshan-pet .lks-memory-close {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #8a99aa;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-memory-close:hover {
+  background: #eef4fb;
+  color: #425364;
+}
+
+#liu-kanshan-pet .lks-memory-stats {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: #7b8a9b;
+}
+
+#liu-kanshan-pet .lks-memory-status {
+  flex: 0 0 auto;
+  margin: 0;
+  min-height: 14px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #4a6480;
+}
+
+#liu-kanshan-pet .lks-memory-toggles {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 7px 8px;
+  border: 1px solid #e5eefb;
+  border-radius: 9px;
+  background: #f8fbff;
+}
+
+#liu-kanshan-pet .lks-memory-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #52667c;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-memory-toggle input {
+  accent-color: #2563eb;
+}
+
+#liu-kanshan-pet .lks-memory-form {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+#liu-kanshan-pet .lks-memory-form .lks-input {
+  flex: 1 1 90px;
+  min-width: 0;
+  height: 30px;
+  font-size: 12px;
+}
+
+#liu-kanshan-pet .lks-memory-select {
+  flex: 0 0 auto;
+  height: 30px;
+  max-width: 72px;
+  border: 1px solid #cfdcea;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #40536a;
+  font-size: 11px;
+}
+
+#liu-kanshan-pet .lks-memory-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 2px;
+}
+
+#liu-kanshan-pet .lks-memory-item {
+  flex: 0 0 auto;
+  padding: 8px 9px;
+  border: 1px solid #e5eefb;
+  border-radius: 9px;
+  background: #fbfdff;
+}
+
+#liu-kanshan-pet .lks-memory-item.is-editing {
+  border-color: #9bbcf1;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+#liu-kanshan-pet .lks-memory-item-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+#liu-kanshan-pet .lks-memory-category {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e8f1ff;
+  color: #2f5f9e;
+  font-size: 10px;
+}
+
+#liu-kanshan-pet .lks-memory-source,
+#liu-kanshan-pet .lks-memory-time {
+  font-size: 10px;
+  color: #94a3b3;
+}
+
+#liu-kanshan-pet .lks-memory-text {
+  margin: 0 0 5px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #3d4e60;
+  word-break: break-word;
+}
+
+#liu-kanshan-pet .lks-memory-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+#liu-kanshan-pet .lks-memory-empty {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 14px 8px;
+  border: 1px dashed #dbe7f5;
+  border-radius: 9px;
+  color: #8a99aa;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+#liu-kanshan-pet .lks-memory-empty[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-memory-candidate {
+  flex: 0 0 auto;
+  margin: 0 10px 6px;
+  padding: 8px 9px;
+  border: 1px solid #cfe0f6;
+  border-radius: 9px;
+  background: #f4f9ff;
+}
+
+#liu-kanshan-pet .lks-memory-candidate[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-memory-candidate-text {
+  font-size: 11px;
+  line-height: 1.55;
+  color: #334a62;
+  word-break: break-word;
+}
+
+#liu-kanshan-pet .lks-memory-candidate-meta {
+  margin-top: 3px;
+  font-size: 10px;
+  color: #7d8fa3;
+}
+
+#liu-kanshan-pet .lks-memory-candidate-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+#liu-kanshan-pet .lks-btn--danger {
+  border-color: #e4b9b9;
+  color: #a64040;
+  background: #fffafa;
+}
+
+#liu-kanshan-pet .lks-btn--danger:hover {
+  border-color: #cf8e8e;
+  background: #fff0f0;
+}

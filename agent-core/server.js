@@ -36,6 +36,10 @@ import { summarizeLongText } from "./summary/pipeline.js";
 import { createSummaryCompleter } from "./summary/complete.js";
 import { normalizeMessages } from "./context.js";
 import { normalizeSessionId, trimMessages } from "./conversation.js";
+import {
+  normalizePromptMemories,
+  sanitizeContextSummary,
+} from "./memory.js";
 import { validateResponse } from "./response.js";
 import { createStatsRecorder, defaultStatsPath } from "./stats.js";
 import { generateReply as defaultGenerateReply } from "./fallback.js";
@@ -413,6 +417,29 @@ export function createApp(options = {}) {
       const requestId = normalizeClientRequestId(body.request_id) ?? randomUUID();
       const sessionId = normalizeSessionId(body.session_id);
 
+      // 阶段十三：可选的长期记忆与短期摘要。旧请求不带这些字段时完全保持原行为。
+      const memories = normalizePromptMemories(body.memories);
+      const rawContext = body.context && typeof body.context === "object" && !Array.isArray(body.context)
+        ? body.context
+        : {};
+      const promptContext = {};
+      const contextFields = [
+        "current_task",
+        "pomodoro_status",
+        "reading_title",
+        "reading_section",
+        "mood",
+      ];
+      for (const field of contextFields) {
+        if (typeof rawContext[field] === "string" && rawContext[field].trim()) {
+          promptContext[field] = rawContext[field].trim().slice(0, 120);
+        }
+      }
+      const contextSummary = sanitizeContextSummary(
+        body.context_summary ?? rawContext.conversation_summary,
+      );
+      if (contextSummary) promptContext.conversation_summary = contextSummary;
+
       const key = dedupeKey(sessionId, messages);
       const cached = takeRecentReply(key, startedAt);
       if (cached) {
@@ -439,6 +466,8 @@ export function createApp(options = {}) {
           messages,
           signal: controller.signal,
           requestId,
+          context: Object.keys(promptContext).length ? promptContext : null,
+          memories,
         });
       } finally {
         clearTimeout(timer);

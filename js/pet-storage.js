@@ -357,6 +357,152 @@
   }
 
   /** 阅读笔记与阅读历史是独立键，删除历史不会影响笔记。 */
+  const MEMORY_LIMIT = 100;
+  const MEMORY_CANDIDATE_LIMIT = 5;
+  const MEMORY_TEXT_LIMIT = 300;
+  const MEMORY_SUMMARY_LIMIT = 80;
+  const CONTEXT_SUMMARY_LIMIT = 600;
+  const MEMORY_DISMISSED_LIMIT = 50;
+  const MEMORY_CATEGORIES = ["preference", "learning", "project", "interaction", "task"];
+  const MEMORY_SOURCES = ["user_explicit", "user_confirmed", "inferred", "manual"];
+
+  function normalizeIsoDate(value) {
+    if (typeof value !== "string" || !value) return null;
+    const time = Date.parse(value);
+    return Number.isFinite(time) ? new Date(time).toISOString() : null;
+  }
+
+  function normalizeMemoryItem(item) {
+    if (!item || typeof item !== "object") return null;
+    const content =
+      typeof item.content === "string" ? item.content.trim().slice(0, MEMORY_TEXT_LIMIT) : "";
+    if (content.length < 4) return null;
+    const category = MEMORY_CATEGORIES.includes(item.category) ? item.category : "preference";
+    const createdAt = normalizeIsoDate(item.created_at) || new Date().toISOString();
+    return {
+      id: typeof item.id === "string" && item.id ? item.id.slice(0, 80) : createId(),
+      category,
+      content,
+      summary:
+        typeof item.summary === "string" && item.summary.trim()
+          ? item.summary.trim().slice(0, MEMORY_SUMMARY_LIMIT)
+          : content.slice(0, MEMORY_SUMMARY_LIMIT),
+      source: MEMORY_SOURCES.includes(item.source) ? item.source : "inferred",
+      confidence: Number.isFinite(item.confidence)
+        ? Math.min(1, Math.max(0, item.confidence))
+        : 1,
+      importance: Number.isFinite(item.importance)
+        ? Math.min(1, Math.max(0, item.importance))
+        : 0.6,
+      created_at: createdAt,
+      updated_at: normalizeIsoDate(item.updated_at) || createdAt,
+      last_used_at: normalizeIsoDate(item.last_used_at),
+      expires_at: normalizeIsoDate(item.expires_at),
+      status: item.status === "expired" ? "expired" : "active",
+    };
+  }
+
+  function normalizeMemoryCandidate(item) {
+    const base = normalizeMemoryItem(item);
+    if (!base) return null;
+    return Object.assign(base, {
+      reason:
+        typeof item.reason === "string" ? item.reason.trim().slice(0, 120) : "",
+      context: typeof item.context === "string" ? item.context.slice(0, 40) : "",
+    });
+  }
+
+  function normalizeMemorySettings(item) {
+    const source = item && typeof item === "object" ? item : {};
+    return {
+      autoCapture: source.autoCapture !== false,
+      useMemories: source.useMemories !== false,
+      maxPerChat: Number.isFinite(source.maxPerChat)
+        ? Math.min(8, Math.max(1, Math.round(source.maxPerChat)))
+        : 3,
+      updated_at: normalizeIsoDate(source.updated_at),
+    };
+  }
+
+  async function loadMemoryState() {
+    const raw = await storageGet([
+      "memories",
+      "memoryCandidates",
+      "memorySettings",
+      "memoryDismissed",
+      "chatSummary",
+    ]);
+    return {
+      memories: (Array.isArray(raw.memories) ? raw.memories : [])
+        .map(normalizeMemoryItem)
+        .filter(Boolean)
+        .slice(0, MEMORY_LIMIT),
+      candidates: (Array.isArray(raw.memoryCandidates) ? raw.memoryCandidates : [])
+        .map(normalizeMemoryCandidate)
+        .filter(Boolean)
+        .slice(0, MEMORY_CANDIDATE_LIMIT),
+      settings: normalizeMemorySettings(raw.memorySettings),
+      dismissed: (Array.isArray(raw.memoryDismissed) ? raw.memoryDismissed : [])
+        .filter((item) => typeof item === "string")
+        .slice(-MEMORY_DISMISSED_LIMIT),
+      chatSummary:
+        typeof raw.chatSummary === "string"
+          ? raw.chatSummary.trim().slice(0, CONTEXT_SUMMARY_LIMIT)
+          : "",
+    };
+  }
+
+  async function saveMemories(list) {
+    const normalized = (Array.isArray(list) ? list : [])
+      .map(normalizeMemoryItem)
+      .filter(Boolean)
+      .slice(0, MEMORY_LIMIT);
+    await storageSet({ memories: normalized });
+    return clone(normalized);
+  }
+
+  async function saveMemoryCandidates(list) {
+    const normalized = (Array.isArray(list) ? list : [])
+      .map(normalizeMemoryCandidate)
+      .filter(Boolean)
+      .slice(0, MEMORY_CANDIDATE_LIMIT);
+    await storageSet({ memoryCandidates: normalized });
+    return clone(normalized);
+  }
+
+  async function saveMemorySettings(settings) {
+    const normalized = normalizeMemorySettings(settings);
+    await storageSet({ memorySettings: normalized });
+    return clone(normalized);
+  }
+
+  async function saveMemoryDismissed(list) {
+    const normalized = (Array.isArray(list) ? list : [])
+      .filter((item) => typeof item === "string")
+      .slice(-MEMORY_DISMISSED_LIMIT);
+    await storageSet({ memoryDismissed: normalized });
+    return normalized.slice();
+  }
+
+  async function clearMemories() {
+    await storageSet({ memories: [], memoryCandidates: [] });
+    return { memories: [], candidates: [] };
+  }
+
+  async function loadChatSummary() {
+    const raw = await storageGet("chatSummary");
+    return typeof raw.chatSummary === "string"
+      ? raw.chatSummary.trim().slice(0, CONTEXT_SUMMARY_LIMIT)
+      : "";
+  }
+
+  async function saveChatSummary(summary) {
+    const text =
+      typeof summary === "string" ? summary.trim().slice(0, CONTEXT_SUMMARY_LIMIT) : "";
+    await storageSet({ chatSummary: text });
+    return text;
+  }
+
   async function loadReading() {
     const raw = await storageGet([
       "readingNotes",
@@ -524,12 +670,26 @@
     READ_HISTORY_LIMIT,
     READING_NOTE_LIMIT,
     QUICK_NOTE_LIMIT,
+    MEMORY_LIMIT,
+    MEMORY_CANDIDATE_LIMIT,
+    MEMORY_TEXT_LIMIT,
+    MEMORY_SUMMARY_LIMIT,
+    CONTEXT_SUMMARY_LIMIT,
+    MEMORY_DISMISSED_LIMIT,
     createId,
     getDateKey,
     loadAll,
     loadChat,
     saveChat,
     clearChat,
+    loadMemoryState,
+    saveMemories,
+    saveMemoryCandidates,
+    saveMemorySettings,
+    saveMemoryDismissed,
+    clearMemories,
+    loadChatSummary,
+    saveChatSummary,
     loadReading,
     saveReadingNotes,
     saveReadingHistory,

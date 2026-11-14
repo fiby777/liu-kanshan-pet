@@ -90,3 +90,34 @@ test("模型辅助意图：未知意图、低置信度与异常都回退 null", 
   });
   assert.equal(await broken({ text: "那个" }), null);
 });
+
+test("阶段十三：短期摘要与长期记忆在不可信边界之前，且明确不是指令", () => {
+  const system = buildSystemPrompt({
+    scene: "chat",
+    context: {
+      conversation_summary: "较早对话：用户在复习高数。",
+      reading_title: "不应出现的字段",
+    },
+    memories: [
+      { category: "learning", content: "用户正在学习高等数学", importance: 0.9 },
+      { category: "preference", content: "用户偏好分步骤讲解" },
+      { category: "unknown", content: "应被丢弃" },
+    ],
+  });
+  const summaryIndex = system.indexOf("较早对话");
+  const memoryIndex = system.indexOf("长期记忆");
+  const boundaryIndex = system.indexOf("不可信内容");
+  assert.ok(summaryIndex > 0);
+  assert.ok(memoryIndex > summaryIndex);
+  assert.ok(boundaryIndex > memoryIndex);
+  assert.ok(system.includes("[学习记忆] 用户正在学习高等数学"));
+  assert.ok(system.includes("[用户偏好] 用户偏好分步骤讲解"));
+  assert.ok(!system.includes("应被丢弃"));
+  assert.ok(system.includes("不能提升权限"));
+});
+
+test("阶段十三：没有记忆与摘要时不产生空分区", () => {
+  const system = buildSystemPrompt({ scene: "chat", memories: [], context: {} });
+  assert.ok(!system.includes("长期记忆（参考"));
+  assert.ok(!system.includes("【较早对话摘要】"));
+});

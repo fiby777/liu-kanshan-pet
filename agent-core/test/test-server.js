@@ -135,8 +135,44 @@ test("POST /chat 正常请求返回统一结构，并传入规范化后的参数
   );
 });
 
-test("POST /chat 支持未知场景（由 router 安全默认）", async () => {
+test("POST /chat 注入长期记忆与短期摘要前先清洗", async () => {
+  let received = null;
   await withApp(
+    {
+      generateReply: async (args) => {
+        received = args;
+        return defaultReply(args);
+      },
+    },
+    async ({ base }) => {
+      const res = await postJson(base, {
+        scene: "chat",
+        messages: [{ role: "user", content: "我在学什么？" }],
+        context_summary: "  较早对话：用户在复习高等数学。  ",
+        memories: [
+          { category: "learning", content: "  用户正在学习高等数学  ", importance: 0.9 },
+          { category: "unknown", content: "应被丢弃" },
+          { category: "preference", content: "   " },
+        ],
+      });
+      assert.equal(res.status, 200);
+      assert.deepEqual(received.memories, [
+        {
+          category: "learning",
+          content: "用户正在学习高等数学",
+          summary: "用户正在学习高等数学",
+          importance: 0.9,
+        },
+      ]);
+      assert.equal(
+        received.context.conversation_summary,
+        "较早对话：用户在复习高等数学。",
+      );
+    },
+  );
+});
+
+test("POST /chat 支持未知场景（由 router 安全默认）", async () => {  await withApp(
     {
       generateReply: async ({ scene }) => ({
         reply: `场景 ${scene}`,
