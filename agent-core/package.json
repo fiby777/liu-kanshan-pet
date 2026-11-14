@@ -1,6 +1,6 @@
 {
   "name": "liu-kanshan-agent-core",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "type": "module",
   "description": "刘看山 AI 桌宠的独立 Agent Core 后端（人格、意图识别、短期上下文、长期记忆与语义记忆更新、三级模型路由与长文总结）",

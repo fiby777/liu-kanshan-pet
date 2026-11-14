@@ -41,6 +41,7 @@
   const ANIMATION_API = window.LiuKanshanAnimation;
   const EMOTION_API = window.LiuKanshanEmotion;
   const LEARNING_API = window.LiuKanshanLearning;
+  const PROACTIVE_API = window.LiuKanshanProactive;
 
   if (
     !STATE_API ||
@@ -58,7 +59,8 @@
     !MEMORY_SEMANTIC ||
     !ANIMATION_API ||
     !EMOTION_API ||
-    !LEARNING_API
+    !LEARNING_API ||
+    !PROACTIVE_API
   ) {
     console.error(
       "[刘看山] 模块加载不完整，请检查 manifest.json 中的脚本顺序。",
@@ -78,6 +80,7 @@
         animation: Boolean(ANIMATION_API),
         emotion: Boolean(EMOTION_API),
         learning: Boolean(LEARNING_API),
+        proactive: Boolean(PROACTIVE_API),
       }
     );
     return;
@@ -227,6 +230,7 @@
       { id: "mood", label: "情绪签到" },
       { id: "learning", label: "学习" },
       { id: "emotion", label: "动作" },
+      { id: "proactive", label: "互动" },
       { id: "page", label: "页面辅助" },
     ];
 
@@ -826,6 +830,15 @@
     });
     emotionReset.addEventListener("click", resetEmotionSettings);
 
+    // 阶段十六：主动交互与个性化。设置只保存在本地，默认低频本地模板。
+    const proactiveView = createElement("div", "lks-view lks-view--proactive");
+    proactiveView.id = "lks-view-proactive";
+    proactiveView.hidden = true;
+    proactiveView.setAttribute("role", "tabpanel");
+    proactiveView.setAttribute("aria-labelledby", "lks-tab-proactive");
+    const proactiveRoot = createElement("div", "lks-proactive-root");
+    proactiveView.appendChild(proactiveRoot);
+
     // 页面辅助视图（阶段 4）：只在用户点击后读取当前知乎页面。
     const pageView = createElement("div", "lks-view lks-view--page");
     pageView.id = "lks-view-page";
@@ -1144,6 +1157,7 @@
     views.appendChild(moodView);
     views.appendChild(learningView);
     views.appendChild(emotionView);
+    views.appendChild(proactiveView);
     views.appendChild(pageView);
 
     panel.appendChild(header);
@@ -1367,6 +1381,10 @@
     let animationController = null;
     let emotionController = null;
     let learningMounted = false;
+    let proactiveManager = null;
+    let proactiveBubble = null;
+    let proactiveSettingsView = null;
+    let proactiveViewMounted = false;
     let isSending = false;
     let chatRequestSeq = 0;
     let loadingMessageRow = null;
@@ -1640,6 +1658,9 @@
     }
 
     function noteInteraction() {
+      if (proactiveManager) {
+        proactiveManager.noteActivity();
+      }
       const currentState = STATE_API.getCurrentState();
 
       // 用户重新操作时，从疲惫或休息状态回到待机；
@@ -4780,6 +4801,9 @@
       if (tabId === "emotion") {
         renderEmotionSettings();
       }
+      if (tabId === "proactive") {
+        mountProactiveAssistant();
+      }
       if (tabId === "note") {
         renderReadingNotes();
         renderQuickNotes();
@@ -5011,6 +5035,80 @@
       });
     }
 
+    function initProactive() {
+      if (proactiveManager || !PROACTIVE_API) {
+        return;
+      }
+      proactiveManager = PROACTIVE_API.createManager({
+        storage: STORAGE_API,
+        onNotify(payload) {
+          if (proactiveBubble) {
+            proactiveBubble.show(payload);
+          }
+        },
+        onPose(pose, options) {
+          emotionPose(pose, {
+            priority: options && options.priority ? options.priority : 46,
+            source: "proactive",
+            duration_ms: options && options.duration_ms ? options.duration_ms : 3600,
+          });
+        },
+        onStateChange() {
+          if (proactiveSettingsView && currentTab === "proactive") {
+            proactiveSettingsView.render();
+          }
+        },
+      });
+      proactiveBubble = PROACTIVE_API.mountBubble(host, proactiveManager, {
+        onFeedback(action, payload) {
+          if (action === "mute" && payload && payload.eventType) {
+            setProactiveStatus("已关闭这类主动提醒，可在互动设置中重新开启。");
+          } else {
+            setProactiveStatus(action === "helpful" ? "已记录：有帮助。" : "已收起，本次不再提示。");
+          }
+        },
+      });
+      proactiveManager.init().catch((error) => {
+        console.warn("[刘看山] 主动交互初始化失败：", error);
+      });
+      // 测试与调试入口：content script 的隔离世界，不暴露给页面脚本。
+      window.__lksProactiveTest = proactiveManager;
+    }
+
+    function mountProactiveAssistant() {
+      if (!proactiveManager) {
+        initProactive();
+      }
+      if (!proactiveManager) {
+        return;
+      }
+      if (!proactiveViewMounted) {
+        proactiveViewMounted = true;
+        proactiveSettingsView = PROACTIVE_API.mountSettings(
+          proactiveRoot,
+          proactiveManager,
+          {
+            onRendered() {},
+          }
+        );
+      } else if (proactiveSettingsView) {
+        proactiveSettingsView.render();
+      }
+    }
+
+    function setProactiveStatus(message) {
+      const status = document.getElementById("lks-proactive-status");
+      if (status && message) {
+        status.textContent = message;
+      }
+    }
+
+    function notifyProactiveTask(task) {
+      if (proactiveManager && task) {
+        proactiveManager.notifyTaskCompleted(task);
+      }
+    }
+
     function mountLearningAssistant() {
       if (learningMounted) {
         return;
@@ -5029,6 +5127,9 @@
               setEmotionBase("focus", { priority: 65, source: "learning" });
             } else if (type === "learning_completed") {
               handleEmotionLocal("task_completed");
+              if (proactiveManager) {
+                proactiveManager.notifyLearningCompleted({ id: Date.now() });
+              }
             }
           },
         });
@@ -5120,6 +5221,7 @@
       renderTasks();
       if (!wasDone && item.done) {
         handleEmotionLocal("task_completed");
+        notifyProactiveTask(item);
       }
     }
 
@@ -5293,6 +5395,9 @@
       } else {
         addMessage("休息结束，准备好再开始下一轮专注吧。", "pet");
         handleEmotionLocal("break_end");
+      }
+      if (proactiveManager) {
+        proactiveManager.notifyPomodoroEnd(finishedPhase);
       }
     }
 
@@ -5486,6 +5591,11 @@
           tabButtons[currentTab].focus();
         }
       }, 30);
+
+      if (proactiveManager) {
+        proactiveManager.noteActivity();
+        proactiveManager.notifyPanelOpen({ tasks: taskState.items });
+      }
     }
 
     function closePanel() {
@@ -5531,6 +5641,9 @@
 
     function finishSending() {
       isSending = false;
+      if (proactiveManager) {
+        proactiveManager.setBusy(false);
+      }
       sendButton.disabled = false;
       form.removeAttribute("aria-busy");
       if (isOpen && currentTab === "chat") {
@@ -5604,6 +5717,10 @@
       }
 
       isSending = true;
+      if (proactiveManager) {
+        proactiveManager.setBusy(true);
+        proactiveManager.noteActivity();
+      }
       chatRequestSeq += 1;
       const requestId = chatRequestSeq;
       sendButton.disabled = true;
@@ -5988,6 +6105,7 @@
     });
 
     initEmotionController();
+    initProactive();
 
     host.classList.toggle("lks-paused", document.hidden);
     renderState(STATE_API.getCurrentState(), { animate: false });

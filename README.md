@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠
 
-> 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，面向知乎问答/专栏/想法/视频与选中文字的智能阅读，以及可讲解、引导、出题批改、整理卡片、规划任务和追踪薄弱点的智能学习助手。
+> 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，面向知乎问答/专栏/想法/视频与选中文字的智能阅读，可讲解、引导、出题批改、整理卡片、规划任务和追踪薄弱点的智能学习助手，以及可关闭、低频、本地优先的主动提醒与个性化互动。
 
-- **版本**：0.14.0（阶段十五 智能学习助手）
+- **版本**：0.15.0（阶段十六 主动交互与个性化）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）
@@ -53,9 +53,20 @@
 - **旧记忆更新候选（0.12.1 专项）**：语义分析会同时检索相关旧记忆，判断新增、替换、补充或冲突；`replace`/`refine`/`conflict` 生成带旧记忆 ID 的更新候选，展示原内容与建议内容，支持修改后确认、保持旧记忆。确认前不写正式记忆；替换时保留 `history`，不无痕覆盖。
 - **语义失败降级**：语义分析优先 GLM，失败时先尝试知乎直答兜底；两级都失败/超时或无 Key 时，聊天不受影响；自动回退本地规则候选并标注 `local_rule`，不把规则结果伪装成语义模型结果。前端只通过 Background 访问本机 `/memory/analyze`，不直接调用模型。
 
+阶段十六新增（详见 [STAGE16_AUDIT_REPORT.md](STAGE16_AUDIT_REPORT.md)、[STAGE16_IMPLEMENTATION_PLAN.md](STAGE16_IMPLEMENTATION_PLAN.md)、[STAGE16_TEST_REPORT.md](STAGE16_TEST_REPORT.md) 与 [PROACTIVE_ARCHITECTURE.md](PROACTIVE_ARCHITECTURE.md)）：
+
+- **统一主动交互管理器**：新增 `js/proactive.js` 与第 9 个“互动”标签；任务完成、番茄钟结束、学习完成、打开面板、页面活动与手动定时提醒都进入同一个入口，不允许各模块自行弹窗。
+- **用户完全可控**：总开关、立即暂停、六类提醒独立开关、五种互动风格（简洁/详细/鼓励/理性/轻松）、低频/标准/自定义频率；默认低频，轻量问候与长时间无交互提示默认关闭。
+- **勿扰与频率**：手动勿扰 + 每日时段（支持跨午夜）；普通提醒每小时/每日/同类间隔限制，即时反馈允许突破普通上限但同类至少间隔 5 分钟；忙碌时不插入无关提醒。
+- **事件去重与合并**：事件 ID 持久化去重，刷新/重开面板不重复；700ms 内普通提醒合并为一条，最多 3 条；合并不绕过类型开关与勿扰。
+- **提醒展示**：桌宠左侧轻量气泡，不强制打开聊天；支持“有帮助 / 暂不需要 / 不再提醒此类”；“暂不需要”写入同类 30 分钟冷却，关闭类型后持久生效。
+- **九姿态联动**：任务/学习/番茄/问候等事件通过阶段十四 `emotionPose` 播放短暂姿态并恢复基础态；不直接修改 DOM 动画状态，不长期占用动画控制权。
+- **本地优先与低成本**：主动提醒按设计使用本地模板，不调用 GLM/知乎，不新增网络请求；模型链与阶段九至十五接口不变。
+- **本地持久化**：`proactiveSettings` / `proactiveState` 保存在 `chrome.storage.local`；页面刷新后保留。无 `alarms` / `notifications` 权限，关闭页面后不提醒，这是本阶段明确边界。
+
 阶段十五新增（详见 [STAGE15_AUDIT_REPORT.md](STAGE15_AUDIT_REPORT.md)、[STAGE15_IMPLEMENTATION_PLAN.md](STAGE15_IMPLEMENTATION_PLAN.md)、[STAGE15_TEST_REPORT.md](STAGE15_TEST_REPORT.md) 与 [LEARNING_ARCHITECTURE.md](LEARNING_ARCHITECTURE.md)）：
 
-- **学习助手入口**：桌宠新增第 8 个“学习”标签，提供讲解、引导、练习、整理、计划、进度六个入口；只在用户提交时调用 `/learn`，普通聊天不强行转为学习任务。
+- **学习助手入口**：桌宠新增“学习”标签，提供讲解、引导、练习、整理、计划、进度六个入口；只在用户提交时调用 `/learn`，普通聊天不强行转为学习任务。
 - **多模式讲解**：基础理解、系统讲解、考试技巧、进阶拓展；按学科（高数/线代/电路/物理/编程/其他）与 L1–L4 难度调整结构，返回章节、要点、例子、易错点与小结。
 - **循序渐进辅导**：提示、分步、完整解析、检查思路四种方式；分步模式只推进当前一步并等待用户回答，状态与步骤随会话保存。
 - **专项练习与批改**：按知识点/难度/数量生成题目；用户提交答案后批改并分析过程；题目/答案由模型生成，未经严格数学验证时明确提示用户复核。
@@ -140,20 +151,25 @@
   - 不记录聊天内容或请求体。
 - **Content Script** 按以下顺序注入：
   1. `js/pet-state.js`：九种状态配置、状态切换与订阅；
-  2. `js/pet-storage.js`：`chrome.storage.local` 读写、数据归一化、聊天记录与上下文分离存储；
-  3. `js/pet-replies.js`：本地功能回复规则；
-  4. `js/pomodoro.js`：基于 `endAt - Date.now()` 的计时器；
-  5. `js/zhihu-content.js`：知乎多类型内容识别、提取、标准化与校验（阶段九核心）；
-  6. `js/zhihu-reader.js`：兼容包装，委托内容引擎读取当前页面；
-  7. `js/summary.js`：本地规则摘要；
-  8. `js/reading.js`：阅读 View Model、模式过滤、文章上下文、阅读纸条/历史；
-  9. `js/intent-engine.js`：读取共享目录并做规则意图识别；
-  10. `js/intent-router.js`：任务/番茄钟/随手记/情绪本地路由与确认；
-  11. `js/agent-api.js`：页面侧 Agent Core API 封装（聊天 38 秒、长文总结约 160 秒、学习请求 65 秒超时、错误归一化、字段校验）；
-  12. `js/learning.js`：阶段十五学习助手（讲解/引导/练习/整理/计划/进度、笔记与薄弱点）；
-  13. `js/content.js`：桌宠 DOM、面板、交互、AI 对话、页面分析与学习入口。
+  2. `js/animation-controller.js`：阶段十四动画调度、优先级、冷却、队列与恢复；
+  3. `js/emotion-controller.js`：阶段十四情绪状态、AI/本地事件与设置；
+  4. `js/pet-storage.js`：`chrome.storage.local` 读写、数据归一化、聊天记录与上下文分离存储；
+  5. `js/memory.js`：阶段十三记忆候选、敏感过滤、检索与摘要；
+  6. `js/memory-semantic.js`：语义候选/更新响应归一化与本地应用；
+  7. `js/pet-replies.js`：本地功能回复规则；
+  8. `js/pomodoro.js`：基于 `endAt - Date.now()` 的计时器；
+  9. `js/zhihu-content.js`：知乎多类型内容识别、提取、标准化与校验（阶段九核心）；
+  10. `js/zhihu-reader.js`：兼容包装，委托内容引擎读取当前页面；
+  11. `js/summary.js`：本地规则摘要；
+  12. `js/reading.js`：阅读 View Model、模式过滤、文章上下文、阅读纸条/历史；
+  13. `js/intent-engine.js`：读取共享目录并做规则意图识别；
+  14. `js/intent-router.js`：任务/番茄钟/随手记/情绪本地路由与确认；
+  15. `js/agent-api.js`：页面侧 Agent Core API 封装（聊天 38 秒、长文总结约 160 秒、学习请求 65 秒超时、错误归一化、字段校验）；
+  16. `js/learning.js`：阶段十五学习助手（讲解/引导/练习/整理/计划/进度、笔记与薄弱点）；
+  17. `js/proactive.js`：阶段十六主动交互管理器、勿扰/频率、反馈、定时提醒与设置 UI；
+  18. `js/content.js`：桌宠 DOM、面板、交互、AI 对话、页面分析、学习与互动入口。
 - **样式**：`css/pet.css`，桌宠 `position: fixed`，面板自适应小窗口，支持 `prefers-reduced-motion`。
-- **图片**：`assets/character/` 下 9 张 418×418 PNG，通过 `web_accessible_resources` 提供给知乎页面中的桌宠图片使用。
+- **图片**：`assets/character/` 下 9 张姿态 PNG（note_push 为 1254×1254，其余 418×418），通过 `web_accessible_resources` 提供给知乎页面中的桌宠图片使用。
 
 ### 后端 Agent Core
 
@@ -240,6 +256,7 @@ liu-kanshan-pet/
 │   ├── intent-router.js        # 阶段十二本地功能路由、确认与澄清
 │   ├── agent-api.js            # 页面侧 Agent Core 封装
 │   ├── learning.js             # 阶段十五学习助手逻辑/UI/本地档案
+│   ├── proactive.js            # 阶段十六主动交互、勿扰/频率、提醒、气泡与设置 UI
 │   └── content.js
 ├── shared/
 │   └── intent-catalog.json     # Node/浏览器共享的 48 类意图目录
@@ -293,6 +310,7 @@ liu-kanshan-pet/
 │       ├── stage13-semantic.js # 语义提取、更新候选、降级、幂等与本地任务不触发测试
 │       ├── stage14.js          # 阶段十四情绪动作、设置、恢复与安全边界测试
 │       ├── stage15.js          # 阶段十五学习助手、练习、笔记、计划与服务失败测试
+│       ├── stage16.js          # 阶段十六主动交互、勿扰、频率、反馈、定时提醒与姿态测试
 │       ├── mock-pages.js       # 页面夹具（含专栏/想法/视频/多回答/受限页/多章节长文）
 │       ├── functional.js
 │       └── edge-cases.js
@@ -375,7 +393,7 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3210/health"
    - `知乎直答（备用）`：GLM 失败后备用模型成功；
    - `本地备用回复`：两个模型都不可用，后端返回本地预设。
 3. 若显示“AI 服务未连接”，检查 Agent Core 是否已启动、端口是否为 3210。
-4. 进入“文本摘要”，点击“帮我看看当前页面”，等待 AI 分析；卡片来源会显示实际提供方，若 AI 不可用则显示“本地规则摘要”。长文会自动分段阅读，卡片会显示“分 N 段”和完整性状态。
+4. 进入“页面辅助”，点击“帮我看看当前页面”，等待 AI 分析；卡片来源会显示实际提供方，若 AI 不可用则显示“本地规则摘要”。长文会自动分段阅读，卡片会显示“分 N 段”和完整性状态。
 
 ## 使用方法
 
@@ -386,7 +404,7 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3210/health"
 5. **番茄钟**：选择预设或输入 1–120 分钟，开始/暂停/继续/重置；专注结束后自动进入 5 分钟休息。
 6. **知识纸条**：进入“知识纸条”查看，点“换一条”切换，点“关闭”收起。
 7. **情绪签到**：在“情绪签到”选择一种心情；当天再次进入会显示今天已签到。
-8. **文本摘要与智能阅读**：进入“文本摘要”，先看到当前页面的类型、标题、作者、字符数、段落/章节与原文链接；点击“帮我看看当前页面”读取主要内容。也可以先用鼠标选中文字后点“总结选中文字”，或点“选择页面区域”依次点选多个可见区域再确认。阅读完成后可用“快速概览 / 完整阅读 / 重点提取”切换展示，不会重复请求模型；卡片内可折叠章节、按导航跳转、对单章“深入分析”、在下方围绕文章继续提问，或点“保存纸条”。短内容直接总结，长文会提示“正在分段阅读并综合全文”，完成后展示一句话概括、全文摘要、章节总结、核心观点、概念、案例与结论。
+8. **文本摘要与智能阅读**：进入“页面辅助”，先看到当前页面的类型、标题、作者、字符数、段落/章节与原文链接；点击“帮我看看当前页面”读取主要内容。也可以先用鼠标选中文字后点“总结选中文字”，或点“选择页面区域”依次点选多个可见区域再确认。阅读完成后可用“快速概览 / 完整阅读 / 重点提取”切换展示，不会重复请求模型；卡片内可折叠章节、按导航跳转、对单章“深入分析”、在下方围绕文章继续提问，或点“保存纸条”。短内容直接总结，长文会提示“正在分段阅读并综合全文”，完成后展示一句话概括、全文摘要、章节总结、核心观点、概念、案例与结论。
 9. **九种姿态**：在“对话”标签展开“姿态测试（开发用）”，可手动切换九种姿态。
 
 ## 数据与隐私
@@ -453,6 +471,9 @@ node tests/browser/stage14.js
 # 阶段十五学习入口、讲解、辅导、练习、笔记、计划与服务失败测试
 node tests/browser/stage15.js
 
+# 阶段十六主动交互、个性化、勿扰、频率、反馈与定时提醒测试
+node tests/browser/stage16.js
+
 # 关闭浏览器后重新打开的数据持久化
 node tests/browser/restart.js
 
@@ -478,7 +499,8 @@ npm test
 - 浏览器阶段十三记忆测试：**6/6 PASS**（Mock Agent Core；覆盖记忆中心手动增改删清空与刷新、候选确认/拒绝、敏感信息与“不要记住”、记忆注入与关闭调用、关闭自动记忆、短期摘要与清空对话边界）。
 - 浏览器阶段十三语义记忆测试：**6/6 PASS**（Mock Agent Core；覆盖含蓄表达的语义候选、替换候选确认与 history、冲突保持旧记忆、模型失败规则降级、敏感信息不调用、幂等与本地任务不触发）。真实 GLM 语义分析在本机实测 **PASS**：含蓄表达生成学习偏好候选（6.7 秒，prompt 464 / completion 116）；直接表达“详细推导”生成 preference 候选（3.8 秒，458/114）；“Spark 换成 GLM-4-Flash”生成 replace 更新（8.4 秒，485/146）；“数学题详细、普通问题简洁”生成 refine 更新（7.6 秒，571/118），旧内容均来自本地记忆。
 - 浏览器阶段十四情绪动作测试：**9/9 PASS**（Mock Agent Core；覆盖动作设置与持久化、AI happy→happy_wave/wave 与恢复、非法建议回退、任务完成、番茄钟 focus 优先、知识纸条、手动锁定/勿扰、关闭联动/动画、安全边界）。
-- 浏览器阶段十五学习助手测试：**7/7 PASS**（Mock Agent Core；覆盖文本摘要入口可见/打开、第 8 标签与 6 种方式、讲解结果与 provider、辅导提示等待、练习生成/批改/薄弱点观察、知识卡片保存与刷新、计划确认写入任务、服务失败不伪造结果）。真实 GLM `/learn` 本机实测 **PASS**：`explain` 15.9 秒（449/293/742 tokens）、`plan` 9.0 秒（497/220/717）、`practice_generate` 12.3 秒（462/298/760），均为 `provider=glm`、`fallback_level=1`。真实 `practice_evaluate`、真实 tutor/weakness 与真实浏览器学习 UI 为 `NOT TESTED`。
+- 浏览器阶段十六主动交互测试：**11/11 PASS**（Mock Agent Core；覆盖 9 标签 3×3、设置刷新、任务完成气泡/姿态、反馈冷却与关闭类型、类型/总开关、跨午夜勿扰、问候去重、番茄/学习即时反馈与合并、定时提醒只触发一次、刷新后事件去重、恢复默认）。主动交互按设计不调用模型，因此没有“真实模型主动提醒”测试。
+- 浏览器阶段十五学习助手测试：**7/7 PASS**（Mock Agent Core；覆盖文本摘要入口可见/打开、学习标签与 6 种方式、讲解结果与 provider、辅导提示等待、练习生成/批改/薄弱点观察、知识卡片保存与刷新、计划确认写入任务、服务失败不伪造结果）。真实 GLM `/learn` 本机实测 **PASS**：`explain` 15.9 秒（449/293/742 tokens）、`plan` 9.0 秒（497/220/717）、`practice_generate` 12.3 秒（462/298/760），均为 `provider=glm`、`fallback_level=1`。真实 `practice_evaluate`、真实 tutor/weakness 与真实浏览器学习 UI 为 `NOT TESTED`。
 - 连续对话 GLM 路由专项：后端 **313/313 PASS**（新增纯文本解析、历史协议归一化、下一轮恢复、429 冷却等用例）；真实 GLM `/chat` 连续 **5/5**、**10/10** 均为 `provider=glm`；真实浏览器 UI 连续 **3/3** 均显示 `GLM 主模型`。真实浏览器 UI 的 10 轮未单独执行，后端真实 10 轮已通过。
 - 浏览器功能测试：**28 PASS / 0 FAIL**（包含今日任务文本编辑、保存/取消/空值/完成状态/长文本/刷新持久化）。
 - 浏览器边界测试：**7/7 PASS**。
@@ -486,7 +508,7 @@ npm test
 - 真实后端：`GET /health` **PASS**、`GET /stats` **PASS**；阶段十四真实 GLM `/chat` **PASS**（输入“我今天终于把这道题做出来了，好开心！”→ `pet_state=happy_wave`、`emotion=happy/0.8/2400ms`、`action=happy_wave/wave/2400ms`，约 5.2 秒，881/67/948 tokens）；阶段十二真实 GLM 问候冒烟 **PASS**（`/chat`、`provider=glm`、`fallback_level=1`，回复“我是刘看山，知乎吉祥物，安静温和的北极狐。”）；阶段十真实 GLM 冒烟：短文本 `/summary`（direct）**PASS**（1 次调用、10.2 秒、`provider=glm`），5091 字符长文 **PARTIAL**（6 个分块真实成功，全文综合 12 秒超时后按设计回退本地整合并标记 partial）。阶段九真实 `POST /chat` 曾 PASS；知乎直答真实调用 **PASS**（`complete` 返回“可以”，约 1.7 秒；额度接口显示 100/100，统计可能延迟）。真实 `glm-4.7-flash`、真实知乎长页面、阶段十二六场景人格一致性、阶段十三真实记忆注入效果仍为 **NOT TESTED / PARTIAL**。
 - Mock 测试通过不等于真实 API 通过；真实结果以实际调用记录为准。
 
-完整结果见 [STAGE15_TEST_REPORT.md](STAGE15_TEST_REPORT.md)、[STAGE14_TEST_REPORT.md](STAGE14_TEST_REPORT.md)、[STAGE13_SEMANTIC_TEST_REPORT.md](STAGE13_SEMANTIC_TEST_REPORT.md)、[STAGE13_TEST_REPORT.md](STAGE13_TEST_REPORT.md)、[STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)、[STAGE11_TEST_REPORT.md](STAGE11_TEST_REPORT.md)、[STAGE10_TEST_REPORT.md](STAGE10_TEST_REPORT.md)、[STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)、[AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
+完整结果见 [STAGE16_TEST_REPORT.md](STAGE16_TEST_REPORT.md)、[STAGE15_TEST_REPORT.md](STAGE15_TEST_REPORT.md)、[STAGE14_TEST_REPORT.md](STAGE14_TEST_REPORT.md)、[STAGE13_SEMANTIC_TEST_REPORT.md](STAGE13_SEMANTIC_TEST_REPORT.md)、[STAGE13_TEST_REPORT.md](STAGE13_TEST_REPORT.md)、[STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)、[STAGE11_TEST_REPORT.md](STAGE11_TEST_REPORT.md)、[STAGE10_TEST_REPORT.md](STAGE10_TEST_REPORT.md)、[STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)、[AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
 
 ## 已知问题
 
@@ -515,6 +537,10 @@ npm test
 23. **本地存储未加密**：记忆保存在 `chrome.storage.local`，与任务/聊天同一扩展源；不宣称浏览器本地存储天然加密。敏感信息默认不自动保存，用户仍应避免在聊天中粘贴密钥或证件信息。
 24. **真实记忆场景未用真实模型验证**：阶段十三浏览器测试使用 Mock Agent Core，后端测试使用 Mock Provider；真实 GLM 对记忆注入后的回答影响、真实知乎页面未测试。
 25. **模型输出协议容错是有限兜底**：纯文本回复会被接收；以 `{`、`[` 或代码围栏开头但损坏的 JSON 只在能提取 `reply` 时保留文本，否则仍按失败处理，避免把坏 JSON 当正文展示。模型每轮都会重新路由，不会因一次失败永久跳过 GLM。
+26. **主动交互只在页面内运行**：没有 `alarms`/`notifications` 权限，关闭页面、扩展 Service Worker 休眠或浏览器退出后不会触发提醒；当前不做系统通知。
+27. **定时提醒是手动时间**：用户在“互动”设置中填写文本与 datetime-local，页面每 60 秒检查一次；未实现按任务截止时间或学习复习计划自动生成提醒。
+28. **主动提醒不调用模型**：为控制成本与打扰，提醒文案使用本地风格模板；真实模型主动文案、长期无交互主动聊天均未实现，不能宣称具备 AI 主动对话。
+29. **扩展重启恢复未单独验证**：页面刷新后的设置恢复已测试；扩展重载/浏览器重启后的恢复为 `NOT TESTED`。
 
 ## 版权与免责声明
 

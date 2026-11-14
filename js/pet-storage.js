@@ -557,6 +557,24 @@
     return clone(normalized);
   }
 
+  async function loadProactiveData() {
+    const raw = await storageGet(["proactiveSettings", "proactiveState"]);
+    return {
+      settings: raw.proactiveSettings || null,
+      state: raw.proactiveState || null,
+    };
+  }
+
+  async function saveProactiveSettings(settings) {
+    await storageSet({ proactiveSettings: clone(settings || {}) });
+    return clone(settings || {});
+  }
+
+  async function saveProactiveState(state) {
+    await storageSet({ proactiveState: clone(state || {}) });
+    return clone(state || {});
+  }
+
   async function loadMemoryState() {
     const raw = await storageGet([
       "memories",
@@ -852,6 +870,9 @@
     saveChat,
     clearChat,
     loadMemoryState,
+    loadProactiveData,
+    saveProactiveSettings,
+    saveProactiveState,
     loadEmotionSettings,
     saveEmotionSettings,
     saveMemories,

@@ -105,11 +105,11 @@ async function main() {
           })
         };
       })()`);
-      assert(geometry.tabs.length === 8, "应有 8 个功能标签");
+      assert(geometry.tabs.length === 9, "应有 9 个功能标签");
       assert(geometry.scrollWidth <= geometry.clientWidth + 1, "标签栏不应横向溢出");
-      assert(geometry.tabs.every((tab) => tab.visible), "8 个入口必须全部直接可见");
+      assert(geometry.tabs.every((tab) => tab.visible), "9 个入口必须全部直接可见");
       const summaryTab = geometry.tabs.find((tab) => tab.id === "lks-tab-page");
-      assert(summaryTab && summaryTab.label === "文本摘要", "文本摘要入口文案不正确");
+      assert(summaryTab && summaryTab.label === "页面辅助", "页面辅助入口文案不正确");
 
       await api.click("#lks-tab-page");
       await api.waitFor('!document.getElementById("lks-view-page").hidden', 2500);
@@ -127,7 +127,7 @@ async function main() {
       await fresh();
       await openLearning();
       const tabs = await api.evalPage('document.querySelectorAll(".lks-tabs .lks-tab").length');
-      assert(tabs === 8, "应有 8 个功能标签，实际 " + tabs);
+      assert(tabs === 9, "应有 9 个功能标签，实际 " + tabs);
       const modes = await api.evalPage('document.querySelectorAll(".lks-learning-mode").length');
       assert(modes === 6, "应有 6 种学习方式，实际 " + modes);
       await ask("什么是隐函数求导？");

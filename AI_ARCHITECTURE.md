@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.14.0（阶段十五「智能学习助手」）
+> 版本：0.15.0（阶段十六「主动交互与个性化」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
+> 相关文档：[README](README.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
 ---
 
@@ -469,6 +469,31 @@ js/content.js（页面辅助标签）
 **限制（0.14.0）**
 真实 `practice_evaluate`、tutor 四模式、weakness 两次证据、真实浏览器学习 UI 与真实知乎页面未全部测试；练习题为模型生成，未做严格数学/物理正确性验证；普通聊天自动进入学习流程未启用。
 
+### 4.11 主动交互与个性化（阶段十六）
+
+```
+任务完成 / 番茄钟结束 / 学习完成 / 打开面板 / 页面活动 / 用户定时提醒
+  → js/proactive.js 统一事件入口
+  → 开关 → 手动/每日勿扰 → 类型 → 去重/过期
+  → 同类间隔/每小时/每日上限 → 忙碌保护
+  → 普通提醒 700ms 合并（最多 3 条）
+  → 本地风格模板 + 优先级 + 九姿态
+  → 桌宠左侧气泡 + 反馈按钮
+```
+
+- 主动交互完全在 content script 页面内运行，不经过 Agent Core、不调用 GLM/知乎、不新增网络请求；模型链与阶段九至十五接口不变。
+- `js/proactive.js` 暴露 `createManager`、`mountSettings`、`mountBubble` 与纯函数（`normalizeSettings`、`isQuietAt`、`buildText`）；`content.js` 只负责事件上报、初始化与姿态转发。
+- 设置保存在 `proactiveSettings`，运行状态保存在 `proactiveState`（事件去重、频率记录、手动定时提醒）；均通过 `js/pet-storage.js` 的 `chrome.storage.local` 封装。
+- 六个提醒类别：学习、番茄钟、今日任务、完成反馈、轻量问候、长时间无交互；问候与无交互默认关闭。五种风格只影响本地模板。
+- 频率默认低频（1 次/小时、3 次/天、同类 60 分钟）；标准为 2/6/30；即时反馈允许突破普通小时/日上限，但同类至少间隔 5 分钟。重要提醒使用更高预算，仍受每日上限。
+- 勿扰支持手动暂停与每日时段（`start >= end` 时跨午夜）；勿扰期间所有普通提醒停止。用户正在聊天/学习/阅读/摘要/编辑时，普通提醒延后或丢弃。
+- 反馈：“有帮助”只提示；“暂不需要”写入同类 30 分钟冷却；“不再提醒此类”关闭对应类别；“×”仅关闭本次。
+- 姿态全部经阶段十四 `emotionPose`，短暂播放并恢复基础态；不直接操作 DOM 状态。
+- 无 `alarms` / `notifications` 权限：关闭页面、浏览器退出或 Service Worker 休眠后不提醒；定时提醒仅页面打开时每 60 秒检查一次。
+
+**限制（0.15.0）**
+主动提醒不调用模型，因此没有“AI 主动文案”的真实模型测试；按任务截止时间自动提醒、学习复习自动提醒、真实浏览器重启恢复与长时间无交互计时未实现或未测。详细边界见 `PROACTIVE_ARCHITECTURE.md` 与 `STAGE16_TEST_REPORT.md`。
+
 ---
 
 ## 5. 错误处理
@@ -817,7 +842,7 @@ js/content.js（页面辅助标签）
 | `js/agent-api.js` | 页面侧 API、请求标识、响应校验（聊天、长文总结与学习） |
 | `js/zhihu-content.js` | 知乎多类型识别、提取、标准化、校验与摘要请求构造（阶段九） |
 | `js/zhihu-reader.js` | 兼容包装，委托 `zhihu-content.js` |
-| `js/content.js` | 聊天 UI、上下文维护、记忆中心/候选、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染；阶段十四“动作”设置、情绪接入；阶段十五第 8 个“学习”标签与计划任务写入 |
+| `js/content.js` | 聊天 UI、上下文维护、记忆中心/候选、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染；阶段十四“动作”设置、情绪接入；阶段十五“学习”标签与计划任务写入；阶段十六第 9 个“互动”标签、主动事件上报与气泡 |
 | `js/reading.js` | 阶段十一阅读 View Model、模式过滤、章节原文、文章上下文、笔记/历史构造 |
 | `js/intent-engine.js` | 阶段十二浏览器意图识别（共享目录、规则评分、实体） |
 | `js/intent-router.js` | 本地功能路由、删除确认、模糊澄清、姿态映射 |
@@ -826,7 +851,8 @@ js/content.js（页面辅助标签）
 | `js/emotion-controller.js` | 阶段十四 AI/本地事件情绪状态、用户开关、手动姿态与统计 |
 | `js/animation-controller.js` | 阶段十四九姿态/十动画调度、优先级、冷却、队列、动画锁与 base 恢复 |
 | `js/learning.js` | 阶段十五学习助手 UI、会话/笔记/薄弱点/进度本地存储、练习与计划回调 |
-| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes` / `memories` / `chatSummary` / `emotionSettings`） |
+| `js/proactive.js` | 阶段十六主动交互管理器、勿扰/频率/去重/合并、本地模板、气泡、设置 UI 与手动定时提醒 |
+| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes` / `memories` / `chatSummary` / `emotionSettings` / `proactiveSettings` / `proactiveState`） |
 
 ---
 
@@ -846,5 +872,6 @@ js/content.js（页面辅助标签）
 - 情绪与动作只是交互建议：模型不能写入长期记忆、不能覆盖手动姿态/勿扰/开关，不能操作 DOM 或执行脚本；动作系统异常不影响聊天。
 - 学习接口与聊天/长文接口独立限流：`/learn` 36KB、45 秒；学习内容是不可信材料，模型只生成结构化建议，不执行任何本地操作。
 - 学习计划、知识卡片、薄弱点状态都需用户确认；模型失败时返回本地安全提示并明确标注，不伪造题目、计划或 provider。
+- 主动交互只保存设置、事件 ID、类型、时间与提醒文本，不保存聊天正文或网页内容；全部在本地页面内判断，不新增网络请求、不调用模型、不申请 `alarms`/`notifications` 权限。
 - 服务只监听 `127.0.0.1`，CORS 白名单，Host 校验；`/chat` 等接口请求体 64KB 上限，`/summary` 使用独立的 256KB 上限与 60000 字符正文校验。
 - 不建立数据库、不上传云端、不保存知乎账号或浏览记录。

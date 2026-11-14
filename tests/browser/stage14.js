@@ -155,8 +155,8 @@ async function main() {
       await openTab("emotion");
       eq(
         await api.evalPage('document.querySelectorAll(".lks-tabs .lks-tab").length'),
-        8,
-        "应有 8 个标签"
+        9,
+        "应有 9 个标签"
       );
       for (const id of [
         "lks-emotion-enabled",
