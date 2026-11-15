@@ -38,6 +38,12 @@
     "droop",
     "sleep",
     "note",
+    "sway",
+    "tilt",
+    "look",
+    "nod",
+    "settle",
+    "perk",
   ]);
 
   const PRIORITIES = Object.freeze({
@@ -218,9 +224,13 @@
       const tokenAtStart = token;
       const animation = settings.animations ? item.animation : "none";
       current = { ...item, animation, startedAt: now(), token: tokenAtStart };
-      lastPose = item.pose;
-      lastPoseAt = now();
-      lastPlayedAt = now();
+      // 待机小动作是背景表现，不占用“真实姿态切换”的全局冷却；
+      // 否则刚播放的待机动作会把随后到达的 AI/本地反馈挤掉。
+      if (item.source !== "idle") {
+        lastPose = item.pose;
+        lastPoseAt = now();
+        lastPlayedAt = now();
+      }
       stats.played += 1;
 
       emitPose(item.pose, {
@@ -269,7 +279,9 @@
       }
       if (item.priority < PRIORITIES.completion && now() - lastPlayedAt < GLOBAL_SWITCH_MS) {
         // AI 回复紧跟在 chat thinking 之后，属于同一次交互，不应被防抖挡住。
-        const sameTurn = current && current.source === "chat" && item.source === "ai";
+        const sameTurn =
+          (current && current.source === "chat" && item.source === "ai") ||
+          (current && current.source === "click");
         if (!sameTurn) return "switch_cooldown";
       }
       return "";
@@ -441,7 +453,7 @@
     };
   }
 
-  global.LiuKanshanAnimation = {
+  const API = {
     create,
     POSES,
     ANIMATIONS,
@@ -449,4 +461,8 @@
     FREQUENCY_COOLDOWN,
     DEFAULT_SETTINGS,
   };
+  global.LiuKanshanAnimation = API;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = API;
+  }
 })(typeof window !== "undefined" ? window : globalThis);

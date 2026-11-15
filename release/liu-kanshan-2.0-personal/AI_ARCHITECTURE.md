@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.18.0（阶段十八「完整测试、综合验收与个人版发布」）
+> 版本：0.19.0（阶段十九「视觉表现与角色生命感 2.0」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
+> 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
 ---
 
@@ -181,7 +181,7 @@ Agent Core（本机）
 | --- | --- |
 | `reply` | 必填、字符串、去空白后非空、最多 1000 码点（超长截断）。只含展示文字，不含调试信息 |
 | `pet_state` | 九种姿态白名单：`idle` `observing` `thinking` `focus` `happy_wave` `worried_hold` `tired` `rest` `note_push`。缺失或非法 **回退 `idle`**，不再整条失败 |
-| `emotion` | 可选，八种情绪白名单；后端 `emotion-engine` 补全/清洗，`intensity` 0–1、`duration_ms` 800–6000、`priority` 只读派生。**不写入长期记忆** |
+| `emotion` | 可选，十种情绪白名单；后端 `emotion-engine` 补全/清洗，`intensity` 0–1、`duration_ms` 800–6000、`priority` 只读派生。**不写入长期记忆** |
 | `action` | 可选，`pose` 九姿态 + `animation` 十种动画白名单；未知值按情绪重新映射；前端动画控制器再次校验 |
 | `intent` | `chat` `study` `task` `timer` `knowledge` `emotion` `unknown`。本地规则识别，无法可靠判断时为 `unknown`，不伪造 |
 | `provider` | 后端实际调用的来源：`glm` / `zhihu` / `preset`。前端不得猜测 |
@@ -401,7 +401,7 @@ js/content.js（页面辅助标签）
 ```
 
 **后端模块**
-- `agent-core/emotion-config.js`：八类情绪、优先级、情绪→姿态/动画映射、九姿态反查、十种动画白名单。
+- `agent-core/emotion-config.js`：十类情绪、优先级、情绪→姿态/动画映射、九姿态反查、十种动画白名单。
 - `agent-core/emotion-engine.js`：`sanitizeEmotion` / `sanitizeAction` / `buildEmotionSuggestion` / `shouldShowEmotion`；
   模型值合法则优先，否则按 `pet_state` → `intent` → `neutral` 回退；focus/rest 保护；输出结构与旧响应兼容。
 - `providers/parse.js`：保留可选 `emotion/action`，旧格式不产生 `undefined` 字段。
@@ -411,7 +411,7 @@ js/content.js（页面辅助标签）
   情绪建议只是结构化参考，不能改变人格、安全规则或用户设置。
 
 **情绪与状态**
-八类情绪：`neutral`、`curious`、`happy`、`thinking`、`focused`、`concerned`、`tired`、`resting`。
+十类情绪：`neutral`、`curious`、`happy`、`thinking`、`focused`、`concerned`、`tired`、`resting`，以及阶段十九新增的 `encouraging`、`confused`。
 优先级：手动姿态 100 > 勿扰/休息 90 > 完成 75 > 专注 70 > 关心 55 > AI 建议 50 > 好奇 45 > 默认 10。
 `focused` 基础态会拦截低于 70 的 AI 情绪；`resting` 会拦截低于 90 的普通事件；用户手动姿态/勿扰优先于所有自动建议。
 
@@ -552,6 +552,30 @@ pointerdown（.lks-pet）
 - **数据安全**：升级不删除 `chrome.storage.local`；换扩展路径会改变扩展 ID，必须在安装文档中警告；发布包不得含 Key。
 - **已知边界**：真实知乎 40362、Chrome/触摸/缩放、长时运行、真实 429/500/超时故障注入仍可能为 `NOT TESTED`/`BLOCKED`，详见 `docs/FINAL_TEST_REPORT.md`。
 - **文档入口**：`docs/ARCHITECTURE.md`、`docs/INSTALL.md`、`docs/TROUBLESHOOTING.md`、`docs/FINAL_ACCEPTANCE_CHECKLIST.md`、`docs/FINAL_TEST_REPORT.md`。
+
+### 4.15 视觉生命感与待机动作（阶段十九）
+
+阶段十九不改变模型链路，只在角色表现层增加统一的待机动作系统：
+
+```
+用户交互 / 页面可见性 / 聊天 busy
+        ↓
+idle-actions：单一调度器（场景/频率/强度/冷却/权重）
+        ↓ animation.play({source:"idle"})
+animation-controller：base + current + 优先级/冷却/队列
+        ↓
+content：姿态图片 + CSS 动画类
+```
+
+- **动作注册表**：6 个待机动作（`idle_sway/tilt/look/nod/settle/perk`），每个动作有 ID、动画、时长、冷却、权重、场景、优先级、可中断性；配置集中在 `js/idle-actions.js`。
+- **单一调度器**：没有为每个动作创建独立定时器；页面隐藏时 `pause`，可见时 `resume`；聊天发送/学习时 `busy` 暂停。
+- **场景策略**：`focus`、`reading`、`rest` 不调度随机动作；`normal/active/longIdle` 使用不同频率。
+- **优先级**：用户点击 40，情绪/AI/任务/阅读反馈 45–75，待机 16–22；待机不会覆盖聊天 thinking 或 AI 回复。待机动作不占用真实姿态的 260ms 全局切换防抖。
+- **点击**：点击反馈 `perk` 优先级 40，拖动后的合成 click 被 `drag.js` 抑制；关闭面板时清除 click 瞬时动作，避免 observing 残影。
+- **呼吸**：`--lks-breath-amplitude` 默认 4px，动作设置低/标准/高对应 2.5/4/5.5px；`prefers-reduced-motion` 继续禁用动画。
+- **图片**：九姿态预加载；加载失败回退 idle，并记录警告；`note_push` 大图按 `object-fit: contain` 显示。
+- **设置**：`idleSettings`（自然待机、随机小动作、强度、频率）与 `emotionSettings` 分离持久化；旧数据缺省为默认值。
+- **限制**：没有独立闭眼素材，眨眼仍是白色眼睑遮盖；观察只是整图轻微位移；动画为静态图 transform，不是逐帧/骨骼动画；页面隐藏与长时运行只做了短时验证。
 
 ---
 
@@ -873,7 +897,7 @@ pointerdown（.lks-pet）
 | `agent-core/learning-config.js` | 阶段十五学习 action/模式/学科/等级与请求上限 |
 | `agent-core/learning-prompts.js` | 8 类学习 Prompt、JSON schema 与不可信材料边界 |
 | `agent-core/learning-engine.js` | 学习请求归一化、严格 JSON 解析、字段白名单与 GLM→知乎→本地降级 |
-| `agent-core/emotion-config.js` | 八类情绪、优先级、姿态/动画映射与白名单（阶段十四） |
+| `agent-core/emotion-config.js` | 十类情绪、优先级、姿态/动画映射与白名单（阶段十四八类 + 阶段十九两类） |
 | `agent-core/emotion-engine.js` | 情绪/动作清洗、pet_state/intent 回退、focus/rest 保护与响应建议 |
 | `agent-core/fallback.js` | 三级降级、额度冷却、重试上限、统一响应组装 |
 | `agent-core/response.js` | 统一响应结构、字段校验与回退、usage 归一化 |
@@ -908,7 +932,8 @@ pointerdown（.lks-pet）
 | `js/memory.js` | 阶段十三记忆候选、敏感过滤、分类、去重、检索、摘要与 Prompt 格式化 |
 | `js/memory-semantic.js` | 前端语义分析触发判断、响应归一化、更新指纹与本地应用 |
 | `js/emotion-controller.js` | 阶段十四 AI/本地事件情绪状态、用户开关、手动姿态与统计 |
-| `js/animation-controller.js` | 阶段十四九姿态/十动画调度、优先级、冷却、队列、动画锁与 base 恢复 |
+| `js/animation-controller.js` | 阶段十四九姿态/十动画调度、优先级、冷却、队列、动画锁与 base 恢复；阶段十九新增 6 个待机动画 |
+| `js/idle-actions.js` | 阶段十九自然待机动作注册表、单调度器、场景/频率/强度/冷却与点击反馈 |
 | `js/learning.js` | 阶段十五学习助手 UI、会话/笔记/薄弱点/进度本地存储、练习与计划回调 |
 | `js/proactive.js` | 阶段十六主动交互管理器、勿扰/频率/去重/合并、本地模板、气泡、设置 UI 与手动定时提醒 |
 | `js/drag.js` | 0.16.0 自由拖动控制器：Pointer Events、5px 阈值、rAF、视口边界、位置持久化与恢复默认 |

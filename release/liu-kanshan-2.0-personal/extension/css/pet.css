@@ -6,6 +6,8 @@
   --lks-line: #e8eaed;
   --lks-accent: #1772f6;
   --lks-breath-duration: 4.2s;
+  --lks-breath-amplitude: 4px;
+  --lks-idle-amplitude: 2px;
 
   position: fixed;
   right: 24px;
@@ -116,7 +118,7 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-5px);
+    transform: translateY(calc(var(--lks-breath-amplitude, 4px) * -1));
   }
 }
 
@@ -2384,6 +2386,80 @@
   #liu-kanshan-pet .lks-emotion-field .lks-select {
     max-width: 62%;
   }
+}
+
+
+/* 阶段十九：自然待机微动作。只动 transform，不改变布局和点击区域。 */
+#liu-kanshan-pet .lks-pet-float.lks-anim-sway {
+  animation: lks-anim-sway 1.3s ease-in-out 2;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-tilt {
+  animation: lks-anim-tilt 0.9s ease-in-out 2;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-look {
+  animation: lks-anim-look 1s ease-in-out 2;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-nod {
+  animation: lks-anim-nod 0.7s ease-in-out 2;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-settle {
+  animation: lks-anim-settle 1.5s ease-in-out 2;
+}
+
+#liu-kanshan-pet .lks-pet-float.lks-anim-perk {
+  animation: lks-anim-perk 0.55s ease-in-out 2;
+}
+
+@keyframes lks-anim-sway {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  30% { transform: translateX(calc(var(--lks-idle-amplitude, 2px) * -1)) rotate(-0.5deg); }
+  70% { transform: translateX(var(--lks-idle-amplitude, 2px)) rotate(0.5deg); }
+}
+
+@keyframes lks-anim-tilt {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  45% { transform: rotate(1.2deg) translateY(-1px); }
+  75% { transform: rotate(0.6deg) translateY(0); }
+}
+
+@keyframes lks-anim-look {
+  0%, 100% { transform: translateX(0); }
+  35% { transform: translateX(var(--lks-idle-amplitude, 2px)); }
+  70% { transform: translateX(calc(var(--lks-idle-amplitude, 2px) * -0.6)); }
+}
+
+@keyframes lks-anim-nod {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(1.5px); }
+  75% { transform: translateY(0); }
+}
+
+@keyframes lks-anim-settle {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(1px) scale(0.998); }
+}
+
+@keyframes lks-anim-perk {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-2px) scale(1.008); }
+}
+
+/* 待机设置：复用动作页的字段与开关样式。 */
+#liu-kanshan-pet .lks-idle-settings {
+  display: grid;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+#liu-kanshan-pet .lks-idle-status {
+  margin: 0;
+  color: var(--lks-muted);
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -40,6 +40,7 @@
   const MEMORY_SEMANTIC = window.LiuKanshanMemorySemantic;
   const ANIMATION_API = window.LiuKanshanAnimation;
   const EMOTION_API = window.LiuKanshanEmotion;
+  const IDLE_API = window.LiuKanshanIdle;
   const LEARNING_API = window.LiuKanshanLearning;
   const PROACTIVE_API = window.LiuKanshanProactive;
   const DRAG_API = window.LiuKanshanDrag;
@@ -61,6 +62,7 @@
     !MEMORY_SEMANTIC ||
     !ANIMATION_API ||
     !EMOTION_API ||
+    !IDLE_API ||
     !LEARNING_API ||
     !PROACTIVE_API ||
     !DRAG_API ||
@@ -83,6 +85,7 @@
         memorySemantic: Boolean(MEMORY_SEMANTIC),
         animation: Boolean(ANIMATION_API),
         emotion: Boolean(EMOTION_API),
+        idle: Boolean(IDLE_API),
         learning: Boolean(LEARNING_API),
         proactive: Boolean(PROACTIVE_API),
         chatFormat: Boolean(CHAT_FORMAT),
@@ -196,6 +199,8 @@
     const petFloat = createElement("span", "lks-pet-float");
     const petImage = document.createElement("img");
     petImage.alt = "刘看山";
+    petImage.decoding = "async";
+    petImage.loading = "eager";
     petImage.draggable = false;
 
     // 眨眼遮盖层：只覆盖原图上的眼睛区域，不修改原图。
@@ -794,6 +799,89 @@
     emotionView.appendChild(emotionToggles);
     emotionView.appendChild(emotionFrequencyRow);
 
+    // 阶段十九：自然待机。只控制前端微动作，不影响聊天/阅读/专注。
+    const idleSettingsBox = createElement("div", "lks-idle-settings");
+    const idleHeading = createElement(
+      "p",
+      "lks-emotion-field-label",
+      "自然待机"
+    );
+    idleSettingsBox.appendChild(idleHeading);
+
+    const idleToggles = createElement("div", "lks-emotion-toggles");
+    function createIdleToggle(id, labelText) {
+      const label = createElement("label", "lks-emotion-toggle");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.id = id;
+      label.appendChild(input);
+      label.appendChild(createElement("span", "", labelText));
+      idleToggles.appendChild(label);
+      return input;
+    }
+    const idleEnabled = createIdleToggle("lks-idle-enabled", "开启自然待机");
+    const idleRandom = createIdleToggle("lks-idle-random", "随机小动作");
+    idleSettingsBox.appendChild(idleToggles);
+
+    const idleIntensityRow = createElement("label", "lks-emotion-field");
+    idleIntensityRow.appendChild(
+      createElement("span", "lks-emotion-field-label", "动画强度")
+    );
+    const idleIntensity = document.createElement("select");
+    idleIntensity.className = "lks-select";
+    idleIntensity.id = "lks-idle-intensity";
+    [
+      { value: "low", label: "低（克制）" },
+      { value: "standard", label: "标准" },
+      { value: "high", label: "高（更明显）" },
+    ].forEach((item) => {
+      const option = document.createElement("option");
+      option.value = item.value;
+      option.textContent = item.label;
+      idleIntensity.appendChild(option);
+    });
+    idleIntensityRow.appendChild(idleIntensity);
+    idleSettingsBox.appendChild(idleIntensityRow);
+
+    const idleFrequencyRow = createElement("label", "lks-emotion-field");
+    idleFrequencyRow.appendChild(
+      createElement("span", "lks-emotion-field-label", "待机频率")
+    );
+    const idleFrequency = document.createElement("select");
+    idleFrequency.className = "lks-select";
+    idleFrequency.id = "lks-idle-frequency";
+    [
+      { value: "low", label: "低" },
+      { value: "normal", label: "标准" },
+      { value: "high", label: "高" },
+    ].forEach((item) => {
+      const option = document.createElement("option");
+      option.value = item.value;
+      option.textContent = item.label;
+      idleFrequency.appendChild(option);
+    });
+    idleFrequencyRow.appendChild(idleFrequency);
+    idleSettingsBox.appendChild(idleFrequencyRow);
+
+    const idleStatus = createElement("p", "lks-idle-status", "");
+    idleStatus.id = "lks-idle-status";
+    idleStatus.setAttribute("role", "status");
+    idleSettingsBox.appendChild(idleStatus);
+    emotionView.appendChild(idleSettingsBox);
+
+    idleEnabled.addEventListener("change", () => {
+      saveIdleSettings({ enabled: idleEnabled.checked });
+    });
+    idleRandom.addEventListener("change", () => {
+      saveIdleSettings({ randomEnabled: idleRandom.checked });
+    });
+    idleIntensity.addEventListener("change", () => {
+      saveIdleSettings({ intensity: idleIntensity.value });
+    });
+    idleFrequency.addEventListener("change", () => {
+      saveIdleSettings({ frequency: idleFrequency.value });
+    });
+
     const emotionPoseRow = createElement("label", "lks-emotion-field");
     emotionPoseRow.appendChild(
       createElement("span", "lks-emotion-field-label", "手动姿态")
@@ -1371,6 +1459,21 @@
     host.appendChild(decoration);
     document.body.appendChild(host);
 
+    petImage.addEventListener("error", () => {
+      if (petImage.dataset.fallback === "1") return;
+      petImage.dataset.fallback = "1";
+      const idleConfig = STATE_API.getStateConfig("idle");
+      const fallbackSrc = idleConfig ? resolveImage(idleConfig.image) : "";
+      if (fallbackSrc && petImage.src !== fallbackSrc) {
+        console.warn("[刘看山] 状态图片加载失败，回退到待机图。");
+        petImage.src = fallbackSrc;
+        petImage.alt = "刘看山 - 待机（图片回退）";
+      }
+    });
+    petImage.addEventListener("load", () => {
+      delete petImage.dataset.fallback;
+    });
+
     let isOpen = false;
     let hasGreeted = false;
     let imageToken = 0;
@@ -1436,8 +1539,10 @@
     let memoryUpdateEditingId = "";
     let lastMemoryAnalysisAt = 0;
     let emotionSettings = Object.assign({}, EMOTION_API.DEFAULT_SETTINGS);
+    let idleSettings = Object.assign({}, IDLE_API.DEFAULT_SETTINGS);
     let animationController = null;
     let emotionController = null;
+    let idleController = null;
     let learningMounted = false;
     let proactiveManager = null;
     let proactiveBubble = null;
@@ -1585,9 +1690,101 @@
         updated_at: new Date().toISOString(),
       });
       renderEmotionSettings();
+      resetIdleSettings();
       STORAGE_API.saveEmotionSettings(emotionSettings).catch((error) => {
         console.warn("[刘看山] 重置动作设置失败：", error);
       });
+    }
+
+    function applyIdleVisualSettings() {
+      const intensity = idleSettings.intensity || "standard";
+      const breath = intensity === "low" ? "2.5px" : intensity === "high" ? "5.5px" : "4px";
+      const idleAmplitude = intensity === "low" ? "1.5px" : intensity === "high" ? "3px" : "2px";
+      host.style.setProperty("--lks-breath-amplitude", breath);
+      host.style.setProperty("--lks-idle-amplitude", idleAmplitude);
+    }
+
+    function renderIdleSettings() {
+      if (!idleStatus) return;
+      idleEnabled.checked = idleSettings.enabled !== false;
+      idleRandom.checked = idleSettings.randomEnabled !== false;
+      idleIntensity.value = idleSettings.intensity || "standard";
+      idleFrequency.value = idleSettings.frequency || "normal";
+
+      const enabled = idleSettings.enabled !== false;
+      idleRandom.disabled = !enabled;
+      idleIntensity.disabled = !enabled;
+      idleFrequency.disabled = !enabled;
+
+      if (!enabled) {
+        idleStatus.textContent = "自然待机已关闭，桌宠保持当前姿态。";
+      } else {
+        const frequencyText =
+          idleSettings.frequency === "low"
+            ? "低频"
+            : idleSettings.frequency === "high"
+              ? "高频"
+              : "标准频率";
+        idleStatus.textContent =
+          frequencyText +
+          "；随机小动作" +
+          (idleSettings.randomEnabled !== false ? "开启" : "关闭") +
+          "；强度" +
+          (idleSettings.intensity === "low"
+            ? "低"
+            : idleSettings.intensity === "high"
+              ? "高"
+              : "标准") +
+          "。";
+      }
+      applyIdleVisualSettings();
+    }
+
+    function saveIdleSettings(patch) {
+      idleSettings = Object.assign({}, idleSettings, patch, {
+        updated_at: new Date().toISOString(),
+      });
+      if (idleController) {
+        idleController.configure(idleSettings);
+      }
+      renderIdleSettings();
+      STORAGE_API.saveIdleSettings(idleSettings).catch((error) => {
+        console.warn("[刘看山] 保存待机设置失败：", error);
+        if (idleStatus) {
+          idleStatus.textContent = "待机设置保存失败，本次修改可能不会保留。";
+        }
+      });
+    }
+
+    function resetIdleSettings() {
+      idleSettings = Object.assign({}, IDLE_API.DEFAULT_SETTINGS, {
+        updated_at: new Date().toISOString(),
+      });
+      if (idleController) {
+        idleController.configure(idleSettings);
+      }
+      renderIdleSettings();
+      STORAGE_API.saveIdleSettings(idleSettings).catch((error) => {
+        console.warn("[刘看山] 重置待机设置失败：", error);
+      });
+    }
+
+    function initIdleController() {
+      if (idleController || !animationController) return;
+      try {
+        idleController = IDLE_API.create({
+          animation: animationController,
+          settings: idleSettings,
+          reducedMotion: prefersReducedMotion,
+        });
+        renderIdleSettings();
+        idleController.start();
+        // 浏览器测试入口；生产环境无副作用。
+        window.__lksIdleTest = idleController;
+      } catch (error) {
+        console.warn("[刘看山] 自然待机初始化失败：", error);
+        if (idleStatus) idleStatus.textContent = "自然待机初始化失败，其他功能不受影响。";
+      }
     }
 
     function resolveImage(path) {
@@ -1597,6 +1794,18 @@
         console.warn("[刘看山] 无法解析图片路径：", error);
         return "";
       }
+    }
+
+    function preloadPoseImages() {
+      STATE_ORDER.forEach((stateName) => {
+        const config = STATE_API.getStateConfig(stateName);
+        if (!config || !config.image) return;
+        const src = resolveImage(config.image);
+        if (!src) return;
+        const image = new Image();
+        image.decoding = "async";
+        image.src = src;
+      });
     }
 
     function updateStateButtons(stateName) {
@@ -1720,6 +1929,10 @@
       if (proactiveManager) {
         proactiveManager.noteActivity();
       }
+      if (idleController) {
+        idleController.noteInteraction();
+        idleController.setScene("");
+      }
       const currentState = STATE_API.getCurrentState();
 
       // 用户重新操作时，从疲惫或休息状态回到待机；
@@ -1749,6 +1962,7 @@
         "--lks-breath-duration",
         config.breathDuration + "s"
       );
+      applyIdleVisualSettings();
       subtitle.textContent = "AI 桌宠 · " + config.label;
       updateStateButtons(stateName);
       updateDecoration(config);
@@ -5645,10 +5859,15 @@
         pomodoroSettings = data.pomodoro;
         currentMood = data.mood;
         emotionSettings = data.emotionSettings || emotionSettings;
+        idleSettings = data.idleSettings || idleSettings;
         if (emotionController) {
           emotionController.configure(emotionSettings);
         }
+        if (idleController) {
+          idleController.configure(idleSettings);
+        }
         renderEmotionSettings();
+        renderIdleSettings();
 
         syncFocusControl(pomodoroSettings.focusMinutes);
         pomodoro.setFocusMinutes(pomodoroSettings.focusMinutes);
@@ -5679,6 +5898,7 @@
         renderMood();
         renderPomodoro(pomodoro.getSnapshot());
         renderEmotionSettings();
+        renderIdleSettings();
         setTaskStatus("本地数据读取失败，本次修改可能无法保存。");
       }
     }
@@ -5785,6 +6005,11 @@
 
     function closePanel() {
       isOpen = false;
+      if (emotionController) {
+        const anim = emotionController.getAnimation && emotionController.getAnimation();
+        const current = anim && anim.getCurrent && anim.getCurrent();
+        if (current && current.source === "click") anim.restore();
+      }
       panel.classList.remove("is-open");
       panel.setAttribute("aria-hidden", "true");
       petButton.setAttribute("aria-expanded", "false");
@@ -5829,6 +6054,9 @@
       isSending = false;
       if (proactiveManager) {
         proactiveManager.setBusy(false);
+      }
+      if (idleController) {
+        idleController.setBusy(false);
       }
       sendButton.disabled = false;
       form.removeAttribute("aria-busy");
@@ -5911,6 +6139,9 @@
       if (proactiveManager) {
         proactiveManager.setBusy(true);
         proactiveManager.noteActivity();
+      }
+      if (idleController) {
+        idleController.setBusy(true);
       }
       chatRequestSeq += 1;
       const requestId = chatRequestSeq;
@@ -6089,18 +6320,23 @@
       if (document.hidden) {
         clearBlinkTimers();
         clearInactivityTimer();
+        if (idleController) idleController.pause();
       } else {
         scheduleBlink();
         scheduleInactivityTimer();
+        if (idleController) idleController.resume();
         pomodoro.sync();
         syncPageAssist();
       }
     }
 
     petButton.addEventListener("click", () => {
+      // 打开时先播放 observing 反馈再展开，关闭时先收起再回到 idle 反馈；拖动后的合成 click 已被抑制。
       if (isOpen) {
         closePanel();
+        if (idleController) idleController.reactToClick({ busy: isSending, pose: "idle" });
       } else {
+        if (idleController) idleController.reactToClick({ busy: isSending, pose: "observing" });
         openPanel();
       }
     });
@@ -6313,10 +6549,12 @@
     });
 
     initEmotionController();
+    initIdleController();
     initProactive();
     initPetDrag();
 
     host.classList.toggle("lks-paused", document.hidden);
+    preloadPoseImages();
     renderState(STATE_API.getCurrentState(), { animate: false });
     switchTab("chat");
     loadStoredData();

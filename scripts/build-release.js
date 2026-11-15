@@ -2,7 +2,7 @@
 "use strict";
 
 /**
- * 0.18.0 个人版发布构建。
+ * 0.19.0 个人版发布构建。
  *
  * 产物：
  *   dist/extension/                         仅扩展（package-smoke 使用）
@@ -15,6 +15,7 @@
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
+const crypto = require("crypto");
 
 const ROOT = path.resolve(__dirname, "..");
 const RELEASE_NAME = "liu-kanshan-2.0-personal";
@@ -86,8 +87,8 @@ function buildExtension(target) {
 function main() {
   const manifest = readJson(path.join(ROOT, "manifest.json"));
   const backendPkg = readJson(path.join(ROOT, "agent-core", "package.json"));
-  if (manifest.version !== "0.18.0" || backendPkg.version !== "0.18.0") {
-    fail(`版本不一致：manifest=${manifest.version}, backend=${backendPkg.version}，应为 0.18.0`);
+  if (manifest.version !== "0.19.0" || backendPkg.version !== "0.19.0") {
+    fail(`版本不一致：manifest=${manifest.version}, backend=${backendPkg.version}，应为 0.19.0`);
   }
   if (!fs.existsSync(path.join(ROOT, "agent-core", ".env.example"))) {
     fail("缺少 agent-core/.env.example");
@@ -119,7 +120,7 @@ function main() {
 
   // 3) 文档与根说明。
   fs.cpSync(path.join(ROOT, "docs"), path.join(RELEASE_DIR, "docs"), { recursive: true });
-  for (const file of ["README.md", "AI_ARCHITECTURE.md", "COPYRIGHT.md", "STAGE18_AUDIT_REPORT.md"]) {
+  for (const file of ["README.md", "AI_ARCHITECTURE.md", "COPYRIGHT.md", "STAGE18_AUDIT_REPORT.md", "STAGE19_AUDIT_REPORT.md", "STAGE19_ASSET_REQUIREMENTS.md", "STAGE19_IMPLEMENTATION_REPORT.md", "STAGE19_TEST_REPORT.md"]) {
     if (fs.existsSync(path.join(ROOT, file))) {
       fs.copyFileSync(path.join(ROOT, file), path.join(RELEASE_DIR, file));
     }
@@ -146,6 +147,10 @@ function main() {
     { stdio: "inherit" }
   );
 
+  const zipHash = crypto.createHash("sha256").update(fs.readFileSync(ZIP_PATH)).digest("hex");
+  fs.writeFileSync(path.join(ROOT, "release", "SHA256.txt"), `${zipHash}  ${path.basename(ZIP_PATH)}
+`);
+
   const extFiles = fs.readdirSync(path.join(RELEASE_DIR, "extension")).sort();
   const backendFiles = fs.readdirSync(path.join(RELEASE_DIR, "agent-core")).sort();
   console.log("[build-release] OK");
@@ -156,6 +161,7 @@ function main() {
     extensionEntries: extFiles,
     backendEntries: backendFiles,
     zipBytes: fs.statSync(ZIP_PATH).size,
+    sha256: zipHash,
   }, null, 2));
 }
 

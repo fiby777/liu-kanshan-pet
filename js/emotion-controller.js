@@ -330,7 +330,7 @@
               duration_ms: 3200,
               reason: "reading_done",
             },
-            { source: "local", priority: 50 }
+            { source: "local", priority: 75 }
           );
           result = animation.play(suggestion);
           break;

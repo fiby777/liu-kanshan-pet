@@ -552,6 +552,33 @@
     };
   }
 
+  function normalizeIdleSettings(item) {
+    const source = item && typeof item === "object" ? item : {};
+    return {
+      enabled: source.enabled !== false,
+      randomEnabled: source.randomEnabled !== false,
+      intensity: ["low", "standard", "high"].includes(source.intensity)
+        ? source.intensity
+        : "standard",
+      frequency: ["low", "normal", "high"].includes(source.frequency)
+        ? source.frequency
+        : "normal",
+      updated_at: normalizeIsoDate(source.updated_at),
+    };
+  }
+
+  async function loadIdleSettings() {
+    const raw = await storageGet("idleSettings");
+    return normalizeIdleSettings(raw.idleSettings);
+  }
+
+  async function saveIdleSettings(settings) {
+    const normalized = normalizeIdleSettings(settings);
+    normalized.updated_at = new Date().toISOString();
+    await storageSet({ idleSettings: normalized });
+    return clone(normalized);
+  }
+
   async function loadEmotionSettings() {
     const raw = await storageGet("emotionSettings");
     return normalizeEmotionSettings(raw.emotionSettings);
@@ -819,6 +846,7 @@
       "mood",
       "usage",
       "emotionSettings",
+      "idleSettings",
     ]);
     const today = getDateKey();
 
@@ -834,6 +862,7 @@
       mood: normalizeMood(raw.mood),
       usage: normalizeUsage(raw.usage),
       emotionSettings: normalizeEmotionSettings(raw.emotionSettings),
+      idleSettings: normalizeIdleSettings(raw.idleSettings),
     };
   }
 
@@ -916,6 +945,8 @@
     saveProactiveState,
     loadEmotionSettings,
     saveEmotionSettings,
+    loadIdleSettings,
+    saveIdleSettings,
     saveMemories,
     saveMemoryCandidates,
     saveMemoryUpdates,

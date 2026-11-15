@@ -9,7 +9,7 @@
  * 本文件只放白名单和映射，不做任何 I/O，前后端测试都容易复用。
  */
 
-/** 八类允许的情绪。 */
+/** 允许的情绪（阶段十四八类 + 阶段十九 encouraging/confused）。 */
 export const EMOTIONS = Object.freeze([
   "neutral",
   "curious",
@@ -19,6 +19,8 @@ export const EMOTIONS = Object.freeze([
   "concerned",
   "tired",
   "resting",
+  "encouraging",
+  "confused",
 ]);
 
 /** 情绪默认强度。 */
@@ -31,6 +33,8 @@ export const EMOTION_DEFAULT_INTENSITY = Object.freeze({
   concerned: 0.6,
   tired: 0.5,
   resting: 0.5,
+  encouraging: 0.7,
+  confused: 0.5,
 });
 
 /**
@@ -46,6 +50,8 @@ export const EMOTION_PRIORITY = Object.freeze({
   focused: 70,
   tired: 40,
   resting: 90,
+  encouraging: 52,
+  confused: 48,
 });
 
 /** 情绪 → 九姿态之一。 */
@@ -58,6 +64,8 @@ export const EMOTION_POSE = Object.freeze({
   concerned: "worried_hold",
   tired: "tired",
   resting: "rest",
+  encouraging: "happy_wave",
+  confused: "observing",
 });
 
 /** 情绪 → 动作动画名。 */
@@ -70,6 +78,8 @@ export const EMOTION_ANIMATION = Object.freeze({
   concerned: "hold",
   tired: "droop",
   resting: "sleep",
+  encouraging: "wave",
+  confused: "peek",
 });
 
 /** 允许的动画名（前端会再次校验）。 */

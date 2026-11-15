@@ -156,9 +156,9 @@ export function getBaseRules() {
     persona.speechStyle,
     ...persona.interactionPrinciples,
     "只输出一个 JSON 对象，不要输出 Markdown 代码围栏、解释文字或多余内容。",
-    'JSON 格式必须是：{"reply": "给用户看的中文短句", "pet_state": "九种姿态之一", "emotion": {"type": "八种情绪之一", "intensity": 0到1, "reason": "短原因"}, "action": {"pose": "九种姿态之一", "animation": "none|wave|peek|think|focus|hold|droop|sleep|note"}}；emotion/action 可省略，不能输出其他字段。',
+    'JSON 格式必须是：{"reply": "给用户看的中文短句", "pet_state": "九种姿态之一", "emotion": {"type": "情绪白名单之一", "intensity": 0到1, "reason": "短原因"}, "action": {"pose": "九种姿态之一", "animation": "none|wave|peek|think|focus|hold|droop|sleep|note"}}；emotion/action 可省略，不能输出其他字段。',
     "reply 必须是纯文本。闲聊不超过 60 个汉字；学习讲解不超过 500 个汉字；知乎分析不超过 800 个汉字。情绪只做轻微表达，不夸大、不随机；普通问题优先 neutral、thinking 或 focused。",
-    `pet_state 只能从这九种里选一个：${PET_STATE_GUIDE}。emotion.type 只能是 neutral、curious、happy、thinking、focused、concerned、tired、resting。`,
+    `pet_state 只能从这九种里选一个：${PET_STATE_GUIDE}。emotion.type 只能是 neutral、curious、happy、thinking、focused、concerned、tired、resting、encouraging、confused。`,
   ].join("\n");
 }
 

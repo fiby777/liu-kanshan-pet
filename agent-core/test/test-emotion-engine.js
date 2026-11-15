@@ -80,7 +80,7 @@ test("buildEmotionSuggestion：非法模型情绪按 pet_state / intent 回退",
   assert.equal(fromIntent.action.pose, "focus");
 });
 
-test("情绪/姿态映射覆盖八类情绪", () => {
+test("情绪/姿态映射覆盖全部情绪", () => {
   for (const type of EMOTIONS) {
     assert.ok(EMOTION_POSE[type], `缺少姿态映射：${type}`);
     const emotion = sanitizeEmotion({ type }, { fallbackType: type });

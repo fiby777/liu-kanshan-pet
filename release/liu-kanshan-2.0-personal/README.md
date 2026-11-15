@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠
 
-> 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、安全 Markdown 与连续多轮聊天、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，面向知乎问答/专栏/想法/视频与选中文字的智能阅读，可讲解、引导、出题批改、整理卡片、规划任务和追踪薄弱点的智能学习助手，可关闭、低频、本地优先的主动提醒与个性化互动，以及可保存位置的自由拖动。
+> 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、安全 Markdown 与连续多轮聊天、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，面向知乎问答/专栏/想法/视频与选中文字的智能阅读，可讲解、引导、出题批改、整理卡片、规划任务和追踪薄弱点的智能学习助手，可关闭、低频、本地优先的主动提醒与个性化互动，以及可保存位置的自由拖动，以及自然待机、随机小动作、姿态过渡与点击反馈带来的角色生命感。
 
-- **版本**：0.18.0（阶段十八 完整测试、综合验收与个人版发布）
+- **版本**：0.19.0（阶段十九 视觉表现与角色生命感 2.0）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）
@@ -10,12 +10,27 @@
 
 > 本项目为非知乎官方产品，仅用于学习和 Hackathon 展示。刘看山相关角色形象及知识产权归原权利人所有。本项目不代表知乎官方立场，不得擅自用于商业用途。
 
+## 阶段十九：视觉表现与角色生命感 2.0
+
+阶段十九在保留九种基础姿态和原始角色设计的前提下，新增统一待机动作层：
+
+- **自然待机**：6 个待机小动作（轻晃、侧倾、观察、点头、安定、警觉），由单一调度器按权重、冷却和场景执行。
+- **待机分层**：普通/活跃/长时间无交互/专注/阅读/休息场景使用不同频率；专注/阅读/休息不调度随机动作。
+- **呼吸与过渡**：呼吸幅度改为可配置 CSS 变量（默认 4px），保留 140ms 交叉淡入，预加载九姿态图片并在失败时回退 idle。
+- **点击反馈**：点击桌宠播放轻量 `perk`，不阻挡面板、拖动、聊天 thinking 或 AI 回复；拖动后的合成 click 被抑制。
+- **动作安全**：复用 `animation-controller` 的优先级/冷却/队列；页面隐藏暂停、可见恢复；动画异常不阻塞桌宠。
+- **设置持久化**：动作页新增自然待机、随机小动作、动画强度、待机频率，保存到 `idleSettings`。
+- **情绪扩展**：在原有八类基础上增加 `encouraging`（鼓励）与 `confused`（困惑），共十类白名单。
+- **素材边界**：没有新增角色素材；眨眼仍为眼睑遮盖方案，没有独立闭眼图；观察是整图轻微位移，不是眼动追踪。
+
+详细说明：[STAGE19_AUDIT_REPORT.md](STAGE19_AUDIT_REPORT.md)、[STAGE19_ASSET_REQUIREMENTS.md](STAGE19_ASSET_REQUIREMENTS.md)、[STAGE19_IMPLEMENTATION_REPORT.md](STAGE19_IMPLEMENTATION_REPORT.md)、[STAGE19_TEST_REPORT.md](STAGE19_TEST_REPORT.md)。
+
 ## 阶段十八：完整测试与个人版发布
 
 阶段十八不新增功能，目标是把已经完成的阶段九至十七冻结、验收、打包成可直接使用的个人版：
 
 - **发布目录**：`release/liu-kanshan-2.0-personal/`
-  - `extension/`：可直接加载的扩展（版本 0.18.0）
+  - `extension/`：可直接加载的扩展（版本 0.19.0）
   - `agent-core/`：本机后端（不包含 `.env`、`.data`、`node_modules`、测试）
   - `docs/`、`README.md`、`AI_ARCHITECTURE.md` 等文档
 - **发布 ZIP**：`release/liu-kanshan-2.0-personal-release.zip`
@@ -120,7 +135,7 @@
 
 阶段十四新增（详见 [STAGE14_AUDIT_REPORT.md](STAGE14_AUDIT_REPORT.md)、[STAGE14_IMPLEMENTATION_PLAN.md](STAGE14_IMPLEMENTATION_PLAN.md)、[STAGE14_TEST_REPORT.md](STAGE14_TEST_REPORT.md)、[EMOTION_ARCHITECTURE.md](EMOTION_ARCHITECTURE.md) 与 [ANIMATION_STATE_MACHINE.md](ANIMATION_STATE_MACHINE.md)）：
 
-- **八类情绪**：`neutral` / `curious` / `happy` / `thinking` / `focused` / `concerned` / `tired` / `resting`；情绪与姿态、动画分离，只有经过白名单的结构化建议才能触发动作。
+- **十类情绪**：`neutral` / `curious` / `happy` / `thinking` / `focused` / `concerned` / `tired` / `resting` / `encouraging` / `confused`；情绪与姿态、动画分离，只有经过白名单的结构化建议才能触发动作。
 - **情绪状态管理**：区分持续基础态（面板/番茄钟/阅读/勿扰/手动）与瞬时动作；动作结束后恢复当前真实基础态，不再固定回 idle。手动姿态、勿扰、番茄钟 focus/rest 拥有更高优先级。
 - **动作决策与调度**：后端给出可选 `emotion/action`，前端动画控制器再次校验九姿态与十种动画；包含优先级、260ms 切换防抖、频率冷却（low/normal/high）、动画锁、最多 3 条队列、低优先级丢弃与恢复目标。
 - **AI 联动**：`/chat` 保留原 `reply/pet_state` 字段，并新增可选 `emotion` 与 `action`；模型不给情绪时按 `pet_state` 或意图回退，非法/越界字段被本地清洗，动作系统失败不影响聊天与模型三级降级。
@@ -285,6 +300,7 @@ liu-kanshan-pet/
 ├── js/
 │   ├── pet-state.js
 │   ├── animation-controller.js  # 阶段十四动画状态机、优先级、冷却与恢复
+│   ├── idle-actions.js         # 阶段十九自然待机动作注册表与调度器
 │   ├── emotion-controller.js    # 阶段十四情绪状态、AI/本地事件与设置
 │   ├── pet-storage.js
 │   ├── memory.js              # 阶段十三记忆候选、敏感过滤、检索与摘要
@@ -528,6 +544,10 @@ node tests/browser/stage17-chat.js
 # 阶段十八：发布包静态验收、发布扩展加载/聊天/任务/页面读取/拖动
 node tests/browser/stage18.js
 
+# 阶段十九：自然待机、随机动作、场景、点击、设置与图片回退
+node --test tests/idle-actions.test.js
+node tests/browser/stage19.js
+
 # 关闭浏览器后重新打开的数据持久化
 node tests/browser/restart.js
 
@@ -553,9 +573,10 @@ npm test
 - 浏览器阶段十三记忆测试：**6/6 PASS**（Mock Agent Core；覆盖记忆中心手动增改删清空与刷新、候选确认/拒绝、敏感信息与“不要记住”、记忆注入与关闭调用、关闭自动记忆、短期摘要与清空对话边界）。
 - 浏览器阶段十三语义记忆测试：**6/6 PASS**（Mock Agent Core；覆盖含蓄表达的语义候选、替换候选确认与 history、冲突保持旧记忆、模型失败规则降级、敏感信息不调用、幂等与本地任务不触发）。真实 GLM 语义分析在本机实测 **PASS**：含蓄表达生成学习偏好候选（6.7 秒，prompt 464 / completion 116）；直接表达“详细推导”生成 preference 候选（3.8 秒，458/114）；“Spark 换成 GLM-4-Flash”生成 replace 更新（8.4 秒，485/146）；“数学题详细、普通问题简洁”生成 refine 更新（7.6 秒，571/118），旧内容均来自本地记忆。
 - 浏览器阶段十四情绪动作测试：**9/9 PASS**（Mock Agent Core；覆盖动作设置与持久化、AI happy→happy_wave/wave 与恢复、非法建议回退、任务完成、番茄钟 focus 优先、知识纸条、手动锁定/勿扰、关闭联动/动画、安全边界）。
-- 阶段十八发布包验收：**6/6 PASS**（发布包版本 0.18.0、20 个 content scripts、仅 `storage` 权限、无 `.env`/`.data`/`node_modules`/`tests`；独立 release 扩展加载、九标签、GLM 聊天、任务刷新、页面卡片、拖动持久化）。发布 ZIP 独立解压后 `npm ci --omit=dev` 0 漏洞，独立后端 `/health` PASS，`package-smoke` PASS（无 Key 时明确本地规则摘要）。
+- 阶段十九发布包验收：**6/6 PASS**（发布包版本 0.19.0、21 个 content scripts、仅 `storage` 权限、无 `.env`/`.data`/`node_modules`/`tests`；独立 release 扩展加载、九标签、GLM 聊天、任务刷新、页面卡片、拖动持久化）。发布 ZIP 独立解压后 `npm ci --omit=dev` 0 漏洞，独立后端 `/health` PASS，`package-smoke` PASS（无 Key 时明确本地规则摘要）。
 - 浏览器阶段十七聊天测试：**8/8 PASS**（Mock Agent Core；覆盖安全 Markdown/时间、上翻不被拉底与跳转、textarea/Enter/Shift+Enter/IME、fallback 状态与恢复、5 轮上下文顺序、快速发送去重、刷新持久化、九姿态回归）。真实 GLM 浏览器 UI 连续 **10/10** 轮均显示 `GLM 主模型`；真实知乎页面本次返回 40362 安全验证，正文读取未验收。
 - 浏览器自由拖动专项（0.16.0）：**10/10 PASS**（Edge headless + CDP 真实鼠标事件 + Mock Agent Core；覆盖默认位置、相对偏移、点击/拖动区分、四边界、刷新恢复、恢复默认、面板与气泡越界修正、窗口 resize、九姿态/入口回归）。
+- 浏览器阶段十九视觉与待机测试：**8/8 PASS**（Mock Agent Core；覆盖九图资源、设置持久化与呼吸幅度、随机动作/动画清理、专注场景、点击反馈、随机开关、图片失败回退、九姿态/九标签回归）；`tests/idle-actions.test.js` **6/6 PASS**。
 - 浏览器阶段十六主动交互测试：**11/11 PASS**（Mock Agent Core；覆盖 9 标签 3×3、设置刷新、任务完成气泡/姿态、反馈冷却与关闭类型、类型/总开关、跨午夜勿扰、问候去重、番茄/学习即时反馈与合并、定时提醒只触发一次、刷新后事件去重、恢复默认）。主动交互按设计不调用模型，因此没有“真实模型主动提醒”测试。
 - 浏览器阶段十五学习助手测试：**7/7 PASS**（Mock Agent Core；覆盖文本摘要入口可见/打开、学习标签与 6 种方式、讲解结果与 provider、辅导提示等待、练习生成/批改/薄弱点观察、知识卡片保存与刷新、计划确认写入任务、服务失败不伪造结果）。真实 GLM `/learn` 本机实测 **PASS**：`explain` 15.9 秒（449/293/742 tokens）、`plan` 9.0 秒（497/220/717）、`practice_generate` 12.3 秒（462/298/760），均为 `provider=glm`、`fallback_level=1`。真实 `practice_evaluate`、真实 tutor/weakness 与真实浏览器学习 UI 为 `NOT TESTED`。
 - 连续对话 GLM 路由专项：后端 **315/315 PASS**（含纯文本解析、历史协议归一化、下一轮恢复、429 冷却等用例）；真实 GLM `/chat` 连续 **5/5**、**10/10** 均为 `provider=glm`；真实浏览器 UI 连续 **10/10** 均显示 `GLM 主模型`。真实 10 轮中第 9 轮已无法回忆第 1 轮姓名，原因是 8 轮上下文窗口裁剪，不是模型路由失败。
@@ -608,7 +629,7 @@ npm test
 36. **真实故障注入未做**：429/500/超时/空响应由后端单测和 Mock 覆盖；真实网络故障下的 UI 恢复仍为 `NOT TESTED`。
 37. **长时间运行未验证**：未做数小时聊天、60 条以上历史、Service Worker 休眠/重启、多标签并发写入测试；仅做了短时性能探针。
 38. **Markdown 是有限子集**：不支持表格、嵌套列表、HTML；代码围栏未闭合时按文末处理；含 HTML 标签的整行按纯文本显示（安全优先）。
-39. **发布包已重建**：0.18.0 的 `dist/extension` 与 `release/liu-kanshan-2.0-personal/extension` 均由同一源目录构建；旧 0.6.0 `dist` 不再作为发布物。发布包不包含 `.env`、`.data`、`node_modules`、`tests/` 与 `assets/backup/`。
+39. **发布包已重建**：0.19.0 的 `dist/extension` 与 `release/liu-kanshan-2.0-personal/extension` 均由同一源目录构建；旧 0.6.0 `dist` 不再作为发布物。发布包不包含 `.env`、`.data`、`node_modules`、`tests/` 与 `assets/backup/`。
 40. **旧聊天记录不伪造时间**：阶段十七之前保存的消息没有 `at` 字段，界面不显示时间；新消息正常显示。
 
 ## 版权与免责声明
