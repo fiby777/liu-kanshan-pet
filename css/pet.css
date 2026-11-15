@@ -3019,3 +3019,54 @@
   color: var(--lks-muted);
   font-size: 10px;
 }
+
+/* 阶段十七：桌宠自由拖动 */
+#liu-kanshan-pet {
+  touch-action: none;
+}
+
+#liu-kanshan-pet .lks-pet {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#liu-kanshan-pet.is-dragging,
+#liu-kanshan-pet .lks-pet.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+#liu-kanshan-pet.is-dragging .lks-pet-float {
+  filter: drop-shadow(0 10px 12px rgba(15, 23, 42, 0.16));
+}
+
+#liu-kanshan-pet .lks-panel--below {
+  top: calc(100% + 14px);
+  bottom: auto;
+  transform-origin: top right;
+}
+
+#liu-kanshan-pet .lks-panel--below:not(.is-open) {
+  transform: translateY(-10px) scale(0.98);
+}
+
+#liu-kanshan-pet .lks-proactive-bubble.is-right {
+  right: auto;
+  left: calc(100% + 12px);
+}
+
+#liu-kanshan-pet .lks-proactive-bubble.is-right::after {
+  right: auto;
+  left: -6px;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 1px solid rgba(37, 99, 235, 0.16);
+  border-left: 1px solid rgba(37, 99, 235, 0.16);
+}
+
+#liu-kanshan-pet .lks-proactive-bubble.is-below {
+  bottom: auto;
+  top: 0;
+}

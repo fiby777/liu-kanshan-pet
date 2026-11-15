@@ -575,6 +575,37 @@
     return clone(state || {});
   }
 
+  function normalizePetPosition(item) {
+    if (!item || typeof item !== "object") return null;
+    const x = Number(item.x);
+    const y = Number(item.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    return {
+      x: Math.round(x),
+      y: Math.round(y),
+      positionMode: "fixed",
+      updatedAt: Number(item.updatedAt) || Date.now(),
+    };
+  }
+
+  async function loadPetPosition() {
+    const raw = await storageGet(["petPosition"]);
+    return normalizePetPosition(raw.petPosition);
+  }
+
+  async function savePetPosition(position) {
+    const normalized = normalizePetPosition(position);
+    if (!normalized) return null;
+    normalized.updatedAt = Date.now();
+    await storageSet({ petPosition: normalized });
+    return clone(normalized);
+  }
+
+  async function clearPetPosition() {
+    await storageSet({ petPosition: null });
+    return true;
+  }
+
   async function loadMemoryState() {
     const raw = await storageGet([
       "memories",
@@ -871,6 +902,9 @@
     clearChat,
     loadMemoryState,
     loadProactiveData,
+    loadPetPosition,
+    savePetPosition,
+    clearPetPosition,
     saveProactiveSettings,
     saveProactiveState,
     loadEmotionSettings,

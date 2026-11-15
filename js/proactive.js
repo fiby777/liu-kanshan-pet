@@ -1365,10 +1365,26 @@
       }
     }
 
+    function reposition() {
+      if (bubble.hidden) return;
+      const rect = host.getBoundingClientRect();
+      const viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+      const nearLeft = rect.left < 260;
+      bubble.classList.toggle("is-right", nearLeft);
+      bubble.classList.toggle("is-below", rect.top < 230);
+      const available = nearLeft
+        ? viewportWidth - rect.right - 20
+        : rect.left - 20;
+      bubble.style.maxWidth = Math.max(150, Math.min(232, available)) + "px";
+      bubble.style.maxHeight = Math.max(120, Math.min(220, viewportHeight - 24)) + "px";
+    }
+
     function show(payload) {
       current = payload;
       text.textContent = payload.text;
       bubble.hidden = false;
+      reposition();
       if (hideTimer !== null) {
         clearTimeout(hideTimer);
       }
@@ -1407,7 +1423,21 @@
     });
     close.addEventListener("click", hide);
 
-    return { show, hide };
+    function onResize() {
+      reposition();
+    }
+    window.addEventListener("resize", onResize);
+
+    return {
+      show,
+      hide,
+      reposition,
+      destroy() {
+        window.removeEventListener("resize", onResize);
+        hide();
+        if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+      },
+    };
   }
 
   const API = {

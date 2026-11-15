@@ -42,6 +42,7 @@
   const EMOTION_API = window.LiuKanshanEmotion;
   const LEARNING_API = window.LiuKanshanLearning;
   const PROACTIVE_API = window.LiuKanshanProactive;
+  const DRAG_API = window.LiuKanshanDrag;
 
   if (
     !STATE_API ||
@@ -60,7 +61,8 @@
     !ANIMATION_API ||
     !EMOTION_API ||
     !LEARNING_API ||
-    !PROACTIVE_API
+    !PROACTIVE_API ||
+    !DRAG_API
   ) {
     console.error(
       "[刘看山] 模块加载不完整，请检查 manifest.json 中的脚本顺序。",
@@ -81,6 +83,7 @@
         emotion: Boolean(EMOTION_API),
         learning: Boolean(LEARNING_API),
         proactive: Boolean(PROACTIVE_API),
+        drag: Boolean(DRAG_API),
       }
     );
     return;
@@ -803,6 +806,22 @@
     emotionActions.appendChild(emotionReset);
     emotionView.appendChild(emotionActions);
 
+    const positionActions = createElement("div", "lks-emotion-actions");
+    const positionReset = createElement(
+      "button",
+      "lks-btn lks-btn--ghost lks-btn--mini",
+      "恢复桌宠默认位置"
+    );
+    positionReset.type = "button";
+    positionReset.id = "lks-pet-position-reset";
+    positionActions.appendChild(positionReset);
+    emotionView.appendChild(positionActions);
+
+    const positionStatus = createElement("p", "lks-hint", "");
+    positionStatus.id = "lks-pet-position-status";
+    positionStatus.setAttribute("role", "status");
+    emotionView.appendChild(positionStatus);
+
     const emotionStats = createElement("p", "lks-emotion-stats", "");
     emotionStats.id = "lks-emotion-stats";
     emotionView.appendChild(emotionStats);
@@ -829,6 +848,18 @@
       saveEmotionSettings({ manualPose: emotionPoseSelect.value });
     });
     emotionReset.addEventListener("click", resetEmotionSettings);
+    positionReset.addEventListener("click", async () => {
+      if (!petDrag) {
+        positionStatus.textContent = "拖动模块尚未就绪。";
+        return;
+      }
+      try {
+        await petDrag.reset();
+        positionStatus.textContent = "已恢复默认位置。";
+      } catch (error) {
+        positionStatus.textContent = "恢复默认位置失败，请刷新页面后重试。";
+      }
+    });
 
     // 阶段十六：主动交互与个性化。设置只保存在本地，默认低频本地模板。
     const proactiveView = createElement("div", "lks-view lks-view--proactive");
@@ -1385,6 +1416,7 @@
     let proactiveBubble = null;
     let proactiveSettingsView = null;
     let proactiveViewMounted = false;
+    let petDrag = null;
     let isSending = false;
     let chatRequestSeq = 0;
     let loadingMessageRow = null;
@@ -5035,6 +5067,46 @@
       });
     }
 
+    function initPetDrag() {
+      if (!DRAG_API || petDrag) {
+        return;
+      }
+      petDrag = DRAG_API.create({
+        host,
+        handle: petButton,
+        loadPosition: STORAGE_API.loadPetPosition,
+        savePosition: STORAGE_API.savePetPosition,
+        clearPosition: STORAGE_API.clearPetPosition,
+        onMove() {
+          if (isOpen) {
+            updatePanelPlacement();
+          }
+          if (proactiveBubble && proactiveBubble.reposition) {
+            proactiveBubble.reposition();
+          }
+        },
+        onDragStart() {
+          host.classList.add("is-dragging");
+        },
+        onDragEnd() {
+          host.classList.remove("is-dragging");
+          if (isOpen) {
+            updatePanelPlacement();
+          }
+        },
+        onResize() {
+          if (isOpen) {
+            updatePanelPlacement();
+          }
+          if (proactiveBubble && proactiveBubble.reposition) {
+            proactiveBubble.reposition();
+          }
+        },
+      });
+      petDrag.init();
+      window.__lksDragTest = petDrag;
+    }
+
     function initProactive() {
       if (proactiveManager || !PROACTIVE_API) {
         return;
@@ -5555,6 +5627,31 @@
       onPhaseEnd: handlePomodoroPhaseEnd,
     });
 
+    function updatePanelPlacement() {
+      if (!isOpen) {
+        panel.classList.remove("lks-panel--below");
+        panel.style.right = "";
+        panel.style.maxHeight = "";
+        return;
+      }
+      const hostRect = host.getBoundingClientRect();
+      const viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+      const panelWidth = panel.offsetWidth || 320;
+      const margin = 8;
+      // 横向：面板默认右对齐桌宠；桌宠靠左时把面板向右推，避免左边出界。
+      const desiredRight = Math.min(0, Math.round(hostRect.right - margin - panelWidth));
+      panel.style.right = desiredRight + "px";
+
+      // 纵向：默认在桌宠上方；上方空间不足时翻到下方，并用可用空间限制高度。
+      const aboveSpace = Math.round(hostRect.top - margin - 14);
+      const belowSpace = Math.round(viewportHeight - hostRect.bottom - margin - 14);
+      const placeBelow = aboveSpace < 240 && belowSpace > aboveSpace;
+      panel.classList.toggle("lks-panel--below", placeBelow);
+      const available = Math.max(180, placeBelow ? belowSpace : aboveSpace);
+      panel.style.maxHeight = Math.min(470, available) + "px";
+    }
+
     function openPanel() {
       if (isOpen) {
         return;
@@ -5564,6 +5661,7 @@
       panel.setAttribute("aria-hidden", "false");
       petButton.setAttribute("aria-expanded", "true");
 
+      updatePanelPlacement();
       syncPageAssist();
 
       const pomoSnapshot = pomodoro.getSnapshot();
@@ -5603,6 +5701,7 @@
       panel.classList.remove("is-open");
       panel.setAttribute("aria-hidden", "true");
       petButton.setAttribute("aria-expanded", "false");
+      updatePanelPlacement();
 
       if (memoryCenterOpen) {
         memoryCenterOpen = false;
@@ -6106,6 +6205,7 @@
 
     initEmotionController();
     initProactive();
+    initPetDrag();
 
     host.classList.toggle("lks-paused", document.hidden);
     renderState(STATE_API.getCurrentState(), { animate: false });

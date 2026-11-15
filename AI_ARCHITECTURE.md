@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.15.0（阶段十六「主动交互与个性化」）
+> 版本：0.16.0（阶段十七「桌宠自由拖动」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
+> 相关文档：[README](README.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
 ---
 
@@ -13,7 +13,7 @@
 也不存在任何指向智谱 / 知乎服务器的请求。
 
 ```
-知乎页面 content script（js/zhihu-content.js + js/content.js + js/reading.js + js/intent-engine.js + js/intent-router.js + js/memory.js + js/memory-semantic.js）
+知乎页面 content script（js/content.js + js/drag.js + js/zhihu-content.js + js/reading.js + js/intent-engine.js + js/intent-router.js + js/memory.js + js/memory-semantic.js）
         │  识别 → 提取 → 标准化 → 校验 → 构造摘要请求
         │  本地意图规则 → 任务/番茄钟/随手记/情绪（命中即执行，不调用模型）
         │  规则初筛 → 语义记忆分析 → 候选确认 → chrome.storage.local
@@ -494,6 +494,26 @@ js/content.js（页面辅助标签）
 **限制（0.15.0）**
 主动提醒不调用模型，因此没有“AI 主动文案”的真实模型测试；按任务截止时间自动提醒、学习复习自动提醒、真实浏览器重启恢复与长时间无交互计时未实现或未测。详细边界见 `PROACTIVE_ARCHITECTURE.md` 与 `STAGE16_TEST_REPORT.md`。
 
+
+### 4.12 桌宠自由拖动（阶段十七）
+
+```
+pointerdown（.lks-pet）
+  → 记录 host 当前 left/top + 指针起点
+  → 移动 < 5px：保留 click
+  → 移动 ≥ 5px：进入拖动，setPointerCapture
+  → pointermove（window capture）→ rAF 合并 → clamp 到视口
+  → pointerup/cancel/blur → 结束/取消 → 保存一次 petPosition
+  → 拖动后短窗口抑制一次合成 click
+```
+
+- 拖动只修改 `#liu-kanshan-pet` 的 `left/top`；九姿态、呼吸、眨眼、动作动画仍由内层 `.lks-pet-float` 与阶段十四控制器负责，二者不共享 `transform`。
+- 位置存储在 `chrome.storage.local` 的 `petPosition`：`{x,y,positionMode:"fixed",updatedAt}`；初始化读取后按当前视口 clamp，损坏数据回默认右下角。
+- 边界为视口内 8px；窗口 resize 时修正越界位置。`reset()` 清除自定义位置和存储，刷新后回到右下角。
+- 面板是 host 子元素：拖动/打开时 `updatePanelPlacement()` 重新计算横向避让、上下翻转（`.lks-panel--below`）与 `maxHeight`；主动气泡 `reposition()` 在靠左/靠上时换边，避免越界。
+- 拖动不调用 Agent Core、不触发 AI 请求、不写聊天/记忆数据；无第三方库、无远程资源。
+- 限制：只验证鼠标 Pointer Events；触摸屏与浏览器缩放未单独验收；多标签共享存储但无实时同步；未实现吸附/双击恢复。
+
 ---
 
 ## 5. 错误处理
@@ -842,7 +862,7 @@ js/content.js（页面辅助标签）
 | `js/agent-api.js` | 页面侧 API、请求标识、响应校验（聊天、长文总结与学习） |
 | `js/zhihu-content.js` | 知乎多类型识别、提取、标准化、校验与摘要请求构造（阶段九） |
 | `js/zhihu-reader.js` | 兼容包装，委托 `zhihu-content.js` |
-| `js/content.js` | 聊天 UI、上下文维护、记忆中心/候选、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染；阶段十四“动作”设置、情绪接入；阶段十五“学习”标签与计划任务写入；阶段十六第 9 个“互动”标签、主动事件上报与气泡 |
+| `js/content.js` | 聊天 UI、上下文维护、记忆中心/候选、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染；阶段十四“动作”设置、情绪接入；阶段十五“学习”标签与计划任务写入；阶段十六第 9 个“互动”标签、主动事件上报与气泡；阶段十七拖动初始化、面板重排与恢复默认位置 |
 | `js/reading.js` | 阶段十一阅读 View Model、模式过滤、章节原文、文章上下文、笔记/历史构造 |
 | `js/intent-engine.js` | 阶段十二浏览器意图识别（共享目录、规则评分、实体） |
 | `js/intent-router.js` | 本地功能路由、删除确认、模糊澄清、姿态映射 |
@@ -852,7 +872,8 @@ js/content.js（页面辅助标签）
 | `js/animation-controller.js` | 阶段十四九姿态/十动画调度、优先级、冷却、队列、动画锁与 base 恢复 |
 | `js/learning.js` | 阶段十五学习助手 UI、会话/笔记/薄弱点/进度本地存储、练习与计划回调 |
 | `js/proactive.js` | 阶段十六主动交互管理器、勿扰/频率/去重/合并、本地模板、气泡、设置 UI 与手动定时提醒 |
-| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes` / `memories` / `chatSummary` / `emotionSettings` / `proactiveSettings` / `proactiveState`） |
+| `js/drag.js` | 阶段十七自由拖动控制器：Pointer Events、5px 阈值、rAF、视口边界、位置持久化与恢复默认 |
+| `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes` / `memories` / `chatSummary` / `emotionSettings` / `proactiveSettings` / `proactiveState` / `petPosition`） |
 
 ---
 
