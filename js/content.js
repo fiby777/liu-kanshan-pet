@@ -43,6 +43,7 @@
   const LEARNING_API = window.LiuKanshanLearning;
   const PROACTIVE_API = window.LiuKanshanProactive;
   const DRAG_API = window.LiuKanshanDrag;
+  const CHAT_FORMAT = window.LiuKanshanChatFormat;
 
   if (
     !STATE_API ||
@@ -62,7 +63,8 @@
     !EMOTION_API ||
     !LEARNING_API ||
     !PROACTIVE_API ||
-    !DRAG_API
+    !DRAG_API ||
+    !CHAT_FORMAT
   ) {
     console.error(
       "[刘看山] 模块加载不完整，请检查 manifest.json 中的脚本顺序。",
@@ -83,6 +85,7 @@
         emotion: Boolean(EMOTION_API),
         learning: Boolean(LEARNING_API),
         proactive: Boolean(PROACTIVE_API),
+        chatFormat: Boolean(CHAT_FORMAT),
         drag: Boolean(DRAG_API),
       }
     );
@@ -154,6 +157,11 @@
       window.setTimeout(mountPet, 100);
       return;
     }
+
+    let chatStickToBottom = true;
+    let chatStatusState = "idle";
+    let chatStatusEl = null;
+    let chatJumpButton = null;
 
     const host = createElement("div");
     host.id = PET_ID;
@@ -352,11 +360,12 @@
     messages.setAttribute("aria-live", "polite");
 
     const form = createElement("form", "lks-form");
-    const input = document.createElement("input");
-    input.className = "lks-input";
-    input.type = "text";
+    const input = document.createElement("textarea");
+    input.className = "lks-input lks-chat-input";
+    input.rows = 1;
     input.placeholder = "和刘看山说点什么…";
-    input.maxLength = 200;
+    input.title = "Enter 发送，Shift+Enter 换行";
+    input.maxLength = 2000;
     input.autocomplete = "off";
     input.setAttribute("aria-label", "输入消息");
 
@@ -365,7 +374,25 @@
 
     form.appendChild(input);
     form.appendChild(sendButton);
+
+    const chatJump = createElement("button", "lks-chat-jump", "有新消息 ↓");
+    chatJump.type = "button";
+    chatJump.id = "lks-chat-jump";
+    chatJump.hidden = true;
+
+    const chatStatus = createElement("div", "lks-chat-status");
+    chatStatus.id = "lks-chat-status";
+    chatStatus.setAttribute("role", "status");
+    chatStatus.setAttribute("aria-live", "polite");
+    chatStatus.hidden = true;
+    chatStatusEl = chatStatus;
+    chatJumpButton = chatJump;
+
     chatView.appendChild(messages);
+    const chatMeta = createElement("div", "lks-chat-meta");
+    chatMeta.appendChild(chatStatus);
+    chatMeta.appendChild(chatJump);
+    chatView.appendChild(chatMeta);
 
     // 阶段十三：记忆候选卡（仅用户点击保存后写入长期记忆）。
     const memoryCandidate = createElement("div", "lks-memory-candidate");
@@ -1796,6 +1823,46 @@
       return "lks-source--error";
     }
 
+    function chatNearBottom() {
+      return messages.scrollHeight - messages.scrollTop - messages.clientHeight <= 28;
+    }
+
+    function hideChatJump() {
+      if (chatJumpButton) chatJumpButton.hidden = true;
+    }
+
+    function scrollChatToBottom() {
+      messages.scrollTop = messages.scrollHeight;
+      chatStickToBottom = true;
+      hideChatJump();
+    }
+
+    function setChatStatus(state, message) {
+      chatStatusState = state || "idle";
+      if (!chatStatusEl) return;
+      const text = String(message || "").trim();
+      chatStatusEl.textContent = text;
+      chatStatusEl.hidden = !text;
+      chatStatusEl.dataset.state = chatStatusState;
+    }
+
+    function autoResizeChatInput() {
+      input.style.height = "auto";
+      input.style.height = Math.min(Math.max(input.scrollHeight, 36), 112) + "px";
+    }
+
+    messages.addEventListener("scroll", () => {
+      chatStickToBottom = chatNearBottom();
+      if (chatStickToBottom) hideChatJump();
+    }, { passive: true });
+
+    if (chatJumpButton) {
+      chatJumpButton.addEventListener("click", () => {
+        scrollChatToBottom();
+        input.focus();
+      });
+    }
+
     /** 使用 textContent / createElement 渲染，模型回复绝不走 innerHTML。 */
     function appendMessageRow(entry, options) {
       // 存储里的 role 使用 user/assistant，界面类名沿用阶段 1–4 的 --user/--pet，
@@ -1807,8 +1874,24 @@
       }
 
       const bubble = createElement("div", "lks-bubble");
-      bubble.textContent = entry.text;
+      const content = createElement("div", "lks-md");
+      if (CHAT_FORMAT) {
+        CHAT_FORMAT.renderInto(content, entry.text);
+      } else {
+        content.textContent = entry.text;
+      }
+      bubble.appendChild(content);
       row.appendChild(bubble);
+
+      if (entry.at) {
+        const time = createElement("time", "lks-msg-time");
+        const stamp = Number(entry.at);
+        if (Number.isFinite(stamp)) {
+          time.dateTime = new Date(stamp).toISOString();
+          time.textContent = CHAT_FORMAT ? CHAT_FORMAT.formatTime(stamp) : "";
+          if (time.textContent) row.appendChild(time);
+        }
+      }
 
       if (entry.provider) {
         const label = providerLabel(entry.provider, entry.fallbackLevel);
@@ -1823,7 +1906,11 @@
 
       messages.appendChild(row);
       if (!options || options.scroll !== false) {
-        messages.scrollTop = messages.scrollHeight;
+        if ((options && options.forceScroll) || chatStickToBottom) {
+          scrollChatToBottom();
+        } else if (entry.role !== "user" && chatJumpButton) {
+          chatJumpButton.hidden = false;
+        }
       }
       return row;
     }
@@ -1831,7 +1918,7 @@
     function renderChatHistory() {
       messages.textContent = "";
       chatDisplay.forEach((entry) => appendMessageRow(entry, { scroll: false }));
-      messages.scrollTop = messages.scrollHeight;
+      scrollChatToBottom();
     }
 
     function persistChat() {
@@ -1902,7 +1989,7 @@
 
       row.appendChild(bubble);
       messages.appendChild(row);
-      messages.scrollTop = messages.scrollHeight;
+      if (chatStickToBottom) scrollChatToBottom();
       return row;
     }
 
@@ -5769,6 +5856,8 @@
         finishSending();
       }
 
+      chatStickToBottom = true;
+      setChatStatus("idle", "");
       chatDisplay = [];
       chatContext = [];
       chatSummary = "";
@@ -5801,11 +5890,14 @@
 
     async function sendMessage() {
       if (isSending) {
+        setChatStatus("sending", "正在回复，请稍候…");
+        input.focus();
         return;
       }
 
       const text = input.value.trim();
       if (!text) {
+        setChatStatus("idle", "");
         input.focus();
         return;
       }
@@ -5824,9 +5916,11 @@
       const requestId = chatRequestSeq;
       sendButton.disabled = true;
       form.setAttribute("aria-busy", "true");
+      setChatStatus("sending", "正在发送…");
 
-      appendChatEntry({ role: "user", text, kind: "chat" });
+      appendChatEntry({ role: "user", text, kind: "chat" }, { forceScroll: true });
       input.value = "";
+      autoResizeChatInput();
       emotionPose("thinking", {
         priority: 45,
         source: "chat",
@@ -5853,6 +5947,7 @@
             kind: "feature",
             provider: "local",
           });
+          setChatStatus("success", "已回复");
           applyReplyPetState(routed.petState || "happy_wave");
           finishSending();
           return;
@@ -5882,11 +5977,13 @@
           kind: "feature",
           provider: "local",
         });
+        setChatStatus("success", "已回复");
         applyReplyPetState("happy_wave");
         finishSending();
         return;
       }
 
+      setChatStatus("thinking", "刘看山正在思考…");
       const loadingRow = showLoadingMessage();
       let result = null;
       try {
@@ -5929,6 +6026,7 @@
             ? error.message.trim()
             : "刘看山暂时联系不上 AI 服务，请检查本地 Agent Core 是否已经启动。";
 
+        setChatStatus("error", "本次请求失败，请稍后重试。");
         appendChatEntry({
           role: "assistant",
           text: message,
@@ -5946,6 +6044,12 @@
       }
 
       const data = result.data;
+      const usedFallback =
+        data.fallback_level > 1 || data.provider === "preset" || data.provider === "zhihu";
+      setChatStatus(
+        usedFallback ? "fallback" : "success",
+        usedFallback ? "已切换到备用回复" : "已回复"
+      );
       appendChatEntry({
         role: "assistant",
         text: data.reply,
@@ -6012,11 +6116,16 @@
     });
 
     input.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        sendMessage();
+      if (event.key !== "Enter") return;
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.shiftKey) {
+        window.setTimeout(autoResizeChatInput, 0);
+        return;
       }
+      event.preventDefault();
+      sendMessage();
     });
+    input.addEventListener("input", autoResizeChatInput);
 
     tabs.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {

@@ -33,6 +33,8 @@ async function startMockAgentCore(options = {}) {
   let memoryMode = options.memoryMode || "ok";
   let memoryResponse = options.memoryResponse || null;
   let chatResponse = options.chatResponse || null;
+  let chatReplies = Array.isArray(options.chatReplies) ? options.chatReplies.slice() : [];
+  let chatReplyIndex = 0;
   let learningMode = options.learningMode || "ok";
   let learningResponse = options.learningResponse || null;
   const requests = [];
@@ -377,11 +379,23 @@ async function startMockAgentCore(options = {}) {
       fallbackLevel = 3;
     }
 
+    const scripted = chatReplies.length
+      ? chatReplies[Math.min(chatReplyIndex++, chatReplies.length - 1)]
+      : null;
+    if (scripted && scripted.provider === "zhihu") {
+      provider = "zhihu";
+      fallbackLevel = 2;
+    } else if (scripted && (scripted.provider === "preset" || scripted.fallback_level === 3)) {
+      provider = "preset";
+      fallbackLevel = 3;
+    }
     const baseReply =
+      (scripted && scripted.reply) ||
       (chatResponse && chatResponse.reply) ||
       options.reply ||
       (zhihu && mode === "glm" ? ZHIHU_REPLY : DEFAULT_REPLY);
     const basePetState =
+      (scripted && scripted.pet_state) ||
       (chatResponse && chatResponse.pet_state) ||
       options.petState ||
       (zhihu ? "note_push" : "happy_wave");
@@ -423,6 +437,11 @@ async function startMockAgentCore(options = {}) {
       memoryResponse = next;
     },
     getChatResponse: () => chatResponse,
+    getChatReplies: () => chatReplies,
+    setChatReplies: (next) => {
+      chatReplies = Array.isArray(next) ? next.slice() : [];
+      chatReplyIndex = 0;
+    },
     setChatResponse(next) {
       chatResponse = next;
     },

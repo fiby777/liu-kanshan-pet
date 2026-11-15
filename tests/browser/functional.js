@@ -385,7 +385,7 @@ async function main() {
       8000
     );
     const messages = await api.evalPage(
-      'Array.from(document.querySelectorAll(".lks-msg:not(.lks-msg--loading)")).map((row) => ({ sender: row.className, text: row.textContent.trim() }))'
+      'Array.from(document.querySelectorAll(".lks-msg:not(.lks-msg--loading)")).map((row) => ({ sender: row.className, text: (row.querySelector(".lks-bubble") || row).textContent.trim() }))'
     );
     eq(messages.length, 3, "应有欢迎语、用户消息、桌宠回复三条");
     eq(messages[1].text, "你好", "用户消息不正确");

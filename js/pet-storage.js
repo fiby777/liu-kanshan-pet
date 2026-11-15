@@ -39,6 +39,8 @@
   ];
 
   const memoryStore = {};
+  // 阶段十七：串行化写入，避免连续聊天时旧快照覆盖新快照。
+  let writeChain = Promise.resolve();
 
   function hasChromeStorage() {
     return Boolean(
@@ -83,21 +85,26 @@
   }
 
   function storageSet(items) {
-    if (!hasChromeStorage()) {
-      Object.assign(memoryStore, items);
-      return Promise.resolve();
-    }
-
-    return new Promise((resolve, reject) => {
-      chrome.storage.local.set(items, () => {
-        const error = chrome.runtime && chrome.runtime.lastError;
-        if (error) {
-          reject(new Error(error.message || "写入本地存储失败"));
-          return;
-        }
-        resolve();
+    const payload = Object.assign({}, items);
+    const run = () => {
+      if (!hasChromeStorage()) {
+        Object.assign(memoryStore, payload);
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        chrome.storage.local.set(payload, () => {
+          const error = chrome.runtime && chrome.runtime.lastError;
+          if (error) {
+            reject(new Error(error.message || "写入本地存储失败"));
+            return;
+          }
+          resolve();
+        });
       });
-    });
+    };
+    const next = writeChain.then(run, run);
+    writeChain = next.catch(() => {});
+    return next;
   }
 
   function clone(value) {
@@ -224,7 +231,7 @@
       role,
       text,
       kind,
-      at: Number.isFinite(item.at) ? item.at : Date.now(),
+      at: Number.isFinite(item.at) ? item.at : null,
     };
 
     if (typeof item.provider === "string" && item.provider.trim()) {
@@ -375,7 +382,7 @@
         ? item.status
         : "success",
       coverage: item.coverage === "partial" ? "partial" : "complete",
-      at: Number.isFinite(item.at) ? item.at : Date.now(),
+      at: Number.isFinite(item.at) ? item.at : null,
       saved: Boolean(item.saved),
     };
   }

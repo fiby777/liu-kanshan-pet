@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.16.0（阶段十七「桌宠自由拖动」）
+> 版本：0.17.0（阶段十七「聊天体验、性能与稳定性」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
+> 相关文档：[README](README.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
 ---
 
@@ -495,7 +495,7 @@ js/content.js（页面辅助标签）
 主动提醒不调用模型，因此没有“AI 主动文案”的真实模型测试；按任务截止时间自动提醒、学习复习自动提醒、真实浏览器重启恢复与长时间无交互计时未实现或未测。详细边界见 `PROACTIVE_ARCHITECTURE.md` 与 `STAGE16_TEST_REPORT.md`。
 
 
-### 4.12 桌宠自由拖动（阶段十七）
+### 4.12 桌宠自由拖动（0.16.0）
 
 ```
 pointerdown（.lks-pet）
@@ -513,6 +513,27 @@ pointerdown（.lks-pet）
 - 面板是 host 子元素：拖动/打开时 `updatePanelPlacement()` 重新计算横向避让、上下翻转（`.lks-panel--below`）与 `maxHeight`；主动气泡 `reposition()` 在靠左/靠上时换边，避免越界。
 - 拖动不调用 Agent Core、不触发 AI 请求、不写聊天/记忆数据；无第三方库、无远程资源。
 - 限制：只验证鼠标 Pointer Events；触摸屏与浏览器缩放未单独验收；多标签共享存储但无实时同步；未实现吸附/双击恢复。
+
+### 4.13 聊天体验、连续性与稳定性（阶段十七）
+
+```
+用户输入（textarea）
+  → Enter / 点击发送（IME 组合输入不提交）
+  → 立即追加用户消息（纯文本/Markdown 安全渲染 + 时间）
+  → Agent Core /chat（沿用阶段六至十四链路）
+  → 状态：thinking → success / fallback / error
+  → 成功/降级消息安全渲染；仅当原本贴近底部时自动滚动
+  → 写入 chatDisplay/chatContext（串行化 storage 队列）
+```
+
+- **安全 Markdown**：`js/chat-format.js` 只创建 DOM 文本节点与受控元素；HTML 不执行、链接仅 http(s)、非安全协议降级为文本；含 HTML 标签的行按纯文本显示。
+- **滚动**：用户上翻后新回复不强制拉底，显示“有新消息 ↓”；发送自己的消息时强制到底。
+- **输入**：单行改为自适应 textarea；Enter 发送、Shift+Enter 换行、空输入不发送、发送中保留草稿；输入法组合期间不发送。
+- **状态隔离**：`isSending` 只拦截并发发送；成功、fallback、error 分别提示；失败后下一轮重新路由 GLM，不复用上一轮状态。
+- **去重与竞态**：快速连续发送只产生一个请求；`chatRequestSeq` 丢弃旧请求的迟到结果；后端保留 2 秒短时去重。
+- **持久化**：`writeChain` 串行化 `chrome.storage.local.set`，防止连续 append 的旧快照覆盖新快照；聊天展示上限 60 条，上下文仍为 8 轮/12000 字符，后端再按 6000 token 裁剪。
+- **兼容性**：`/chat` 请求/响应结构、GLM→知乎→本地预设、30 秒总时限、2 秒去重、额度冷却均不变；本阶段未改后端代码。
+- **限制**：跨 8 轮的早期信息不会保留；真实知乎页面被安全验证时的正文链路未验收；长时运行、Service Worker 重启、多标签并发写入仍为 `NOT TESTED`。
 
 ---
 
@@ -862,7 +883,7 @@ pointerdown（.lks-pet）
 | `js/agent-api.js` | 页面侧 API、请求标识、响应校验（聊天、长文总结与学习） |
 | `js/zhihu-content.js` | 知乎多类型识别、提取、标准化、校验与摘要请求构造（阶段九） |
 | `js/zhihu-reader.js` | 兼容包装，委托 `zhihu-content.js` |
-| `js/content.js` | 聊天 UI、上下文维护、记忆中心/候选、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染；阶段十四“动作”设置、情绪接入；阶段十五“学习”标签与计划任务写入；阶段十六第 9 个“互动”标签、主动事件上报与气泡；阶段十七拖动初始化、面板重排与恢复默认位置 |
+| `js/content.js` | 聊天 UI、上下文维护、记忆中心/候选、清空对话、姿态联动、页面分析交互、阅读模式/导航/章节、文章对话、纸条与历史渲染；阶段十四“动作”设置、情绪接入；阶段十五“学习”标签与计划任务写入；阶段十六第 9 个“互动”标签、主动事件上报与气泡；0.16.0 拖动初始化、面板重排与恢复默认位置；阶段十七时间/Markdown/滚动/输入/聊天状态 |
 | `js/reading.js` | 阶段十一阅读 View Model、模式过滤、章节原文、文章上下文、笔记/历史构造 |
 | `js/intent-engine.js` | 阶段十二浏览器意图识别（共享目录、规则评分、实体） |
 | `js/intent-router.js` | 本地功能路由、删除确认、模糊澄清、姿态映射 |
@@ -872,7 +893,8 @@ pointerdown（.lks-pet）
 | `js/animation-controller.js` | 阶段十四九姿态/十动画调度、优先级、冷却、队列、动画锁与 base 恢复 |
 | `js/learning.js` | 阶段十五学习助手 UI、会话/笔记/薄弱点/进度本地存储、练习与计划回调 |
 | `js/proactive.js` | 阶段十六主动交互管理器、勿扰/频率/去重/合并、本地模板、气泡、设置 UI 与手动定时提醒 |
-| `js/drag.js` | 阶段十七自由拖动控制器：Pointer Events、5px 阈值、rAF、视口边界、位置持久化与恢复默认 |
+| `js/drag.js` | 0.16.0 自由拖动控制器：Pointer Events、5px 阈值、rAF、视口边界、位置持久化与恢复默认 |
+| `js/chat-format.js` | 阶段十七安全基础 Markdown、时间格式；只使用 DOM API/textContent，不执行 HTML |
 | `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes` / `memories` / `chatSummary` / `emotionSettings` / `proactiveSettings` / `proactiveState` / `petPosition`） |
 
 ---
