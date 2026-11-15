@@ -1,7 +1,8 @@
 # 开发计划（DEVELOPMENT_PLAN）
 
-> 最后更新：2026-11-13
-> 当前进度：阶段 7「前端接入 Agent Core」已完成，版本 0.6.0；详见 `docs/PHASE7_AUDIT.md` 与 `docs/PHASE7_TEST_REPORT.md`。
+> **历史阶段计划。** 本文保留阶段 0–7 的计划记录，不是当前版本状态。当前版本为 **0.18.0**，已完成阶段十八完整测试与个人版发布；当前功能见 [FEATURES.md](FEATURES.md)，架构见 [ARCHITECTURE.md](ARCHITECTURE.md)，测试见 [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md)。
+>
+> 最后更新（原计划）：2026-11-13；原记录进度：阶段 7 完成、0.6.0。
 > 原则：稳定、简单、可运行优先；每个阶段单独验收，不自动进入下一阶段。
 
 ## 一、已确认的固定事项

@@ -1,0 +1,132 @@
+# 刘看山 2.0 · 系统架构（0.18.0）
+
+> 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
+
+## 1. 组成
+
+```text
+┌─────────────────────────────────────────────────────┐
+│ Edge / Chrome（仅知乎页面）                          │
+│  Content Scripts                                    │
+│  ├─ 桌宠/面板/聊天/任务/番茄钟/纸条/签到              │
+│  ├─ 知乎内容提取、长文总结、阅读                     │
+│  ├─ 九姿态 + 情绪/动画调度                           │
+│  ├─ 意图识别/本地路由、记忆、学习、主动交互           │
+│  └─ 拖动与位置持久化                                 │
+│  Background Service Worker                          │
+│  └─ 仅转发 127.0.0.1:3210，不保存 Key                │
+└───────────────────┬─────────────────────────────────┘
+                    │ HTTP（本机回环）
+┌───────────────────▼─────────────────────────────────┐
+│ Agent Core（Node.js 20+ / Express / ESM）            │
+│  /chat  /summary  /learn  /memory/analyze  /intent  │
+│  Prompt Builder / Context / Fallback / Quota        │
+│  GLM-4-Flash → 知乎直答 → 本地预设                   │
+└───────────────────┬─────────────────────────────────┘
+                    │ 用户自己的 .env
+        ┌───────────▼───────────┐
+        │ 智谱 GLM（主模型）     │
+        │ 知乎直答（辅助，可选） │
+        └───────────────────────┘
+```
+
+- 单用户、单机、无账号、无云数据库。
+- 扩展只申请 `storage` 与本机 host 权限。
+- API Key 只在 `agent-core/.env`；发布包不包含 `.env`。
+
+## 2. 前端模块
+
+| 文件 | 职责 |
+| --- | --- |
+| `background.js` | 扩展后台：`/chat`、`/summary`、`/learn`、`/memory/analyze` 代理、超时、请求取消与响应校验 |
+| `js/content.js` | 桌宠 DOM、九个标签、聊天、任务、番茄钟、纸条、签到、页面入口、姿态/情绪/拖动/主动交互接线 |
+| `js/pet-state.js` | 九姿态白名单、图片、呼吸参数、订阅 |
+| `js/pet-storage.js` | `chrome.storage.local` 归一化与串行写入、`petPosition` |
+| `js/chat-format.js` | 安全基础 Markdown、时间格式；仅 DOM/textContent |
+| `js/zhihu-content.js` / `reading.js` / `summary.js` | 内容识别/提取、阅读模型、长文请求 |
+| `js/intent-engine.js` / `intent-router.js` | 规则意图识别与本地功能路由 |
+| `js/memory.js` / `memory-semantic.js` | 规则记忆、语义候选、更新确认 |
+| `js/emotion-controller.js` / `animation-controller.js` | 八情绪、九姿态、十动画、优先级/冷却/恢复 |
+| `js/learning.js` | 学习六入口、练习、笔记、计划、薄弱点、进度 |
+| `js/proactive.js` | 主动交互设置、事件合并/去重、勿扰/频率、气泡、提醒 |
+| `js/drag.js` | Pointer Events 拖动、边界、位置持久化、恢复默认 |
+
+## 3. 后端模块
+
+| 文件/目录 | 职责 |
+| --- | --- |
+| `server.js` | Express 路由、请求限制、超时、去重、统一错误 |
+| `config.js` | 模型、上下文、超时、配额、限制常量 |
+| `fallback.js` | GLM→知乎→本地预设、额度冷却、有限重试 |
+| `prompt-builder.js` / `persona.js` / `prompts.js` | 分区系统提示、人格、场景、不可信边界 |
+| `context.js` | 消息归一化与 8 轮/预算裁剪 |
+| `providers/` | GLM、知乎 provider 与解析 |
+| `summary/` | 长文分段、分块总结、全文综合 |
+| `memory*.js` | 记忆 Prompt 清洗、语义分析、更新提案 |
+| `learning-*.js` | 学习请求归一化、Prompt、结构化解析与降级 |
+| `emotion-*.js` | 八情绪/动作白名单、建议校验、优先级 |
+| `intent*.js` | 意图规则与模型辅助分类 |
+| `test/` | 后端单元/接口测试（发布包不含测试） |
+
+## 4. 关键数据流
+
+### 聊天
+
+1. 用户在 content script 输入。
+2. 本地意图 Router 先判断是否任务/番茄钟/纸条/情绪等本地动作。
+3. 需要模型时，`background.js` 转发 `/chat`。
+4. Agent Core 归一化消息、裁剪上下文、构造分区 Prompt。
+5. GLM 返回 JSON；解析 reply/pet_state/emotion/action。
+6. 失败时按知乎直答→本地预设降级，来源如实返回。
+7. 前端安全渲染，更新姿态/情绪，保存最近聊天。
+
+### 长文
+
+1. 用户主动点击页面读取。
+2. 前端提取可见正文，判断字数。
+3. 短内容走 `/chat`；长文走 `/summary`。
+4. 后端分段总结并综合；超时/失败时返回明确 partial/local 结果。
+5. 卡片显示章节、要点、截断/降级状态。
+
+### 学习
+
+1. 用户在学习标签选择模式并输入。
+2. 前端构造 action/mode 请求，`background.js` 转发 `/learn`。
+3. 后端生成结构化结果（讲解/引导/练习/批改/整理/计划/薄弱点）。
+4. 前端确认后才写任务、笔记或薄弱点；失败不伪造结果。
+
+### 主动交互
+
+1. 页面内事件（任务完成、番茄结束、学习完成、面板打开、定时提醒）进入管理器。
+2. 检查总开关/类型开关/勿扰/频率/去重。
+3. 本地模板生成短提示，经气泡展示并联动姿态。
+4. 不调用模型、不发网络请求、不申请系统通知权限。
+
+## 5. 端口与运行
+
+- Agent Core：`http://127.0.0.1:3210`（只监听回环）。
+- 健康检查：`GET /health`。
+- 扩展必须通过 `http://127.0.0.1:3210/*` 访问后端。
+- 浏览器扩展加载 `extension/`（发布包）或仓库根目录（开发）。
+- 后端独立运行：`cd agent-core && npm install && npm start`。
+
+## 6. 安全边界
+
+- 页面/用户材料均为不可信输入；不能改变系统提示、权限或工具。
+- 模型不能直接执行命令、调用工具、写存储或操作 DOM。
+- 所有姿态/情绪/动作/意图/provider 字段白名单校验。
+- 记忆、学习计划、知识卡片均需用户确认；敏感信息过滤。
+- 日志不打印 Key、Authorization、完整聊天或正文。
+- 发布包排除 `.env`、`.data`、`node_modules`、测试与备份。
+
+## 7. 已知限制
+
+- 仅知乎页面注入；不含其它平台。
+- 8 轮/约 12000 字符上下文窗口；更早对话只保留本地摘要。
+- 真实知乎可能返回 40362 安全验证，正文读取 BLOCKED；桌宠仍可聊天。
+- 主动交互只在页面存活时工作，关闭页面不提醒。
+- 动画是 CSS 轻动画，不是逐帧骨骼动画。
+- Chrome、触摸、浏览器缩放、长时运行未完整验证。
+- 发布包不包含 `dist/extension` 的旧版本；以 `release/` 与 `extension/` 为准。
+
+更多见 [INSTALL.md](INSTALL.md)、[TROUBLESHOOTING.md](TROUBLESHOOTING.md)、[FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md)。

@@ -1,10 +1,12 @@
-# 刘看山 Agent Core（阶段八 AI 核心版）
+# 刘看山 Agent Core（0.18.0 个人版）
 
-这是刘看山 AI 桌宠的**独立后端**，只负责“接收消息 → 选择模型 → 调用智谱 GLM / 知乎直答 → 失败自动降级 → 返回结构化回复”。
+> **当前版本 0.18.0。** 本 README 的第 1–12 节保留阶段八结构说明，部分旧端点/测试数字已过时；当前完整端点、模块与安全边界以 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)、[docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) 和 [README](../README.md) 为准。
 
-它**不修改**浏览器扩展的任何界面代码，也不直接操作桌宠、番茄钟、今日任务或 Chrome Storage。阶段七起，扩展通过 Background Service Worker 向 `http://127.0.0.1:3210/chat` 发请求；阶段八起，后端返回统一的 `{ reply, pet_state, intent, provider, fallback_level, metadata, usage }`（原有四个字段保持不变，旧前端仍可正常工作）。
+这是刘看山 AI 桌宠的**独立后端**，负责“接收消息 → 选择模型 → 调用智谱 GLM / 知乎直答 → 失败自动降级 → 返回结构化回复”。当前提供 `/health`、`/chat`、`/summary`、`/learn`、`/memory/analyze`、`/intent`、`/stats` 等接口。
 
-> 阶段八已完成 AI 核心审计与基础优化。**后端不会随扩展自动启动**，使用 AI 功能前需手动运行 `npm start`。
+它**不修改**浏览器扩展的任何界面代码，也不直接操作桌宠、番茄钟、今日任务或 Chrome Storage。浏览器扩展只通过 Background Service Worker 访问 `http://127.0.0.1:3210`。
+
+> **后端不会随扩展自动启动**，使用 AI 功能前需手动运行 `npm start`。发布包不包含 `.env` 与 `.data`。
 
 ---
 

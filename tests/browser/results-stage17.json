@@ -1,45 +1,45 @@
 {
-  "at": "2026-11-14T16:49:51.430Z",
+  "at": "2026-11-15T03:42:08.688Z",
   "results": [
     {
       "name": "默认位置：右下角，尺寸 128",
       "status": "PASS",
-      "durationMs": 3545
+      "durationMs": 4032
     },
     {
       "name": "基础拖动：保持鼠标相对偏移并停在新位置",
       "status": "PASS",
-      "durationMs": 4232
+      "durationMs": 4246
     },
     {
       "name": "拖动与点击区分：短按仍打开，拖动后点击不误开",
       "status": "PASS",
-      "durationMs": 4679
+      "durationMs": 4634
     },
     {
       "name": "边界限制：四个方向都不完整移出视口",
       "status": "PASS",
-      "durationMs": 4740
+      "durationMs": 4718
     },
     {
       "name": "位置持久化：刷新后恢复自定义位置",
       "status": "PASS",
-      "durationMs": 6568
+      "durationMs": 6584
     },
     {
       "name": "恢复默认位置：清空位置并刷新回右下角",
       "status": "PASS",
-      "durationMs": 6966
+      "durationMs": 6934
     },
     {
       "name": "面板重排：拖到左上角后面板仍完整在视口内",
       "status": "PASS",
-      "durationMs": 4432
+      "durationMs": 4463
     },
     {
       "name": "窗口缩放：自定义位置越界自动修正且仍可见",
       "status": "PASS",
-      "durationMs": 5233
+      "durationMs": 5223
     },
     {
       "name": "气泡跟随：拖到左上角后主动提示仍在视口内",
@@ -49,7 +49,7 @@
     {
       "name": "原功能回归：九姿态图片与聊天入口仍可用",
       "status": "PASS",
-      "durationMs": 3681
+      "durationMs": 3649
     }
   ]
 }

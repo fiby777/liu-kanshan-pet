@@ -1,8 +1,8 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.17.0（阶段十七「聊天体验、性能与稳定性」）
+> 版本：0.18.0（阶段十八「完整测试、综合验收与个人版发布」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
-> 相关文档：[README](README.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
+> 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
 ---
 
@@ -534,6 +534,24 @@ pointerdown（.lks-pet）
 - **持久化**：`writeChain` 串行化 `chrome.storage.local.set`，防止连续 append 的旧快照覆盖新快照；聊天展示上限 60 条，上下文仍为 8 轮/12000 字符，后端再按 6000 token 裁剪。
 - **兼容性**：`/chat` 请求/响应结构、GLM→知乎→本地预设、30 秒总时限、2 秒去重、额度冷却均不变；本阶段未改后端代码。
 - **限制**：跨 8 轮的早期信息不会保留；真实知乎页面被安全验证时的正文链路未验收；长时运行、Service Worker 重启、多标签并发写入仍为 `NOT TESTED`。
+
+### 4.14 个人版发布与验收（阶段十八）
+
+阶段十八不改变 AI 架构，只冻结 0.18.0 并建立可复现的发布/验收边界：
+
+```
+源目录（开发/测试）
+  → release/liu-kanshan-2.0-personal/extension   （扩展，manifest 0.18.0）
+  → release/liu-kanshan-2.0-personal/agent-core  （后端，不含 .env/.data/node_modules/test）
+  → release/liu-kanshan-2.0-personal-release.zip
+```
+
+- **不改模型链路**：GLM → 知乎直答 → 本地预设；`/chat`、`/summary`、`/learn`、`/memory/analyze` 的请求/响应契约保持阶段十七状态。
+- **发布排除项**：`.env`、`.data`、`node_modules`、`tests/`、`assets/backup/`、`dist/` 旧包不得进入发布包；`.env.example` 保留。
+- **验收**：后端单测/接口测试 + 浏览器 stage9–18 + functional 28 + edge 7 + 发布包独立解压启动/扩展加载；真实 GLM 只做有限条数，明确区分 Mock。
+- **数据安全**：升级不删除 `chrome.storage.local`；换扩展路径会改变扩展 ID，必须在安装文档中警告；发布包不得含 Key。
+- **已知边界**：真实知乎 40362、Chrome/触摸/缩放、长时运行、真实 429/500/超时故障注入仍可能为 `NOT TESTED`/`BLOCKED`，详见 `docs/FINAL_TEST_REPORT.md`。
+- **文档入口**：`docs/ARCHITECTURE.md`、`docs/INSTALL.md`、`docs/TROUBLESHOOTING.md`、`docs/FINAL_ACCEPTANCE_CHECKLIST.md`、`docs/FINAL_TEST_REPORT.md`。
 
 ---
 

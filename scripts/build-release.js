@@ -1,0 +1,162 @@
+#!/usr/bin/env node
+"use strict";
+
+/**
+ * 0.18.0 个人版发布构建。
+ *
+ * 产物：
+ *   dist/extension/                         仅扩展（package-smoke 使用）
+ *   release/liu-kanshan-2.0-personal/       完整发布目录
+ *   release/liu-kanshan-2.0-personal-release.zip
+ *
+ * 不包含：.env、.data、node_modules、tests、assets/backup、日志。
+ */
+
+const fs = require("fs");
+const path = require("path");
+const { execFileSync } = require("child_process");
+
+const ROOT = path.resolve(__dirname, "..");
+const RELEASE_NAME = "liu-kanshan-2.0-personal";
+const RELEASE_DIR = path.join(ROOT, "release", RELEASE_NAME);
+const DIST_EXT = path.join(ROOT, "dist", "extension");
+const ZIP_PATH = path.join(ROOT, "release", `${RELEASE_NAME}-release.zip`);
+
+function readJson(file) {
+  return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+function fail(message) {
+  console.error(`[build-release] ${message}`);
+  process.exit(1);
+}
+
+function copyFiltered(src, dest, shouldSkip) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const from = path.join(src, entry.name);
+    const rel = path.relative(ROOT, from).replace(/\\/g, "/");
+    if (shouldSkip(rel, entry.name, entry)) continue;
+    const to = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      copyFiltered(from, to, shouldSkip);
+    } else if (entry.isFile()) {
+      fs.copyFileSync(from, to);
+    }
+  }
+}
+
+function copyIfExists(relPath, destRoot) {
+  const src = path.join(ROOT, relPath);
+  if (!fs.existsSync(src)) fail(`缺少文件：${relPath}`);
+  const dest = path.join(destRoot, path.basename(relPath));
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.cpSync(src, dest, { recursive: true });
+}
+
+function assertNoSecrets(dir) {
+  const forbidden = [".env", ".data", "node_modules"];
+  const walk = (current) => {
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      if (forbidden.includes(entry.name)) {
+        fail(`发布目录包含禁止项：${path.join(current, entry.name)}`);
+      }
+      if (entry.isDirectory()) walk(path.join(current, entry.name));
+    }
+  };
+  walk(dir);
+}
+
+function buildExtension(target) {
+  fs.rmSync(target, { recursive: true, force: true });
+  fs.mkdirSync(target, { recursive: true });
+  for (const file of ["manifest.json", "background.js", "COPYRIGHT.md"]) {
+    fs.copyFileSync(path.join(ROOT, file), path.join(target, file));
+  }
+  for (const dir of ["css", "js", "shared"]) {
+    fs.cpSync(path.join(ROOT, dir), path.join(target, dir), { recursive: true });
+  }
+  fs.cpSync(path.join(ROOT, "assets", "character"), path.join(target, "assets", "character"), {
+    recursive: true,
+  });
+  // 扩展内文档：用当前根 README，而不是旧的 dist README。
+  fs.copyFileSync(path.join(ROOT, "README.md"), path.join(target, "README.md"));
+}
+
+function main() {
+  const manifest = readJson(path.join(ROOT, "manifest.json"));
+  const backendPkg = readJson(path.join(ROOT, "agent-core", "package.json"));
+  if (manifest.version !== "0.18.0" || backendPkg.version !== "0.18.0") {
+    fail(`版本不一致：manifest=${manifest.version}, backend=${backendPkg.version}，应为 0.18.0`);
+  }
+  if (!fs.existsSync(path.join(ROOT, "agent-core", ".env.example"))) {
+    fail("缺少 agent-core/.env.example");
+  }
+
+  fs.rmSync(RELEASE_DIR, { recursive: true, force: true });
+  fs.rmSync(DIST_EXT, { recursive: true, force: true });
+  fs.mkdirSync(RELEASE_DIR, { recursive: true });
+
+  // 1) 扩展：dist 与 release/extension 使用同一份文件。
+  buildExtension(DIST_EXT);
+  fs.cpSync(DIST_EXT, path.join(RELEASE_DIR, "extension"), { recursive: true });
+
+  // 2) 后端：排除密钥、运行时数据、依赖、测试和日志。
+  copyFiltered(
+    path.join(ROOT, "agent-core"),
+    path.join(RELEASE_DIR, "agent-core"),
+    (rel, name, entry) => {
+      if (entry.isDirectory()) {
+        if (["node_modules", ".data", "test", ".git"].includes(name)) return true;
+      }
+      if (name === ".env" || name.endsWith(".log")) return true;
+      return false;
+    }
+  );
+
+  // 2b) 共享意图目录：agent-core 通过 ../shared/intent-catalog.json 读取。
+  fs.cpSync(path.join(ROOT, "shared"), path.join(RELEASE_DIR, "shared"), { recursive: true });
+
+  // 3) 文档与根说明。
+  fs.cpSync(path.join(ROOT, "docs"), path.join(RELEASE_DIR, "docs"), { recursive: true });
+  for (const file of ["README.md", "AI_ARCHITECTURE.md", "COPYRIGHT.md", "STAGE18_AUDIT_REPORT.md"]) {
+    if (fs.existsSync(path.join(ROOT, file))) {
+      fs.copyFileSync(path.join(ROOT, file), path.join(RELEASE_DIR, file));
+    }
+  }
+  if (fs.existsSync(path.join(ROOT, "docs", "FINAL_TEST_REPORT.md"))) {
+    fs.copyFileSync(
+      path.join(ROOT, "docs", "FINAL_TEST_REPORT.md"),
+      path.join(RELEASE_DIR, "docs", "FINAL_TEST_REPORT.md")
+    );
+  }
+
+  assertNoSecrets(RELEASE_DIR);
+
+  // 4) ZIP：在 release/ 下打包，解压后得到一层 liu-kanshan-2.0-personal/。
+  fs.rmSync(ZIP_PATH, { force: true });
+  const quote = (value) => `'${value.replace(/'/g, "''")}'`;
+  execFileSync(
+    "powershell.exe",
+    [
+      "-NoProfile",
+      "-Command",
+      `Compress-Archive -Path ${quote(RELEASE_DIR)} -DestinationPath ${quote(ZIP_PATH)} -CompressionLevel Optimal`,
+    ],
+    { stdio: "inherit" }
+  );
+
+  const extFiles = fs.readdirSync(path.join(RELEASE_DIR, "extension")).sort();
+  const backendFiles = fs.readdirSync(path.join(RELEASE_DIR, "agent-core")).sort();
+  console.log("[build-release] OK");
+  console.log(JSON.stringify({
+    version: manifest.version,
+    release: path.relative(ROOT, RELEASE_DIR),
+    zip: path.relative(ROOT, ZIP_PATH),
+    extensionEntries: extFiles,
+    backendEntries: backendFiles,
+    zipBytes: fs.statSync(ZIP_PATH).size,
+  }, null, 2));
+}
+
+main();

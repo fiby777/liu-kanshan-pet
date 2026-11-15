@@ -1,0 +1,1093 @@
+{
+  "version": 1,
+  "description": "刘看山阶段十二意图目录。Node 端与浏览器端共用；id 全局唯一，target_module 必须命中白名单。",
+  "categories": {
+    "social": {
+      "label": "普通交流",
+      "scene": "chat",
+      "target_module": "agent.chat"
+    },
+    "knowledge": {
+      "label": "知识问答",
+      "scene": "chat",
+      "target_module": "agent.chat"
+    },
+    "learning": {
+      "label": "学习辅导",
+      "scene": "study",
+      "target_module": "agent.learning"
+    },
+    "reading": {
+      "label": "智能阅读",
+      "scene": "reading",
+      "target_module": "agent.reading"
+    },
+    "local_tasks": {
+      "label": "今日任务",
+      "scene": "task",
+      "target_module": "local.tasks"
+    },
+    "local_pomodoro": {
+      "label": "番茄钟",
+      "scene": "task",
+      "target_module": "local.pomodoro"
+    },
+    "local_notes": {
+      "label": "知识纸条",
+      "scene": "knowledge",
+      "target_module": "local.notes"
+    },
+    "local_mood": {
+      "label": "情绪签到",
+      "scene": "emotion",
+      "target_module": "local.mood"
+    },
+    "pet": {
+      "label": "角色互动",
+      "scene": "chat",
+      "target_module": "local.pet"
+    },
+    "emotion": {
+      "label": "情绪表达",
+      "scene": "emotion",
+      "target_module": "agent.emotion"
+    },
+    "other": {
+      "label": "其他",
+      "scene": "chat",
+      "target_module": "none"
+    }
+  },
+  "target_modules": [
+    "local.tasks",
+    "local.pomodoro",
+    "local.notes",
+    "local.mood",
+    "local.pet",
+    "agent.chat",
+    "agent.learning",
+    "agent.reading",
+    "agent.emotion",
+    "none"
+  ],
+  "intents": [
+    {
+      "id": "greeting",
+      "category": "social",
+      "label": "问候",
+      "target_module": "agent.chat",
+      "scene": "chat",
+      "priority": 90,
+      "keywords": [
+        "你好",
+        "您好",
+        "早上好",
+        "早安",
+        "中午好",
+        "下午好",
+        "晚上好",
+        "嗨",
+        "哈喽",
+        "在吗",
+        "hello",
+        "hi"
+      ],
+      "patterns": [
+        "^(你好|您好|嗨|哈喽|hello|hi)"
+      ],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "casual_chat",
+      "category": "social",
+      "label": "闲聊",
+      "target_module": "agent.chat",
+      "scene": "chat",
+      "priority": 20,
+      "keywords": [
+        "聊聊",
+        "陪我聊",
+        "随便聊",
+        "无聊",
+        "在干嘛",
+        "今天怎么样",
+        "心情不错"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "farewell",
+      "category": "social",
+      "label": "告别",
+      "target_module": "agent.chat",
+      "scene": "chat",
+      "priority": 80,
+      "keywords": [
+        "再见",
+        "拜拜",
+        "晚安",
+        "先这样",
+        "回头聊",
+        "下次聊"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "thanks",
+      "category": "social",
+      "label": "感谢",
+      "target_module": "agent.chat",
+      "scene": "chat",
+      "priority": 80,
+      "keywords": [
+        "谢谢",
+        "感谢",
+        "多谢",
+        "辛苦了",
+        "谢啦"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "feedback",
+      "category": "social",
+      "label": "反馈",
+      "target_module": "agent.chat",
+      "scene": "chat",
+      "priority": 55,
+      "keywords": [
+        "回答得",
+        "你说得",
+        "不太对",
+        "听不懂",
+        "有点啰嗦",
+        "改进一下",
+        "做得不错"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "factual_question",
+      "category": "knowledge",
+      "label": "事实问题",
+      "target_module": "agent.chat",
+      "scene": "chat",
+      "priority": 40,
+      "keywords": [
+        "是什么",
+        "是谁",
+        "什么时候",
+        "在哪里",
+        "多少钱",
+        "多少",
+        "定义是",
+        "事实"
+      ],
+      "patterns": [
+        "^(什么是|谁是|什么时候|哪里)"
+      ],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "conceptual_question",
+      "category": "knowledge",
+      "label": "概念解释",
+      "target_module": "agent.chat",
+      "scene": "chat",
+      "priority": 42,
+      "keywords": [
+        "为什么",
+        "原理",
+        "概念",
+        "怎么理解",
+        "解释一下",
+        "有什么区别"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "technical_question",
+      "category": "knowledge",
+      "label": "技术问题",
+      "target_module": "agent.chat",
+      "scene": "chat",
+      "priority": 70,
+      "keywords": [
+        "代码",
+        "报错",
+        "bug",
+        "api",
+        "函数",
+        "算法",
+        "编程",
+        "部署",
+        "npm",
+        "git",
+        "javascript",
+        "python",
+        "数据库"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "reasoning_question",
+      "category": "knowledge",
+      "label": "分析推理",
+      "target_module": "agent.chat",
+      "scene": "chat",
+      "priority": 45,
+      "keywords": [
+        "分析",
+        "推理",
+        "比较",
+        "利弊",
+        "怎么选",
+        "判断",
+        "原因"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "summarize_article",
+      "category": "reading",
+      "label": "总结文章",
+      "target_module": "agent.reading",
+      "scene": "reading",
+      "priority": 80,
+      "keywords": [
+        "总结这篇文章",
+        "总结一下文章",
+        "概括文章",
+        "文章讲了什么",
+        "这篇文章讲",
+        "总结一下",
+        "全文总结"
+      ],
+      "patterns": [
+        "(总结|概括).*(文章|这篇|全文)"
+      ],
+      "requires_model": false,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "explain_article",
+      "category": "reading",
+      "label": "解释文章",
+      "target_module": "agent.reading",
+      "scene": "reading",
+      "priority": 70,
+      "keywords": [
+        "解释文章",
+        "这篇文章什么意思",
+        "讲讲这篇文章",
+        "文章观点",
+        "作者想表达"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "extract_key_points",
+      "category": "reading",
+      "label": "提取重点",
+      "target_module": "agent.reading",
+      "scene": "reading",
+      "priority": 75,
+      "keywords": [
+        "提取重点",
+        "重点是什么",
+        "关键点",
+        "划重点",
+        "文章重点",
+        "核心观点"
+      ],
+      "patterns": [],
+      "requires_model": false,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "explain_concept",
+      "category": "reading",
+      "label": "解释概念",
+      "target_module": "agent.reading",
+      "scene": "reading",
+      "priority": 65,
+      "keywords": [
+        "文中概念",
+        "这个概念",
+        "解释概念",
+        "文章中说的",
+        "这里说的"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "compare_sections",
+      "category": "reading",
+      "label": "比较章节",
+      "target_module": "agent.reading",
+      "scene": "reading",
+      "priority": 60,
+      "keywords": [
+        "比较章节",
+        "对比两章",
+        "章节区别",
+        "两章有什么不同"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "article_question",
+      "category": "reading",
+      "label": "围绕文章提问",
+      "target_module": "agent.reading",
+      "scene": "reading",
+      "priority": 50,
+      "keywords": [
+        "作者为什么",
+        "文章里",
+        "这一章",
+        "文中提到",
+        "这段话",
+        "根据文章"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "task_delete",
+      "category": "local_tasks",
+      "label": "删除任务",
+      "target_module": "local.tasks",
+      "scene": "task",
+      "priority": 95,
+      "keywords": [
+        "删除任务",
+        "删掉任务",
+        "移除任务",
+        "清除任务",
+        "删任务",
+        "删除所有任务",
+        "清空任务"
+      ],
+      "patterns": [
+        "^(删除|删掉|移除|清除)(今天|今日)?的?任务",
+        "^(删除|清空)(所有|全部)任务",
+        "^(删除|删掉|移除|清除)第?\\s*[0-9一二三四五六七八九十]+\\s*(个|条|项)?(?:任务|待办)"
+      ],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": true
+    },
+    {
+      "id": "task_update",
+      "category": "local_tasks",
+      "label": "修改任务",
+      "target_module": "local.tasks",
+      "scene": "task",
+      "priority": 90,
+      "keywords": [
+        "修改任务",
+        "任务改成",
+        "任务改为",
+        "内容改成",
+        "内容改为",
+        "把任务"
+      ],
+      "patterns": [
+        "^(把)?(今天|今日)?的?任务(内容)?(改成|改为)",
+        "^内容(改成|改为)"
+      ],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "task_create",
+      "category": "local_tasks",
+      "label": "创建任务",
+      "target_module": "local.tasks",
+      "scene": "task",
+      "priority": 85,
+      "keywords": [
+        "创建任务",
+        "添加任务",
+        "新建任务",
+        "加一个任务",
+        "记个任务",
+        "提醒我",
+        "加个待办",
+        "创建一个任务",
+        "添加一个任务",
+        "新建一个任务"
+      ],
+      "patterns": [
+        "^(帮我)?(创建|添加|新建|加)(一个|一条|个)?(今天|今日)?任务"
+      ],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "task_query",
+      "category": "local_tasks",
+      "label": "查询任务",
+      "target_module": "local.tasks",
+      "scene": "task",
+      "priority": 50,
+      "keywords": [
+        "今日任务",
+        "任务列表",
+        "待办",
+        "有什么任务",
+        "还剩什么任务",
+        "任务还有"
+      ],
+      "patterns": [],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "pomodoro_start",
+      "category": "local_pomodoro",
+      "label": "启动番茄钟",
+      "target_module": "local.pomodoro",
+      "scene": "task",
+      "priority": 85,
+      "keywords": [
+        "开始番茄钟",
+        "启动番茄钟",
+        "开始专注",
+        "开个番茄钟",
+        "开始计时",
+        "专注"
+      ],
+      "patterns": [
+        "(开始|启动|开)(一个|个)?(番茄钟|专注)"
+      ],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "pomodoro_pause",
+      "category": "local_pomodoro",
+      "label": "暂停番茄钟",
+      "target_module": "local.pomodoro",
+      "scene": "task",
+      "priority": 84,
+      "keywords": [
+        "暂停番茄钟",
+        "暂停计时",
+        "暂停专注",
+        "先暂停"
+      ],
+      "patterns": [
+        "暂停(番茄钟|计时|专注)"
+      ],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "pomodoro_stop",
+      "category": "local_pomodoro",
+      "label": "停止番茄钟",
+      "target_module": "local.pomodoro",
+      "scene": "task",
+      "priority": 86,
+      "keywords": [
+        "停止番茄钟",
+        "结束番茄钟",
+        "重置番茄钟",
+        "取消番茄钟",
+        "关闭番茄钟",
+        "停止计时"
+      ],
+      "patterns": [
+        "(停止|结束|关闭|取消|重置)(番茄钟|计时|专注)"
+      ],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "pomodoro_status",
+      "category": "local_pomodoro",
+      "label": "查询番茄钟",
+      "target_module": "local.pomodoro",
+      "scene": "task",
+      "priority": 55,
+      "keywords": [
+        "还有多久",
+        "番茄钟状态",
+        "计时状态",
+        "剩余时间"
+      ],
+      "patterns": [],
+      "requires_model": false,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "note_save",
+      "category": "local_notes",
+      "label": "保存纸条",
+      "target_module": "local.notes",
+      "scene": "knowledge",
+      "priority": 70,
+      "keywords": [
+        "保存纸条",
+        "保存知识纸条",
+        "记一张纸条",
+        "记个笔记",
+        "保存这张",
+        "存为纸条"
+      ],
+      "patterns": [
+        "(记|保存)(一张|一条)?(知识)?纸条"
+      ],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "note_query",
+      "category": "local_notes",
+      "label": "查看纸条",
+      "target_module": "local.notes",
+      "scene": "knowledge",
+      "priority": 45,
+      "keywords": [
+        "查看纸条",
+        "我的纸条",
+        "知识纸条",
+        "阅读纸条",
+        "纸条列表"
+      ],
+      "patterns": [],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "emotion_checkin",
+      "category": "local_mood",
+      "label": "情绪签到",
+      "target_module": "local.mood",
+      "scene": "emotion",
+      "priority": 80,
+      "keywords": [
+        "情绪签到",
+        "心情签到",
+        "记录心情",
+        "签到",
+        "记录情绪"
+      ],
+      "patterns": [
+        "(情绪|心情)签到"
+      ],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "pet_interaction",
+      "category": "pet",
+      "label": "桌宠互动",
+      "target_module": "local.pet",
+      "scene": "chat",
+      "priority": 70,
+      "keywords": [
+        "摸摸",
+        "摸摸头",
+        "抱抱",
+        "陪你玩",
+        "陪你",
+        "互动一下"
+      ],
+      "patterns": [],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "pet_status",
+      "category": "pet",
+      "label": "桌宠状态",
+      "target_module": "local.pet",
+      "scene": "chat",
+      "priority": 65,
+      "keywords": [
+        "你的状态",
+        "你在干嘛",
+        "你还好吗",
+        "你现在怎么样",
+        "累了没有"
+      ],
+      "patterns": [],
+      "requires_model": false,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "pet_compliment",
+      "category": "pet",
+      "label": "赞赏桌宠",
+      "target_module": "local.pet",
+      "scene": "chat",
+      "priority": 60,
+      "keywords": [
+        "你好可爱",
+        "你真棒",
+        "喜欢你",
+        "你真好",
+        "太可爱了"
+      ],
+      "patterns": [],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "pet_feedback",
+      "category": "pet",
+      "label": "评价桌宠",
+      "target_module": "local.pet",
+      "scene": "chat",
+      "priority": 50,
+      "keywords": [
+        "你有点",
+        "太啰嗦",
+        "回答得不好",
+        "改一改",
+        "不要这样"
+      ],
+      "patterns": [],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "positive_emotion",
+      "category": "emotion",
+      "label": "积极情绪",
+      "target_module": "agent.emotion",
+      "scene": "emotion",
+      "priority": 55,
+      "keywords": [
+        "开心",
+        "高兴",
+        "太棒了",
+        "顺利",
+        "兴奋",
+        "心情很好"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "negative_emotion",
+      "category": "emotion",
+      "label": "负面情绪",
+      "target_module": "agent.emotion",
+      "scene": "emotion",
+      "priority": 75,
+      "keywords": [
+        "难过",
+        "伤心",
+        "失落",
+        "不开心",
+        "委屈",
+        "沮丧"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "stress_expression",
+      "category": "emotion",
+      "label": "压力表达",
+      "target_module": "agent.emotion",
+      "scene": "emotion",
+      "priority": 80,
+      "keywords": [
+        "压力",
+        "焦虑",
+        "好累",
+        "累死",
+        "崩溃",
+        "烦躁",
+        "喘不过气"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "encouragement_request",
+      "category": "emotion",
+      "label": "寻求鼓励",
+      "target_module": "agent.emotion",
+      "scene": "emotion",
+      "priority": 78,
+      "keywords": [
+        "鼓励我",
+        "安慰我",
+        "给我打气",
+        "鼓励一下",
+        "安慰一下"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "companionship_request",
+      "category": "emotion",
+      "label": "寻求陪伴",
+      "target_module": "agent.emotion",
+      "scene": "emotion",
+      "priority": 72,
+      "keywords": [
+        "陪我",
+        "孤单",
+        "没人说话",
+        "陪陪我",
+        "一个人"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "ambiguous",
+      "category": "other",
+      "label": "意图不明确",
+      "target_module": "none",
+      "scene": "chat",
+      "priority": 10,
+      "keywords": [
+        "帮我处理一下",
+        "看着办",
+        "随便",
+        "那个",
+        "搞一下",
+        "处理一下"
+      ],
+      "patterns": [],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "unsupported",
+      "category": "other",
+      "label": "当前不支持",
+      "target_module": "none",
+      "scene": "chat",
+      "priority": 30,
+      "keywords": [
+        "下载视频",
+        "发邮件",
+        "打电话",
+        "控制手机",
+        "执行命令",
+        "运行脚本",
+        "打开摄像头",
+        "转账"
+      ],
+      "patterns": [],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "unknown",
+      "category": "other",
+      "label": "无法识别",
+      "target_module": "none",
+      "scene": "chat",
+      "priority": 0,
+      "keywords": [],
+      "patterns": [],
+      "requires_model": false,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "knowledge_explanation",
+      "category": "learning",
+      "label": "知识讲解",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 80,
+      "keywords": [
+        "什么是",
+        "是什么",
+        "解释一下",
+        "为什么",
+        "原理",
+        "概念",
+        "定义",
+        "怎么理解",
+        "通俗解释"
+      ],
+      "patterns": [
+        "(什么是|解释一下|怎么理解).+"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "problem_solving",
+      "category": "learning",
+      "label": "题目求解",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 76,
+      "keywords": [
+        "这道题",
+        "这道题怎么",
+        "帮我分析",
+        "求解",
+        "证明",
+        "计算",
+        "不会做",
+        "解一下"
+      ],
+      "patterns": [
+        "(这道|那道|这个|那个).*(题|题目)"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "guided_tutoring",
+      "category": "learning",
+      "label": "循序渐进辅导",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 90,
+      "keywords": [
+        "一步一步",
+        "逐步",
+        "分步",
+        "别直接给答案",
+        "不要直接告诉我答案",
+        "先给提示",
+        "引导我",
+        "带我做",
+        "一步步"
+      ],
+      "patterns": [
+        "(一步步|一步一步|逐步).*(引导|讲|做)"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "practice_training",
+      "category": "learning",
+      "label": "专项练习",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 74,
+      "keywords": [
+        "出题",
+        "练习题",
+        "给我几道",
+        "来几道",
+        "专项练习",
+        "考考我",
+        "训练我",
+        "做题"
+      ],
+      "patterns": [
+        "(给我|来|出).*(道|题)"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "knowledge_summary",
+      "category": "learning",
+      "label": "知识总结",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 66,
+      "keywords": [
+        "总结",
+        "归纳",
+        "梳理",
+        "知识点总结",
+        "重点是什么",
+        "知识总结"
+      ],
+      "patterns": [
+        "(总结|归纳|梳理).*(知识点|公式|方法|题型|概念|定理)"
+      ],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "knowledge_organization",
+      "category": "learning",
+      "label": "知识整理",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 62,
+      "keywords": [
+        "知识体系",
+        "思维导图",
+        "复习提纲",
+        "知识卡片",
+        "整理成",
+        "知识框架",
+        "笔记"
+      ],
+      "patterns": [
+        "(整理成|做成|生成).*(体系|提纲|卡片|笔记)"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": false
+    },
+    {
+      "id": "study_planning",
+      "category": "learning",
+      "label": "学习计划",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 82,
+      "keywords": [
+        "学习计划",
+        "安排今天",
+        "制定计划",
+        "一周计划",
+        "复习计划",
+        "安排学习",
+        "学习任务"
+      ],
+      "patterns": [
+        "(帮我|制定|安排).*(计划|任务)"
+      ],
+      "requires_model": true,
+      "requires_context": true,
+      "requires_confirmation": true
+    },
+    {
+      "id": "review_and_reinforcement",
+      "category": "learning",
+      "label": "复习巩固",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 52,
+      "keywords": [
+        "复习",
+        "巩固",
+        "检查我是否掌握",
+        "薄弱环节",
+        "再练一下",
+        "回顾一下"
+      ],
+      "patterns": [
+        "(复习|巩固|检查).+"
+      ],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "learning_progress_query",
+      "category": "learning",
+      "label": "学习进度",
+      "target_module": "agent.learning",
+      "scene": "study",
+      "priority": 58,
+      "keywords": [
+        "学习进度",
+        "完成多少",
+        "最近哪些",
+        "练习得怎么样",
+        "学了什么",
+        "掌握情况"
+      ],
+      "patterns": [
+        "(进度|完成多少|掌握情况)"
+      ],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    },
+    {
+      "id": "learning_general_chat",
+      "category": "learning",
+      "label": "学习闲聊",
+      "target_module": "agent.chat",
+      "scene": "study",
+      "priority": 18,
+      "keywords": [
+        "学习",
+        "怎么学",
+        "教我",
+        "学习好难",
+        "学不进去"
+      ],
+      "patterns": [],
+      "requires_model": true,
+      "requires_context": false,
+      "requires_confirmation": false
+    }
+  ]
+}

@@ -8,19 +8,19 @@
     {
       "name": "短文本：仍走 /chat，不触发长文分段",
       "status": "PASS",
-      "durationMs": 4622,
+      "durationMs": 4215,
       "detail": ""
     },
     {
       "name": "长文：发送全文与章节，渲染章节/概念/结论",
       "status": "PASS",
-      "durationMs": 4326,
+      "durationMs": 5023,
       "detail": ""
     },
     {
       "name": "长文部分成功：明确标记总结不完整与失败块",
       "status": "PASS",
-      "durationMs": 4144,
+      "durationMs": 4131,
       "detail": ""
     },
     {
@@ -32,7 +32,7 @@
     {
       "name": "长文服务 500：回退本地整合并提示",
       "status": "PASS",
-      "durationMs": 4155,
+      "durationMs": 4148,
       "detail": ""
     },
     {
@@ -44,19 +44,19 @@
     {
       "name": "取消长文任务：不产生迟到结果",
       "status": "PASS",
-      "durationMs": 7632,
+      "durationMs": 7704,
       "detail": ""
     },
     {
       "name": "重复点击长文：只发起一次总结",
       "status": "PASS",
-      "durationMs": 4148,
+      "durationMs": 4121,
       "detail": ""
     },
     {
       "name": "阶段九短内容回归：想法仍走 /chat",
       "status": "PASS",
-      "durationMs": 4139,
+      "durationMs": 4135,
       "detail": ""
     }
   ],

@@ -1,144 +1,233 @@
-# 安装说明
+# 刘看山 2.0 · Windows 安装说明（0.18.0）
 
-本文档说明如何在 Chrome 和 Edge 中加载“刘看山 AI 桌宠”。扩展为 Manifest V3，加载扩展本身不需要构建，也不需要 Node.js。
+本文档面向第一次使用本项目的 Windows 用户。按顺序操作即可，不需要 React、Vue 或任何构建工具。
 
-> **AI 功能需要本机 Agent Core 后端。** 扩展可以单独加载，任务、番茄钟、纸条和情绪签到可正常使用；AI 对话和 AI 页面分析需要另开终端，在 `agent-core/` 中执行 `npm install` 与 `npm start`。后端不会随扩展自动启动，详见 [Agent Core 说明](../agent-core/README.md) 或根目录 [README](../README.md)。
+> 适用版本：**0.18.0**
+> 发布目录：`release/liu-kanshan-2.0-personal/`
+> 发布 ZIP：`release/liu-kanshan-2.0-personal-release.zip`
+> 扩展目录：发布目录下的 `extension/`，这一层必须直接包含 `manifest.json`。
 
-## 一、准备工作
+---
 
-1. 获取发布包 `extension.zip`。
-2. 将 ZIP **完整解压**到一个普通文件夹。
-3. 确认解压后的目录**直接包含** `manifest.json`：
+## 一、准备
+
+需要：
+
+1. Windows 10/11。
+2. Node.js **20 或更高版本**（推荐 20 LTS / 22 LTS；本机验证使用 Node 24.22.1）。
+3. Microsoft Edge 或 Google Chrome。
+4. 智谱 GLM API Key（必需）；知乎直答 access secret（可选，用于第二级降级）。
+
+检查 Node：
+
+```powershell
+node -v
+npm -v
+```
+
+如果提示“不是内部或外部命令”，先安装 Node.js：<https://nodejs.org/>，安装后重新打开终端。
+
+---
+
+## 二、解压发布包
+
+1. 找到 `liu-kanshan-2.0-personal-release.zip`。
+2. 右键 →“全部解压缩”。
+3. 解压到普通目录，例如：
 
 ```text
-extension/
-├── manifest.json
-├── background.js
+D:\LiuKanshan\liu-kanshan-2.0-personal\
+```
+
+解压后的结构：
+
+```text
+liu-kanshan-2.0-personal/
+├── extension/          # 浏览器扩展，加载这一层
+│   └── manifest.json
+├── agent-core/         # 本机后端
+│   ├── package.json
+│   ├── .env.example
+│   └── ...
+├── docs/
+│   ├── INSTALL.md
+│   ├── TROUBLESHOOTING.md
+│   ├── ARCHITECTURE.md
+│   └── ...
 ├── README.md
-├── COPYRIGHT.md
-├── assets/
-├── css/
-├── js/
-└── docs/
+└── ...
 ```
 
-> 不要直接选择 ZIP 文件，也不要把 `manifest.json` 放在多一层子目录中。浏览器要求“加载已解压的扩展程序”的目录根层就是 `manifest.json`。
+> 不要直接选择 ZIP 文件加载扩展。
+> 不要在 `extension/` 外再套一层；浏览器选择的是“包含 manifest.json 的那一层”。
 
-## 二、Chrome 安装步骤
+---
 
-1. 打开 Chrome。
-2. 在地址栏输入 `chrome://extensions/` 并回车。
-3. 打开页面右上角的“开发者模式”。
-4. 点击“加载已解压的扩展程序”。
-5. 选择解压后包含 `manifest.json` 的文件夹。
-6. 确认扩展卡片出现，名称为“刘看山 AI 桌宠”，版本为 `0.6.0`。
-7. 打开或刷新 `https://www.zhihu.com/` 页面。
-8. 页面右下角出现桌宠后，点击桌宠打开面板。
+## 三、配置 Agent Core
 
-### Chrome 权限确认
+打开 PowerShell，进入后端目录：
 
-扩展只申请：
+```powershell
+cd "D:\LiuKanshan\liu-kanshan-2.0-personal\agent-core"
+```
 
-- `storage`：保存任务、番茄钟设置、最近情绪、使用日期与聊天记录；
-- `https://www.zhihu.com/*` 的内容脚本匹配：在知乎页面显示桌宠；
-- `http://127.0.0.1:3210/*`：只允许 Background Service Worker 访问本机 Agent Core。
+复制环境变量模板：
 
-扩展不申请 `tabs`、`history`、`cookies`、`webRequest`、`clipboardWrite` 等权限，也不申请任何远程主机权限。
+```powershell
+Copy-Item .env.example .env
+```
 
-## 三、Edge 安装步骤
+用记事本打开 `agent-core\.env`：
 
-1. 打开 Microsoft Edge。
-2. 在地址栏输入 `edge://extensions/` 并回车。
-3. 打开左侧或页面中的“开发人员模式”。
-4. 点击“加载解压缩的扩展”。
-5. 选择解压后包含 `manifest.json` 的文件夹。
-6. 确认扩展卡片出现，名称为“刘看山 AI 桌宠”，版本为 `0.6.0`。
-7. 打开或刷新 `https://www.zhihu.com/` 页面。
-8. 页面右下角出现桌宠后，点击桌宠打开面板。
+```powershell
+notepad .env
+```
 
-> 本次发布在 Edge 157.0.4341.42 上完成了真实加载与自动化测试。当前构建环境没有安装 Chrome，因此 Chrome 仅提供同等的标准安装步骤，未做实际 Chrome 运行测试；详见 [TEST_REPORT.md](TEST_REPORT.md)。
+至少填写：
 
-## 四、安装后自检
+```dotenv
+GLM_API_KEY=你的智谱密钥
+```
 
-按以下顺序检查，避免把“页面没刷新”误判为安装失败：
+可选：
 
-1. 扩展管理页中扩展已启用，且没有“错误”提示。
-2. 当前标签页地址以 `https://www.zhihu.com/` 开头（`zhihu.com` 的其他子域不会注入）。
-3. 刷新一次知乎页面。
-4. 页面右下角应出现约 128×128 的桌宠；小窗口下会缩小到约 108×108。
-5. 点击桌宠，面板应打开，默认显示“对话”标签和欢迎语。
-6. 按 `Esc` 或点击面板右上角关闭按钮，面板应收起。
-7. 如已启动 Agent Core，在“对话”发送“在吗？”，回复下方应出现来源标签（`GLM 主模型` / `知乎直答（备用）` / `本地备用回复`）；未启动时显示“AI 服务未连接”属于预期行为。
+```dotenv
+# 知乎直答（第二级降级；不填也能运行）
+ZHIHU_ACCESS_SECRET=你的知乎密钥
 
-## 五、常见问题
+# 必须保持 3210；扩展只访问本机 3210，改端口后会连不上
+PORT=3210
+```
 
-### 1. 右下角没有桌宠
+保存后关闭记事本。
 
-- 确认地址是 `https://www.zhihu.com/...`，不是 `zhihu.com` 以外的站点。
-- 在扩展管理页确认扩展处于启用状态。
-- 刷新页面；如果刚重新加载扩展，旧页面中的内容脚本不会自动恢复，必须刷新。
-- 打开开发者工具 Console，检查是否有 `[刘看山]` 开头的错误。
-- 登录页、403 安全验证页也可以显示桌宠，但正文读取会失败，这是页面内容限制，不是安装失败。
+> `.env` 是本机私密文件，已加入 `.gitignore`。不要把它发给别人，不要放进 ZIP，不要提交到 Git。
 
-### 2. 提示“无法加载扩展”或“清单文件缺失”
+安装依赖：
 
-- 选择的目录层级不对：必须直接选中包含 `manifest.json` 的那一层。
-- ZIP 解压不完整：重新解压，确认 `js/`、`css/`、`assets/` 都存在。
-- 文件被安全软件隔离：检查隔离区并恢复。
+```powershell
+npm install
+```
 
-### 3. 面板能打开，但页面读取失败
+启动：
 
-- 首页、搜索页、关注页、热榜、多回答混合页会被阅读器主动拒绝，以避免生成混合摘要。
-- 请打开一篇单独的文章、单个回答，或一个问题页后重试。
-- 真实知乎可能返回 403 安全验证或跳转登录；此时页面没有可读正文，扩展会显示“读取失败”。
-- 读取需要用户主动点击“帮我看看当前页面”，扩展不会自动抓取。
+```powershell
+npm start
+```
 
-### 4. 数据没有保留
+看到监听提示后，保持这个 PowerShell 窗口不要关闭。
 
-- 确认浏览器没有处于无痕/InPrivate 模式；无痕窗口关闭后扩展存储会被清除。
-- 确认没有使用“清除浏览数据”清除扩展数据。
-- 任务按本地日期保存，跨天后会重置为当天的新列表。
-- 情绪只保留最近一次签到和最近 30 个使用日期，不保留完整历史。
+---
 
-### 5. 番茄钟在关闭标签页后停止
+## 四、检查后端
 
-番茄钟不依赖 Background Service Worker，计时依赖知乎标签页存活。关闭标签页后计时停止；重新打开页面时按保存的设置恢复，不会在后台继续响铃。这是当前版本的已知限制。
+另开一个 PowerShell 窗口：
 
-### 6. 聊天提示“AI 服务未连接”
+```powershell
+Invoke-RestMethod http://127.0.0.1:3210/health
+```
 
-- 确认已在 `agent-core/` 目录执行 `npm start`，且终端没有关闭。
-- 在浏览器打开 `http://127.0.0.1:3210/health`，应返回 `{"ok":true}`。
-- 确认端口为 3210；如果修改了 `PORT`，扩展中的地址也需要同步修改。
-- 如果后端返回 403，检查 `ALLOWED_ORIGINS`、`ALLOWED_EXTENSION_IDS` 或 `ALLOW_CHROME_EXTENSION_ORIGINS` 配置。
-- 后端未启动时，本地任务、番茄钟、纸条和情绪签到仍然可用。
-
-## 六、更新扩展
-
-1. 用新版本文件覆盖原文件夹内容，保留文件夹路径。
-2. 打开 `chrome://extensions/` 或 `edge://extensions/`。
-3. 点击扩展卡片上的“重新加载”。
-4. 刷新知乎页面。
-
-直接删除旧文件夹再加载新文件夹也可以，但浏览器会把新目录视为新扩展，旧目录的本地数据不会自动迁移。
-
-## 七、卸载与数据清理
-
-1. 在扩展管理页点击“移除”。
-2. 移除扩展会同时删除该扩展的 `chrome.storage.local` 数据。
-3. 如需保留任务，请先手动记录；当前版本没有导出/导入功能。
-
-## 八、从源码目录安装（开发/验收）
-
-仓库根目录本身就是可加载的扩展目录：
+预期：
 
 ```text
-liu-kanshan-pet/
-├── manifest.json
-├── background.js
-├── js/
-├── css/
-├── assets/
-└── agent-core/        # AI 后端，需单独 npm start
+ok
+----
+True
 ```
 
-在扩展管理页选择仓库根目录即可。`tests/`、`docs/`、`dist/` 不参与扩展运行，但保留在源码中有助于复现测试。发布 ZIP 已排除 `tests/` 和 `dist/`，避免把测试截图和临时文件带给最终用户；若发布包未包含 `agent-core/`，请从源码目录单独启动后端。
+或浏览器打开 <http://127.0.0.1:3210/health>，看到：
+
+```json
+{"ok":true}
+```
+
+如果失败，见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)。
+
+---
+
+## 五、加载扩展
+
+### Edge
+
+1. 地址栏输入 `edge://extensions/`。
+2. 打开左侧“开发人员模式”。
+3. 点击“加载解压缩的扩展”。
+4. 选择：
+
+```text
+D:\LiuKanshan\liu-kanshan-2.0-personal\extension
+```
+
+5. 确认卡片名称为“刘看山 AI 桌宠”，版本为 **0.18.0**。
+6. 打开或刷新 <https://www.zhihu.com/>。
+7. 右下角出现桌宠。
+
+### Chrome
+
+1. 地址栏输入 `chrome://extensions/`。
+2. 打开右上角“开发者模式”。
+3. 点击“加载已解压的扩展程序”。
+4. 选择同一个 `extension` 目录。
+5. 刷新知乎页面。
+
+> 本项目在 Edge 上完成自动化与人工验证；当前构建环境未安装 Chrome，因此 Chrome 为**未实际验证**（标准 MV3 流程相同）。
+
+---
+
+## 六、第一次自检
+
+1. 知乎页面右下角有桌宠（约 128×128）。
+2. 点击桌宠，面板打开。
+3. 在“对话”发送“你好”。
+4. 回复下方来源应为：
+   - `GLM 主模型`（正常）；
+   - `知乎直答（备用）`（GLM 失败、知乎可用）；
+   - `本地备用回复`（前两级失败）。
+5. 打开“今日任务”，创建一条任务，刷新页面，任务仍在。
+6. “动作”页可开关情绪联动/动画、勿扰与手动姿态。
+7. 拖动桌宠，刷新页面后位置保留；“动作”页可恢复默认位置。
+8. 如果知乎页面显示 40362 安全验证，桌宠仍会出现，但正文读取会失败；这是知乎页面限制，不是安装失败。
+
+---
+
+## 七、数据与升级（重要）
+
+扩展数据保存在浏览器的 `chrome.storage.local` 中，与扩展 ID 绑定。
+
+- **不要**把新版本加载到一个新的文件夹后假设旧数据还在；新路径可能产生新扩展 ID。
+- 升级前，先备份：
+  1. 在扩展管理页打开开发者工具/Service Worker 控制台；
+  2. 执行 `chrome.storage.local.get(null, console.log)` 并保存输出；
+  3. 或使用浏览器的扩展数据目录备份工具。
+- 最稳妥的个人升级方式：**保持原加载路径不变**，用新版本文件覆盖原目录内容，再在扩展管理页点击“重新加载”。
+- 本项目不提供云同步；聊天、记忆、学习、任务都只在本机。
+
+---
+
+## 八、关闭与重启
+
+关闭 AI：
+
+1. 在运行 `npm start` 的 PowerShell 窗口按 `Ctrl+C`。
+2. 扩展仍可显示，任务/番茄钟/纸条/签到可用；AI 聊天/摘要/学习不可用。
+
+重新启动：
+
+```powershell
+cd "D:\LiuKanshan\liu-kanshan-2.0-personal\agent-core"
+npm start
+```
+
+扩展不需要重新加载；刷新知乎页面即可恢复连接。
+
+---
+
+## 九、卸载
+
+1. 在 `edge://extensions/` 或 `chrome://extensions/` 中移除扩展。
+2. 删除发布目录。
+3. 如需彻底删除数据，在移除扩展前清除扩展存储；移除扩展通常会一并清除该扩展的本地数据。
+
+> 卸载前请确认不再需要聊天、记忆、学习记录。
+
+更多问题见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)。

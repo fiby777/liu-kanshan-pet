@@ -2,12 +2,30 @@
 
 > 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、安全 Markdown 与连续多轮聊天、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，面向知乎问答/专栏/想法/视频与选中文字的智能阅读，可讲解、引导、出题批改、整理卡片、规划任务和追踪薄弱点的智能学习助手，可关闭、低频、本地优先的主动提醒与个性化互动，以及可保存位置的自由拖动。
 
-- **版本**：0.17.0（阶段十七 聊天体验、性能与稳定性）
+- **版本**：0.18.0（阶段十八 完整测试、综合验收与个人版发布）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）
+- **发布目录**：`release/liu-kanshan-2.0-personal/`；扩展在 `extension/`，后端在 `agent-core/`
 
 > 本项目为非知乎官方产品，仅用于学习和 Hackathon 展示。刘看山相关角色形象及知识产权归原权利人所有。本项目不代表知乎官方立场，不得擅自用于商业用途。
+
+## 阶段十八：完整测试与个人版发布
+
+阶段十八不新增功能，目标是把已经完成的阶段九至十七冻结、验收、打包成可直接使用的个人版：
+
+- **发布目录**：`release/liu-kanshan-2.0-personal/`
+  - `extension/`：可直接加载的扩展（版本 0.18.0）
+  - `agent-core/`：本机后端（不包含 `.env`、`.data`、`node_modules`、测试）
+  - `docs/`、`README.md`、`AI_ARCHITECTURE.md` 等文档
+- **发布 ZIP**：`release/liu-kanshan-2.0-personal-release.zip`
+- **安装说明**：[docs/INSTALL.md](docs/INSTALL.md)
+- **排障**：[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
+- **系统架构**：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **验收清单**：[docs/FINAL_ACCEPTANCE_CHECKLIST.md](docs/FINAL_ACCEPTANCE_CHECKLIST.md)
+- **最终测试报告**：[docs/FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md)
+
+> 发布包不包含 API Key。首次运行必须复制 `agent-core/.env.example` 为 `.env` 并填写自己的 GLM Key。升级时请保持扩展加载路径不变，避免扩展 ID 变化导致本地数据丢失。
 
 ## 项目简介
 
@@ -411,7 +429,7 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3210/health"
 
 1. 打开 `chrome://extensions/` 或 `edge://extensions/`。
 2. 开启“开发者模式”。
-3. 点击“加载已解压的扩展程序”，选择包含 `manifest.json` 的项目根目录（或打包后的 `dist/extension`）。
+3. 点击“加载已解压的扩展程序”，选择发布包中的 `extension/`（开发时可选项目根目录，两者都直接包含 `manifest.json`）。
 4. 打开或刷新 `https://www.zhihu.com/*` 页面，右下角出现刘看山桌宠。
 
 ### 3. 验证接入
@@ -507,6 +525,9 @@ node tests/browser/stage16.js
 node tests/browser/stage17.js
 node tests/browser/stage17-chat.js
 
+# 阶段十八：发布包静态验收、发布扩展加载/聊天/任务/页面读取/拖动
+node tests/browser/stage18.js
+
 # 关闭浏览器后重新打开的数据持久化
 node tests/browser/restart.js
 
@@ -532,6 +553,7 @@ npm test
 - 浏览器阶段十三记忆测试：**6/6 PASS**（Mock Agent Core；覆盖记忆中心手动增改删清空与刷新、候选确认/拒绝、敏感信息与“不要记住”、记忆注入与关闭调用、关闭自动记忆、短期摘要与清空对话边界）。
 - 浏览器阶段十三语义记忆测试：**6/6 PASS**（Mock Agent Core；覆盖含蓄表达的语义候选、替换候选确认与 history、冲突保持旧记忆、模型失败规则降级、敏感信息不调用、幂等与本地任务不触发）。真实 GLM 语义分析在本机实测 **PASS**：含蓄表达生成学习偏好候选（6.7 秒，prompt 464 / completion 116）；直接表达“详细推导”生成 preference 候选（3.8 秒，458/114）；“Spark 换成 GLM-4-Flash”生成 replace 更新（8.4 秒，485/146）；“数学题详细、普通问题简洁”生成 refine 更新（7.6 秒，571/118），旧内容均来自本地记忆。
 - 浏览器阶段十四情绪动作测试：**9/9 PASS**（Mock Agent Core；覆盖动作设置与持久化、AI happy→happy_wave/wave 与恢复、非法建议回退、任务完成、番茄钟 focus 优先、知识纸条、手动锁定/勿扰、关闭联动/动画、安全边界）。
+- 阶段十八发布包验收：**6/6 PASS**（发布包版本 0.18.0、20 个 content scripts、仅 `storage` 权限、无 `.env`/`.data`/`node_modules`/`tests`；独立 release 扩展加载、九标签、GLM 聊天、任务刷新、页面卡片、拖动持久化）。发布 ZIP 独立解压后 `npm ci --omit=dev` 0 漏洞，独立后端 `/health` PASS，`package-smoke` PASS（无 Key 时明确本地规则摘要）。
 - 浏览器阶段十七聊天测试：**8/8 PASS**（Mock Agent Core；覆盖安全 Markdown/时间、上翻不被拉底与跳转、textarea/Enter/Shift+Enter/IME、fallback 状态与恢复、5 轮上下文顺序、快速发送去重、刷新持久化、九姿态回归）。真实 GLM 浏览器 UI 连续 **10/10** 轮均显示 `GLM 主模型`；真实知乎页面本次返回 40362 安全验证，正文读取未验收。
 - 浏览器自由拖动专项（0.16.0）：**10/10 PASS**（Edge headless + CDP 真实鼠标事件 + Mock Agent Core；覆盖默认位置、相对偏移、点击/拖动区分、四边界、刷新恢复、恢复默认、面板与气泡越界修正、窗口 resize、九姿态/入口回归）。
 - 浏览器阶段十六主动交互测试：**11/11 PASS**（Mock Agent Core；覆盖 9 标签 3×3、设置刷新、任务完成气泡/姿态、反馈冷却与关闭类型、类型/总开关、跨午夜勿扰、问候去重、番茄/学习即时反馈与合并、定时提醒只触发一次、刷新后事件去重、恢复默认）。主动交互按设计不调用模型，因此没有“真实模型主动提醒”测试。
@@ -544,7 +566,7 @@ npm test
 - 真实后端：`GET /health` **PASS**、`GET /stats` **PASS**；阶段十四真实 GLM `/chat` **PASS**（输入“我今天终于把这道题做出来了，好开心！”→ `pet_state=happy_wave`、`emotion=happy/0.8/2400ms`、`action=happy_wave/wave/2400ms`，约 5.2 秒，881/67/948 tokens）；阶段十二真实 GLM 问候冒烟 **PASS**（`/chat`、`provider=glm`、`fallback_level=1`，回复“我是刘看山，知乎吉祥物，安静温和的北极狐。”）；阶段十真实 GLM 冒烟：短文本 `/summary`（direct）**PASS**（1 次调用、10.2 秒、`provider=glm`），5091 字符长文 **PARTIAL**（6 个分块真实成功，全文综合 12 秒超时后按设计回退本地整合并标记 partial）。阶段九真实 `POST /chat` 曾 PASS；知乎直答真实调用 **PASS**（`complete` 返回“可以”，约 1.7 秒；额度接口显示 100/100，统计可能延迟）。真实 `glm-4.7-flash`、真实知乎长页面、阶段十二六场景人格一致性、阶段十三真实记忆注入效果仍为 **NOT TESTED / PARTIAL**。
 - Mock 测试通过不等于真实 API 通过；真实结果以实际调用记录为准。
 
-完整结果见 [STAGE16_TEST_REPORT.md](STAGE16_TEST_REPORT.md)、[STAGE15_TEST_REPORT.md](STAGE15_TEST_REPORT.md)、[STAGE14_TEST_REPORT.md](STAGE14_TEST_REPORT.md)、[STAGE13_SEMANTIC_TEST_REPORT.md](STAGE13_SEMANTIC_TEST_REPORT.md)、[STAGE13_TEST_REPORT.md](STAGE13_TEST_REPORT.md)、[STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)、[STAGE11_TEST_REPORT.md](STAGE11_TEST_REPORT.md)、[STAGE10_TEST_REPORT.md](STAGE10_TEST_REPORT.md)、[STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)、[AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
+完整结果见 [docs/FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md)、[STAGE16_TEST_REPORT.md](STAGE16_TEST_REPORT.md)、[STAGE15_TEST_REPORT.md](STAGE15_TEST_REPORT.md)、[STAGE14_TEST_REPORT.md](STAGE14_TEST_REPORT.md)、[STAGE13_SEMANTIC_TEST_REPORT.md](STAGE13_SEMANTIC_TEST_REPORT.md)、[STAGE13_TEST_REPORT.md](STAGE13_TEST_REPORT.md)、[STAGE12_TEST_REPORT.md](STAGE12_TEST_REPORT.md)、[STAGE11_TEST_REPORT.md](STAGE11_TEST_REPORT.md)、[STAGE10_TEST_REPORT.md](STAGE10_TEST_REPORT.md)、[STAGE9_TEST_REPORT.md](STAGE9_TEST_REPORT.md)、[AI_TEST_REPORT.md](AI_TEST_REPORT.md)、[docs/PHASE7_TEST_REPORT.md](docs/PHASE7_TEST_REPORT.md) 与 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)。
 
 ## 已知问题
 
@@ -586,7 +608,7 @@ npm test
 36. **真实故障注入未做**：429/500/超时/空响应由后端单测和 Mock 覆盖；真实网络故障下的 UI 恢复仍为 `NOT TESTED`。
 37. **长时间运行未验证**：未做数小时聊天、60 条以上历史、Service Worker 休眠/重启、多标签并发写入测试；仅做了短时性能探针。
 38. **Markdown 是有限子集**：不支持表格、嵌套列表、HTML；代码围栏未闭合时按文末处理；含 HTML 标签的整行按纯文本显示（安全优先）。
-39. **`dist/extension` 未重新打包**：源目录为 0.17.0；发布包仍是旧版本，使用 dist 前需重新构建。
+39. **发布包已重建**：0.18.0 的 `dist/extension` 与 `release/liu-kanshan-2.0-personal/extension` 均由同一源目录构建；旧 0.6.0 `dist` 不再作为发布物。发布包不包含 `.env`、`.data`、`node_modules`、`tests/` 与 `assets/backup/`。
 40. **旧聊天记录不伪造时间**：阶段十七之前保存的消息没有 `at` 字段，界面不显示时间；新消息正常显示。
 
 ## 版权与免责声明
@@ -600,6 +622,10 @@ npm test
 ## 文档入口
 
 - [安装说明](docs/INSTALL.md)
+- [系统架构](docs/ARCHITECTURE.md)
+- [故障排查](docs/TROUBLESHOOTING.md)
+- [最终验收清单](docs/FINAL_ACCEPTANCE_CHECKLIST.md)
+- [最终测试报告](docs/FINAL_TEST_REPORT.md)
 - [功能说明](docs/FEATURES.md)
 - [隐私说明](docs/PRIVACY.md)
 - [测试报告](docs/TEST_REPORT.md)

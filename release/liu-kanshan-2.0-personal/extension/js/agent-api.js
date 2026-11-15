@@ -1,0 +1,678 @@
+/**
+ * 刘看山桌宠 - Agent Core 页面侧 API（阶段 7）
+ *
+ * 唯一职责：
+ * 1. 通过 chrome.runtime.sendMessage 把请求交给 Background Service Worker。
+ * 2. 处理超时、取消、消息端口关闭、响应字段校验。
+ * 3. 把错误归一化成稳定的 { ok:false, error:{code,message} }。
+ *
+ * 本模块不保存 API Key，不直接请求智谱/知乎/Agent Core。
+ * 对外入口：window.LiuKanshanAgent
+ */
+(() => {
+  "use strict";
+
+  const REQUEST_TYPE = "lks:agent-core";
+  const CANCEL_TYPE = "lks:agent-core-cancel";
+
+  /** 页面等待时间比 Service Worker 的 35s 多 3s，保证先收到 SW 的超时结果。 */
+  const PAGE_CHAT_TIMEOUT_MS = 38000;
+  const PAGE_SUMMARY_TIMEOUT_MS = 160000;
+  const MEMORY_ANALYZE_TIMEOUT_MS = 26000;
+  const MAX_MEMORY_ANALYZE_TEXT = 1000;
+  const PAGE_HEALTH_TIMEOUT_MS = 8000;
+  const LEARNING_TIMEOUT_MS = 65000;
+  const LEARNING_ACTIONS = [
+    "explain",
+    "tutor",
+    "practice_generate",
+    "practice_evaluate",
+    "summarize",
+    "organize",
+    "plan",
+    "weakness",
+  ];
+  const LEARNING_LEVELS = ["L1", "L2", "L3", "L4"];
+  const LEARNING_SUBJECTS = ["math", "linear_algebra", "circuit", "physics", "programming", "other"];
+
+  /** 阶段十：长文总结的正文上限，与 Agent Core SUMMARY.maxInputChars 保持一致。 */
+  const MAX_SUMMARY_CHARS = 60000;
+  const SUMMARY_CONTENT_TYPES = [
+    "question",
+    "answer",
+    "article",
+    "pin",
+    "video",
+    "generic_text",
+  ];
+
+  const PET_STATES = [
+    "idle",
+    "observing",
+    "thinking",
+    "focus",
+    "happy_wave",
+    "worried_hold",
+    "tired",
+    "rest",
+    "note_push",
+  ];
+
+  const MAX_MESSAGES = 20;
+  const MAX_MESSAGE_CHARS = 8000;
+  const MAX_TOTAL_CHARS = 20000;
+  const MAX_MEMORIES = 8;
+  const MAX_MEMORY_CHARS = 220;
+  const MAX_CONTEXT_SUMMARY_CHARS = 600;
+  const MEMORY_CATEGORIES = ["preference", "learning", "project", "interaction", "task"];
+
+  /** 阶段八新增：可选字段白名单（与 Background / Agent Core 一致）。 */
+  const INTENTS = ["chat", "study", "task", "timer", "knowledge", "emotion", "unknown"];
+  const REQUEST_ID_MAX_CHARS = 64;
+
+  let requestSequence = 0;
+
+  function createRequestId() {
+    requestSequence += 1;
+    return (
+      "lks-" +
+      Date.now().toString(36) +
+      "-" +
+      requestSequence.toString(36) +
+      "-" +
+      Math.random().toString(36).slice(2, 8)
+    );
+  }
+
+  function hasRuntime() {
+    return Boolean(
+      typeof chrome !== "undefined" &&
+        chrome.runtime &&
+        typeof chrome.runtime.sendMessage === "function"
+    );
+  }
+
+  function countChars(text) {
+    return Array.from(text).length;
+  }
+
+  function makeError(code, message) {
+    return { ok: false, error: { code, message } };
+  }
+
+  function normalizeResult(result, fallbackMessage) {
+    if (result && result.ok === true) return result;
+
+    const error = result && result.error;
+    const code =
+      error && typeof error.code === "string" && error.code
+        ? error.code
+        : "AGENT_CORE_ERROR";
+    const message =
+      error && typeof error.message === "string" && error.message.trim()
+        ? error.message.trim()
+        : fallbackMessage;
+
+    const normalized = { ok: false, error: { code, message } };
+    if (error && Number.isInteger(error.status)) {
+      normalized.error.status = error.status;
+    }
+    return normalized;
+  }
+
+  function cancelRequest(requestId) {
+    if (!hasRuntime() || !requestId) return;
+    try {
+      chrome.runtime.sendMessage(
+        { type: CANCEL_TYPE, requestId },
+        () => {
+          // 读取 lastError，避免控制台出现 unchecked runtime.lastError。
+          void chrome.runtime.lastError;
+        }
+      );
+    } catch (error) {
+      /* Service Worker 可能已停止，忽略即可 */
+    }
+  }
+
+  /**
+   * 发送消息并等待 Service Worker 回复。
+   * @param {object} message
+   * @param {number} timeoutMs
+   */
+  function sendToBackground(message, timeoutMs) {
+    return new Promise((resolve) => {
+      if (!hasRuntime()) {
+        resolve(
+          makeError(
+            "NO_EXTENSION_RUNTIME",
+            "当前页面没有可用的扩展运行时，请重新加载扩展后再试。"
+          )
+        );
+        return;
+      }
+
+      let settled = false;
+      const timer = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cancelRequest(message.requestId);
+        resolve(
+          makeError(
+            "CLIENT_TIMEOUT",
+            "请求时间过长，刘看山还没有等到回复。请稍后再试，不要立刻重复发送。"
+          )
+        );
+      }, timeoutMs);
+
+      const finish = (result) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        resolve(result);
+      };
+
+      try {
+        chrome.runtime.sendMessage(message, (response) => {
+          const lastError = chrome.runtime.lastError;
+          if (lastError) {
+            finish(
+              makeError(
+                "BRIDGE_ERROR",
+                "与扩展后台的连接中断了，请稍后重试或重新加载扩展。"
+              )
+            );
+            return;
+          }
+          if (response === undefined) {
+            finish(
+              makeError(
+                "BRIDGE_ERROR",
+                "扩展后台没有返回结果，请稍后重试。"
+              )
+            );
+            return;
+          }
+          finish(response);
+        });
+      } catch (error) {
+        finish(
+          makeError(
+            "BRIDGE_ERROR",
+            "无法连接扩展后台，请重新加载扩展后再试。"
+          )
+        );
+      }
+    });
+  }
+
+  function validateScene(scene) {
+    if (typeof scene !== "string" || scene.trim() === "") {
+      return "scene 不能为空。";
+    }
+    if (scene.trim().length > 64) return "scene 过长。";
+    return null;
+  }
+
+  function validateMessages(messages) {
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return "messages 必须是非空数组。";
+    }
+    if (messages.length > MAX_MESSAGES) {
+      return `messages 不能超过 ${MAX_MESSAGES} 条。`;
+    }
+
+    let total = 0;
+    for (let index = 0; index < messages.length; index += 1) {
+      const item = messages[index];
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        return `第 ${index + 1} 条消息必须是对象。`;
+      }
+      if (!["system", "user", "assistant"].includes(item.role)) {
+        return `第 ${index + 1} 条消息的 role 不合法。`;
+      }
+      if (typeof item.content !== "string" || item.content.trim() === "") {
+        return `第 ${index + 1} 条消息内容为空。`;
+      }
+      const chars = countChars(item.content);
+      if (chars > MAX_MESSAGE_CHARS) {
+        return `第 ${index + 1} 条消息超过 ${MAX_MESSAGE_CHARS} 字符。`;
+      }
+      total += chars;
+      if (total > MAX_TOTAL_CHARS) {
+        return `消息内容合计不能超过 ${MAX_TOTAL_CHARS} 字符。`;
+      }
+    }
+    return null;
+  }
+
+  function validateChatResponse(result) {
+    if (!result || result.ok !== true || !result.data) {
+      return normalizeResult(result, "Agent Core 没有返回有效回复。");
+    }
+    const data = result.data;
+    if (typeof data.reply !== "string" || data.reply.trim() === "") {
+      return makeError("INVALID_RESPONSE", "模型回复为空，请重试。");
+    }
+    if (!PET_STATES.includes(data.pet_state)) {
+      return makeError("INVALID_RESPONSE", "模型返回了未知的桌宠姿态，已忽略。");
+    }
+    if (typeof data.provider !== "string" || data.provider.trim() === "") {
+      return makeError("INVALID_RESPONSE", "模型来源字段缺失，请重试。");
+    }
+    if (![1, 2, 3].includes(data.fallback_level)) {
+      return makeError("INVALID_RESPONSE", "模型降级级别不合法，请重试。");
+    }
+
+    return {
+      ok: true,
+      data: withOptionalFields(data, {
+        reply: data.reply.trim(),
+        pet_state: data.pet_state,
+        provider: data.provider.trim(),
+        fallback_level: data.fallback_level,
+      }),
+    };
+  }
+
+  /**
+   * 透传阶段八新增的可选字段（intent / metadata.request_id / usage）。
+   * 这些都是「有则透传、无则不加」，保证旧后端仍然兼容。
+   */
+  function withOptionalFields(data, payload) {
+    if (INTENTS.indexOf(data.intent) !== -1) {
+      payload.intent = data.intent;
+    }
+
+    const requestId =
+      data.metadata && typeof data.metadata.request_id === "string"
+        ? data.metadata.request_id.trim()
+        : "";
+    if (requestId) {
+      payload.metadata = { request_id: requestId.slice(0, REQUEST_ID_MAX_CHARS) };
+    }
+
+    if (data.usage && typeof data.usage === "object" && !Array.isArray(data.usage)) {
+      payload.usage =
+        data.usage.available === true
+          ? {
+              available: true,
+              prompt_tokens: safeCount(data.usage.prompt_tokens),
+              completion_tokens: safeCount(data.usage.completion_tokens),
+              total_tokens: safeCount(data.usage.total_tokens),
+            }
+          : { available: false, reason: "unavailable" };
+    }
+
+    // 阶段十四：透传结构化的情绪/动作建议，字段仍由前端控制器做白名单校验。
+    if (data.emotion && typeof data.emotion === "object" && !Array.isArray(data.emotion)) {
+      const emotion = {};
+      if (typeof data.emotion.type === "string") emotion.type = data.emotion.type;
+      if (Number.isFinite(Number(data.emotion.intensity))) {
+        emotion.intensity = Number(data.emotion.intensity);
+      }
+      if (typeof data.emotion.reason === "string") emotion.reason = data.emotion.reason;
+      if (typeof data.emotion.duration_ms !== "undefined") {
+        emotion.duration_ms = Number(data.emotion.duration_ms);
+      }
+      payload.emotion = emotion;
+    }
+    if (data.action && typeof data.action === "object" && !Array.isArray(data.action)) {
+      const action = {};
+      if (typeof data.action.pose === "string") action.pose = data.action.pose;
+      if (typeof data.action.animation === "string") action.animation = data.action.animation;
+      if (Number.isFinite(Number(data.action.duration_ms))) {
+        action.duration_ms = Number(data.action.duration_ms);
+      }
+      if (typeof data.action.interruptible === "boolean") {
+        action.interruptible = data.action.interruptible;
+      }
+      payload.action = action;
+    }
+
+    return payload;
+  }
+
+  function safeCount(value) {
+    return Number.isInteger(value) && value >= 0 ? value : 0;
+  }
+
+  function validateSummaryPayload(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return "请求参数必须是对象。";
+    }
+    const content = typeof payload.content === "string" ? payload.content : "";
+    if (content.trim() === "") return "正文为空，无法进行长文总结。";
+    if (countChars(content) > MAX_SUMMARY_CHARS) {
+      return `正文超过 ${MAX_SUMMARY_CHARS} 字符，无法进行长文总结。`;
+    }
+    const title = typeof payload.title === "string" ? payload.title.trim() : "";
+    if (countChars(title) > 200) return "标题过长。";
+    if (SUMMARY_CONTENT_TYPES.indexOf(payload.content_type) === -1) {
+      return "内容类型不合法。";
+    }
+    const sections = payload.sections;
+    if (sections !== undefined) {
+      if (!Array.isArray(sections) || sections.length > 40) {
+        return "sections 必须是不超过 40 项的数组。";
+      }
+      for (let index = 0; index < sections.length; index += 1) {
+        const item = sections[index];
+        if (!item || typeof item !== "object" || Array.isArray(item)) {
+          return `第 ${index + 1} 个章节结构不合法。`;
+        }
+        if (typeof item.title !== "string" || item.title.trim() === "") {
+          return `第 ${index + 1} 个章节缺少标题。`;
+        }
+        if (
+          item.level !== undefined &&
+          (!Number.isInteger(item.level) || item.level < 1 || item.level > 6)
+        ) {
+          return `第 ${index + 1} 个章节层级不合法。`;
+        }
+      }
+    }
+    return null;
+  }
+
+  function validateSummaryResponse(result) {
+    if (!result || result.ok !== true || !result.data) {
+      return normalizeResult(result, "Agent Core 没有返回长文总结。");
+    }
+    const data = result.data;
+    const summary = data.summary;
+    if (!summary || typeof summary !== "object" || Array.isArray(summary)) {
+      return makeError("INVALID_RESPONSE", "长文总结结果缺失，请重试。");
+    }
+    if (typeof summary.full_summary !== "string" || summary.full_summary.trim() === "") {
+      return makeError("INVALID_RESPONSE", "长文总结正文为空，请重试。");
+    }
+    if (!summary.processing || typeof summary.processing !== "object") {
+      return makeError("INVALID_RESPONSE", "长文总结缺少处理状态，请重试。");
+    }
+    if (typeof data.provider !== "string" || data.provider.trim() === "") {
+      return makeError("INVALID_RESPONSE", "模型来源字段缺失，请重试。");
+    }
+    if (![1, 2, 3].includes(data.fallback_level)) {
+      return makeError("INVALID_RESPONSE", "模型降级级别不合法，请重试。");
+    }
+    return { ok: true, data };
+  }
+
+  async function checkHealth() {
+    const requestId = createRequestId();
+    const result = await sendToBackground(
+      { type: REQUEST_TYPE, requestId, action: "health" },
+      PAGE_HEALTH_TIMEOUT_MS
+    );
+
+    if (result && result.ok === true && result.data && result.data.ok === true) {
+      return { ok: true, data: { ok: true } };
+    }
+    return normalizeResult(
+      result,
+      "刘看山暂时联系不上 AI 服务，请检查本地 Agent Core 是否已经启动。"
+    );
+  }
+
+  /** 阶段十三：只把白名单字段发给 Background；非法条目静默丢弃。 */
+  function normalizeMemoryPayload(memories) {
+    if (!Array.isArray(memories)) return [];
+    const output = [];
+    const seen = new Set();
+    for (const item of memories) {
+      if (!item || typeof item !== "object") continue;
+      if (!MEMORY_CATEGORIES.includes(item.category)) continue;
+      const content = typeof item.content === "string" ? item.content.trim() : "";
+      if (content.length < 2) continue;
+      const trimmed = Array.from(content).slice(0, MAX_MEMORY_CHARS).join("");
+      const key = item.category + "\u0000" + trimmed;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      output.push({ category: item.category, content: trimmed });
+      if (output.length >= MAX_MEMORIES) break;
+    }
+    return output;
+  }
+
+  function normalizeContextSummary(value) {
+    if (typeof value !== "string") return "";
+    return Array.from(value.replace(/[\u0000-\u001f\u007f]/g, "").trim())
+      .slice(0, MAX_CONTEXT_SUMMARY_CHARS)
+      .join("");
+  }
+
+  async function chat({ scene, messages, memories, contextSummary } = {}) {
+    const sceneError = validateScene(scene);
+    if (sceneError) return makeError("INVALID_PARAMS", sceneError);
+
+    const messagesError = validateMessages(messages);
+    if (messagesError) return makeError("INVALID_PARAMS", messagesError);
+
+    const payload = {
+      scene: scene.trim(),
+      messages: messages.map((item) => ({
+        role: item.role,
+        content: item.content,
+      })),
+    };
+    const promptMemories = normalizeMemoryPayload(memories);
+    if (promptMemories.length) payload.memories = promptMemories;
+    const summary = normalizeContextSummary(contextSummary);
+    if (summary) payload.context_summary = summary;
+
+    const requestId = createRequestId();
+    const result = await sendToBackground(
+      {
+        type: REQUEST_TYPE,
+        requestId,
+        action: "chat",
+        payload,
+      },
+      PAGE_CHAT_TIMEOUT_MS
+    );
+
+    if (result && result.ok === false) {
+      return normalizeResult(result, "AI 服务暂时不可用，请稍后再试。");
+    }
+    return validateChatResponse(result);
+  }
+
+  function validateMemoryAnalyzePayload({ text, recentMessages, memories }) {
+    const value = typeof text === "string" ? text.trim() : "";
+    if (!value) return "消息内容不能为空。";
+    if (countChars(value) > MAX_MEMORY_ANALYZE_TEXT) return "消息内容过长，无法进行语义记忆分析。";
+    if (recentMessages !== undefined && !Array.isArray(recentMessages)) {
+      return "recentMessages 必须是数组。";
+    }
+    if (memories !== undefined && !Array.isArray(memories)) {
+      return "memories 必须是数组。";
+    }
+    return null;
+  }
+
+  async function analyzeMemory({ text, recentMessages, memories } = {}) {
+    const error = validateMemoryAnalyzePayload({ text, recentMessages, memories });
+    if (error) return makeError("INVALID_PARAMS", error);
+    const payload = {
+      text: String(text).trim(),
+      recent_messages: (Array.isArray(recentMessages) ? recentMessages : [])
+        .filter((item) => item && (item.role === "user" || item.role === "assistant"))
+        .slice(-6)
+        .map((item) => ({
+          role: item.role,
+          content: String(item.content || "").slice(0, 500),
+        }))
+        .filter((item) => item.content.trim()),
+      memories: (Array.isArray(memories) ? memories : [])
+        .filter((item) => item && typeof item.id === "string" && item.id)
+        .slice(0, 10)
+        .map((item) => ({
+          id: item.id.slice(0, 80),
+          category: MEMORY_CATEGORIES.includes(item.category) ? item.category : "preference",
+          content: String(item.content || "").slice(0, 220),
+          summary: String(item.summary || "").slice(0, 80),
+        }))
+        .filter((item) => item.content.trim()),
+    };
+    const result = await sendToBackground(
+      {
+        type: REQUEST_TYPE,
+        requestId: createRequestId(),
+        action: "memory-analyze",
+        payload,
+      },
+      MEMORY_ANALYZE_TIMEOUT_MS
+    );
+    if (result && result.ok === false) {
+      return normalizeResult(result, "语义记忆服务暂时不可用。", "SEMANTIC_UNAVAILABLE");
+    }
+    if (!result || result.ok !== true) {
+      return makeError("SEMANTIC_UNAVAILABLE", "语义记忆服务暂时不可用。");
+    }
+    return {
+      ok: true,
+      candidates: Array.isArray(result.candidates) ? result.candidates : [],
+      updates: Array.isArray(result.updates) ? result.updates : [],
+      warnings: Array.isArray(result.warnings) ? result.warnings : [],
+      source: result.source === "semantic_model" ? "semantic_model" : "fallback",
+      usage: result.usage || null,
+    };
+  }
+
+  function validateLearningPayload(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return "学习请求必须是对象。";
+    }
+    if (!LEARNING_ACTIONS.includes(payload.action)) return "未知的学习动作。";
+    const question = typeof payload.question === "string" ? payload.question.trim() : "";
+    const context = typeof payload.context === "string" ? payload.context.trim() : "";
+    const topic = typeof payload.topic === "string" ? payload.topic.trim() : "";
+    if (!question && !context && !topic) return "请先填写学习问题或材料。";
+    if (countChars(question) > 1200) return "学习问题过长。";
+    if (countChars(context) > 3000) return "学习材料过长。";
+    if (payload.answer !== undefined && typeof payload.answer !== "string") {
+      return "答案必须是文本。";
+    }
+    if (payload.evidence !== undefined && !Array.isArray(payload.evidence)) {
+      return "证据必须是数组。";
+    }
+    return null;
+  }
+
+  async function learn(payload = {}) {
+    const error = validateLearningPayload(payload);
+    if (error) return makeError("INVALID_PARAMS", error);
+    const clean = {
+      action: payload.action,
+      mode: String(payload.mode || "").slice(0, 20),
+      subject: LEARNING_SUBJECTS.includes(payload.subject) ? payload.subject : "other",
+      level: LEARNING_LEVELS.includes(payload.level) ? payload.level : "L2",
+      topic: String(payload.topic || "").trim().slice(0, 120),
+      question: String(payload.question || "").trim().slice(0, 1200),
+      context: String(payload.context || "").trim().slice(0, 3000),
+      answer: String(payload.answer || "").trim().slice(0, 1600),
+      evidence: (Array.isArray(payload.evidence) ? payload.evidence : [])
+        .map((item) => String(item || "").trim().slice(0, 300))
+        .filter(Boolean)
+        .slice(0, 8),
+      history: (Array.isArray(payload.history) ? payload.history : [])
+        .filter((item) => item && (item.role === "user" || item.role === "assistant"))
+        .slice(-6)
+        .map((item) => ({
+          role: item.role,
+          content: String(item.content || "").trim().slice(0, 600),
+        }))
+        .filter((item) => item.content),
+      existing_tasks: (Array.isArray(payload.existing_tasks) ? payload.existing_tasks : [])
+        .map((item) => ({ text: String((item && item.text) || item || "").trim().slice(0, 120) }))
+        .filter((item) => item.text)
+        .slice(0, 20),
+    };
+
+    const result = await sendToBackground(
+      {
+        type: REQUEST_TYPE,
+        requestId: createRequestId(),
+        action: "learn",
+        payload: clean,
+      },
+      LEARNING_TIMEOUT_MS
+    );
+    if (result && result.ok === false) {
+      return normalizeResult(result, "学习助手暂时不可用，请稍后再试。", "LEARNING_UNAVAILABLE");
+    }
+    if (!result || result.ok !== true || !result.result || typeof result.result !== "object") {
+      return makeError("LEARNING_UNAVAILABLE", "学习助手暂时不可用，请稍后再试。");
+    }
+    return {
+      ok: true,
+      action: result.action || clean.action,
+      result: result.result,
+      provider: result.provider === "zhihu" ? "zhihu" : result.provider === "local" ? "local" : "glm",
+      fallback_level: Number.isInteger(result.fallback_level) ? result.fallback_level : 3,
+      warnings: Array.isArray(result.warnings) ? result.warnings : [],
+      duration_ms: Number.isFinite(result.duration_ms) ? result.duration_ms : null,
+      usage: result.usage || null,
+    };
+  }
+
+  async function summary({
+    title,
+    content_type,
+    content,
+    sections,
+    is_truncated,
+    requestId: requestedId,
+  } = {}) {
+    const payloadError = validateSummaryPayload({ title, content_type, content, sections });
+    if (payloadError) return makeError("INVALID_PARAMS", payloadError);
+
+    const requestId =
+      typeof requestedId === "string" && requestedId.trim()
+        ? requestedId.trim().slice(0, REQUEST_ID_MAX_CHARS)
+        : createRequestId();
+    const safeSections = Array.isArray(sections)
+      ? sections.slice(0, 40).map((item) => ({
+          title: String(item.title || "").trim().slice(0, 120),
+          level: Number.isInteger(item.level) ? item.level : 1,
+        }))
+      : [];
+
+    const result = await sendToBackground(
+      {
+        type: REQUEST_TYPE,
+        requestId,
+        action: "summary",
+        payload: {
+          title: String(title || "").trim().slice(0, 200),
+          content_type,
+          content,
+          sections: safeSections,
+          is_truncated: Boolean(is_truncated),
+        },
+      },
+      PAGE_SUMMARY_TIMEOUT_MS
+    );
+
+    if (result && result.ok === false) {
+      return normalizeResult(result, "长文总结服务暂时不可用，请稍后再试。");
+    }
+    return validateSummaryResponse(result);
+  }
+
+  window.LiuKanshanAgent = {
+    PAGE_CHAT_TIMEOUT_MS,
+    PAGE_SUMMARY_TIMEOUT_MS,
+    PAGE_HEALTH_TIMEOUT_MS,
+    MEMORY_ANALYZE_TIMEOUT_MS,
+    LEARNING_TIMEOUT_MS,
+    MAX_SUMMARY_CHARS,
+    checkHealth,
+    chat,
+    summary,
+    analyzeMemory,
+    learn,
+    cancel: cancelRequest,
+  };
+})();

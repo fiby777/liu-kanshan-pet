@@ -396,6 +396,42 @@ async function launch(options = {}) {
       if (!clicked) throw new Error("点击目标不存在: " + selector);
       await sleep(60);
     },
+    async mouseDown(x, y) {
+      await cdp.send("Input.dispatchMouseEvent", {
+        type: "mousePressed",
+        x,
+        y,
+        button: "left",
+        buttons: 1,
+        clickCount: 1,
+      });
+      await sleep(30);
+    },
+    async mouseMove(x, y, options = {}) {
+      const steps = Math.max(1, options.steps || 1);
+      for (let i = 1; i <= steps; i++) {
+        await cdp.send("Input.dispatchMouseEvent", {
+          type: "mouseMoved",
+          x: x,
+          y: y,
+          button: "left",
+          buttons: 1,
+        });
+        if (steps > 1) await sleep(16);
+      }
+      await sleep(30);
+    },
+    async mouseUp(x, y) {
+      await cdp.send("Input.dispatchMouseEvent", {
+        type: "mouseReleased",
+        x,
+        y,
+        button: "left",
+        buttons: 0,
+        clickCount: 1,
+      });
+      await sleep(60);
+    },
     async clickByText(scopeSelector, text) {
       const clicked = await api.evalPage(`(() => {
         const root = document.querySelector(${JSON.stringify(scopeSelector)});
