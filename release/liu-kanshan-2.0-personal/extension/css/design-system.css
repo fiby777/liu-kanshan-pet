@@ -1239,3 +1239,178 @@
   line-height: 1.6;
   text-align: center;
 }
+
+/* 阶段二十一：Agent 任务进度卡（真实后端状态，不伪装进度）。 */
+#liu-kanshan-pet .lks-agent-card {
+  margin: 4px 0 10px;
+  padding: 12px;
+  border: 1px solid var(--lks-line);
+  border-radius: var(--lks-radius-lg);
+  background: var(--lks-surface);
+  box-shadow: var(--lks-shadow-sm);
+}
+
+#liu-kanshan-pet .lks-agent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+#liu-kanshan-pet .lks-agent-kicker {
+  color: var(--lks-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+#liu-kanshan-pet .lks-agent-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--lks-surface-2);
+  color: var(--lks-muted);
+  font-size: 10px;
+}
+
+#liu-kanshan-pet .lks-agent-badge[data-state="planning"],
+#liu-kanshan-pet .lks-agent-badge[data-state="running"],
+#liu-kanshan-pet .lks-agent-badge[data-state="waiting_tool"] {
+  background: var(--lks-accent-soft);
+  color: var(--lks-accent);
+}
+
+#liu-kanshan-pet .lks-agent-badge[data-state="completed"] {
+  background: var(--lks-success-soft);
+  color: var(--lks-success);
+}
+
+#liu-kanshan-pet .lks-agent-badge[data-state="failed"],
+#liu-kanshan-pet .lks-agent-badge[data-state="cancelled"] {
+  background: var(--lks-warning-soft);
+  color: var(--lks-warning);
+}
+
+#liu-kanshan-pet .lks-agent-goal {
+  margin: 0 0 8px;
+  color: var(--lks-ink);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+#liu-kanshan-pet .lks-agent-steps {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#liu-kanshan-pet .lks-agent-step {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--lks-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+#liu-kanshan-pet .lks-agent-step[data-status="running"] {
+  color: var(--lks-ink);
+  font-weight: 600;
+}
+
+#liu-kanshan-pet .lks-agent-step[data-status="completed"] {
+  color: var(--lks-ink);
+}
+
+#liu-kanshan-pet .lks-agent-step[data-status="failed"] {
+  color: var(--lks-danger);
+}
+
+#liu-kanshan-pet .lks-agent-step-icon {
+  flex: 0 0 1em;
+  color: var(--lks-accent);
+  font-size: 10px;
+  text-align: center;
+}
+
+#liu-kanshan-pet .lks-agent-step[data-status="completed"] .lks-agent-step-icon {
+  color: var(--lks-success);
+}
+
+#liu-kanshan-pet .lks-agent-step[data-status="failed"] .lks-agent-step-icon {
+  color: var(--lks-danger);
+}
+
+#liu-kanshan-pet .lks-agent-step-title {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+#liu-kanshan-pet .lks-agent-step-tool {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--lks-surface-2);
+  color: var(--lks-muted);
+  font-size: 9.5px;
+}
+
+#liu-kanshan-pet .lks-agent-step-error {
+  flex: 1 0 100%;
+  color: var(--lks-danger);
+  font-size: 10px;
+}
+
+#liu-kanshan-pet .lks-agent-meta {
+  margin-top: 8px;
+  color: var(--lks-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#liu-kanshan-pet .lks-agent-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+#liu-kanshan-pet .lks-agent-cancel {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--lks-line);
+  border-radius: 999px;
+  background: var(--lks-surface);
+  color: var(--lks-muted);
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-agent-cancel:hover {
+  border-color: var(--lks-line-strong);
+  color: var(--lks-ink);
+}
+
+#liu-kanshan-pet .lks-agent-sources {
+  display: grid;
+  gap: 3px;
+  margin-top: 7px;
+}
+
+#liu-kanshan-pet .lks-agent-source {
+  overflow: hidden;
+  color: var(--lks-accent);
+  font-size: 10px;
+  line-height: 1.45;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#liu-kanshan-pet .lks-agent-source:hover {
+  text-decoration: underline;
+}

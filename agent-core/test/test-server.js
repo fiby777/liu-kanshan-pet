@@ -914,3 +914,85 @@ test("POST /learn：空问题 400，模型异常返回可降级结果", async ()
     },
   );
 });
+
+test("POST /agent/run：立即返回任务快照，GET 可轮询，非法 goal 400", async () => {
+  const task = {
+    id: "agent_test",
+    goal: "搜索知乎 AI",
+    kind: "tool_task",
+    status: "pending",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    finished_at: null,
+    steps: [],
+    sources: [],
+    reply: "",
+    provider: "",
+    fallback_level: 0,
+    usage: [],
+  };
+  const agentRuntime = {
+    run({ onTaskCreated }) {
+      onTaskCreated(task);
+      return new Promise(() => {});
+    },
+    getTask(id) {
+      return id === task.id ? task : null;
+    },
+    cancel(id) {
+      if (id !== task.id) return null;
+      task.status = "cancelled";
+      return task;
+    },
+    listTools() {
+      return [{ name: "zhihu_search", permission: "read" }];
+    },
+  };
+  await withApp({ generateReply: defaultReply, agentRuntime }, async ({ base }) => {
+    const res = await fetch(`${base}/agent/run`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ goal: "搜索知乎 AI Agent" }),
+    });
+    assert.equal(res.status, 202);
+    const json = await res.json();
+    assert.equal(json.ok, true);
+    assert.equal(json.task_id, "agent_test");
+    assert.equal(json.task.status, "pending");
+
+    const polled = await fetch(`${base}/agent/tasks/agent_test`);
+    assert.equal(polled.status, 200);
+    assert.equal((await polled.json()).task.goal, "搜索知乎 AI");
+
+    const cancelled = await fetch(`${base}/agent/tasks/agent_test/cancel`, { method: "POST" });
+    assert.equal(cancelled.status, 200);
+    assert.equal((await cancelled.json()).task.status, "cancelled");
+
+    const missing = await fetch(`${base}/agent/tasks/nope`);
+    assert.equal(missing.status, 404);
+
+    const empty = await fetch(`${base}/agent/run`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ goal: "   " }),
+    });
+    assert.equal(empty.status, 400);
+    assertErrorShape(await empty.json(), ERROR_CODES.INVALID_REQUEST);
+  });
+});
+
+test("GET /agent/tools：只读工具清单", async () => {
+  const agentRuntime = {
+    run() { return Promise.resolve({}); },
+    getTask() { return null; },
+    cancel() { return null; },
+    listTools() { return [{ name: "zhihu_search", permission: "read" }]; },
+  };
+  await withApp({ generateReply: defaultReply, agentRuntime }, async ({ base }) => {
+    const res = await fetch(`${base}/agent/tools`);
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    assert.equal(json.ok, true);
+    assert.equal(json.tools[0].name, "zhihu_search");
+  });
+});

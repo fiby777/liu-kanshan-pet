@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.19.0）
+# 刘看山 2.0 · 系统架构（0.21.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -130,3 +130,23 @@
 - 发布包不包含 `dist/extension` 的旧版本；以 `release/` 与 `extension/` 为准。
 
 更多见 [INSTALL.md](INSTALL.md)、[TROUBLESHOOTING.md](TROUBLESHOOTING.md)、[FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md)。
+
+
+## 阶段二十一：Agent 执行层
+
+```text
+content.js / agent-api.js / background.js
+  → POST /agent/run (202 task_id)
+  → Agent Runtime
+      ├ classifyAgentGoal
+      ├ makePlan (GLM JSON or deterministic)
+      ├ ToolRegistry (read-only)
+      ├ TaskStore (memory)
+      └ evaluate + final GLM reply
+  → GET /agent/tasks/:id
+```
+
+- 工具：`zhihu_search`、`zhihu_global_search`、`zhihu_hot`、`tasks_list`、`memory_search`、`page_context`。
+- 知乎 CLI 用固定子命令和 `execFile`，不使用 shell。
+- 任务状态只在内存，最多 30 个、终态 TTL 30 分钟；刷新不恢复。
+- 详细设计见根目录 `STAGE21_AGENT_ARCHITECTURE.md`。

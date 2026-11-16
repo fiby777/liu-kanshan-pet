@@ -21,6 +21,9 @@
   const MEMORY_ANALYZE_TIMEOUT_MS = 26000;
   const MAX_MEMORY_ANALYZE_TEXT = 1000;
   const PAGE_HEALTH_TIMEOUT_MS = 8000;
+  const AGENT_START_TIMEOUT_MS = 15000;
+  const AGENT_STATUS_TIMEOUT_MS = 10000;
+  const AGENT_MAX_GOAL_CHARS = 1200;
   const LEARNING_TIMEOUT_MS = 65000;
   const LEARNING_ACTIONS = [
     "explain",
@@ -661,6 +664,134 @@
     return validateSummaryResponse(result);
   }
 
+  function normalizeAgentContext(context = {}) {
+    const source = context && typeof context === "object" && !Array.isArray(context) ? context : {};
+    const tasks = Array.isArray(source.tasks)
+      ? source.tasks.slice(-20).map((task) => ({
+          id: String(task?.id || "").slice(0, 80),
+          text: String(task?.text || "").slice(0, 120),
+          done: Boolean(task?.done),
+          subject: String(task?.subject || "").slice(0, 30),
+          topic: String(task?.topic || "").slice(0, 50),
+          estimated_minutes: Number(task?.estimated_minutes || 0) || 0,
+        }))
+      : [];
+    const memories = Array.isArray(source.memories)
+      ? source.memories.slice(0, 6).map((memory) => ({
+          category: String(memory?.category || "preference").slice(0, 30),
+          content: String(memory?.content || "").slice(0, 220),
+        })).filter((memory) => memory.content)
+      : [];
+    let page = null;
+    if (source.page && typeof source.page === "object" && typeof source.page.content === "string" && source.page.content.trim()) {
+      page = {
+        title: String(source.page.title || "").slice(0, 180),
+        url: String(source.page.url || "").slice(0, 500),
+        content_type: String(source.page.content_type || source.page.contentType || "").slice(0, 30),
+        content: source.page.content.trim().slice(0, 6000),
+      };
+    }
+    return { tasks, memories, page };
+  }
+
+  function validateAgentTask(task) {
+    if (!task || typeof task !== "object" || Array.isArray(task)) return null;
+    if (typeof task.id !== "string" || !task.id) return null;
+    if (typeof task.status !== "string" || !task.status) return null;
+    return {
+      id: task.id,
+      goal: typeof task.goal === "string" ? task.goal : "",
+      kind: typeof task.kind === "string" ? task.kind : "",
+      status: task.status,
+      created_at: task.created_at || "",
+      updated_at: task.updated_at || "",
+      finished_at: task.finished_at || "",
+      current_step: task.current_step || "",
+      plan_source: task.plan_source || "",
+      plan: Array.isArray(task.plan) ? task.plan : [],
+      steps: Array.isArray(task.steps) ? task.steps.map((step) => ({
+        id: String(step?.id || ""),
+        title: String(step?.title || ""),
+        tool: step?.tool || null,
+        status: String(step?.status || "pending"),
+        summary: String(step?.summary || ""),
+        error: String(step?.error || ""),
+      })) : [],
+      sources: Array.isArray(task.sources) ? task.sources.slice(0, 6) : [],
+      evaluation: task.evaluation || null,
+      reply: typeof task.reply === "string" ? task.reply : "",
+      provider: typeof task.provider === "string" ? task.provider : "",
+      fallback_level: Number.isInteger(task.fallback_level) ? task.fallback_level : 0,
+      error: task.error && typeof task.error === "object" ? task.error : null,
+    };
+  }
+
+  async function runAgent({ goal, context } = {}) {
+    const text = typeof goal === "string" ? goal.trim() : "";
+    if (!text) return makeError("INVALID_PARAMS", "请输入想让刘看山完成的目标。");
+    if (countChars(text) > AGENT_MAX_GOAL_CHARS) {
+      return makeError("INVALID_PARAMS", `目标不能超过 ${AGENT_MAX_GOAL_CHARS} 个字符。`);
+    }
+    const requestId = createRequestId();
+    const result = await sendToBackground(
+      {
+        type: REQUEST_TYPE,
+        requestId,
+        action: "agent-run",
+        payload: { goal: text, context: normalizeAgentContext(context) },
+      },
+      AGENT_START_TIMEOUT_MS,
+    );
+    if (result && result.ok === false) {
+      return normalizeResult(result, "Agent 任务没有启动，请稍后再试。");
+    }
+    const task = validateAgentTask(result?.task);
+    if (!task) return makeError("INVALID_RESPONSE", "Agent Core 返回的任务结构不合法。");
+    return { ok: true, task };
+  }
+
+  async function getAgentTask(taskId) {
+    const id = typeof taskId === "string" ? taskId.trim() : "";
+    if (!id) return makeError("INVALID_PARAMS", "缺少任务 id。");
+    const requestId = createRequestId();
+    const result = await sendToBackground(
+      {
+        type: REQUEST_TYPE,
+        requestId,
+        action: "agent-task",
+        payload: { task_id: id.slice(0, 80) },
+      },
+      AGENT_STATUS_TIMEOUT_MS,
+    );
+    if (result && result.ok === false) {
+      return normalizeResult(result, "读取 Agent 任务状态失败。");
+    }
+    const task = validateAgentTask(result?.task);
+    if (!task) return makeError("INVALID_RESPONSE", "Agent Core 返回的任务结构不合法。");
+    return { ok: true, task };
+  }
+
+  async function cancelAgentTask(taskId) {
+    const id = typeof taskId === "string" ? taskId.trim() : "";
+    if (!id) return makeError("INVALID_PARAMS", "缺少任务 id。");
+    const requestId = createRequestId();
+    const result = await sendToBackground(
+      {
+        type: REQUEST_TYPE,
+        requestId,
+        action: "agent-cancel",
+        payload: { task_id: id.slice(0, 80) },
+      },
+      AGENT_STATUS_TIMEOUT_MS,
+    );
+    if (result && result.ok === false) {
+      return normalizeResult(result, "取消 Agent 任务失败。");
+    }
+    const task = validateAgentTask(result?.task);
+    if (!task) return makeError("INVALID_RESPONSE", "Agent Core 返回的任务结构不合法。");
+    return { ok: true, task };
+  }
+
   window.LiuKanshanAgent = {
     PAGE_CHAT_TIMEOUT_MS,
     PAGE_SUMMARY_TIMEOUT_MS,
@@ -673,6 +804,9 @@
     summary,
     analyzeMemory,
     learn,
+    runAgent,
+    getAgentTask,
+    cancelAgentTask,
     cancel: cancelRequest,
   };
 })();

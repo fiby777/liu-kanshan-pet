@@ -1550,6 +1550,9 @@
     let proactiveViewMounted = false;
     let petDrag = null;
     let isSending = false;
+    let activeAgentTaskId = "";
+    let activeAgentCard = null;
+    let activeAgentRequestId = 0;
     let chatRequestSeq = 0;
     let loadingMessageRow = null;
 
@@ -2019,6 +2022,9 @@
 
     /** 模型来源标签：只依据后端 provider + fallback_level，不猜测。 */
     function providerLabel(provider, fallbackLevel) {
+      if (provider === "agent-glm") return "Agent · GLM 主模型";
+      if (provider === "agent-zhihu") return "Agent · 知乎直答";
+      if (provider === "agent-local") return "Agent · 本地整理";
       if (fallbackLevel === 3 || provider === "preset") return "本地备用回复";
       if (provider === "zhihu") return "知乎直答（备用）";
       if (provider === "glm") return "GLM 主模型";
@@ -2030,6 +2036,9 @@
     }
 
     function providerClass(provider, fallbackLevel) {
+      if (provider === "agent-glm") return "lks-source--glm";
+      if (provider === "agent-zhihu") return "lks-source--zhihu";
+      if (provider === "agent-local") return "lks-source--local";
       if (fallbackLevel === 3 || provider === "preset") return "lks-source--preset";
       if (provider === "zhihu") return "lks-source--zhihu";
       if (provider === "glm") return "lks-source--glm";
@@ -6075,6 +6084,10 @@
     function clearChatHistory() {
       // 二次确认已在按钮上完成（第一次点击进入待确认状态）。
       // 让进行中的请求结果作废：它返回后 requestId 不匹配，会被安全丢弃。
+      if (activeAgentTaskId) cancelActiveAgent();
+      activeAgentRequestId = 0;
+      activeAgentTaskId = "";
+      activeAgentCard = null;
       chatRequestSeq += 1;
       if (loadingMessageRow) {
         removeLoadingMessage(loadingMessageRow);
@@ -6114,6 +6127,325 @@
         STATE_API.setPetState(getPomodoroVisualState());
       }
       input.focus();
+    }
+
+    const AGENT_STATUS_TEXT = {
+      pending: "等待中",
+      planning: "正在规划",
+      running: "执行中",
+      waiting_tool: "等待工具",
+      completed: "已完成",
+      failed: "失败",
+      cancelled: "已取消",
+    };
+
+    const AGENT_STEP_ICON = {
+      pending: "○",
+      running: "●",
+      completed: "✓",
+      failed: "!",
+      skipped: "–",
+      cancelled: "×",
+    };
+
+    function agentIsTerminal(status) {
+      return status === "completed" || status === "failed" || status === "cancelled";
+    }
+
+    function shouldStartAgent(text, intent) {
+      if (!AGENT_API || typeof AGENT_API.runAgent !== "function") return false;
+      const compact = String(text || "").replace(/\s+/g, "");
+      if (!compact) return false;
+      if (/^(你好|您好|嗨|hi|hello|谢谢|早上好|晚上好|在吗)/i.test(compact)) return false;
+      if (/(查看|看看|列出|显示|查询).{0,10}(今日任务|任务|番茄钟|记忆)/.test(compact)) return false;
+      return /(研究|调研|搜索|搜一下|搜搜|查一下|查查|找一下|找找|搜集|收集|整理.{0,10}资料|多步|分步|全网|热榜|知乎上.{0,12}(讨论|观点|回答)|学习路线|最近.{0,10}(发展|动态|进展)|帮我了解|帮我梳理)/.test(compact);
+    }
+
+    function buildAgentContext(goal, intent) {
+      const documentData = pageViewModel && pageViewModel.document ? pageViewModel.document : null;
+      const pageContent = documentData
+        ? String(documentData.content || documentData.text || "").slice(0, 6000)
+        : "";
+      return {
+        tasks: taskState.items.slice(-20),
+        memories: buildChatMemories(goal, intent),
+        page: documentData && pageContent
+          ? {
+              title: String(documentData.title || ""),
+              url: String(documentData.url || location.href),
+              content_type: String(documentData.contentType || documentData.content_type || ""),
+              content: pageContent,
+            }
+          : null,
+      };
+    }
+
+    function createAgentCard(goal) {
+      if (activeAgentCard && activeAgentCard.root) activeAgentCard.root.remove();
+      const root = createElement("div", "lks-agent-card");
+      root.id = "lks-agent-progress";
+      root.setAttribute("role", "status");
+      root.setAttribute("aria-live", "polite");
+
+      const head = createElement("div", "lks-agent-head");
+      const kicker = createElement("span", "lks-agent-kicker", "Agent 任务");
+      const badge = createElement("span", "lks-agent-badge", "等待中");
+      badge.dataset.state = "pending";
+      head.appendChild(kicker);
+      head.appendChild(badge);
+      root.appendChild(head);
+
+      const goalEl = createElement("p", "lks-agent-goal", goal);
+      root.appendChild(goalEl);
+
+      const stepsEl = createElement("ol", "lks-agent-steps");
+      root.appendChild(stepsEl);
+
+      const metaEl = createElement("div", "lks-agent-meta");
+      root.appendChild(metaEl);
+
+      const sourcesEl = createElement("div", "lks-agent-sources");
+      root.appendChild(sourcesEl);
+
+      const actions = createElement("div", "lks-agent-actions");
+      const cancelBtn = createElement("button", "lks-agent-cancel", "取消任务");
+      cancelBtn.type = "button";
+      actions.appendChild(cancelBtn);
+      root.appendChild(actions);
+
+      messages.appendChild(root);
+      scrollChatToBottom();
+      activeAgentCard = { root, badge, goalEl, stepsEl, metaEl, sourcesEl, cancelBtn };
+      cancelBtn.addEventListener("click", cancelActiveAgent);
+      return activeAgentCard;
+    }
+
+    function updateAgentCard(task) {
+      if (!activeAgentCard) createAgentCard(task.goal || "");
+      const card = activeAgentCard;
+      const status = task.status || "pending";
+      card.badge.textContent = AGENT_STATUS_TEXT[status] || status;
+      card.badge.dataset.state = status;
+      card.goalEl.textContent = task.goal || card.goalEl.textContent;
+
+      card.stepsEl.textContent = "";
+      const steps = Array.isArray(task.steps) ? task.steps : [];
+      if (!steps.length) {
+        const item = createElement("li", "lks-agent-step", "正在规划执行步骤…");
+        item.dataset.status = "running";
+        card.stepsEl.appendChild(item);
+      } else {
+        steps.forEach((step) => {
+          const item = createElement("li", "lks-agent-step");
+          item.dataset.status = step.status || "pending";
+          const icon = createElement(
+            "span",
+            "lks-agent-step-icon",
+            AGENT_STEP_ICON[step.status] || "○"
+          );
+          const title = createElement("span", "lks-agent-step-title", step.title || "步骤");
+          item.appendChild(icon);
+          item.appendChild(title);
+          if (step.tool) {
+            item.appendChild(createElement("span", "lks-agent-step-tool", step.tool));
+          }
+          if (step.error) {
+            item.appendChild(createElement("span", "lks-agent-step-error", step.error));
+          }
+          card.stepsEl.appendChild(item);
+        });
+      }
+
+      const meta = [];
+      if (task.plan_source === "model") meta.push("模型规划");
+      if (task.plan_source === "local") meta.push("本地规则规划");
+      if (Array.isArray(task.sources) && task.sources.length) {
+        meta.push(`已获取 ${task.sources.length} 条来源`);
+      }
+      if (task.evaluation && task.evaluation.summary) meta.push(task.evaluation.summary);
+      if (task.error && task.error.message) meta.push(task.error.message);
+      card.metaEl.textContent = meta.join(" · ") || "等待 Agent Core 返回进度…";
+
+      card.sourcesEl.textContent = "";
+      const sources = Array.isArray(task.sources) ? task.sources.slice(0, 3) : [];
+      sources.forEach((source) => {
+        let href = "";
+        try {
+          const parsed = new URL(String(source.url || ""));
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") href = parsed.href;
+        } catch (error) {
+          href = "";
+        }
+        if (!href) return;
+        const link = createElement("a", "lks-agent-source", String(source.title || href).slice(0, 80));
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        card.sourcesEl.appendChild(link);
+      });
+      card.sourcesEl.hidden = !card.sourcesEl.childElementCount;
+
+      card.cancelBtn.hidden = agentIsTerminal(status);
+      if (!card.cancelBtn.hidden) {
+        card.cancelBtn.disabled = false;
+        card.cancelBtn.textContent = "取消任务";
+      }
+
+      if (chatStickToBottom) scrollChatToBottom();
+    }
+
+    async function cancelActiveAgent() {
+      const taskId = activeAgentTaskId;
+      if (!taskId) return;
+      if (activeAgentCard) {
+        activeAgentCard.cancelBtn.disabled = true;
+        activeAgentCard.cancelBtn.textContent = "正在取消…";
+      }
+      const result = await AGENT_API.cancelAgentTask(taskId);
+      if (!result || !result.ok) {
+        if (activeAgentCard) {
+          activeAgentCard.cancelBtn.disabled = false;
+          activeAgentCard.cancelBtn.textContent = "取消任务";
+          activeAgentCard.metaEl.textContent =
+            (result && result.error && result.error.message) || "取消失败，请稍后再试。";
+        }
+      }
+    }
+
+    async function runAgentGoal(goal, requestId, intent) {
+      setChatStatus("thinking", "正在理解任务…");
+      createAgentCard(goal);
+      if (emotionController) {
+        emotionController.setBaseState("focus", { priority: 65, source: "agent" });
+      } else {
+        STATE_API.setPetState("focus");
+      }
+
+      let start;
+      try {
+        start = await AGENT_API.runAgent({
+          goal,
+          context: buildAgentContext(goal, intent),
+        });
+      } catch (error) {
+        start = { ok: false, error: { code: "CLIENT_ERROR", message: "Agent 任务启动异常。" } };
+      }
+
+      if (requestId !== chatRequestSeq) return;
+      if (!start || !start.ok) {
+        const message =
+          (start && start.error && start.error.message) || "Agent 任务没有启动，请稍后再试。";
+        setChatStatus("error", "任务启动失败。");
+        appendChatEntry({
+          role: "assistant",
+          text: message,
+          kind: "error",
+          provider: errorProvider(start && start.error ? start.error.code : "AGENT_START_FAILED"),
+        });
+        if (activeAgentCard) {
+          activeAgentCard.badge.textContent = "失败";
+          activeAgentCard.badge.dataset.state = "failed";
+          activeAgentCard.metaEl.textContent = message;
+          activeAgentCard.cancelBtn.hidden = true;
+        }
+        if (emotionController) emotionController.releaseBaseState("agent");
+        finishSending();
+        return;
+      }
+
+      let task = start.task;
+      activeAgentTaskId = task.id;
+      activeAgentRequestId = requestId;
+      updateAgentCard(task);
+
+      let readFailures = 0;
+      while (!agentIsTerminal(task.status)) {
+        await delay(readFailures ? 1600 : 900);
+        if (requestId !== chatRequestSeq || activeAgentRequestId !== requestId) return;
+        const result = await AGENT_API.getAgentTask(task.id);
+        if (requestId !== chatRequestSeq || activeAgentRequestId !== requestId) return;
+        if (!result || !result.ok) {
+          readFailures += 1;
+          if (readFailures >= 3) {
+            setChatStatus("error", "无法读取 Agent 任务状态。");
+            appendChatEntry({
+              role: "assistant",
+              text: (result && result.error && result.error.message) || "无法读取 Agent 任务状态。",
+              kind: "error",
+              provider: "error",
+            });
+            if (emotionController) emotionController.releaseBaseState("agent");
+            activeAgentTaskId = "";
+            finishSending();
+            return;
+          }
+          continue;
+        }
+        readFailures = 0;
+        task = result.task;
+        updateAgentCard(task);
+        if (task.status === "planning") setChatStatus("thinking", "正在制定执行计划…");
+        else if (task.status === "running" || task.status === "waiting_tool") {
+          setChatStatus("thinking", "正在执行任务…");
+        }
+      }
+
+      activeAgentTaskId = "";
+      activeAgentRequestId = 0;
+      if (requestId !== chatRequestSeq) return;
+
+      if (task.status === "completed") {
+        const fallback = task.provider === "zhihu" || task.provider === "local" || task.fallback_level > 1;
+        const provider =
+          task.provider === "glm" ? "agent-glm" : task.provider === "zhihu" ? "agent-zhihu" : "agent-local";
+        setChatStatus(fallback ? "fallback" : "success", fallback ? "已完成（备用链路）" : "任务完成");
+        appendChatEntry({
+          role: "assistant",
+          text: task.reply || "任务已完成，但没有生成总结。",
+          kind: "chat",
+          provider,
+          fallbackLevel: task.fallback_level,
+        });
+        chatContext = trimChatContext(
+          chatContext.concat([
+            { role: "user", content: goal },
+            { role: "assistant", content: task.reply || "" },
+          ])
+        );
+        persistChat();
+        updateChatSummary();
+        if (emotionController) {
+          emotionController.releaseBaseState("agent");
+          emotionController.handleLocalEvent("task_completed");
+        }
+      } else if (task.status === "cancelled") {
+        setChatStatus("idle", "任务已取消");
+        appendChatEntry({
+          role: "assistant",
+          text: "已取消这个 Agent 任务。需要的话可以换一个目标再试。",
+          kind: "feature",
+          provider: "local",
+        });
+        if (emotionController) {
+          emotionController.releaseBaseState("agent");
+          emotionController.restore();
+        }
+      } else {
+        const message =
+          (task.error && task.error.message) || "这个任务没有完成。你可以补充资料或换个目标再试。";
+        setChatStatus("error", "任务失败");
+        appendChatEntry({
+          role: "assistant",
+          text: message,
+          kind: "error",
+          provider: "error",
+        });
+        if (emotionController) {
+          emotionController.releaseBaseState("agent");
+          emotionController.handleLocalEvent("reading_error");
+        }
+      }
+      finishSending();
     }
 
     async function sendMessage() {
@@ -6186,6 +6518,12 @@
         routedIntent = routed && routed.intent ? routed.intent : null;
       } catch (error) {
         console.warn("[刘看山] 本地意图路由失败，回退到普通回复：", error);
+      }
+
+      // 明确的调研/搜索/多步目标优先进入 Agent，避免被本地“搜索/帮助”短回复截走。
+      if (shouldStartAgent(text, routedIntent)) {
+        await runAgentGoal(text, requestId, routedIntent);
+        return;
       }
 
       // 本地功能查询（任务/番茄钟/纸条/情绪/帮助）保留本地回答，不发送给模型。

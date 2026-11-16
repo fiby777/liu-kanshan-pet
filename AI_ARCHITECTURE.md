@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.20.0（阶段二十「整体 UI 与交互体验 2.0」）
+> 版本：0.21.0（阶段二十一「自主 Agent 核心与工具调用系统」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -598,6 +598,26 @@ content.js 生成的 DOM（结构不变）
 - **响应式**：≤380px 收缩面板、标签、气泡和番茄钟字号；360×640 实测无横向溢出、输入可见。
 - **主题**：浅色完整；深色 NOT IMPLEMENTED（角色白底素材与对比度原因），颜色已 token 化。
 - **边界**：不改模型链、不改九姿态/待机动画、不改拖动机制、不改数据键；`css/pet.css` 保留兼容。
+
+### 4.17 自主 Agent Runtime 与工具调用（阶段二十一）
+
+阶段二十一在聊天链路之外新增独立的 Agent 执行链路，但不替换 GLM-4-Flash，也不把 DeepSeek Harness 作为运行时：
+
+```text
+聊天 UI → background agent-run → POST /agent/run
+  → Agent Runtime（分类/规划/状态/工具/评估/最终整理）
+  → 只读工具（知乎 CLI / 任务 / 记忆 / 页面）
+  → GLM 最终整理 → 轮询 /agent/tasks/:id → 聊天卡片
+```
+
+- **模块**：`agent-core/agent/config.js`（限制/白名单）、`tools.js`（注册表/CLI adapter）、`runtime.js`（规划/执行/评估）、`task-store.js`（内存任务/取消/TTL）、`completer.js`（GLM→知乎原始文本）。
+- **HTTP**：`/agent/run` 立即 202 返回 task_id，后台执行；轮询与取消分开；public task 不暴露控制器与凭据。
+- **状态**：pending/planning/running/waiting_tool/completed/failed/cancelled；最多 5 步、4 次工具、120 秒；内存最多 30 个任务、终态 TTL 30 分钟。
+- **工具**：六个只读工具；知乎 CLI 固定 `search zhihu`、`search global`、`hot`，`execFile` 无 shell，25s/2MB；外部结果只作为不可信资料。
+- **模型**：规划与最终整理用 GLM；知乎直答可作 `complete` 备用；最终失败用本地模板并标记 `agent-local`。
+- **前端**：普通聊天仍走 `/chat`；复杂目标显示真实任务卡、轮询、来源、取消，动作联动 focus/happy/concerned。
+- **安全**：不开放任意 Shell、文件读写、发布/评论/点赞/关注/私信；任务只在内存，刷新不恢复。
+- **测试**：后端 331/331，`stage21` 6/6，真实 `/agent` 与真实浏览器 UI 均完成；详细限制见 `STAGE21_TEST_REPORT.md`。
 
 ---
 

@@ -1,6 +1,8 @@
+> 阶段二十一（0.21.0）验收见根目录 `STAGE21_TEST_REPORT.md`；本文保留阶段十八发布验收记录。
+
 # 刘看山 2.0 · 阶段十八最终测试报告
 
-> 历史说明：本文件记录阶段十八 **0.18.0** 的验收结论。当前版本为 **0.20.0**；阶段十九视觉生命感见 [STAGE19_TEST_REPORT.md](../STAGE19_TEST_REPORT.md)，阶段二十 UI 与交互验收见 [STAGE20_TEST_REPORT.md](../STAGE20_TEST_REPORT.md)。
+> 历史说明：本文件记录阶段十八 **0.18.0** 的验收结论。当前版本为 **0.21.0**；阶段十九视觉生命感见 [STAGE19_TEST_REPORT.md](../STAGE19_TEST_REPORT.md)，阶段二十 UI 与交互验收见 [STAGE20_TEST_REPORT.md](../STAGE20_TEST_REPORT.md)，阶段二十一 Agent 验收见 [STAGE21_TEST_REPORT.md](../STAGE21_TEST_REPORT.md)。
 
 > 版本：**0.18.0**  
 > 基线提交：`4887232`（阶段十七交付）  

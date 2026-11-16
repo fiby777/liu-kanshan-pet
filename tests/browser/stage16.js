@@ -288,10 +288,13 @@ async function main() {
         new Date(2026, 10, 15, 12, 0)
       );`);
       assert(noon === false, "12:00 不应处于勿扰");
+      const hour = new Date().getHours();
+      const quietStart = String((hour + 23) % 24).padStart(2, "0") + ":00";
+      const quietEnd = String((hour + 2) % 24).padStart(2, "0") + ":00";
       const s = await manager(
-        'const cur = m.getSettings(); await m.updateSettings({ quiet: Object.assign({}, cur.quiet, { enabled: true, start: "22:00", end: "08:00" }) }); return m.getSnapshot();'
+        'const cur = m.getSettings(); await m.updateSettings({ quiet: Object.assign({}, cur.quiet, { enabled: true, start: "' + quietStart + '", end: "' + quietEnd + '" }) }); return m.getSnapshot();'
       );
-      assert(s.quiet === true, "当前 23:xx 应进入勿扰，实际时间可能不在测试窗口");
+      assert(s.quiet === true, "当前时间应进入动态勿扰窗口：" + quietStart + "–" + quietEnd);
       await addTask("勿扰期间任务");
       await completeTask();
       await sleep(700);

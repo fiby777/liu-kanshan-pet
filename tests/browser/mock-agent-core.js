@@ -37,7 +37,54 @@ async function startMockAgentCore(options = {}) {
   let chatReplyIndex = 0;
   let learningMode = options.learningMode || "ok";
   let learningResponse = options.learningResponse || null;
+  let agentMode = options.agentMode || "ok";
+  let agentTaskSeq = 0;
+  const agentTasks = new Map();
   const requests = [];
+
+  function buildAgentTask(id, goal, status) {
+    const startedAt = new Date().toISOString();
+    const step = (index, title, tool, state) => ({
+      id: "step_" + index,
+      title,
+      tool,
+      status: state,
+      summary: "",
+      error: "",
+    });
+    const planning = status === "planning";
+    const failed = status === "failed";
+    const completed = status === "completed";
+    const cancelled = status === "cancelled";
+    const steps = [
+      step(1, "理解任务目标", null, planning ? "running" : "completed"),
+      step(2, "搜索知乎相关讨论", "zhihu_search", planning ? "pending" : failed ? "failed" : completed || cancelled ? "completed" : "running"),
+      step(3, "整理最终回答", null, completed ? "completed" : cancelled ? "skipped" : "pending"),
+    ];
+    return {
+      id,
+      goal,
+      kind: "research",
+      status,
+      created_at: startedAt,
+      updated_at: startedAt,
+      finished_at: completed || failed || cancelled ? startedAt : "",
+      current_step: status === "planning" ? "step_1" : failed ? "step_2" : "step_3",
+      plan_source: "model",
+      plan: steps.map((item) => ({ title: item.title, tool: item.tool })),
+      steps,
+      sources: completed ? [
+        { title: "知乎讨论：AI Agent 的现状", url: "https://www.zhihu.com/question/1", tool: "zhihu_search" },
+        { title: "AI Agent 学习路线", url: "https://www.zhihu.com/question/2", tool: "zhihu_search" },
+      ] : [],
+      evaluation: completed ? { complete: true, summary: "已整理 2 条来源" } : null,
+      reply: completed ? "Mock Agent 已完成：我整理了知乎上的讨论，并给出了一条学习路线。" : "",
+      provider: completed ? "glm" : "",
+      fallback_level: completed ? 1 : 0,
+      error: failed ? { code: "TOOL_EMPTY", message: "没有检索到有效结果。" } : null,
+    };
+  }
+
   const server = http.createServer(async (req, res) => {
     const body = await readBody(req);
     let payload = null;
@@ -348,6 +395,65 @@ async function startMockAgentCore(options = {}) {
       return;
     }
 
+    if (req.url === "/agent/tools" && req.method === "GET") {
+      sendJson(200, {
+        ok: true,
+        tools: [
+          { name: "zhihu_search", permission: "read" },
+          { name: "zhihu_global_search", permission: "read" },
+          { name: "zhihu_hot", permission: "read" },
+          { name: "tasks_list", permission: "read" },
+          { name: "memory_search", permission: "read" },
+          { name: "page_context", permission: "read" },
+        ],
+      });
+      return;
+    }
+
+    if (req.url === "/agent/run" && req.method === "POST") {
+      if (agentMode === "error") {
+        sendJson(500, { error: { code: "AGENT_UNAVAILABLE", message: "Agent 服务异常（Mock）。" } });
+        return;
+      }
+      const goal = payload && typeof payload.goal === "string" ? payload.goal : "";
+      if (!goal) {
+        sendJson(400, { error: { code: "INVALID_PARAMS", message: "goal 不能为空。" } });
+        return;
+      }
+      agentTaskSeq += 1;
+      const id = "task_mock_" + agentTaskSeq;
+      const task = buildAgentTask(id, goal, "planning");
+      agentTasks.set(id, { task, polls: 0 });
+      sendJson(202, { ok: true, task_id: id, task });
+      return;
+    }
+
+    const taskMatch = req.url.match(/^\/agent\/tasks\/([^/]+)(\/cancel)?$/);
+    if (taskMatch) {
+      const id = decodeURIComponent(taskMatch[1]);
+      const entry = agentTasks.get(id);
+      if (!entry) {
+        sendJson(404, { error: { code: "TASK_NOT_FOUND", message: "任务不存在。" } });
+        return;
+      }
+      if (taskMatch[2] && req.method === "POST") {
+        entry.task = buildAgentTask(id, entry.task.goal, "cancelled");
+        sendJson(200, { ok: true, task: entry.task });
+        return;
+      }
+      if (req.method === "GET") {
+        entry.polls += 1;
+        if (entry.task.status !== "completed" && entry.task.status !== "failed" && entry.task.status !== "cancelled") {
+          const nextStatus = entry.polls <= 1
+            ? "running"
+            : agentMode === "fail" ? "failed" : "completed";
+          entry.task = buildAgentTask(id, entry.task.goal, nextStatus);
+        }
+        sendJson(200, { ok: true, task: entry.task });
+        return;
+      }
+    }
+
     if (req.url !== "/chat" || req.method !== "POST") {
       sendJson(404, { error: { code: "INVALID_REQUEST", message: "接口不存在" } });
       return;
@@ -453,6 +559,11 @@ async function startMockAgentCore(options = {}) {
     setLearningResponse(next) {
       learningResponse = next;
     },
+    getAgentMode: () => agentMode,
+    setAgentMode(next) {
+      agentMode = next;
+    },
+    getAgentTasks: () => Array.from(agentTasks.values()).map((item) => item.task),
     close() {
       return new Promise((resolve) => {
         if (!server.listening) {

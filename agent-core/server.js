@@ -51,6 +51,11 @@ import {
   normalizeLearningRequest,
 } from "./learning-engine.js";
 import { LEARNING_LIMITS } from "./learning-config.js";
+import { AGENT_LIMITS } from "./agent/config.js";
+import { createAgentCompleter } from "./agent/completer.js";
+import { createAgentRuntime } from "./agent/runtime.js";
+import { createTaskStore } from "./agent/task-store.js";
+import { createToolRegistry } from "./agent/tools.js";
 import { MEMORY_CATEGORIES } from "./memory.js";
 import {
   analyzeSemanticMemory,
@@ -274,6 +279,7 @@ export function createApp(options = {}) {
     summaryGenerator = generateSummary,
     semanticAnalyzer = generateSemanticAnalysis,
     learningGenerator = defaultGenerateLearning,
+    agentRuntime = null,
     intentAssist = null,
     logger = createLogger(),
     allowedOrigins = ALLOWED_ORIGINS,
@@ -290,6 +296,16 @@ export function createApp(options = {}) {
   }
   if (typeof learningGenerator !== "function") {
     throw new AppError("createApp 需要 learningGenerator 函数", ERROR_CODES.INTERNAL_ERROR);
+  }
+
+  const agent = agentRuntime || createAgentRuntime({
+    complete: createAgentCompleter({ logger }),
+    toolRegistry: createToolRegistry({ logger }),
+    store: createTaskStore(),
+    logger,
+  });
+  if (!agent || typeof agent.run !== "function") {
+    throw new AppError("createApp 需要可用的 Agent Runtime", ERROR_CODES.INTERNAL_ERROR);
   }
 
   const assistIntent =
@@ -426,6 +442,16 @@ export function createApp(options = {}) {
     "/learn",
     express.json({
       limit: LEARNING_LIMITS.bodyLimitBytes,
+      strict: true,
+      type: "application/json",
+    }),
+  );
+
+  // 3a-4) Agent 目标与上下文单独限制 32KB。
+  app.use(
+    "/agent",
+    express.json({
+      limit: 32 * 1024,
       strict: true,
       type: "application/json",
     }),
@@ -952,6 +978,161 @@ export function createApp(options = {}) {
     } finally {
       if (timer) clearTimeout(timer);
       if (onClientClose) res.off("close", onClientClose);
+    }
+  });
+
+  function publicAgentTask(task) {
+    if (!task) return null;
+    return {
+      id: task.id,
+      goal: task.goal,
+      kind: task.kind,
+      status: task.status,
+      created_at: task.created_at,
+      updated_at: task.updated_at,
+      finished_at: task.finished_at,
+      current_step: task.current_step || "",
+      plan_source: task.plan_source || "",
+      plan: Array.isArray(task.plan) ? task.plan : [],
+      steps: Array.isArray(task.steps)
+        ? task.steps.map((step) => ({
+            id: step.id,
+            title: step.title,
+            tool: step.tool,
+            status: step.status,
+            summary: step.summary || "",
+            error: step.error || "",
+            duration_ms: Number.isFinite(step.duration_ms) ? step.duration_ms : null,
+          }))
+        : [],
+      sources: Array.isArray(task.sources) ? task.sources.slice(0, AGENT_LIMITS.maxSources) : [],
+      evaluation: task.evaluation || null,
+      reply: task.reply || "",
+      provider: task.provider || "",
+      fallback_level: task.fallback_level || 0,
+      usage: Array.isArray(task.usage) ? task.usage.filter(Boolean) : [],
+      error: task.error || null,
+    };
+  }
+
+  function normalizeAgentContext(raw) {
+    const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    const tasks = Array.isArray(source.tasks)
+      ? source.tasks.slice(-AGENT_LIMITS.maxContextTasks).map((task) => ({
+          id: String(task?.id || "").slice(0, 80),
+          text: String(task?.text || "").slice(0, 120),
+          done: Boolean(task?.done),
+          subject: String(task?.subject || "").slice(0, 30),
+          topic: String(task?.topic || "").slice(0, 50),
+          estimated_minutes: Number(task?.estimated_minutes || 0) || 0,
+        }))
+      : [];
+    const memories = Array.isArray(source.memories)
+      ? source.memories.slice(0, AGENT_LIMITS.maxContextMemories).map((memory) => ({
+          category: String(memory?.category || "preference").slice(0, 30),
+          content: String(memory?.content || "").slice(0, AGENT_LIMITS.maxMemoryChars),
+        })).filter((memory) => memory.content)
+      : [];
+    let page = null;
+    if (source.page && typeof source.page === "object" && typeof source.page.content === "string" && source.page.content.trim()) {
+      page = {
+        title: String(source.page.title || "").slice(0, 180),
+        url: String(source.page.url || "").slice(0, 500),
+        content_type: String(source.page.content_type || source.page.contentType || "").slice(0, 30),
+        content: source.page.content.trim().slice(0, AGENT_LIMITS.maxPageChars),
+      };
+    }
+    return { tasks, memories, page };
+  }
+
+  // 8a) 阶段二十一：只读工具清单。
+  app.get("/agent/tools", (_req, res) => {
+    res.json({ ok: true, tools: agent.listTools() });
+  });
+
+  // 8b) 启动一个 Agent 任务；立即返回 task_id，真实进度由轮询获取。
+  app.post("/agent/run", async (req, res, next) => {
+    let timer = null;
+    let responded = false;
+    try {
+      if (!req.is("application/json")) {
+        throw new AppError("Content-Type 必须是 application/json", ERROR_CODES.INVALID_REQUEST);
+      }
+      const body = req.body;
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        throw new AppError("请求体必须是 JSON 对象", ERROR_CODES.INVALID_REQUEST);
+      }
+      const goal = typeof body.goal === "string" ? body.goal.trim() : "";
+      if (!goal) {
+        throw new AppError("goal 不能为空", ERROR_CODES.INVALID_REQUEST);
+      }
+      if (Array.from(goal).length > AGENT_LIMITS.maxGoalChars) {
+        throw new AppError(`goal 超过 ${AGENT_LIMITS.maxGoalChars} 个字符上限`, ERROR_CODES.INVALID_REQUEST, { status: 413 });
+      }
+      const context = normalizeAgentContext(body.context);
+      const controller = new AbortController();
+      timer = setTimeout(() => controller.abort(), AGENT_LIMITS.maxDurationMs + 5000);
+
+      const running = agent.run({
+        goal,
+        context,
+        signal: controller.signal,
+        onTaskCreated: (task) => {
+          if (responded) return;
+          responded = true;
+          res.status(202).json({
+            ok: true,
+            task_id: task.id,
+            task: publicAgentTask(task),
+            request_id: randomUUID(),
+          });
+        },
+      });
+      running
+        .then((task) => {
+          if (!responded) {
+            responded = true;
+            res.json({ ok: true, task_id: task.id, task: publicAgentTask(task), request_id: randomUUID() });
+          }
+        })
+        .catch((error) => {
+          if (!responded) next(error);
+          else logger.warn?.("Agent 任务结束后台失败", { code: error?.code || "AGENT_FAILED" });
+        })
+        .finally(() => {
+          if (timer) clearTimeout(timer);
+        });
+    } catch (error) {
+      if (timer) clearTimeout(timer);
+      next(error);
+    }
+  });
+
+  // 8c) 任务状态轮询。
+  app.get("/agent/tasks/:id", (req, res, next) => {
+    try {
+      const task = agent.getTask(String(req.params.id || ""));
+      if (!task) {
+        res.status(404).json({ error: { code: ERROR_CODES.INVALID_REQUEST, message: "Agent 任务不存在" } });
+        return;
+      }
+      res.json({ ok: true, task: publicAgentTask(task) });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 8d) 取消任务；只停止尚未完成的执行。
+  app.post("/agent/tasks/:id/cancel", (req, res, next) => {
+    try {
+      const task = agent.cancel(String(req.params.id || ""));
+      if (!task) {
+        res.status(404).json({ error: { code: ERROR_CODES.INVALID_REQUEST, message: "Agent 任务不存在" } });
+        return;
+      }
+      res.json({ ok: true, task: publicAgentTask(task) });
+    } catch (error) {
+      next(error);
     }
   });
 

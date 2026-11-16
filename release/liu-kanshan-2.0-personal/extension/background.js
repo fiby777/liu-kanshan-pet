@@ -26,6 +26,9 @@ const MAX_MEMORY_ANALYZE_TEXT = 1000;
 const MEMORY_ANALYZE_CATEGORIES = ["preference", "learning", "project", "interaction", "task"];
 const HEALTH_TIMEOUT_MS = 5000;
 const LEARNING_TIMEOUT_MS = 65000;
+const AGENT_START_TIMEOUT_MS = 15000;
+const AGENT_STATUS_TIMEOUT_MS = 10000;
+const AGENT_MAX_GOAL_CHARS = 1200;
 const LEARNING_ACTIONS = [
   "explain",
   "tutor",
@@ -641,6 +644,164 @@ async function handleLearn(requestId, payload) {
   };
 }
 
+function cleanAgentText(value, max) {
+  if (typeof value !== "string") return "";
+  return Array.from(value.replace(/[\u0000-\u001f\u007f]/g, " ").trim())
+    .slice(0, max)
+    .join("");
+}
+
+function validateAgentStartPayload(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return "请求参数必须是对象。";
+  }
+  const goal = typeof payload.goal === "string" ? payload.goal.trim() : "";
+  if (!goal) return "goal 不能为空。";
+  if (countChars(goal) > AGENT_MAX_GOAL_CHARS) {
+    return `goal 不能超过 ${AGENT_MAX_GOAL_CHARS} 个字符。`;
+  }
+  if (payload.context !== undefined && (typeof payload.context !== "object" || payload.context === null || Array.isArray(payload.context))) {
+    return "context 必须是对象。";
+  }
+  return null;
+}
+
+function normalizeAgentContext(raw) {
+  const context = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  const tasks = Array.isArray(context.tasks)
+    ? context.tasks.slice(-20).map((task) => ({
+        id: cleanAgentText(task?.id, 80),
+        text: cleanAgentText(task?.text, 120),
+        done: Boolean(task?.done),
+        subject: cleanAgentText(task?.subject, 30),
+        topic: cleanAgentText(task?.topic, 50),
+        estimated_minutes: Number(task?.estimated_minutes) || 0,
+      }))
+    : [];
+  const memories = Array.isArray(context.memories)
+    ? context.memories.slice(0, 6).map((memory) => ({
+        category: cleanAgentText(memory?.category, 30) || "preference",
+        content: cleanAgentText(memory?.content, 220),
+      })).filter((memory) => memory.content)
+    : [];
+  let page = null;
+  if (context.page && typeof context.page === "object" && !Array.isArray(context.page)) {
+    const content = cleanAgentText(context.page.content, 6000);
+    if (content) {
+      page = {
+        title: cleanAgentText(context.page.title, 180),
+        url: cleanAgentText(context.page.url, 500),
+        content_type: cleanAgentText(context.page.content_type || context.page.contentType, 30),
+        content,
+      };
+    }
+  }
+  return { tasks, memories, page };
+}
+
+function normalizeAgentTask(task) {
+  if (!task || typeof task !== "object" || Array.isArray(task)) return null;
+  if (typeof task.id !== "string" || !task.id) return null;
+  if (typeof task.status !== "string" || !task.status) return null;
+  return {
+    id: task.id,
+    goal: typeof task.goal === "string" ? task.goal : "",
+    kind: typeof task.kind === "string" ? task.kind : "",
+    status: task.status,
+    created_at: task.created_at || "",
+    updated_at: task.updated_at || "",
+    finished_at: task.finished_at || "",
+    current_step: task.current_step || "",
+    plan_source: task.plan_source || "",
+    plan: Array.isArray(task.plan) ? task.plan : [],
+    steps: Array.isArray(task.steps)
+      ? task.steps.map((step) => ({
+          id: String(step?.id || ""),
+          title: String(step?.title || ""),
+          tool: step?.tool || null,
+          status: String(step?.status || "pending"),
+          summary: String(step?.summary || ""),
+          error: String(step?.error || ""),
+        }))
+      : [],
+    sources: Array.isArray(task.sources) ? task.sources.slice(0, 6) : [],
+    evaluation: task.evaluation || null,
+    reply: typeof task.reply === "string" ? task.reply : "",
+    provider: typeof task.provider === "string" ? task.provider : "",
+    fallback_level: Number.isInteger(task.fallback_level) ? task.fallback_level : 0,
+    error: task.error && typeof task.error === "object" ? task.error : null,
+  };
+}
+
+async function handleAgentRun(requestId, payload) {
+  const payloadError = validateAgentStartPayload(payload);
+  if (payloadError) return failure("INVALID_PARAMS", payloadError);
+  const result = await requestAgentCore({
+    requestId,
+    path: "/agent/run",
+    method: "POST",
+    timeoutMs: AGENT_START_TIMEOUT_MS,
+    body: {
+      goal: payload.goal.trim(),
+      context: normalizeAgentContext(payload.context),
+      request_id: requestId,
+      session_id: AGENT_SESSION_ID,
+    },
+  });
+  if (!result.ok) return result;
+  const data = result.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return failure("INVALID_RESPONSE", "Agent Core 返回的结构不合法。");
+  }
+  if (data.ok === false) {
+    return failure(
+      typeof data.code === "string" ? data.code : "AGENT_UNAVAILABLE",
+      data.message || "Agent 任务没有启动。",
+    );
+  }
+  const task = normalizeAgentTask(data.task);
+  if (!task) return failure("INVALID_RESPONSE", "Agent 任务结构不合法。");
+  return { ok: true, task };
+}
+
+async function handleAgentTask(requestId, payload) {
+  const taskId = typeof payload?.task_id === "string" ? payload.task_id.trim() : "";
+  if (!taskId || taskId.length > 80) return failure("INVALID_PARAMS", "缺少任务 id。");
+  const result = await requestAgentCore({
+    requestId,
+    path: `/agent/tasks/${encodeURIComponent(taskId)}`,
+    method: "GET",
+    timeoutMs: AGENT_STATUS_TIMEOUT_MS,
+  });
+  if (!result.ok) return result;
+  const data = result.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return failure("INVALID_RESPONSE", "Agent Core 返回的结构不合法。");
+  }
+  const task = normalizeAgentTask(data.task);
+  if (!task) return failure("INVALID_RESPONSE", "Agent 任务结构不合法。");
+  return { ok: true, task };
+}
+
+async function handleAgentCancel(requestId, payload) {
+  const taskId = typeof payload?.task_id === "string" ? payload.task_id.trim() : "";
+  if (!taskId || taskId.length > 80) return failure("INVALID_PARAMS", "缺少任务 id。");
+  const result = await requestAgentCore({
+    requestId,
+    path: `/agent/tasks/${encodeURIComponent(taskId)}/cancel`,
+    method: "POST",
+    timeoutMs: AGENT_STATUS_TIMEOUT_MS,
+  });
+  if (!result.ok) return result;
+  const data = result.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return failure("INVALID_RESPONSE", "Agent Core 返回的结构不合法。");
+  }
+  const task = normalizeAgentTask(data.task);
+  if (!task) return failure("INVALID_RESPONSE", "Agent 任务结构不合法。");
+  return { ok: true, task };
+}
+
 async function handleSummary(requestId, payload) {
   const payloadError = validateSummaryPayload(payload);
   if (payloadError) {
@@ -735,6 +896,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.action === "learn") {
     handleLearn(requestId, message.payload).then(respond);
+    return true;
+  }
+
+  if (message.action === "agent-run") {
+    handleAgentRun(requestId, message.payload).then(respond);
+    return true;
+  }
+
+  if (message.action === "agent-task") {
+    handleAgentTask(requestId, message.payload).then(respond);
+    return true;
+  }
+
+  if (message.action === "agent-cancel") {
+    handleAgentCancel(requestId, message.payload).then(respond);
     return true;
   }
 
