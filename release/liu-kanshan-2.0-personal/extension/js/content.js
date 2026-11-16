@@ -218,6 +218,7 @@
 
     // 对话面板
     const panel = createElement("section", "lks-panel");
+    panel.id = "lks-panel";
     panel.setAttribute("aria-label", "刘看山对话面板");
     panel.setAttribute("aria-hidden", "true");
 
@@ -358,6 +359,16 @@
     memoryButton.setAttribute("aria-label", "打开记忆中心");
     memoryButton.addEventListener("click", () => openMemoryCenter());
     chatToolbar.appendChild(memoryButton);
+
+    const modelButton = createElement("button", "lks-clear lks-model-open", "模型");
+    modelButton.type = "button";
+    modelButton.id = "lks-model-open";
+    modelButton.title = "管理大模型 API、测试连接与切换默认模型";
+    modelButton.setAttribute("aria-label", "打开模型中心");
+    modelButton.addEventListener("click", () => {
+      window.LiuKanshanModelCenter?.open();
+    });
+    chatToolbar.appendChild(modelButton);
     chatView.appendChild(chatToolbar);
 
     const messages = createElement("div", "lks-messages");
@@ -1455,6 +1466,7 @@
     panel.appendChild(memoryCenter);
 
     host.appendChild(panel);
+    window.LiuKanshanModelCenter?.mount(panel);
     host.appendChild(petButton);
     host.appendChild(decoration);
     document.body.appendChild(host);
@@ -6014,6 +6026,7 @@
 
     function closePanel() {
       isOpen = false;
+      window.LiuKanshanModelCenter?.close();
       if (emotionController) {
         const anim = emotionController.getAnimation && emotionController.getAnimation();
         const current = anim && anim.getCurrent && anim.getCurrent();

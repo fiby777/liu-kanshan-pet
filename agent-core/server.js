@@ -31,6 +31,7 @@ import {
   LIMITS,
   MEMORY,
   PORT,
+  REPLY_MAX_TOKENS,
   SUMMARY,
 } from "./config.js";
 import { summarizeLongText } from "./summary/pipeline.js";
@@ -45,6 +46,8 @@ import { validateResponse } from "./response.js";
 import { createStatsRecorder, defaultStatsPath } from "./stats.js";
 import { generateReply as defaultGenerateReply } from "./fallback.js";
 import { recognizeIntent } from "./intent-engine.js";
+import { buildPromptMessages } from "./prompts.js";
+import { parseModelReply } from "./providers/parse.js";
 import { createIntentAssist } from "./intent-assist.js";
 import {
   generateLearningReply as defaultGenerateLearning,
@@ -54,6 +57,7 @@ import { LEARNING_LIMITS } from "./learning-config.js";
 import { AGENT_LIMITS } from "./agent/config.js";
 import { createAgentCompleter } from "./agent/completer.js";
 import { createDefaultModelManager } from "./model-manager.js";
+import { createModelCenter } from "./model-center.js";
 import { createAgentRuntime } from "./agent/runtime.js";
 import { createTaskStore } from "./agent/task-store.js";
 import { createToolRegistry } from "./agent/tools.js";
@@ -300,6 +304,50 @@ export function createApp(options = {}) {
   }
 
   const modelManager = options.modelManager || createDefaultModelManager({ logger });
+  const modelCenter = options.modelCenter || createModelCenter({ modelManager, logger });
+  if (typeof modelCenter?.init === "function") modelCenter.init();
+
+  /**
+   * 阶段二十三：用户若把自定义模型设为默认，优先经统一 ModelManager 调用；
+   * 失败时返回 null，让既有 GLM→知乎→本地预设降级链接管。
+   * GLM 默认仍走原有聊天链，避免改变既有行为。
+   */
+  async function completeWithConfiguredDefault({ scene, messages, signal, context, memories }) {
+    const defaultId = typeof modelCenter?.getDefaultId === "function" ? modelCenter.getDefaultId() : "glm";
+    if (!defaultId || defaultId === "glm") return null;
+    const model = typeof modelCenter?.getModel === "function" ? modelCenter.getModel(defaultId) : null;
+    if (!model || model.builtin || model.enabled === false || model.status !== "CONNECTED") return null;
+    try {
+      const lastUser = [...messages].reverse().find((message) => message.role === "user");
+      const intentResult = recognizeIntent(lastUser?.content ?? "");
+      const promptMessages = buildPromptMessages({
+        scene,
+        messages,
+        intent: intentResult,
+        context,
+        memories,
+      });
+      const maxTokens = REPLY_MAX_TOKENS[scene] ?? REPLY_MAX_TOKENS.default;
+      const result = await modelManager.chat({ messages: promptMessages, signal, maxTokens });
+      if (!result || typeof result.reply !== "string" || !result.reply.trim()) return null;
+      const parsed = parseModelReply(result.reply, {
+        provider: result.provider || defaultId,
+        maxReplyChars: LIMITS.maxReplyChars,
+      });
+      return {
+        reply: parsed.reply,
+        pet_state: parsed.pet_state,
+        provider: result.provider || defaultId,
+        usage: result.usage,
+        fallback_level: result.provider && result.provider !== defaultId ? 2 : 1,
+      };
+    } catch (error) {
+      logger.warn?.("自定义默认模型调用失败，回退既有降级链", {
+        code: error?.code || "UNKNOWN",
+      });
+      return null;
+    }
+  }
   const agent = agentRuntime || createAgentRuntime({
     complete: createAgentCompleter({ modelManager, logger }),
     toolRegistry: createToolRegistry({ logger }),
@@ -449,7 +497,17 @@ export function createApp(options = {}) {
     }),
   );
 
-  // 3a-4) Agent 目标与上下文单独限制 32KB。
+  // 3a-4) 模型管理只接受小体积配置；单独特判。
+  app.use(
+    "/models",
+    express.json({
+      limit: 32 * 1024,
+      strict: true,
+      type: "application/json",
+    }),
+  );
+
+  // 3a-5) Agent 目标与上下文单独限制 32KB。
   app.use(
     "/agent",
     express.json({
@@ -553,14 +611,23 @@ export function createApp(options = {}) {
 
       let raw;
       try {
-        raw = await generateReply({
+        raw = await completeWithConfiguredDefault({
           scene,
           messages,
           signal: controller.signal,
-          requestId,
           context: Object.keys(promptContext).length ? promptContext : null,
           memories,
         });
+        if (!raw) {
+          raw = await generateReply({
+            scene,
+            messages,
+            signal: controller.signal,
+            requestId,
+            context: Object.keys(promptContext).length ? promptContext : null,
+            memories,
+          });
+        }
       } finally {
         clearTimeout(timer);
       }
@@ -1048,6 +1115,176 @@ export function createApp(options = {}) {
   }
 
   // 8a) 阶段二十一：只读工具清单。
+  // ---- 阶段二十三：模型管理中心（密钥只在后端，响应永不返回 Key） ----
+  const modelAccessLog = new Map();
+  function allowModelRequest(req) {
+    const key = String(req.ip || req.socket?.remoteAddress || "local");
+    const now = Date.now();
+    const windowStart = now - 60_000;
+    const recent = (modelAccessLog.get(key) || []).filter((at) => at > windowStart);
+    if (recent.length >= 60) {
+      modelAccessLog.set(key, recent);
+      return false;
+    }
+    recent.push(now);
+    modelAccessLog.set(key, recent);
+    return true;
+  }
+
+  function modelFailure(res, error) {
+    const code = String(error?.code || error?.details?.code || "MODEL_ERROR").toUpperCase();
+    const retryable = Boolean(error?.retryable);
+    const message = error?.message && !String(error.message).includes("Key")
+      ? String(error.message).slice(0, 200)
+      : "模型操作失败";
+    const status = ["INVALID_BASE_URL", "INVALID_API_KEY", "INVALID_REQUEST", "MODEL_EXISTS", "MODEL_LIMIT", "INVALID_MODEL"].includes(code)
+      ? 400
+      : code === "MODEL_NOT_FOUND"
+        ? 404
+        : code === "CREDENTIAL_STORE_UNAVAILABLE"
+          ? 503
+          : code === "MODEL_DUPLICATE" || code === "MODEL_DEFAULT_IN_USE" || code === "MODEL_NOT_VERIFIED" || code === "MODEL_DISABLED" || code === "MODEL_DEFAULT_REQUIRED"
+            ? 409
+            : 400;
+    return res.status(status).json({
+      success: false,
+      error: { code, message, retryable },
+    });
+  }
+
+  function modelOk(res, data, status = 200) {
+    res.set("Cache-Control", "no-store");
+    return res.status(status).json({ success: true, data });
+  }
+
+  function modelGate(req, res, next) {
+    if (!allowModelRequest(req)) {
+      return res.status(429).json({ success: false, error: { code: "RATE_LIMITED", message: "请求过于频繁，请稍后再试", retryable: true } });
+    }
+    const apiKey = req.body && typeof req.body === "object" ? req.body.apiKey : undefined;
+    if (apiKey !== undefined && typeof apiKey !== "string") {
+      return res.status(400).json({ success: false, error: { code: "INVALID_API_KEY", message: "API Key 不合法", retryable: false } });
+    }
+    return next();
+  }
+
+  app.get("/models", (req, res) => {
+    try {
+      modelOk(res, {
+        models: modelCenter.listModels(),
+        defaultId: modelCenter.getDefaultId(),
+        credentialStoreAvailable: modelCenter.isCredentialStoreAvailable(),
+        presets: modelCenter.presets || {},
+      });
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.get("/models/:id", (req, res) => {
+    try {
+      const model = modelCenter.getModel(req.params.id);
+      if (!model) return res.status(404).json({ success: false, error: { code: "MODEL_NOT_FOUND", message: "模型不存在", retryable: false } });
+      modelOk(res, model);
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.post("/models", modelGate, (req, res) => {
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      if (typeof body.apiKey !== "string" || body.apiKey.trim().length < 1 || body.apiKey.length > 4096) {
+        return res.status(400).json({ success: false, error: { code: "INVALID_API_KEY", message: "请填写 API Key", retryable: false } });
+      }
+      modelOk(res, modelCenter.createModel(body, { apiKey: body.apiKey }), 201);
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.put("/models/:id", modelGate, (req, res) => {
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const model = modelCenter.updateModel(req.params.id, body, { apiKey: body.apiKey });
+      if (!model) return res.status(404).json({ success: false, error: { code: "MODEL_NOT_FOUND", message: "模型不存在", retryable: false } });
+      modelOk(res, model);
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.delete("/models/:id", (req, res) => {
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const removed = modelCenter.deleteModel(req.params.id, { fallbackDefault: body.fallbackDefault });
+      if (!removed) return res.status(404).json({ success: false, error: { code: "MODEL_NOT_FOUND", message: "模型不存在", retryable: false } });
+      modelOk(res, { removed: true, defaultId: modelCenter.getDefaultId(), models: modelCenter.listModels() });
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.post("/models/test", modelGate, async (req, res) => {
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25_000);
+      try {
+        const data = await modelCenter.testDraft(body, { signal: controller.signal });
+        return res.json({ success: true, data });
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.post("/models/:id/test", async (req, res) => {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25_000);
+      try {
+        const data = await modelCenter.testModel(req.params.id, { signal: controller.signal });
+        return res.json({ success: true, data });
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.post("/models/:id/default", (req, res) => {
+    try {
+      const models = modelCenter.setDefault(req.params.id);
+      modelOk(res, { defaultId: modelCenter.getDefaultId(), models });
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.post("/models/:id/enable", (req, res) => {
+    try {
+      const model = modelCenter.setEnabled(req.params.id, true);
+      if (!model) return res.status(404).json({ success: false, error: { code: "MODEL_NOT_FOUND", message: "模型不存在", retryable: false } });
+      modelOk(res, model);
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.post("/models/:id/disable", (req, res) => {
+    try {
+      const model = modelCenter.setEnabled(req.params.id, false);
+      if (!model) return res.status(404).json({ success: false, error: { code: "MODEL_NOT_FOUND", message: "模型不存在", retryable: false } });
+      modelOk(res, model);
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
   app.get("/agent/tools", (_req, res) => {
     res.json({ ok: true, tools: agent.listTools() });
   });

@@ -996,3 +996,104 @@ test("GET /agent/tools：只读工具清单", async () => {
     assert.equal(json.tools[0].name, "zhihu_search");
   });
 });
+
+// ---- 阶段二十三：模型管理接口（Mock ModelCenter，不访问真实供应商） ----
+function fakeModelCenter() {
+  const state = {
+    defaultId: "glm",
+    models: [{ id: "glm", label: "智谱 GLM", isDefault: true, apiKeyConfigured: true, status: "NOT_TESTED" }],
+    creates: [],
+    updates: [],
+    tests: [],
+  };
+  return {
+    state,
+    init() {},
+    presets: { custom: { label: "自定义 API" } },
+    listModels: () => state.models,
+    getDefaultId: () => state.defaultId,
+    isCredentialStoreAvailable: () => true,
+    getModel: (id) => state.models.find((item) => item.id === id) || null,
+    createModel: (body, extra) => {
+      state.creates.push({ body, extra });
+      const model = { id: body.id || "demo", label: body.label, status: "NOT_TESTED", apiKeyConfigured: true };
+      state.models.push(model);
+      return model;
+    },
+    updateModel: (id, body, extra) => {
+      state.updates.push({ id, body, extra });
+      return { id, label: body.label || id };
+    },
+    deleteModel: (id) => {
+      if (id === "missing") return false;
+      return true;
+    },
+    testModel: async (id) => ({ ok: id !== "bad", status: id === "bad" ? "FAILED" : "CONNECTED", errorCode: id === "bad" ? "INVALID_API_KEY" : null }),
+    testDraft: async () => ({ ok: true, status: "CONNECTED", message: "连接成功" }),
+    setDefault: (id) => { state.defaultId = id; return state.models; },
+    setEnabled: (id, enabled) => ({ id, enabled }),
+  };
+}
+
+test("GET /models：返回模型列表与默认模型，不返回密钥", async () => {
+  const center = fakeModelCenter();
+  await withApp({ modelCenter: center }, async ({ base }) => {
+    const res = await fetch(`${base}/models`);
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    assert.equal(json.success, true);
+    assert.equal(json.data.defaultId, "glm");
+    assert.equal(json.data.models.length, 1);
+    assert.equal(JSON.stringify(json).includes("sk-"), false);
+  });
+});
+
+test("POST /models 与 /models/:id/test：配置和测试均走 Mock ModelCenter", async () => {
+  const center = fakeModelCenter();
+  await withApp({ modelCenter: center }, async ({ base }) => {
+    const created = await fetch(`${base}/models`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: "demo", label: "Demo", baseUrl: "https://api.example.com/v1", model: "demo-1", apiKey: "sk-secret" }),
+    });
+    assert.equal(created.status, 201);
+    const createdJson = await created.json();
+    assert.equal(createdJson.success, true);
+    assert.equal(JSON.stringify(createdJson).includes("sk-secret"), false);
+    assert.equal(center.state.creates.length, 1);
+    assert.equal(center.state.creates[0].extra.apiKey, "sk-secret");
+
+    const tested = await fetch(`${base}/models/demo/test`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    assert.equal(tested.status, 200);
+    const testedJson = await tested.json();
+    assert.equal(testedJson.success, true);
+    assert.equal(testedJson.data.ok, true);
+
+    const setDefault = await fetch(`${base}/models/demo/default`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    assert.equal(setDefault.status, 200);
+    const setDefaultJson = await setDefault.json();
+    assert.equal(setDefaultJson.data.defaultId, "demo");
+    assert.equal(center.getDefaultId(), "demo");
+  });
+});
+
+test("模型管理接口：缺少 Key、未知模型与错误形状", async () => {
+  const center = fakeModelCenter();
+  await withApp({ modelCenter: center }, async ({ base }) => {
+    const missing = await fetch(`${base}/models`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ label: "Demo", baseUrl: "https://api.example.com/v1", model: "demo-1" }),
+    });
+    assert.equal(missing.status, 400);
+    const missingJson = await missing.json();
+    assert.equal(missingJson.success, false);
+    assert.equal(missingJson.error.code, "INVALID_API_KEY");
+
+    const unknown = await fetch(`${base}/models/nope`, { method: "GET" });
+    assert.equal(unknown.status, 404);
+    const unknownJson = await unknown.json();
+    assert.equal(unknownJson.success, false);
+    assert.equal(unknownJson.error.code, "MODEL_NOT_FOUND");
+  });
+});

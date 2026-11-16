@@ -168,11 +168,28 @@ export function createProviderAdapter({
   return adapter;
 }
 
+function adapterDescriptor(adapter) {
+  return typeof adapter.descriptor === "function"
+    ? adapter.descriptor()
+    : {
+        id: adapter.id,
+        label: adapter.label || adapter.id,
+        kind: adapter.kind || "custom",
+        protocol: adapter.protocol || "custom",
+        version: adapter.version || "1",
+        enabled: adapter.enabled !== false,
+        model: adapter.model || "",
+        models: adapter.models || [],
+        capabilities: normalizeCapabilities(adapter.capabilities),
+        configured: typeof adapter.isConfigured === "function" ? adapter.isConfigured() : true,
+      };
+}
+
 /** 注册表：稳定 id 到 adapter；可选按模型 ID 查找；支持启用/禁用。 */
 export function createModelRegistry({ primary = "glm", fallback = "" } = {}) {
   const adapters = new Map();
-  const primaryId = stringValue(primary, 40) || "glm";
-  const fallbackId = stringValue(fallback, 40);
+  let primaryId = stringValue(primary, 40) || "glm";
+  let fallbackId = stringValue(fallback, 40);
 
   function register(adapter) {
     if (!adapter || typeof adapter !== "object" || !adapter.id) {
@@ -201,21 +218,7 @@ export function createModelRegistry({ primary = "glm", fallback = "" } = {}) {
   function list({ includeDisabled = true } = {}) {
     return [...adapters.values()]
       .filter((adapter) => includeDisabled || adapter.enabled !== false)
-      .map((adapter) =>
-        typeof adapter.descriptor === "function"
-          ? adapter.descriptor()
-          : {
-              id: adapter.id,
-              label: adapter.label || adapter.id,
-              kind: adapter.kind || "custom",
-              protocol: adapter.protocol || "custom",
-              version: adapter.version || "1",
-              enabled: adapter.enabled !== false,
-              models: adapter.models || [],
-              capabilities: normalizeCapabilities(adapter.capabilities),
-              configured: typeof adapter.isConfigured === "function" ? adapter.isConfigured() : true,
-            },
-      );
+      .map(adapterDescriptor);
   }
 
   function setEnabled(id, enabled) {
@@ -223,6 +226,28 @@ export function createModelRegistry({ primary = "glm", fallback = "" } = {}) {
     if (!adapter) return false;
     adapter.enabled = enabled !== false;
     return true;
+  }
+
+  function remove(id) {
+    return adapters.delete(String(id || ""));
+  }
+
+  function setPrimary(id, { fallback: nextFallback } = {}) {
+    const next = stringValue(id, 40);
+    if (!next || !adapters.has(next)) {
+      throw new AppError(`模型 ${next || "(空)"} 未注册`, ERROR_CODES.MODEL_NOT_FOUND);
+    }
+    primaryId = next;
+    if (nextFallback !== undefined) fallbackId = stringValue(nextFallback, 40);
+    return adapterDescriptor(adapters.get(next));
+  }
+
+  function setFallback(id) {
+    const next = stringValue(id, 40);
+    if (next && !adapters.has(next)) {
+      throw new AppError(`模型 ${next} 未注册`, ERROR_CODES.MODEL_NOT_FOUND);
+    }
+    fallbackId = next;
   }
 
   function resolve(order, { modelId = "" } = {}) {
@@ -253,6 +278,9 @@ export function createModelRegistry({ primary = "glm", fallback = "" } = {}) {
     findModel,
     list,
     setEnabled,
+    remove,
+    setPrimary,
+    setFallback,
     resolve,
     get primaryId() {
       return primaryId;
@@ -447,6 +475,34 @@ export function createModelManager({
     getModel: (id) => reg.get(id),
     findModel: (modelId) => reg.findModel(modelId),
     setEnabled: (id, enabled) => reg.setEnabled(id, enabled),
+    registerAdapter(adapter, { replace = false } = {}) {
+      if (!adapter || !adapter.id) {
+        throw new AppError("注册模型需要 adapter.id", ERROR_CODES.INTERNAL_ERROR);
+      }
+      if (replace) reg.remove(adapter.id);
+      reg.register(adapter);
+      return adapterDescriptor(adapter);
+    },
+    removeModel(id) {
+      const adapter = reg.get(id);
+      if (!adapter) return false;
+      if (reg.primaryId === id) {
+        throw new AppError("不能移除当前默认模型", ERROR_CODES.MODEL_UNAVAILABLE);
+      }
+      return reg.remove(id);
+    },
+    setDefault(id) {
+      const adapter = reg.get(id);
+      if (!adapter) throw new AppError(`模型 ${id} 不存在`, ERROR_CODES.MODEL_NOT_FOUND);
+      if (adapter.enabled === false) {
+        throw new AppError("模型已禁用，不能设为默认", ERROR_CODES.CAPABILITY_UNSUPPORTED);
+      }
+      reg.setPrimary(id, { fallback: id === "glm" ? "" : "glm" });
+      return adapterDescriptor(adapter);
+    },
+    getDefault() {
+      return reg.get(reg.primaryId);
+    },
     supports(id, capability) {
       return this.capability(id, capability) === "supported";
     },

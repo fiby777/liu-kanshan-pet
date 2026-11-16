@@ -1,0 +1,579 @@
+/**
+ * 阶段二十三：桌宠模型管理中心。
+ *
+ * 只负责界面和本地交互；所有模型配置、凭证和连接测试都由 Agent Core 处理。
+ * API Key 只存在于当前表单内存中，提交后立即清空，绝不写入 chrome.storage。
+ */
+(() => {
+  "use strict";
+
+  const STATUS_LABELS = {
+    NOT_TESTED: "未测试",
+    CONNECTED: "已连接",
+    FAILED: "测试失败",
+    DISABLED: "已禁用",
+    CONFIG_INCOMPLETE: "配置不完整",
+  };
+  const STATUS_CLASSES = {
+    NOT_TESTED: "is-untested",
+    CONNECTED: "is-connected",
+    FAILED: "is-failed",
+    DISABLED: "is-disabled",
+    CONFIG_INCOMPLETE: "is-incomplete",
+  };
+  const CAPABILITIES = [
+    ["textChat", "文本"],
+    ["streaming", "流式"],
+    ["toolCalling", "工具"],
+    ["structuredOutput", "JSON"],
+  ];
+  const PRESET_ORDER = ["deepseek", "qwen", "openai", "custom"];
+
+  let root = null;
+  let panel = null;
+  let listView = null;
+  let editorView = null;
+  let listEl = null;
+  let defaultEl = null;
+  let listStatusEl = null;
+  let credentialBanner = null;
+  let addButton = null;
+  let editorTitle = null;
+  let presetRow = null;
+  let presetSelect = null;
+  let labelInput = null;
+  let providerInput = null;
+  let baseUrlInput = null;
+  let modelInput = null;
+  let keyInput = null;
+  let allowLocalInput = null;
+  let editorStatusEl = null;
+  let testResultEl = null;
+  let testButton = null;
+  let saveButton = null;
+  let deleteArmedId = "";
+  let deleteArmTimer = null;
+
+  let models = [];
+  let presets = {};
+  let defaultId = "glm";
+  let credentialStoreAvailable = true;
+  let editingId = "";
+  let busy = false;
+  let initialized = false;
+
+  function createElement(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function api() {
+    return window.LiuKanshanAgent || null;
+  }
+
+  function errorMessage(result, fallback) {
+    const message = result?.error?.message;
+    return typeof message === "string" && message.trim() ? message.trim() : fallback;
+  }
+
+  function setListStatus(message, kind = "") {
+    if (!listStatusEl) return;
+    listStatusEl.textContent = message || "";
+    listStatusEl.dataset.kind = kind;
+    listStatusEl.hidden = !message;
+  }
+
+  function setEditorStatus(message, kind = "") {
+    if (!editorStatusEl) return;
+    editorStatusEl.textContent = message || "";
+    editorStatusEl.dataset.kind = kind;
+    editorStatusEl.hidden = !message;
+  }
+
+  function setBusy(next) {
+    busy = Boolean(next);
+    if (root) root.dataset.busy = busy ? "true" : "false";
+    if (testButton) testButton.disabled = busy;
+    if (saveButton) saveButton.disabled = busy || !credentialStoreAvailable;
+  }
+
+  function buildSkeleton() {
+    root = createElement("div", "lks-model-center");
+    root.id = "lks-model-center";
+    root.hidden = true;
+    root.innerHTML = `
+      <div class="lks-model-head">
+        <div class="lks-model-title">模型中心</div>
+        <button class="lks-model-close" type="button" data-role="close" aria-label="关闭模型中心">×</button>
+      </div>
+      <div class="lks-model-banner" id="lks-model-banner" hidden></div>
+      <div class="lks-model-listview">
+        <div class="lks-model-scroll">
+          <div class="lks-model-default" id="lks-model-default"></div>
+          <div class="lks-model-status" id="lks-model-list-status" hidden></div>
+          <div class="lks-model-list" id="lks-model-list"></div>
+          <button class="lks-model-add" id="lks-model-add" type="button">+ 添加模型</button>
+          <p class="lks-model-note">API Key 只交给本机 Agent Core，保存在独立凭证库中；界面和浏览器存储都不会保留明文。</p>
+        </div>
+      </div>
+      <div class="lks-model-editor" id="lks-model-editor" hidden>
+        <div class="lks-model-editor-head">
+          <button class="lks-model-back" type="button" id="lks-model-back">← 返回</button>
+          <span class="lks-model-editor-title" id="lks-model-editor-title">添加模型</span>
+        </div>
+        <div class="lks-model-scroll">
+          <label class="lks-model-field"><span>模型名称</span><input id="lks-model-label" type="text" maxlength="80" placeholder="例如：我的 DeepSeek"></label>
+          <label class="lks-model-field" id="lks-model-preset-row"><span>供应商预设</span><select id="lks-model-preset"></select></label>
+          <label class="lks-model-field"><span>Provider 标识</span><input id="lks-model-provider" type="text" maxlength="40" placeholder="例如：deepseek"></label>
+          <label class="lks-model-field"><span>Base URL</span><input id="lks-model-baseurl" type="url" maxlength="500" placeholder="https://api.example.com/v1"></label>
+          <label class="lks-model-field"><span>Model ID</span><input id="lks-model-model" type="text" maxlength="120" placeholder="例如：deepseek-chat"></label>
+          <label class="lks-model-field"><span>API Key</span>
+            <span class="lks-model-keyrow"><input id="lks-model-key" type="password" maxlength="4096" autocomplete="off" spellcheck="false" placeholder="sk-..."></span>
+          </label>
+          <details class="lks-model-advanced">
+            <summary>高级选项</summary>
+            <label class="lks-model-field"><span>API 协议</span><input id="lks-model-protocol" type="text" value="OpenAI-Compatible" readonly></label>
+            <label class="lks-model-check"><input id="lks-model-allow-local" type="checkbox"> <span>允许访问本机地址（仅在你明确知道该服务用途时勾选）</span></label>
+          </details>
+          <div class="lks-model-hint">当前版本优先支持 OpenAI-Compatible 接口；其他协议不会被假装支持。</div>
+          <div class="lks-model-status" id="lks-model-editor-status" hidden></div>
+          <div class="lks-model-test-result" id="lks-model-test-result" hidden></div>
+          <div class="lks-model-editor-actions">
+            <button class="lks-model-btn is-primary" type="button" id="lks-model-test">测试连接</button>
+            <button class="lks-model-btn" type="button" id="lks-model-save">保存</button>
+            <button class="lks-model-btn is-quiet" type="button" id="lks-model-cancel">取消</button>
+          </div>
+        </div>
+      </div>`;
+    listView = root.querySelector(".lks-model-listview");
+    editorView = root.querySelector(".lks-model-editor");
+    listEl = root.querySelector("#lks-model-list");
+    defaultEl = root.querySelector("#lks-model-default");
+    listStatusEl = root.querySelector("#lks-model-list-status");
+    credentialBanner = root.querySelector("#lks-model-banner");
+    addButton = root.querySelector("#lks-model-add");
+    editorTitle = root.querySelector("#lks-model-editor-title");
+    presetRow = root.querySelector("#lks-model-preset-row");
+    presetSelect = root.querySelector("#lks-model-preset");
+    labelInput = root.querySelector("#lks-model-label");
+    providerInput = root.querySelector("#lks-model-provider");
+    baseUrlInput = root.querySelector("#lks-model-baseurl");
+    modelInput = root.querySelector("#lks-model-model");
+    keyInput = root.querySelector("#lks-model-key");
+    allowLocalInput = root.querySelector("#lks-model-allow-local");
+    editorStatusEl = root.querySelector("#lks-model-editor-status");
+    testResultEl = root.querySelector("#lks-model-test-result");
+    testButton = root.querySelector("#lks-model-test");
+    saveButton = root.querySelector("#lks-model-save");
+
+    root.querySelector('[data-role="close"]').addEventListener("click", close);
+    root.querySelector("#lks-model-back").addEventListener("click", closeEditor);
+    root.querySelector("#lks-model-cancel").addEventListener("click", closeEditor);
+    addButton.addEventListener("click", () => openEditor(null));
+    testButton.addEventListener("click", testDraft);
+    saveButton.addEventListener("click", saveModel);
+    presetSelect.addEventListener("change", applyPreset);
+    listEl.addEventListener("click", onListClick);
+    root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (!editorView.hidden) closeEditor();
+        else close();
+      }
+    });
+  }
+
+  function mount(targetPanel) {
+    if (initialized || !targetPanel) return;
+    panel = targetPanel;
+    buildSkeleton();
+    panel.appendChild(root);
+    initialized = true
+    ;
+  }
+
+  function open() {
+    if (!initialized) return;
+    root.hidden = false;
+    root.classList.add("is-open");
+    setEditorStatus("");
+    loadModels();
+  }
+
+  function close() {
+    if (!initialized) return;
+    root.hidden = true;
+    root.classList.remove("is-open");
+    clearKey();
+    setEditorStatus("");
+  }
+
+  function clearKey() {
+    if (!keyInput) return;
+    keyInput.value = "";
+    keyInput.type = "password";
+  }
+
+  function statusLabel(status) {
+    return STATUS_LABELS[status] || "未测试";
+  }
+
+  function formatTime(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function presetsForForm() {
+    const result = [];
+    for (const key of PRESET_ORDER) {
+      const item = presets?.[key];
+      if (item) result.push([key, item]);
+    }
+    return result;
+  }
+
+  function fillPresetOptions() {
+    if (!presetSelect) return;
+    presetSelect.innerHTML = "";
+    const placeholder = createElement("option", "", "选择预设（可选）");
+    placeholder.value = "";
+    presetSelect.appendChild(placeholder);
+    for (const [key, item] of presetsForForm()) {
+      const option = createElement("option", "", item.label || key);
+      option.value = key;
+      presetSelect.appendChild(option);
+    }
+    const glm = createElement("option", "", "智谱 GLM（已内置，无需重复添加）");
+    glm.value = "glm";
+    glm.disabled = true;
+    presetSelect.appendChild(glm);
+  }
+
+  function applyPreset() {
+    const key = presetSelect.value;
+    const item = presets?.[key];
+    if (!item) return;
+    if (item.provider) providerInput.value = item.provider;
+    if (item.baseUrl) baseUrlInput.value = item.baseUrl;
+    if (item.model) modelInput.value = item.model;
+    if (!labelInput.value.trim()) labelInput.value = item.label || key;
+    allowLocalInput.checked = false;
+    setEditorStatus("");
+  }
+
+  async function loadModels(options = {}) {
+    const client = api();
+    if (!client || typeof client.listModels !== "function") {
+      setListStatus("当前版本没有加载模型管理接口，请重新加载扩展。", "error");
+      return;
+    }
+    if (!options.keepStatus) setListStatus("正在读取模型配置…");
+    const result = await client.listModels();
+    if (!result.ok) {
+      setListStatus(errorMessage(result, "读取模型配置失败，请检查 Agent Core 是否启动。"), "error");
+      return;
+    }
+    const data = result.data || {};
+    models = Array.isArray(data.models) ? data.models : [];
+    presets = data.presets && typeof data.presets === "object" ? data.presets : {};
+    defaultId = typeof data.defaultId === "string" ? data.defaultId : "glm";
+    credentialStoreAvailable = data.credentialStoreAvailable !== false;
+    fillPresetOptions();
+    credentialBanner.hidden = credentialStoreAvailable;
+    if (!credentialStoreAvailable) {
+      credentialBanner.textContent = "本机安全凭证存储不可用。API Key 不会被保存，也不会降级为明文；请先确认 Windows 凭证存储可用。";
+    }
+    addButton.disabled = !credentialStoreAvailable;
+    if (!options.keepStatus) setListStatus("");
+    renderList();
+  }
+
+  function makeBadge(label, cls) {
+    return createElement("span", "lks-model-badge " + (cls || ""), label);
+  }
+
+  function makeAction(label, action, id, options = {}) {
+    const button = createElement("button", "lks-model-action " + (options.className || ""), label);
+    button.type = "button";
+    button.dataset.action = action;
+    button.dataset.id = id;
+    if (options.title) button.title = options.title;
+    if (options.disabled) button.disabled = true;
+    return button;
+  }
+
+  function capabilityText(model) {
+    const caps = model.capabilities && typeof model.capabilities === "object" ? model.capabilities : {};
+    const parts = CAPABILITIES.map(([key, label]) => {
+      const value = caps[key];
+      if (value === true || value === "supported") return label + " ✓";
+      if (value === false || value === "unsupported") return label + " ✕";
+      return label + " ?（未验证）";
+    });
+    return "能力：" + parts.join(" · ");
+  }
+
+  function renderDefaultCard() {
+    defaultEl.innerHTML = "";
+    const current = models.find((item) => item.id === defaultId) || models[0];
+    if (!current) return;
+    defaultEl.appendChild(createElement("div", "lks-model-default-label", "当前默认模型"));
+    defaultEl.appendChild(createElement("div", "lks-model-default-name", current.label));
+    defaultEl.appendChild(createElement("div", "lks-model-default-meta", (current.provider || "custom") + " · " + current.model));
+    const row = createElement("div", "lks-model-default-row");
+    row.appendChild(makeBadge(statusLabel(current.status), STATUS_CLASSES[current.status]));
+    row.appendChild(makeAction("测试连接", "test", current.id, { className: "is-primary" }));
+    row.appendChild(makeAction("编辑", "edit", current.id, { disabled: current.builtin }));
+    defaultEl.appendChild(row);
+  }
+
+  function renderModelCard(model) {
+    const card = createElement("div", "lks-model-item");
+    if (model.isDefault) card.classList.add("is-default");
+    if (model.enabled === false) card.classList.add("is-disabled");
+    const head = createElement("div", "lks-model-item-head");
+    head.appendChild(createElement("div", "lks-model-item-title", model.label));
+    if (model.isDefault) head.appendChild(makeBadge("默认", "is-default"));
+    head.appendChild(makeBadge(statusLabel(model.status), STATUS_CLASSES[model.status]));
+    card.appendChild(head);
+    card.appendChild(createElement("div", "lks-model-meta", (model.provider || "custom") + " · " + model.model));
+    const url = createElement("div", "lks-model-url", model.baseUrl || "使用本机 GLM 环境配置");
+    url.title = model.baseUrl || "GLM 使用 Agent Core 的环境变量配置";
+    card.appendChild(url);
+    const key = createElement("div", "lks-model-key-state", model.apiKeyConfigured ? "API Key 已配置" : "API Key 未配置");
+    if (!model.apiKeyConfigured) key.classList.add("is-missing");
+    card.appendChild(key);
+    card.appendChild(createElement("div", "lks-model-caps", capabilityText(model)));
+    if (model.lastError) card.appendChild(createElement("div", "lks-model-error", String(model.lastError).slice(0, 120)));
+    if (model.lastTestedAt) card.appendChild(createElement("div", "lks-model-time", "最近测试 " + formatTime(model.lastTestedAt)));
+    const actions = createElement("div", "lks-model-actions");
+    actions.appendChild(makeAction("测试", "test", model.id));
+    if (!model.builtin) {
+      actions.appendChild(makeAction("编辑", "edit", model.id));
+      if (!model.isDefault) actions.appendChild(makeAction("设为默认", "default", model.id, { disabled: model.status !== "CONNECTED" }));
+      actions.appendChild(makeAction(model.enabled === false ? "启用" : "禁用", "toggle", model.id));
+      actions.appendChild(makeAction(deleteArmedId === model.id ? "确认删除" : "删除", "delete", model.id, { className: "is-danger" }));
+    } else if (!model.isDefault) {
+      actions.appendChild(makeAction("设为默认", "default", model.id));
+    }
+    card.appendChild(actions);
+    return card;
+  }
+
+  function renderList() {
+    if (!listEl) return;
+    defaultEl.innerHTML = "";
+    listEl.innerHTML = "";
+    renderDefaultCard();
+    for (const model of models) listEl.appendChild(renderModelCard(model));
+    if (!models.length) listEl.appendChild(createElement("div", "lks-model-empty", "还没有添加模型。点击下方按钮添加一个兼容 OpenAI 的 API。"));
+    setBusy(busy);
+  }
+
+  function openEditor(model) {
+    if (busy) return;
+    editingId = model?.id || "";
+    editorTitle.textContent = editingId ? "编辑模型" : "添加模型";
+    presetRow.hidden = Boolean(editingId);
+    presetSelect.value = "";
+    labelInput.value = model?.label || "";
+    providerInput.value = model?.provider || "custom";
+    baseUrlInput.value = model?.baseUrl || "";
+    modelInput.value = model?.model || "";
+    allowLocalInput.checked = Boolean(model?.allowLocalhost);
+    const advanced = editorView.querySelector(".lks-model-advanced");
+    if (advanced) advanced.open = Boolean(model?.allowLocalhost);
+    clearKey();
+    keyInput.placeholder = editingId ? "留空则保留原有密钥" : "sk-...";
+    testResultEl.hidden = true;
+    testResultEl.textContent = "";
+    setEditorStatus("");
+    listView.hidden = true;
+    editorView.hidden = false;
+    if (!editingId) fillPresetOptions();
+    window.setTimeout(() => labelInput.focus(), 20);
+  }
+
+  function closeEditor() {
+    if (busy) return;
+    clearKey();
+    editingId = "";
+    editorView.hidden = true;
+    listView.hidden = false;
+    setEditorStatus("");
+  }
+
+  function readForm() {
+    return {
+      label: labelInput.value.trim(),
+      provider: providerInput.value.trim() || "custom",
+      baseUrl: baseUrlInput.value.trim(),
+      model: modelInput.value.trim(),
+      allowLocalhost: allowLocalInput.checked,
+      protocol: "openai-chat",
+    };
+  }
+
+  function validateForm(requireKey) {
+    const form = readForm();
+    if (!form.label) return "请填写模型名称。";
+    if (!form.baseUrl) return "请填写 Base URL。";
+    if (!/^https?:\/\//i.test(form.baseUrl)) return "Base URL 必须以 http:// 或 https:// 开头。";
+    try {
+      const parsed = new URL(form.baseUrl);
+      if (parsed.username || parsed.password) return "Base URL 不能包含用户名或密码。";
+    } catch {
+      return "Base URL 格式不正确。";
+    }
+    if (!form.model) return "请填写 Model ID。";
+    if (requireKey && !keyInput.value.trim()) return "请填写 API Key。";
+    if (keyInput.value.trim().length > 4096) return "API Key 过长。";
+    return "";
+  }
+
+  async function testDraft() {
+    if (busy) return;
+    if (editingId && !keyInput.value.trim()) {
+      setEditorStatus("编辑已有模型时，测试未保存配置需要重新填写 API Key；也可以在列表中直接测试已保存配置。", "error");
+      return;
+    }
+    const problem = validateForm(true);
+    if (problem) {
+      setEditorStatus(problem, "error");
+      return;
+    }
+    const client = api();
+    if (!client || typeof client.testDraft !== "function") {
+      setEditorStatus("模型测试接口未加载。", "error");
+      return;
+    }
+    const form = readForm();
+    setBusy(true);
+    setEditorStatus("正在测试连接…");
+    testButton.textContent = "测试中…";
+    const result = await client.testDraft({ ...form, apiKey: keyInput.value.trim() });
+    testButton.textContent = "测试连接";
+    setBusy(false);
+    if (!result.ok) {
+      setEditorStatus("");
+      testResultEl.hidden = false;
+      testResultEl.className = "lks-model-test-result is-error";
+      testResultEl.textContent = "测试失败：" + errorMessage(result, "无法连接模型服务。");
+      return;
+    }
+    testResultEl.hidden = false;
+    testResultEl.className = "lks-model-test-result is-ok";
+    const data = result.data || {};
+    testResultEl.textContent = "连接成功" + (data.latencyMs ? " · " + data.latencyMs + "ms" : "") + "。保存后请再确认一次连接状态。";
+    setEditorStatus("");
+  }
+
+  async function saveModel() {
+    if (busy) return;
+    const client = api();
+    if (!client) return;
+    const editing = Boolean(editingId);
+    const problem = validateForm(!editing ? true : !models.find((item) => item.id === editingId)?.apiKeyConfigured);
+    if (problem) {
+      setEditorStatus(problem, "error");
+      return;
+    }
+    const form = readForm();
+    const key = keyInput.value.trim();
+    const generatedId = (form.provider + "-" + Date.now().toString(36).slice(-4))
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, "-")
+      .replace(/-+/g, "-")
+      .slice(0, 40);
+    setBusy(true);
+    setEditorStatus("正在保存…");
+    const result = editing
+      ? await client.updateModel({ id: editingId, ...form, apiKey: key || undefined })
+      : await client.createModel({ ...form, id: generatedId, apiKey: key });
+    setBusy(false);
+    if (!result.ok) {
+      setEditorStatus("保存失败：" + errorMessage(result, "请检查配置后重试。"), "error");
+      return;
+    }
+    clearKey();
+    editingId = "";
+    editorView.hidden = true;
+    listView.hidden = false;
+    setListStatus("模型配置已保存。请在列表中测试连接后再设为默认。", "success");
+    await loadModels({ keepStatus: true });
+  }
+
+  function armDelete(id) {
+    if (deleteArmedId === id) {
+      deleteArmedId = "";
+      if (deleteArmTimer) window.clearTimeout(deleteArmTimer);
+      return true;
+    }
+    deleteArmedId = id;
+    if (deleteArmTimer) window.clearTimeout(deleteArmTimer);
+    deleteArmTimer = window.setTimeout(() => {
+      deleteArmedId = "";
+      renderList();
+    }, 5000);
+    renderList();
+    return false;
+  }
+
+  async function onListClick(event) {
+    const button = event.target.closest("button[data-action]");
+    if (!button || busy) return;
+    const action = button.dataset.action;
+    const id = button.dataset.id;
+    const model = models.find((item) => item.id === id);
+    if (!model) return;
+    if (action === "edit") {
+      openEditor(model);
+      return;
+    }
+    if (action === "delete" && !armDelete(id)) return;
+    const client = api();
+    if (!client) return;
+    if (action === "test") {
+      setListStatus("正在测试 " + model.label + " 的连接…");
+      setBusy(true);
+      const result = await client.testModel(id);
+      setBusy(false);
+      if (!result.ok) setListStatus("测试失败：" + errorMessage(result, "连接失败。"), "error");
+      else {
+        const data = result.data || {};
+        setListStatus("连接成功：" + (data.provider || model.provider) + " · " + (data.model || model.model) + (data.latencyMs ? " · " + data.latencyMs + "ms" : ""), "success");
+      }
+      await loadModels({ keepStatus: true });
+      return;
+    }
+    if (action === "default") {
+      const result = await client.setDefaultModel(id);
+      if (!result.ok) setListStatus("切换失败：" + errorMessage(result, "无法设为默认模型。"), "error");
+      else setListStatus("已切换默认模型为 " + model.label + "。", "success");
+      await loadModels({ keepStatus: true });
+      return;
+    }
+    if (action === "toggle") {
+      const result = await client.setModelEnabled(id, model.enabled === false);
+      if (!result.ok) setListStatus("操作失败：" + errorMessage(result, "无法修改模型状态。"), "error");
+      else setListStatus(model.enabled === false ? "模型已启用。" : "模型已禁用。", "success");
+      await loadModels({ keepStatus: true });
+      return;
+    }
+    if (action === "delete") {
+      const result = await client.deleteModel(id);
+      if (!result.ok) setListStatus("删除失败：" + errorMessage(result, "无法删除该模型。"), "error");
+      else {
+        setListStatus("模型已删除。", "success");
+        deleteArmedId = "";
+        if (deleteArmTimer) window.clearTimeout(deleteArmTimer);
+      }
+      await loadModels({ keepStatus: true });
+    }
+  }
+
+  window.LiuKanshanModelCenter = { mount, open, close };
+})();

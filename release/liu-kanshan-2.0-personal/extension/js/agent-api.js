@@ -23,6 +23,9 @@
   const PAGE_HEALTH_TIMEOUT_MS = 8000;
   const AGENT_START_TIMEOUT_MS = 15000;
   const AGENT_STATUS_TIMEOUT_MS = 10000;
+  const MODEL_LIST_TIMEOUT_MS = 15000;
+  const MODEL_TEST_TIMEOUT_MS = 27000;
+  const MODEL_MUTATE_TIMEOUT_MS = 15000;
   const AGENT_MAX_GOAL_CHARS = 1200;
   const LEARNING_TIMEOUT_MS = 65000;
   const LEARNING_ACTIONS = [
@@ -792,6 +795,94 @@
     return { ok: true, task };
   }
 
+  function modelError(message = "模型服务请求失败。") {
+    return makeError("MODEL_UNAVAILABLE", message);
+  }
+
+  function normalizeModelPayload(payload) {
+    const body = payload && typeof payload === "object" ? { ...payload } : {};
+    delete body.apiKey;
+    return body;
+  }
+
+  async function modelRequest(action, payload, timeoutMs) {
+    const requestId = createRequestId();
+    const result = await sendToBackground(
+      { type: REQUEST_TYPE, requestId, action, payload: payload || {} },
+      timeoutMs,
+    );
+    if (!result || result.ok === false) {
+      return makeError(
+        result?.error?.code || "MODEL_UNAVAILABLE",
+        result?.error?.message || "模型服务请求失败。",
+      );
+    }
+    return { ok: true, data: result.data ?? null };
+  }
+
+  async function listModels() {
+    return modelRequest("models-list", {}, MODEL_LIST_TIMEOUT_MS);
+  }
+
+  function validateModelFields(payload, { requireKey = false } = {}) {
+    const body = payload && typeof payload === "object" ? payload : {};
+    const model = typeof body.model === "string" ? body.model.trim() : "";
+    const baseUrl = typeof body.baseUrl === "string" ? body.baseUrl.trim() : "";
+    const label = typeof body.label === "string" ? body.label.trim() : "";
+    if (!label || label.length > 80) return "请填写模型显示名称（最多 80 字）。";
+    if (!model || model.length > 120) return "请填写 Model ID（最多 120 字）。";
+    if (!baseUrl || baseUrl.length > 500) return "请填写 Base URL（最多 500 字）。";
+    if (requireKey) {
+      const key = typeof body.apiKey === "string" ? body.apiKey.trim() : "";
+      if (!key || key.length > 4096) return "请填写 API Key。";
+    }
+    return "";
+  }
+
+  async function createModel(payload) {
+    const error = validateModelFields(payload, { requireKey: true });
+    if (error) return makeError("INVALID_PARAMS", error);
+    return modelRequest("models-create", { ...normalizeModelPayload(payload), apiKey: String(payload.apiKey).trim() }, MODEL_MUTATE_TIMEOUT_MS);
+  }
+
+  async function updateModel(payload) {
+    const body = payload && typeof payload === "object" ? payload : {};
+    const id = typeof body.id === "string" ? body.id.trim() : "";
+    if (!/^[a-z][a-z0-9_-]{2,39}$/.test(id)) return makeError("INVALID_PARAMS", "模型 ID 不合法。");
+    const error = validateModelFields(body, { requireKey: false });
+    if (error) return makeError("INVALID_PARAMS", error);
+    const next = normalizeModelPayload(body);
+    next.id = id;
+    if (typeof body.apiKey === "string" && body.apiKey.trim()) next.apiKey = body.apiKey.trim();
+    return modelRequest("models-update", next, MODEL_MUTATE_TIMEOUT_MS);
+  }
+
+  async function deleteModel(id, options = {}) {
+    if (!/^[a-z][a-z0-9_-]{2,39}$/.test(String(id || ""))) return makeError("INVALID_PARAMS", "模型 ID 不合法。");
+    return modelRequest("models-delete", { id, fallbackDefault: options.fallbackDefault || "glm" }, MODEL_MUTATE_TIMEOUT_MS);
+  }
+
+  async function testModel(id) {
+    if (!/^[a-z][a-z0-9_-]{2,39}$/.test(String(id || ""))) return makeError("INVALID_PARAMS", "模型 ID 不合法。");
+    return modelRequest("models-test", { id }, MODEL_TEST_TIMEOUT_MS);
+  }
+
+  async function testDraft(payload) {
+    const error = validateModelFields(payload, { requireKey: true });
+    if (error) return makeError("INVALID_PARAMS", error);
+    return modelRequest("models-test-draft", { ...normalizeModelPayload(payload), apiKey: String(payload.apiKey).trim() }, MODEL_TEST_TIMEOUT_MS);
+  }
+
+  async function setDefaultModel(id) {
+    if (!/^[a-z][a-z0-9_-]{2,39}$/.test(String(id || "")) && id !== "glm") return makeError("INVALID_PARAMS", "模型 ID 不合法。");
+    return modelRequest("models-default", { id }, MODEL_MUTATE_TIMEOUT_MS);
+  }
+
+  async function setModelEnabled(id, enabled) {
+    if (!/^[a-z][a-z0-9_-]{2,39}$/.test(String(id || "")) && id !== "glm") return makeError("INVALID_PARAMS", "模型 ID 不合法。");
+    return modelRequest("models-enable", { id, enabled: Boolean(enabled) }, MODEL_MUTATE_TIMEOUT_MS);
+  }
+
   window.LiuKanshanAgent = {
     PAGE_CHAT_TIMEOUT_MS,
     PAGE_SUMMARY_TIMEOUT_MS,
@@ -807,6 +898,14 @@
     runAgent,
     getAgentTask,
     cancelAgentTask,
+    listModels,
+    createModel,
+    updateModel,
+    deleteModel,
+    testModel,
+    testDraft,
+    setDefaultModel,
+    setModelEnabled,
     cancel: cancelRequest,
   };
 })();

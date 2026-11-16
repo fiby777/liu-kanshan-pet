@@ -29,6 +29,9 @@ const LEARNING_TIMEOUT_MS = 65000;
 const AGENT_START_TIMEOUT_MS = 15000;
 const AGENT_STATUS_TIMEOUT_MS = 10000;
 const AGENT_MAX_GOAL_CHARS = 1200;
+const MODEL_LIST_TIMEOUT_MS = 15000;
+const MODEL_TEST_TIMEOUT_MS = 26000;
+const MODEL_MUTATE_TIMEOUT_MS = 15000;
 const LEARNING_ACTIONS = [
   "explain",
   "tutor",
@@ -430,6 +433,97 @@ async function requestAgentCore({ requestId, path, method = "GET", body, timeout
     clearTimeout(timer);
     activeRequests.delete(requestId);
   }
+}
+
+/** 阶段二十三：模型管理接口统一解包；不把 apiKey 回传/写日志。 */
+function normalizeModelResponse(result) {
+  if (!result.ok) {
+    return failure(result.error?.code || "MODEL_UNAVAILABLE", result.error?.message || "模型服务请求失败。");
+  }
+  const payload = result.data;
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return failure("INVALID_RESPONSE", "模型服务返回结构不合法。");
+  }
+  if (payload.success === false) {
+    return failure(
+      payload.error?.code || "MODEL_UNAVAILABLE",
+      payload.error?.message || "模型操作失败。",
+    );
+  }
+  return { ok: true, data: payload.data ?? null };
+}
+
+async function handleModelList(requestId) {
+  const result = await requestAgentCore({ requestId, path: "/models", method: "GET", timeoutMs: MODEL_LIST_TIMEOUT_MS });
+  return normalizeModelResponse(result);
+}
+
+async function handleModelCreate(requestId, payload) {
+  const body = payload && typeof payload === "object" ? payload : {};
+  const result = await requestAgentCore({
+    requestId, path: "/models", method: "POST", timeoutMs: MODEL_MUTATE_TIMEOUT_MS, body,
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleModelUpdate(requestId, payload) {
+  const id = typeof payload?.id === "string" ? payload.id.trim() : "";
+  if (!/^[a-z][a-z0-9_-]{2,39}$/.test(id)) return failure("INVALID_PARAMS", "模型 ID 不合法。");
+  const body = { ...(payload || {}) };
+  delete body.id;
+  const result = await requestAgentCore({
+    requestId, path: `/models/${encodeURIComponent(id)}`, method: "PUT", timeoutMs: MODEL_MUTATE_TIMEOUT_MS, body,
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleModelDelete(requestId, payload) {
+  const id = typeof payload?.id === "string" ? payload.id.trim() : "";
+  if (!/^[a-z][a-z0-9_-]{2,39}$/.test(id)) return failure("INVALID_PARAMS", "模型 ID 不合法。");
+  const result = await requestAgentCore({
+    requestId,
+    path: `/models/${encodeURIComponent(id)}`,
+    method: "DELETE",
+    timeoutMs: MODEL_MUTATE_TIMEOUT_MS,
+    body: { fallbackDefault: typeof payload?.fallbackDefault === "string" ? payload.fallbackDefault : "glm" },
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleModelTest(requestId, payload) {
+  const id = typeof payload?.id === "string" ? payload.id.trim() : "";
+  if (!id) return failure("INVALID_PARAMS", "缺少模型 ID。");
+  const result = await requestAgentCore({
+    requestId, path: `/models/${encodeURIComponent(id)}/test`, method: "POST", timeoutMs: MODEL_TEST_TIMEOUT_MS, body: {},
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleModelTestDraft(requestId, payload) {
+  const body = payload && typeof payload === "object" ? payload : {};
+  const result = await requestAgentCore({
+    requestId, path: "/models/test", method: "POST", timeoutMs: MODEL_TEST_TIMEOUT_MS, body,
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleModelDefault(requestId, payload) {
+  const id = typeof payload?.id === "string" ? payload.id.trim() : "";
+  if (!id) return failure("INVALID_PARAMS", "缺少模型 ID。");
+  const result = await requestAgentCore({
+    requestId, path: `/models/${encodeURIComponent(id)}/default`, method: "POST", timeoutMs: MODEL_MUTATE_TIMEOUT_MS, body: {},
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleModelEnable(requestId, payload) {
+  const id = typeof payload?.id === "string" ? payload.id.trim() : "";
+  if (!id) return failure("INVALID_PARAMS", "缺少模型 ID。");
+  const suffix = payload?.enabled === false ? "disable" : "enable";
+  const result = await requestAgentCore({
+    requestId, path: `/models/${encodeURIComponent(id)}/${suffix}`, method: "POST", timeoutMs: MODEL_MUTATE_TIMEOUT_MS, body: {},
+  });
+  return normalizeModelResponse(result);
 }
 
 async function handleHealth(requestId) {
@@ -901,6 +995,39 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.action === "agent-run") {
     handleAgentRun(requestId, message.payload).then(respond);
+    return true;
+  }
+
+  if (message.action === "models-list") {
+    handleModelList(requestId).then(respond);
+    return true;
+  }
+  if (message.action === "models-create") {
+    handleModelCreate(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "models-update") {
+    handleModelUpdate(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "models-delete") {
+    handleModelDelete(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "models-test") {
+    handleModelTest(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "models-test-draft") {
+    handleModelTestDraft(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "models-default") {
+    handleModelDefault(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "models-enable") {
+    handleModelEnable(requestId, message.payload).then(respond);
     return true;
   }
 

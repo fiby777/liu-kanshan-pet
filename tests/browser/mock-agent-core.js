@@ -41,6 +41,26 @@ async function startMockAgentCore(options = {}) {
   let agentTaskSeq = 0;
   const agentTasks = new Map();
   const requests = [];
+  let modelDefaultId = "glm";
+  let modelSeq = 0;
+  let modelCredentialAvailable = true;
+  const modelStore = [{
+    id: "glm",
+    label: "智谱 GLM",
+    provider: "glm",
+    kind: "glm",
+    protocol: "glm-chat",
+    model: "glm-4-flash",
+    baseUrl: null,
+    builtin: true,
+    enabled: true,
+    status: "NOT_TESTED",
+    apiKeyConfigured: true,
+    capabilities: { textChat: true, multiTurn: true, streaming: false, toolCalling: false, structuredOutput: "unknown" },
+    lastTestedAt: null,
+    lastError: "",
+    secret: "glm-configured"
+  }];
 
   function buildAgentTask(id, goal, status) {
     const startedAt = new Date().toISOString();
@@ -114,7 +134,7 @@ async function startMockAgentCore(options = {}) {
     if (req.method === "OPTIONS") {
       res.writeHead(204, {
         "Access-Control-Allow-Origin": req.headers.origin || "",
-        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type",
         Vary: "Origin",
       });
@@ -125,6 +145,80 @@ async function startMockAgentCore(options = {}) {
     if (req.url === "/health" && req.method === "GET") {
       sendJson(200, { ok: true });
       return;
+    }
+
+    const modelMatch = req.url.match(/^\/models(?:\/([^/?]+))?(?:\/(test|default|enable|disable))?$/);
+    if (modelMatch) {
+      const [, id, action] = modelMatch;
+      const model = id ? modelStore.find((item) => item.id === id) : null;
+      const publicModel = (item) => {
+        const { secret, ...rest } = item;
+        return { ...rest, isDefault: item.id === modelDefaultId, credentialId: "cred_" + item.id };
+      };
+      const fail = (status, code, message) => sendJson(status, { success: false, error: { code, message, retryable: false } });
+      const ok = (data) => sendJson(200, { success: true, data });
+      if (req.url === "/models" && req.method === "GET") {
+        ok({ models: modelStore.map(publicModel), defaultId: modelDefaultId, credentialStoreAvailable: modelCredentialAvailable, presets: {} });
+        return;
+      }
+      if (req.url === "/models" && req.method === "POST") {
+        if (!modelCredentialAvailable) return fail(503, "CREDENTIAL_STORE_UNAVAILABLE", "本机凭证库不可用。");
+        if (!payload || !payload.apiKey || !payload.label || !payload.model || !payload.baseUrl) return fail(400, "MODEL_CONFIG_INCOMPLETE", "模型配置不完整。");
+        if (String(payload.apiKey).includes("bad")) return fail(401, "MODEL_UNAUTHORIZED", "API Key 无效。");
+        const item = {
+          id: "custom_" + (++modelSeq), label: String(payload.label).slice(0, 60),
+          provider: payload.provider || "custom", kind: "openai-compatible", protocol: "openai-chat",
+          model: String(payload.model).slice(0, 120), baseUrl: String(payload.baseUrl),
+          builtin: false, enabled: true, status: "NOT_TESTED", apiKeyConfigured: true,
+          capabilities: { textChat: "unknown", multiTurn: "unknown", streaming: "unknown", toolCalling: "unknown", structuredOutput: "unknown" },
+          lastTestedAt: null, lastError: "", secret: payload.apiKey
+        };
+        modelStore.push(item); ok(publicModel(item)); return;
+      }
+      if (req.url === "/models/test" && req.method === "POST") {
+        if (!payload || !payload.apiKey) return fail(400, "MODEL_CONFIG_INCOMPLETE", "请填写 API Key。");
+        if (String(payload.apiKey).includes("bad")) return fail(401, "MODEL_UNAUTHORIZED", "API Key 无效。");
+        ok({ ok: true, status: "CONNECTED", capabilities: { textChat: "supported", toolCalling: "unknown" } }); return;
+      }
+      if (id && !model) return fail(404, "MODEL_NOT_FOUND", "模型不存在。");
+      if (req.method === "PUT" && id) {
+        if (payload && payload.label) model.label = String(payload.label).slice(0, 60);
+        if (payload && payload.baseUrl) model.baseUrl = String(payload.baseUrl);
+        if (payload && payload.model) model.model = String(payload.model);
+        if (payload && payload.apiKey) model.secret = payload.apiKey;
+        if (payload && String(payload.apiKey || "").includes("bad")) return fail(401, "MODEL_UNAUTHORIZED", "API Key 无效。");
+        model.status = "NOT_TESTED"; model.lastError = "";
+        ok(publicModel(model)); return;
+      }
+      if (req.method === "DELETE" && id) {
+        if (model.builtin) return fail(400, "MODEL_BUILTIN", "内置模型不能删除。");
+        if (id === modelDefaultId) return fail(409, "MODEL_DEFAULT_REQUIRED", "删除默认模型前请先切换默认模型。");
+        modelStore.splice(modelStore.indexOf(model), 1); ok({ id }); return;
+      }
+      if (action === "test" && id && req.method === "POST") {
+        if (String(model.secret).includes("bad") || String(model.baseUrl).includes("bad")) {
+          model.status = "FAILED"; model.lastError = "API Key 无效。";
+          return fail(401, "MODEL_UNAUTHORIZED", "API Key 无效。");
+        }
+        if (String(model.model).includes("missing")) {
+          model.status = "FAILED"; model.lastError = "模型不存在。";
+          return fail(404, "MODEL_NOT_FOUND", "模型不存在或不可用。");
+        }
+        model.status = "CONNECTED"; model.lastTestedAt = new Date().toISOString(); model.lastError = "";
+        model.capabilities = { textChat: true, multiTurn: true, streaming: "unknown", toolCalling: "unknown", structuredOutput: "unknown" };
+        ok({ ok: true, model: publicModel(model) }); return;
+      }
+      if (action === "default" && id && req.method === "POST") {
+        if (!model.enabled) return fail(409, "MODEL_DISABLED", "模型已禁用。");
+        if (!model.builtin && model.status !== "CONNECTED") return fail(409, "MODEL_NOT_VERIFIED", "请先测试连接。");
+        modelDefaultId = id; ok({ defaultId: modelDefaultId }); return;
+      }
+      if ((action === "enable" || action === "disable") && id && req.method === "POST") {
+        if (action === "disable" && id === modelDefaultId) return fail(409, "MODEL_DEFAULT_IN_USE", "默认模型不能直接禁用。");
+        model.enabled = action === "enable"; if (!model.enabled) model.status = "DISABLED";
+        ok(publicModel(model)); return;
+      }
+      return fail(404, "NOT_FOUND", "模型接口不存在。");
     }
 
     if (req.url === "/summary" && req.method === "POST") {
@@ -564,6 +658,10 @@ async function startMockAgentCore(options = {}) {
       agentMode = next;
     },
     getAgentTasks: () => Array.from(agentTasks.values()).map((item) => item.task),
+    setModelCredentialAvailable(value) {
+      modelCredentialAvailable = Boolean(value);
+    },
+    getModelCredentialAvailable: () => modelCredentialAvailable,
     close() {
       return new Promise((resolve) => {
         if (!server.listening) {

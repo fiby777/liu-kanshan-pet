@@ -83,8 +83,8 @@ async function waitReply(before) {
   try {
     await test("发布包静态验收：版本、脚本、无密钥/依赖/测试目录", async () => {
       const manifest = JSON.parse(fs.readFileSync(path.join(EXTENSION, "manifest.json"), "utf8"));
-      assert(manifest.version === "0.22.0", "扩展版本不是 0.22.0：" + manifest.version);
-      assert(manifest.content_scripts?.[0]?.js?.length === 21, "content scripts 数量不正确（应为 21）");
+      assert(manifest.version === "0.23.0", "扩展版本不是 0.23.0：" + manifest.version);
+      assert(manifest.content_scripts?.[0]?.js?.length === 22, "content scripts 数量不正确（应为 22）");
       assert(manifest.permissions.length === 1 && manifest.permissions[0] === "storage", "权限不只 storage");
       const files = listFiles(RELEASE);
       assert(!files.some((f) => f.split("/").pop() === ".env"), "发布包包含 .env");
@@ -94,7 +94,7 @@ async function waitReply(before) {
       const backendPkg = JSON.parse(
         fs.readFileSync(path.join(RELEASE, "agent-core", "package.json"), "utf8")
       );
-      assert(backendPkg.version === "0.22.0", "后端版本不是 0.22.0：" + backendPkg.version);
+      assert(backendPkg.version === "0.23.0", "后端版本不是 0.23.0：" + backendPkg.version);
     });
 
     await test("发布扩展加载：桌宠、九标签、页面辅助入口", async () => {

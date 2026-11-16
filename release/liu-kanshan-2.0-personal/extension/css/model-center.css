@@ -1,0 +1,445 @@
+/* 阶段二十三：模型管理中心。覆盖在桌宠面板内部，不新增标签页。 */
+#liu-kanshan-pet .lks-model-center {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  background: var(--lks-surface, #fffdf8);
+  color: var(--lks-ink, #26231d);
+}
+
+#liu-kanshan-pet .lks-model-center[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-model-head,
+#liu-kanshan-pet .lks-model-editor-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#liu-kanshan-pet .lks-model-title {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+#liu-kanshan-pet .lks-model-close {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lks-muted, #776f61);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-model-close:hover {
+  background: var(--lks-surface-2, #f8f3e9);
+}
+
+#liu-kanshan-pet .lks-model-banner {
+  flex: 0 0 auto;
+  padding: 7px 9px;
+  border: 1px solid #e6c68b;
+  border-radius: 10px;
+  background: #fff8e9;
+  color: #7a5218;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+#liu-kanshan-pet .lks-model-listview,
+#liu-kanshan-pet .lks-model-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#liu-kanshan-pet .lks-model-listview[hidden],
+#liu-kanshan-pet .lks-model-editor[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-model-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 2px 8px;
+  scrollbar-width: thin;
+}
+
+#liu-kanshan-pet .lks-model-default {
+  padding: 10px;
+  border: 1px solid var(--lks-accent-line, #c9d8f6);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f4f7ff 0%, #fbfaff 100%);
+}
+
+#liu-kanshan-pet .lks-model-default-label {
+  color: var(--lks-muted, #776f61);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+#liu-kanshan-pet .lks-model-default-name {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+#liu-kanshan-pet .lks-model-default-meta {
+  margin-top: 1px;
+  color: var(--lks-muted, #776f61);
+  font-size: 11px;
+  word-break: break-all;
+}
+
+#liu-kanshan-pet .lks-model-default-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+
+#liu-kanshan-pet .lks-model-status {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--lks-surface-2, #f8f3e9);
+  color: var(--lks-muted, #776f61);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+#liu-kanshan-pet .lks-model-status[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-model-status[data-kind="success"] {
+  background: var(--lks-success-soft, #edf7f1);
+  color: var(--lks-success, #2f7d5c);
+}
+
+#liu-kanshan-pet .lks-model-status[data-kind="error"] {
+  background: var(--lks-danger-soft, #fdf1ef);
+  color: var(--lks-danger, #b3453a);
+}
+
+#liu-kanshan-pet .lks-model-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#liu-kanshan-pet .lks-model-item {
+  padding: 9px 10px;
+  border: 1px solid var(--lks-line, #e7dfd1);
+  border-radius: 11px;
+  background: var(--lks-surface, #fffdf8);
+}
+
+#liu-kanshan-pet .lks-model-item.is-default {
+  border-color: var(--lks-accent-line, #c9d8f6);
+}
+
+#liu-kanshan-pet .lks-model-item.is-disabled {
+  opacity: 0.72;
+}
+
+#liu-kanshan-pet .lks-model-item-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+#liu-kanshan-pet .lks-model-item-title {
+  min-width: 0;
+  flex: 1;
+  font-size: 12px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#liu-kanshan-pet .lks-model-meta,
+#liu-kanshan-pet .lks-model-url,
+#liu-kanshan-pet .lks-model-key-state,
+#liu-kanshan-pet .lks-model-caps,
+#liu-kanshan-pet .lks-model-time,
+#liu-kanshan-pet .lks-model-error {
+  margin-top: 3px;
+  color: var(--lks-muted, #776f61);
+  font-size: 10px;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+#liu-kanshan-pet .lks-model-url {
+  color: var(--lks-faint, #a49b8c);
+}
+
+#liu-kanshan-pet .lks-model-key-state.is-missing,
+#liu-kanshan-pet .lks-model-error {
+  color: var(--lks-danger, #b3453a);
+}
+
+#liu-kanshan-pet .lks-model-caps {
+  color: var(--lks-ink-2, #4b463c);
+}
+
+#liu-kanshan-pet .lks-model-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+#liu-kanshan-pet .lks-model-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--lks-surface-2, #f8f3e9);
+  color: var(--lks-muted, #776f61);
+  font-size: 9px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+#liu-kanshan-pet .lks-model-badge.is-connected {
+  background: var(--lks-success-soft, #edf7f1);
+  color: var(--lks-success, #2f7d5c);
+}
+
+#liu-kanshan-pet .lks-model-badge.is-failed,
+#liu-kanshan-pet .lks-model-badge.is-incomplete {
+  background: var(--lks-danger-soft, #fdf1ef);
+  color: var(--lks-danger, #b3453a);
+}
+
+#liu-kanshan-pet .lks-model-badge.is-default {
+  background: var(--lks-accent-soft, #edf2fd);
+  color: var(--lks-accent-strong, #21479e);
+}
+
+#liu-kanshan-pet .lks-model-action,
+#liu-kanshan-pet .lks-model-btn,
+#liu-kanshan-pet .lks-model-add,
+#liu-kanshan-pet .lks-model-back {
+  border: 1px solid var(--lks-line-strong, #d6cbb8);
+  border-radius: 8px;
+  background: var(--lks-surface, #fffdf8);
+  color: var(--lks-ink-2, #4b463c);
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 1.4;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-model-action:hover,
+#liu-kanshan-pet .lks-model-btn:hover,
+#liu-kanshan-pet .lks-model-add:hover {
+  border-color: var(--lks-accent-line, #c9d8f6);
+  color: var(--lks-accent-strong, #21479e);
+}
+
+#liu-kanshan-pet .lks-model-action.is-primary,
+#liu-kanshan-pet .lks-model-btn.is-primary {
+  border-color: transparent;
+  background: var(--lks-accent, #2b59c3);
+  color: #fff;
+}
+
+#liu-kanshan-pet .lks-model-action.is-danger {
+  color: var(--lks-danger, #b3453a);
+}
+
+#liu-kanshan-pet .lks-model-action:disabled,
+#liu-kanshan-pet .lks-model-btn:disabled,
+#liu-kanshan-pet .lks-model-add:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#liu-kanshan-pet .lks-model-add {
+  width: 100%;
+  margin-top: 2px;
+  padding: 8px;
+  border-style: dashed;
+  font-size: 11px;
+}
+
+#liu-kanshan-pet .lks-model-note {
+  margin: 0;
+  color: var(--lks-faint, #a49b8c);
+  font-size: 9.5px;
+  line-height: 1.55;
+}
+
+#liu-kanshan-pet .lks-model-empty {
+  padding: 14px 8px;
+  color: var(--lks-muted, #776f61);
+  font-size: 11px;
+  text-align: center;
+}
+
+#liu-kanshan-pet .lks-model-editor-head {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--lks-line, #e7dfd1);
+}
+
+#liu-kanshan-pet .lks-model-editor-title {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: right;
+}
+
+#liu-kanshan-pet .lks-model-back {
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  color: var(--lks-accent, #2b59c3);
+}
+
+#liu-kanshan-pet .lks-model-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--lks-ink-2, #4b463c);
+  font-size: 10px;
+}
+
+#liu-kanshan-pet .lks-model-field[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-model-field input,
+#liu-kanshan-pet .lks-model-field select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 1px solid var(--lks-line-strong, #d6cbb8);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--lks-ink, #26231d);
+  font-family: inherit;
+  font-size: 11px;
+}
+
+#liu-kanshan-pet .lks-model-field input:focus,
+#liu-kanshan-pet .lks-model-field select:focus {
+  outline: 2px solid var(--lks-accent-line, #c9d8f6);
+  outline-offset: 1px;
+}
+
+#liu-kanshan-pet .lks-model-field input[readonly] {
+  background: var(--lks-surface-2, #f8f3e9);
+  color: var(--lks-muted, #776f61);
+}
+
+#liu-kanshan-pet .lks-model-keyrow {
+  display: flex;
+  gap: 5px;
+}
+
+#liu-kanshan-pet .lks-model-keyrow input {
+  flex: 1;
+  min-width: 0;
+}
+
+#liu-kanshan-pet .lks-model-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--lks-muted, #776f61);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#liu-kanshan-pet .lks-model-check input {
+  margin-top: 2px;
+}
+
+#liu-kanshan-pet .lks-model-hint {
+  color: var(--lks-faint, #a49b8c);
+  font-size: 9.5px;
+  line-height: 1.55;
+}
+
+#liu-kanshan-pet .lks-model-test-result {
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: var(--lks-surface-2, #f8f3e9);
+  color: var(--lks-muted, #776f61);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#liu-kanshan-pet .lks-model-test-result[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-model-test-result.is-ok {
+  background: var(--lks-success-soft, #edf7f1);
+  color: var(--lks-success, #2f7d5c);
+}
+
+#liu-kanshan-pet .lks-model-test-result.is-error {
+  background: var(--lks-danger-soft, #fdf1ef);
+  color: var(--lks-danger, #b3453a);
+}
+
+#liu-kanshan-pet .lks-model-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+#liu-kanshan-pet .lks-model-advanced {
+  border: 1px solid var(--lks-line-soft, #eee6d8);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: var(--lks-surface-soft, #fbf7ee);
+}
+
+#liu-kanshan-pet .lks-model-advanced summary {
+  cursor: pointer;
+  color: var(--lks-ink-soft, #6b6257);
+  font-size: 10.5px;
+  user-select: none;
+}
+
+#liu-kanshan-pet .lks-model-advanced[open] summary {
+  margin-bottom: 6px;
+}
+
+#liu-kanshan-pet .lks-model-editor-actions .lks-model-btn {
+  flex: 1 1 30%;
+  padding: 7px 6px;
+  font-size: 11px;
+}
+
+#liu-kanshan-pet .lks-model-center[data-busy="true"] .lks-model-action {
+  pointer-events: none;
+  opacity: 0.55;
+}

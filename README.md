@@ -2,13 +2,38 @@
 
 > 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、安全 Markdown 与连续多轮聊天、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，面向知乎问答/专栏/想法/视频与选中文字的智能阅读，可讲解、引导、出题批改、整理卡片、规划任务和追踪薄弱点的智能学习助手，可关闭、低频、本地优先的主动提醒与个性化互动，以及可保存位置的自由拖动，以及自然待机、随机小动作、姿态过渡与点击反馈带来的角色生命感。
 
-- **版本**：0.22.0（阶段二十二 多模型 Provider 架构）
+- **版本**：0.23.0（阶段二十三 多模型 API 管理中心）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）；通用模型层默认只注册 GLM，知乎直答保持独立
 - **发布目录**：`release/liu-kanshan-2.0-personal/`；扩展在 `extension/`，后端在 `agent-core/`
 
 > 本项目为非知乎官方产品，仅用于学习和 Hackathon 展示。刘看山相关角色形象及知识产权归原权利人所有。本项目不代表知乎官方立场，不得擅自用于商业用途。
+
+## 阶段二十三：多模型 API 管理中心
+
+阶段二十三在不替换 GLM-4-Flash、不把知乎直答并入通用模型列表、不重写 Provider 架构的前提下，把“改代码/改环境变量才能换模型”升级为普通用户可操作的管理中心：
+
+- **入口**：聊天工具栏“模型”按钮打开面板内覆盖层，不新增第 10 个标签。
+- **默认模型**：展示当前默认模型的名称、Provider、Model ID、连接状态；GLM 内置只读，仍是默认。
+- **模型列表**：展示状态（未测试/已连接/失败/已禁用/配置不完整）、是否配置 Key、能力三态；支持测试、设为默认、启用/禁用、编辑、删除。
+- **添加/编辑**：预设智谱 GLM、DeepSeek、通义千问、OpenAI-Compatible、自定义；可填显示名、Provider、Base URL、Model ID、API Key、是否允许 localhost。
+- **连接测试**：后端真实发最小请求；成功才写 `CONNECTED`，失败保留原配置；未测试不显示已连接。
+- **安全存储**：普通配置 `.data/models.json` 与凭证 `.data/credentials.json` 分离；Windows DPAPI（CurrentUser）加密，PowerShell 固定脚本；DPAPI 不可用直接 `CREDENTIAL_STORE_UNAVAILABLE`，不降级明文。
+- **默认切换**：必须先测试成功、且模型已启用；删除默认模型需要先切回可用模型；GLM 不可删除。
+- **聊天集成**：默认自定义模型在已连接/启用时经 ModelManager 参与 `/chat`；失败自动回落到 GLM→知乎→本地预设；GLM 默认路径不变。
+- **能力展示**：`SUPPORTED/UNSUPPORTED/UNKNOWN` 三态，未知能力显示“未验证”，不把兼容协议当成完整 Agent 能力。
+- **知乎独立**：知乎直答、Access Secret、搜索工具不在模型列表，不受模型切换/删除影响。
+
+使用方式：打开桌宠 →“模型” → “+ 添加模型” → 选预设或自定义 → 填 Key/Base URL/Model ID → “测试连接” → 保存 → 在列表中“设为默认”。详细说明见 `STAGE23_UI_DESIGN.md` 与 `STAGE23_MODEL_MANAGEMENT_API.md`。
+
+验证：Mock 浏览器 `stage23` **8/8 PASS**；后端 **373/373 PASS**；真实 GLM 连接测试与 `/chat` PASS；本地 OpenAI-Compatible 上游联调（测试/默认/`/chat`）PASS；DPAPI 加解密 PASS；真实第三方供应商 API **NOT TESTED**。
+
+发布：`release/liu-kanshan-2.0-personal/` 188 文件，ZIP 大小与 SHA-256 以 `release/SHA256.txt` 为准；stage18 6/6、package-smoke PASS。
+
+文档：`STAGE23_PRE_AUDIT_REPORT.md`、`STAGE23_UI_DESIGN.md`、`STAGE23_MODEL_MANAGEMENT_API.md`、`STAGE23_CREDENTIAL_STORE_REPORT.md`、`STAGE23_MODEL_CONFIGURATION_REPORT.md`、`STAGE23_PROVIDER_INTEGRATION_REPORT.md`、`STAGE23_SECURITY_REPORT.md`、`STAGE23_TEST_REPORT.md`、`STAGE23_IMPLEMENTATION_REPORT.md`。
+
+---
 
 ## 阶段二十二：多模型 Provider 架构
 
@@ -82,7 +107,7 @@
 阶段十八不新增功能，目标是把已经完成的阶段九至十七冻结、验收、打包成可直接使用的个人版：
 
 - **发布目录**：`release/liu-kanshan-2.0-personal/`
-  - `extension/`：可直接加载的扩展（版本 0.22.0）
+  - `extension/`：可直接加载的扩展（版本 0.23.0）
   - `agent-core/`：本机后端（不包含 `.env`、`.data`、`node_modules`、测试）
   - `docs/`、`README.md`、`AI_ARCHITECTURE.md` 等文档
 - **发布 ZIP**：`release/liu-kanshan-2.0-personal-release.zip`
@@ -622,7 +647,7 @@ npm test
 
 ### 测试结果说明
 
-- 后端 `npm test`：**355/355 PASS**（22 个测试文件，Mock Provider，不代表真实模型调用）。阶段二十二新增 `test-model-manager.js`（14 项）与 `test-openai-compatible.js`（10 项，Mock/SSE，不调用真实第三方 API）。
+- 后端 `npm test`：**373/373 PASS**（26 个测试文件，Mock Provider，不代表真实模型调用）。阶段二十三新增 `test-model-center.js`（7 项）；真实本地 OpenAI-Compatible 联调仅用于集成验证，不消耗第三方额度。
 - 浏览器阶段七接入测试：**7/7 PASS**（Mock Agent Core）。
 - 浏览器阶段八清空对话测试：**5/5 PASS**（Mock Agent Core）。
 - 浏览器阶段九多类型内容测试：**16/16 PASS**（Mock Agent Core；覆盖问题/回答/专栏/想法/视频/未知页识别、普通网页不注入、专栏结构与标题顺序、想法、视频有无文字稿、选中文字、区域多选、用户主动选择评论区域、多回答、受限页、知乎直答降级、本地预设、离线、重复点击）。
@@ -632,7 +657,7 @@ npm test
 - 浏览器阶段十三记忆测试：**6/6 PASS**（Mock Agent Core；覆盖记忆中心手动增改删清空与刷新、候选确认/拒绝、敏感信息与“不要记住”、记忆注入与关闭调用、关闭自动记忆、短期摘要与清空对话边界）。
 - 浏览器阶段十三语义记忆测试：**6/6 PASS**（Mock Agent Core；覆盖含蓄表达的语义候选、替换候选确认与 history、冲突保持旧记忆、模型失败规则降级、敏感信息不调用、幂等与本地任务不触发）。真实 GLM 语义分析在本机实测 **PASS**：含蓄表达生成学习偏好候选（6.7 秒，prompt 464 / completion 116）；直接表达“详细推导”生成 preference 候选（3.8 秒，458/114）；“Spark 换成 GLM-4-Flash”生成 replace 更新（8.4 秒，485/146）；“数学题详细、普通问题简洁”生成 refine 更新（7.6 秒，571/118），旧内容均来自本地记忆。
 - 浏览器阶段十四情绪动作测试：**9/9 PASS**（Mock Agent Core；覆盖动作设置与持久化、AI happy→happy_wave/wave 与恢复、非法建议回退、任务完成、番茄钟 focus 优先、知识纸条、手动锁定/勿扰、关闭联动/动画、安全边界）。
-- 阶段十九发布包验收：**6/6 PASS**（发布包版本 0.20.0、21 个 content scripts、仅 `storage` 权限、无 `.env`/`.data`/`node_modules`/`tests`；独立 release 扩展加载、九标签、GLM 聊天、任务刷新、页面卡片、拖动持久化）。发布 ZIP 独立解压后 `npm ci --omit=dev` 0 漏洞，独立后端 `/health` PASS，`package-smoke` PASS（无 Key 时明确本地规则摘要）。
+- 阶段二十三发布包验收：**6/6 PASS**（发布包版本 0.23.0、22 个 content scripts、仅 `storage` 权限、无 `.env`/`.data`/`node_modules`/`tests`；独立 release 扩展加载、九标签、GLM 聊天、任务刷新、页面卡片、拖动持久化）。`package-smoke` PASS（无 Key 时明确本地规则摘要）。
 - 浏览器阶段十七聊天测试：**8/8 PASS**（Mock Agent Core；覆盖安全 Markdown/时间、上翻不被拉底与跳转、textarea/Enter/Shift+Enter/IME、fallback 状态与恢复、5 轮上下文顺序、快速发送去重、刷新持久化、九姿态回归）。真实 GLM 浏览器 UI 连续 **10/10** 轮均显示 `GLM 主模型`；真实知乎页面本次返回 40362 安全验证，正文读取未验收。
 - 浏览器自由拖动专项（0.16.0）：**10/10 PASS**（Edge headless + CDP 真实鼠标事件 + Mock Agent Core；覆盖默认位置、相对偏移、点击/拖动区分、四边界、刷新恢复、恢复默认、面板与气泡越界修正、窗口 resize、九姿态/入口回归）。
 - 阶段二十 UI 验收：**7/7 PASS**（设计 token/面板/9 标签、聊天排版、任务与番茄钟、阅读/学习/设置、记忆中心对比度、360×640 响应式、九姿态与点击反馈）。
@@ -689,7 +714,7 @@ npm test
 36. **真实故障注入未做**：429/500/超时/空响应由后端单测和 Mock 覆盖；真实网络故障下的 UI 恢复仍为 `NOT TESTED`。
 37. **长时间运行未验证**：未做数小时聊天、60 条以上历史、Service Worker 休眠/重启、多标签并发写入测试；仅做了短时性能探针。
 38. **Markdown 是有限子集**：不支持表格、嵌套列表、HTML；代码围栏未闭合时按文末处理；含 HTML 标签的整行按纯文本显示（安全优先）。
-39. **发布包已重建**：0.22.0 的 `dist/extension` 与 `release/liu-kanshan-2.0-personal/extension` 均由同一源目录构建；旧 0.6.0 `dist` 不再作为发布物。发布包不包含 `.env`、`.data`、`node_modules`、`tests/` 与 `assets/backup/`。
+39. **发布包已重建**：0.23.0 的 `dist/extension` 与 `release/liu-kanshan-2.0-personal/extension` 均由同一源目录构建；旧 0.6.0 `dist` 不再作为发布物。发布包不包含 `.env`、`.data`、`node_modules`、`tests/` 与 `assets/backup/`。
 40. **旧聊天记录不伪造时间**：阶段十七之前保存的消息没有 `at` 字段，界面不显示时间；新消息正常显示。
 
 ## 版权与免责声明

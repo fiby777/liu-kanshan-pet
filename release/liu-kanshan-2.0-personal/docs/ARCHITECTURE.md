@@ -168,3 +168,22 @@ Agent Runtime / 业务模块
 - 聊天仍走 `fallback.js` 的 GLM→知乎→预设；Agent 规划/整理经 Manager。
 - 未实现：真实第三方 API 接入、模型管理 UI、用户 Key 持久化、自动路由/动态能力探测。
 - 详见根目录 `STAGE22_PROVIDER_ARCHITECTURE.md`、`STAGE22_MODEL_INTERFACE.md`。
+
+## 阶段二十三：多模型 API 管理中心
+
+```text
+模型中心（面板覆盖层）
+  → background models-* action
+  → /models（localhost、CORS/Host/限流）
+  → ModelCenter
+      ├─ ModelConfigStore（.data/models.json，普通配置）
+      ├─ CredentialStore（DPAPI，.data/credentials.json，仅密文）
+      └─ ModelManager / Registry（动态注册、默认、启停）
+  → OpenAI-Compatible Adapter / 内置 GLM
+```
+
+- 内置 GLM 只读、默认；知乎直答独立，不进入列表。
+- 自定义默认模型需 `CONNECTED && enabled`；`/chat` 经 `completeWithConfiguredDefault` 使用 Manager，失败回落原 GLM→知乎→预设。
+- Key 与配置分离；DPAPI 不可用时明确失败，不写明文；前端不存 Key。
+- `GET/POST /models`、`GET/PUT/DELETE /models/:id`、`POST /models/test|:id/test|:id/default|:id/enable|:id/disable`。
+- 详细见根目录 `STAGE23_MODEL_MANAGEMENT_API.md`、`STAGE23_CREDENTIAL_STORE_REPORT.md`、`STAGE23_SECURITY_REPORT.md`。

@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.22.0（阶段二十一「自主 Agent 核心与工具调用系统」；阶段二十二「多模型 Provider 架构」）
+> 版本：0.23.0（阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -640,6 +640,33 @@ Agent Runtime / 业务模块
 - **URL 安全**：`model-url.js` 只允许 https（localhost 显式允许）、拒绝凭据/私网/metadata/query/hash。
 - **未迁移**：summary/learning/intent 仍直接使用 provider；聊天 fallback 未统一到 Manager；这些是后续阶段工作。
 - **测试**：后端 355/355；真实 `/chat` GLM 正常；真实 `/agent/run` 经 Manager 完成、5 条知乎来源；真实第三方 API NOT TESTED。
+
+
+### 4.19 多模型 API 管理中心（阶段二十三）
+
+阶段二十三在阶段二十二 ModelManager 之上增加“用户可配置”的模型中心，但不替换 GLM、不把知乎并入通用模型：
+
+```text
+模型中心 UI → background models-* → /models
+  → ModelCenter（配置/凭证/默认/测试）
+  → ModelConfigStore（.data/models.json）
+  → CredentialStore（DPAPI → .data/credentials.json）
+  → ModelRegistry / ModelManager
+  → OpenAI-Compatible Adapter / 内置 GLM
+```
+
+- **入口**：聊天工具栏“模型”按钮，面板内覆盖层，不新增第十个标签。
+- **后端**：`model-center.js` 负责列表/创建/编辑/删除/测试/默认/启停；`model-config-store.js` 只存普通配置；`credential-store.js` 只存 Key；两者分离。
+- **凭证**：Windows DPAPI CurrentUser，PowerShell 固定脚本； `.data/credentials.json` 只含密文；不可用返回 `CREDENTIAL_STORE_UNAVAILABLE`，绝不降级明文。
+- **动态注册**：创建自定义模型时按 OpenAI-Compatible Adapter 注册进 Registry/Manager；删除/编辑会同步移除/替换；GLM 内置只读。
+- **默认模型**：自定义默认必须 `CONNECTED && enabled`；持久化 `defaultId`；删除默认必须回退到可用模型；GLM 不可删除。
+- **聊天集成**：默认自定义经 `completeWithConfiguredDefault` 调用 Manager；失败回落到原 GLM→知乎→预设。GLM 默认路径不变。
+- **能力**：三态；OpenAI 兼容不默认等于支持 tool calling/JSON/流式；未知能力显示“未验证”。
+- **知乎独立**：知乎直答/搜索/Secret 不进入 `/models`，不受默认切换/删除影响。
+- **接口**：`GET/POST /models`、`GET/PUT/DELETE /models/:id`、`POST /models/test`、`POST /models/:id/test|default|enable|disable`；统一 `{success,data}` / `{success:false,error}`。
+- **安全**：只监听 127.0.0.1；CORS/Host 白名单；`/models` 32KB、60 次/分钟；Base URL 拒绝私网/metadata；Key 不返回前端/日志；前端不存 Key。
+- **测试**：后端 373/373；浏览器 `stage23` 8/8；真实 GLM 连接测试/聊天 PASS；本地 OpenAI-Compatible 上游测试/默认/聊天 PASS；真实第三方 API NOT TESTED。
+- **未迁移**：summary/learning/intent 仍直接用 provider；聊天仍保留 fallback.js；无自动路由/能力探测。
 
 ---
 
