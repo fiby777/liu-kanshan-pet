@@ -53,6 +53,7 @@ import {
 import { LEARNING_LIMITS } from "./learning-config.js";
 import { AGENT_LIMITS } from "./agent/config.js";
 import { createAgentCompleter } from "./agent/completer.js";
+import { createDefaultModelManager } from "./model-manager.js";
 import { createAgentRuntime } from "./agent/runtime.js";
 import { createTaskStore } from "./agent/task-store.js";
 import { createToolRegistry } from "./agent/tools.js";
@@ -298,8 +299,9 @@ export function createApp(options = {}) {
     throw new AppError("createApp 需要 learningGenerator 函数", ERROR_CODES.INTERNAL_ERROR);
   }
 
+  const modelManager = options.modelManager || createDefaultModelManager({ logger });
   const agent = agentRuntime || createAgentRuntime({
-    complete: createAgentCompleter({ logger }),
+    complete: createAgentCompleter({ modelManager, logger }),
     toolRegistry: createToolRegistry({ logger }),
     store: createTaskStore(),
     logger,

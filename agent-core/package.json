@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/test-parse.js test/test-providers.js test/test-router.js test/test-context.js test/test-quota.js test/test-fallback.js test/test-server.js test/test-response.js test/test-conversation.js test/test-intent.js test/test-persona.js test/test-memory.js test/test-stats.js test/test-summary.js test/test-intent-engine.js test/test-prompt-builder.js test/test-memory-semantic.js test/test-memory-update.js test/test-emotion-engine.js test/test-agent-tools.js test/test-agent-runtime.js",
+    "test": "node --test test/test-parse.js test/test-providers.js test/test-router.js test/test-context.js test/test-quota.js test/test-fallback.js test/test-server.js test/test-response.js test/test-conversation.js test/test-intent.js test/test-persona.js test/test-memory.js test/test-stats.js test/test-summary.js test/test-intent-engine.js test/test-prompt-builder.js test/test-memory-semantic.js test/test-memory-update.js test/test-emotion-engine.js test/test-agent-tools.js test/test-agent-runtime.js test/test-model-manager.js",
     "test:real": "node test/real-api-test.js"
   },
   "dependencies": {
