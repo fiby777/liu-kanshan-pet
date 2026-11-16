@@ -1,18 +1,18 @@
 {
   "baseline": {
-    "nodes": 358,
-    "listeners": 77,
+    "nodes": 716,
+    "listeners": 122,
     "documents": 1,
-    "heapMB": 1
+    "heapMB": 1.2
   },
   "after": {
-    "nodes": 362,
-    "listeners": 79,
+    "nodes": 720,
+    "listeners": 124,
     "documents": 1,
-    "heapMB": 1.1
+    "heapMB": 1.4
   },
   "hosts": 1,
-  "requests": 9,
+  "requests": 25,
   "nonZhihuRequests": [],
   "errors": []
 }

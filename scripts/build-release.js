@@ -2,7 +2,7 @@
 "use strict";
 
 /**
- * 0.19.0 个人版发布构建。
+ * 0.20.0 个人版发布构建。
  *
  * 产物：
  *   dist/extension/                         仅扩展（package-smoke 使用）
@@ -87,8 +87,8 @@ function buildExtension(target) {
 function main() {
   const manifest = readJson(path.join(ROOT, "manifest.json"));
   const backendPkg = readJson(path.join(ROOT, "agent-core", "package.json"));
-  if (manifest.version !== "0.19.0" || backendPkg.version !== "0.19.0") {
-    fail(`版本不一致：manifest=${manifest.version}, backend=${backendPkg.version}，应为 0.19.0`);
+  if (manifest.version !== "0.20.0" || backendPkg.version !== "0.20.0") {
+    fail(`版本不一致：manifest=${manifest.version}, backend=${backendPkg.version}，应为 0.20.0`);
   }
   if (!fs.existsSync(path.join(ROOT, "agent-core", ".env.example"))) {
     fail("缺少 agent-core/.env.example");
@@ -120,7 +120,7 @@ function main() {
 
   // 3) 文档与根说明。
   fs.cpSync(path.join(ROOT, "docs"), path.join(RELEASE_DIR, "docs"), { recursive: true });
-  for (const file of ["README.md", "AI_ARCHITECTURE.md", "COPYRIGHT.md", "STAGE18_AUDIT_REPORT.md", "STAGE19_AUDIT_REPORT.md", "STAGE19_ASSET_REQUIREMENTS.md", "STAGE19_IMPLEMENTATION_REPORT.md", "STAGE19_TEST_REPORT.md"]) {
+  for (const file of ["README.md", "AI_ARCHITECTURE.md", "COPYRIGHT.md", "STAGE18_AUDIT_REPORT.md", "STAGE19_AUDIT_REPORT.md", "STAGE19_ASSET_REQUIREMENTS.md", "STAGE19_IMPLEMENTATION_REPORT.md", "STAGE19_TEST_REPORT.md", "STAGE20_UI_AUDIT_REPORT.md", "STAGE20_DESIGN_SYSTEM.md", "STAGE20_IMPLEMENTATION_REPORT.md", "STAGE20_TEST_REPORT.md"]) {
     if (fs.existsSync(path.join(ROOT, file))) {
       fs.copyFileSync(path.join(ROOT, file), path.join(RELEASE_DIR, file));
     }

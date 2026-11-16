@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.19.0（阶段十九「视觉表现与角色生命感 2.0」）
+> 版本：0.20.0（阶段二十「整体 UI 与交互体验 2.0」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -422,6 +422,7 @@ js/content.js（页面辅助标签）
 - `js/content.js`：第 7 个“动作”标签；设置持久化到 `emotionSettings`；聊天、任务、番茄钟、纸条、阅读、情绪签到接入；
   关闭动画仍切换姿态但不加 `lks-anim-*`；关闭联动后 AI/本地事件不切姿态。
 - `css/pet.css`：保留九张姿态图片、呼吸与淡入，新增 8 种轻量 `transform/opacity` 动画类；支持 `prefers-reduced-motion`。
+- `css/design-system.css`（阶段二十）：在 `pet.css` 后加载的统一设计系统，集中管理颜色/字体/间距/圆角/阴影/动效 token，并统一面板、标签、聊天、任务、番茄钟、阅读、学习、记忆、设置、空态/错误态与响应式；不改变角色素材、动画 keyframes 和业务 JS。
 
 **本地事件映射（不调用模型）**
 `task_added`→curious；`task_completed`→happy/75；`task_removed`→neutral；`pomodoro_started`/`resumed`→base focus/70；
@@ -576,6 +577,27 @@ content：姿态图片 + CSS 动画类
 - **图片**：九姿态预加载；加载失败回退 idle，并记录警告；`note_push` 大图按 `object-fit: contain` 显示。
 - **设置**：`idleSettings`（自然待机、随机小动作、强度、频率）与 `emotionSettings` 分离持久化；旧数据缺省为默认值。
 - **限制**：没有独立闭眼素材，眨眼仍是白色眼睑遮盖；观察只是整图轻微位移；动画为静态图 transform，不是逐帧/骨骼动画；页面隐藏与长时运行只做了短时验证。
+
+### 4.16 统一 UI 与设计系统（阶段二十）
+
+阶段二十不改变任何模型、记忆、学习、阅读或主动交互数据流，只在表现层建立统一设计系统：
+
+```
+css/pet.css（历史组件/角色动画）
+        ↓
+css/design-system.css（token + 组件 + 页面覆盖）
+        ↓
+content.js 生成的 DOM（结构不变）
+```
+
+- **token**：暖纸背景、surface、ink/muted/faint、墨蓝 accent、success/warning/danger；字体栈、4px 间距、圆角、阴影、120/180/240ms 动效全部集中到 `#liu-kanshan-pet` 作用域。
+- **面板/标签**：344px 暖白面板、20px 圆角；9 个入口 3×3 grid，避免横向滚动和“页面辅助”被挤出。
+- **聊天**：气泡最大宽度 86%，时间/来源/状态/降级文案统一；Markdown 13px/1.68，代码块暖色；输入 40px textarea，保留阶段十七的滚动跳转、Enter/Shift+Enter、IME 与请求隔离。
+- **功能页**：任务、番茄钟、纸条、签到、页面辅助、阅读、学习、记忆、动作/互动设置共用纸卡/细线/状态组件；记忆中心修复旧蓝底白字覆盖。
+- **交互**：按钮 hover/active/disabled/focus-visible；空态 `.lks-empty`、状态 `.lks-status`、错误/成功语义色；开发用姿态面板隐藏但 DOM 保留。
+- **响应式**：≤380px 收缩面板、标签、气泡和番茄钟字号；360×640 实测无横向溢出、输入可见。
+- **主题**：浅色完整；深色 NOT IMPLEMENTED（角色白底素材与对比度原因），颜色已 token 化。
+- **边界**：不改模型链、不改九姿态/待机动画、不改拖动机制、不改数据键；`css/pet.css` 保留兼容。
 
 ---
 

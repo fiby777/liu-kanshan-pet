@@ -1,60 +1,60 @@
 {
-  "at": "2026-11-15T15:44:02.646Z",
+  "at": "2026-11-15T17:00:38.776Z",
   "results": [
     {
       "name": "设置入口：9 个标签、六类开关、风格/频率/勿扰与统计",
       "status": "PASS",
-      "durationMs": 3741
+      "durationMs": 3701
     },
     {
       "name": "设置保存：风格/频率/自定义上限刷新后保留",
       "status": "PASS",
-      "durationMs": 3000
+      "durationMs": 2998
     },
     {
       "name": "任务完成反馈：气泡、姿态与同类间隔限制",
       "status": "PASS",
-      "durationMs": 6810
+      "durationMs": 6042
     },
     {
       "name": "反馈：不再提醒此类关闭对应类型",
       "status": "PASS",
-      "durationMs": 5914
+      "durationMs": 5894
     },
     {
       "name": "类型开关与总开关：关闭后不触发",
       "status": "PASS",
-      "durationMs": 7144
+      "durationMs": 7104
     },
     {
       "name": "勿扰：跨午夜时段与手动暂停",
       "status": "PASS",
-      "durationMs": 6161
+      "durationMs": 6147
     },
     {
       "name": "轻量问候：开启后打开面板只弹一次",
       "status": "PASS",
-      "durationMs": 4640
+      "durationMs": 4627
     },
     {
       "name": "番茄钟/学习即时反馈、去重与普通提醒合并",
       "status": "PASS",
-      "durationMs": 4936
+      "durationMs": 4991
     },
     {
       "name": "定时提醒：到点只触发一次并可删除",
       "status": "PASS",
-      "durationMs": 3800
+      "durationMs": 3806
     },
     {
       "name": "事件去重：页面刷新后同一事件不再提示",
       "status": "PASS",
-      "durationMs": 4856
+      "durationMs": 5910
     },
     {
       "name": "恢复默认：设置与暂停状态回到默认",
       "status": "PASS",
-      "durationMs": 4517
+      "durationMs": 4511
     }
   ]
 }

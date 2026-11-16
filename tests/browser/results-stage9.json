@@ -8,67 +8,67 @@
     {
       "name": "页面类型识别：问题/回答/专栏/想法/视频/未知",
       "status": "PASS",
-      "durationMs": 24294,
+      "durationMs": 25731,
       "detail": ""
     },
     {
       "name": "普通网页：不注入桌宠，不误处理非知乎页面",
       "status": "PASS",
-      "durationMs": 1246,
+      "durationMs": 1263,
       "detail": ""
     },
     {
       "name": "打开页面辅助不自动请求模型",
       "status": "PASS",
-      "durationMs": 4146,
+      "durationMs": 4170,
       "detail": ""
     },
     {
       "name": "专栏文章结构化提取：标题/作者/时间/结构",
       "status": "PASS",
-      "durationMs": 4080,
+      "durationMs": 4134,
       "detail": ""
     },
     {
       "name": "想法提取：正文/作者/话题，默认排除评论",
       "status": "PASS",
-      "durationMs": 3908,
+      "durationMs": 3941,
       "detail": ""
     },
     {
       "name": "视频无文字稿：只总结标题和简介并明确提示",
       "status": "PASS",
-      "durationMs": 3902,
+      "durationMs": 3948,
       "detail": ""
     },
     {
       "name": "视频有文字稿：优先提取文字稿",
       "status": "PASS",
-      "durationMs": 3929,
+      "durationMs": 3914,
       "detail": ""
     },
     {
       "name": "总结选中文字：只发送选中段落",
       "status": "PASS",
-      "durationMs": 4545,
+      "durationMs": 4581,
       "detail": ""
     },
     {
       "name": "选择页面区域：合并多个回答",
       "status": "PASS",
-      "durationMs": 4015,
+      "durationMs": 4016,
       "detail": ""
     },
     {
       "name": "用户主动选择的评论区域：只发送所选评论",
       "status": "PASS",
-      "durationMs": 4004,
+      "durationMs": 4007,
       "detail": ""
     },
     {
       "name": "多回答页面直接读取：总结问题描述并提示",
       "status": "PASS",
-      "durationMs": 3936,
+      "durationMs": 3954,
       "detail": ""
     },
     {
@@ -80,25 +80,25 @@
     {
       "name": "知乎直答降级：状态说明主模型不可用",
       "status": "PASS",
-      "durationMs": 3891,
+      "durationMs": 3946,
       "detail": ""
     },
     {
       "name": "本地预设降级：回退本地规则摘要",
       "status": "PASS",
-      "durationMs": 3925,
+      "durationMs": 3908,
       "detail": ""
     },
     {
       "name": "Agent Core 离线：使用本地摘要并区分原因",
       "status": "PASS",
-      "durationMs": 3958,
+      "durationMs": 3972,
       "detail": ""
     },
     {
       "name": "重复点击不会重复请求",
       "status": "PASS",
-      "durationMs": 3925,
+      "durationMs": 3968,
       "detail": ""
     }
   ],

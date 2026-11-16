@@ -8,61 +8,61 @@
     {
       "name": "阅读入口：六类页面显示真实类型，未主动点击不请求模型",
       "status": "PASS",
-      "durationMs": 21522,
+      "durationMs": 21761,
       "detail": ""
     },
     {
       "name": "阅读入口：文章标题、来源链接与统计信息使用真实提取结果",
       "status": "PASS",
-      "durationMs": 4098,
+      "durationMs": 4128,
       "detail": ""
     },
     {
       "name": "阅读模式：快速概览/完整阅读/重点提取只改变展示，不重复请求",
       "status": "PASS",
-      "durationMs": 4929,
+      "durationMs": 4960,
       "detail": ""
     },
     {
       "name": "结构化展示：章节折叠、导航、概念与结论",
       "status": "PASS",
-      "durationMs": 4930,
+      "durationMs": 4962,
       "detail": ""
     },
     {
       "name": "指定章节分析：只发送本章原文并内联展示",
       "status": "PASS",
-      "durationMs": 4105,
+      "durationMs": 4222,
       "detail": ""
     },
     {
       "name": "文章对话：携带文章上下文、连续追问并可清空",
       "status": "PASS",
-      "durationMs": 4448,
+      "durationMs": 4493,
       "detail": ""
     },
     {
       "name": "知识纸条：保存、去重、刷新持久化并可在纸条页删除",
       "status": "PASS",
-      "durationMs": 6305,
+      "durationMs": 6357,
       "detail": ""
     },
     {
       "name": "阅读历史：记录、持久化、单删与清空不影响纸条",
       "status": "PASS",
-      "durationMs": 8235,
+      "durationMs": 8250,
       "detail": ""
     },
     {
       "name": "小窗口阅读：面板、导航与卡片保持在视口内",
       "status": "PASS",
-      "durationMs": 4909,
+      "durationMs": 4864,
       "detail": ""
     },
     {
       "name": "阅读范围：选中文字分析保留原功能",
       "status": "PASS",
-      "durationMs": 3998,
+      "durationMs": 3985,
       "detail": ""
     }
   ],
