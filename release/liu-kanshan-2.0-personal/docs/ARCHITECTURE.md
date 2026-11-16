@@ -150,3 +150,21 @@ content.js / agent-api.js / background.js
 - 知乎 CLI 用固定子命令和 `execFile`，不使用 shell。
 - 任务状态只在内存，最多 30 个、终态 TTL 30 分钟；刷新不恢复。
 - 详细设计见根目录 `STAGE21_AGENT_ARCHITECTURE.md`。
+
+## 阶段二十二：多模型 Provider 层
+
+```text
+Agent Runtime / 业务模块
+  → ModelManager（顺序、能力、统一响应/错误）
+  → ModelRegistry（Provider / Model / Adapter）
+  → ProviderAdapter（GLM / OpenAI-Compatible / 未来供应商）
+  → 外部模型 API
+```
+
+- `model-manager.js`：`createProviderAdapter`、`createModelRegistry`、`createModelManager`、`createDefaultModelManager`。
+- 默认只注册 GLM（`glm-chat`）；知乎直答独立，不属于通用模型列表。
+- `providers/openai-compatible.js`：Chat Completions、Bearer、tools、SSE、超时/取消、统一错误。
+- `model-errors.js` / `model-url.js`：错误脱敏与 Base URL 校验。
+- 聊天仍走 `fallback.js` 的 GLM→知乎→预设；Agent 规划/整理经 Manager。
+- 未实现：真实第三方 API 接入、模型管理 UI、用户 Key 持久化、自动路由/动态能力探测。
+- 详见根目录 `STAGE22_PROVIDER_ARCHITECTURE.md`、`STAGE22_MODEL_INTERFACE.md`。

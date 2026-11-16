@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.21.0（阶段二十一「自主 Agent 核心与工具调用系统」）
+> 版本：0.22.0（阶段二十一「自主 Agent 核心与工具调用系统」；阶段二十二「多模型 Provider 架构」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -619,11 +619,33 @@ content.js 生成的 DOM（结构不变）
 - **安全**：不开放任意 Shell、文件读写、发布/评论/点赞/关注/私信；任务只在内存，刷新不恢复。
 - **测试**：后端 331/331，`stage21` 6/6，真实 `/agent` 与真实浏览器 UI 均完成；详细限制见 `STAGE21_TEST_REPORT.md`。
 
+### 4.18 多模型 Provider 架构（阶段二十二）
+
+阶段二十二在 Agent Core 内建立统一模型层，但不替换 GLM-4-Flash、不改变聊天三级链路、不把知乎直答并入通用模型：
+
+```text
+Agent Runtime / 业务模块
+  → ModelManager（顺序、能力、统一结果/错误）
+  → ModelRegistry（Provider/Model/Adapter）
+  → ProviderAdapter（GLM / OpenAI-Compatible / 未来）
+  → 外部模型 API
+```
+
+- **默认 Manager**：`createDefaultModelManager()` 只注册 GLM（`glm-chat`，model=GLM.model）；`providers.zhihu` 会被显式跳过。聊天仍走 `fallback.js`：GLM→知乎→本地预设。
+- **Agent**：`agent/completer.js` 优先 `modelManager`；`server.js` 支持注入 `options.modelManager`。规划/最终整理经 Manager，失败仍用本地模板。
+- **统一响应**：`{id,text,provider,providerId,modelId,fallback_level,usage,finishReason,toolCalls,latencyMs,streamed}`。
+- **统一错误**：`model-errors.js` 输出安全 code/message/providerId/modelId/status/retryable；不含 Key/Authorization/请求体。
+- **能力**：`textChat/multiTurn/streaming/toolCalling/structuredOutput/contextTokens/maxOutputTokens/cancellation/multimodal` 三态；未知为 `unknown`，不默认支持。`supports()` 只对 true 返回 true。
+- **OpenAI-Compatible Adapter**：Chat Completions、Bearer、多轮、temperature/max_tokens、tools/tool_choice、SSE、超时/取消、错误映射；Mock/SSE 测试，不调用真实第三方。
+- **URL 安全**：`model-url.js` 只允许 https（localhost 显式允许）、拒绝凭据/私网/metadata/query/hash。
+- **未迁移**：summary/learning/intent 仍直接使用 provider；聊天 fallback 未统一到 Manager；这些是后续阶段工作。
+- **测试**：后端 355/355；真实 `/chat` GLM 正常；真实 `/agent/run` 经 Manager 完成、5 条知乎来源；真实第三方 API NOT TESTED。
+
 ---
 
 ## 5. 错误处理
 
-`agent-core/providers/errors.js` 定义 9 类错误，每类都有固定的中文安全文案：
+`agent-core/providers/errors.js` 定义基础错误码；阶段二十二新增 `model-errors.js` 的模型层错误（`INVALID_API_KEY`、`MODEL_NOT_FOUND`、`CAPABILITY_UNSUPPORTED`、`MODEL_UNAVAILABLE`、`RATE_LIMITED`、`CANCELLED` 等），对外只暴露安全字段。
 
 | code | 典型场景 | 处理 |
 | --- | --- | --- |

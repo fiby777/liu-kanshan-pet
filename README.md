@@ -2,13 +2,31 @@
 
 > 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、安全 Markdown 与连续多轮聊天、短期上下文与本地长期记忆、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，面向知乎问答/专栏/想法/视频与选中文字的智能阅读，可讲解、引导、出题批改、整理卡片、规划任务和追踪薄弱点的智能学习助手，可关闭、低频、本地优先的主动提醒与个性化互动，以及可保存位置的自由拖动，以及自然待机、随机小动作、姿态过渡与点击反馈带来的角色生命感。
 
-- **版本**：0.21.0（阶段二十一 自主 Agent 核心与工具调用系统）
+- **版本**：0.22.0（阶段二十二 多模型 Provider 架构）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
-- **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）
+- **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）；通用模型层默认只注册 GLM，知乎直答保持独立
 - **发布目录**：`release/liu-kanshan-2.0-personal/`；扩展在 `extension/`，后端在 `agent-core/`
 
 > 本项目为非知乎官方产品，仅用于学习和 Hackathon 展示。刘看山相关角色形象及知识产权归原权利人所有。本项目不代表知乎官方立场，不得擅自用于商业用途。
+
+## 阶段二十二：多模型 Provider 架构
+
+阶段二十二在不改变 GLM-4-Flash 主模型、知乎直答定位和既有聊天/Agent 功能的前提下，建立统一模型层：
+
+- **Provider Adapter**：统一 `complete/chat/stream` 契约；GLM 包装与 OpenAI-Compatible 适配器；Adapter descriptor 不暴露 Key。
+- **Model Registry / Manager**：注册、查询、主备顺序、启用停用、能力检查、统一响应与错误。
+- **默认拓扑**：`createDefaultModelManager()` **只注册 GLM**；知乎直答不进入通用模型列表；聊天三级链路仍由 `fallback.js` 处理。
+- **统一错误**：`INVALID_API_KEY`、`MODEL_NOT_FOUND`、`RATE_LIMITED`、`TIMEOUT`、`CANCELLED` 等；错误不带 Key/Authorization/请求正文。
+- **能力三态**：`true/false/unknown`；OpenAI 兼容不等于默认支持工具/JSON/流式，未知能力不伪装支持。
+- **OpenAI-Compatible Adapter**：Chat Completions、Bearer、多轮、temperature/max_tokens、tools/tool_choice、SSE、超时/取消、错误映射；Mock 测试覆盖。
+- **Base URL 校验**：https 优先、拒绝凭据/私网/metadata；localhost 需显式允许。
+- **未做**：真实第三方 API 接入、模型管理 UI、用户 Key 持久化、自动模型路由/动态探测。
+- **验证**：后端 **355/355**；真实 `/chat` GLM 正常；真实 `/agent/run` 经 Manager 完成、5 条知乎来源；发布包与前端回归以最终报告为准。
+
+文档：`STAGE22_PRE_AUDIT_REPORT.md`、`STAGE22_PROVIDER_ARCHITECTURE.md`、`STAGE22_MODEL_INTERFACE.md`、`STAGE22_ADAPTER_IMPLEMENTATION.md`、`STAGE22_MODEL_CAPABILITIES.md`、`STAGE22_GLM_MIGRATION_REPORT.md`、`STAGE22_SECURITY_REPORT.md`、`STAGE22_TEST_REPORT.md`、`STAGE22_IMPLEMENTATION_REPORT.md`。
+
+---
 
 ## 阶段二十一：自主 Agent 核心与工具调用系统
 
@@ -64,7 +82,7 @@
 阶段十八不新增功能，目标是把已经完成的阶段九至十七冻结、验收、打包成可直接使用的个人版：
 
 - **发布目录**：`release/liu-kanshan-2.0-personal/`
-  - `extension/`：可直接加载的扩展（版本 0.21.0）
+  - `extension/`：可直接加载的扩展（版本 0.22.0）
   - `agent-core/`：本机后端（不包含 `.env`、`.data`、`node_modules`、测试）
   - `docs/`、`README.md`、`AI_ARCHITECTURE.md` 等文档
 - **发布 ZIP**：`release/liu-kanshan-2.0-personal-release.zip`
@@ -604,7 +622,7 @@ npm test
 
 ### 测试结果说明
 
-- 后端 `npm test`：**331/331 PASS**（21 个测试文件，Mock Provider，不代表真实模型调用）。
+- 后端 `npm test`：**355/355 PASS**（22 个测试文件，Mock Provider，不代表真实模型调用）。阶段二十二新增 `test-model-manager.js`（14 项）与 `test-openai-compatible.js`（10 项，Mock/SSE，不调用真实第三方 API）。
 - 浏览器阶段七接入测试：**7/7 PASS**（Mock Agent Core）。
 - 浏览器阶段八清空对话测试：**5/5 PASS**（Mock Agent Core）。
 - 浏览器阶段九多类型内容测试：**16/16 PASS**（Mock Agent Core；覆盖问题/回答/专栏/想法/视频/未知页识别、普通网页不注入、专栏结构与标题顺序、想法、视频有无文字稿、选中文字、区域多选、用户主动选择评论区域、多回答、受限页、知乎直答降级、本地预设、离线、重复点击）。
@@ -671,7 +689,7 @@ npm test
 36. **真实故障注入未做**：429/500/超时/空响应由后端单测和 Mock 覆盖；真实网络故障下的 UI 恢复仍为 `NOT TESTED`。
 37. **长时间运行未验证**：未做数小时聊天、60 条以上历史、Service Worker 休眠/重启、多标签并发写入测试；仅做了短时性能探针。
 38. **Markdown 是有限子集**：不支持表格、嵌套列表、HTML；代码围栏未闭合时按文末处理；含 HTML 标签的整行按纯文本显示（安全优先）。
-39. **发布包已重建**：0.21.0 的 `dist/extension` 与 `release/liu-kanshan-2.0-personal/extension` 均由同一源目录构建；旧 0.6.0 `dist` 不再作为发布物。发布包不包含 `.env`、`.data`、`node_modules`、`tests/` 与 `assets/backup/`。
+39. **发布包已重建**：0.22.0 的 `dist/extension` 与 `release/liu-kanshan-2.0-personal/extension` 均由同一源目录构建；旧 0.6.0 `dist` 不再作为发布物。发布包不包含 `.env`、`.data`、`node_modules`、`tests/` 与 `assets/backup/`。
 40. **旧聊天记录不伪造时间**：阶段十七之前保存的消息没有 `at` 字段，界面不显示时间；新消息正常显示。
 
 ## 版权与免责声明

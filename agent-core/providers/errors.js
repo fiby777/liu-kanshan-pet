@@ -29,6 +29,20 @@ export const ERROR_CODES = Object.freeze({
   INVALID_REQUEST: "INVALID_REQUEST",
   /** 未归类的内部错误。 */
   INTERNAL_ERROR: "INTERNAL_ERROR",
+  /** 阶段二十二：模型 API Key 无效/未配置。 */
+  INVALID_API_KEY: "INVALID_API_KEY",
+  /** 阶段二十二：模型 Base URL 不合法或不被允许。 */
+  INVALID_BASE_URL: "INVALID_BASE_URL",
+  /** 阶段二十二：请求的模型不存在。 */
+  MODEL_NOT_FOUND: "MODEL_NOT_FOUND",
+  /** 阶段二十二：模型不支持请求的能力。 */
+  CAPABILITY_UNSUPPORTED: "CAPABILITY_UNSUPPORTED",
+  /** 阶段二十二：没有可用模型。 */
+  MODEL_UNAVAILABLE: "MODEL_UNAVAILABLE",
+  /** 阶段二十二：请求频率超限，可稍后重试。 */
+  RATE_LIMITED: "RATE_LIMITED",
+  /** 阶段二十二：请求被调用方取消。 */
+  CANCELLED: "CANCELLED",
 });
 
 /** 可以返回给客户端的固定安全文案（绝不含敏感信息）。 */
@@ -42,6 +56,13 @@ export const PUBLIC_MESSAGES = Object.freeze({
   PROVIDER_HTTP_ERROR: "模型服务返回错误",
   INVALID_REQUEST: "请求参数不合法",
   INTERNAL_ERROR: "服务内部错误",
+  INVALID_API_KEY: "模型 API Key 无效或未配置",
+  INVALID_BASE_URL: "模型 API 地址不合法",
+  MODEL_NOT_FOUND: "请求的模型不存在",
+  CAPABILITY_UNSUPPORTED: "模型不支持当前能力",
+  MODEL_UNAVAILABLE: "当前没有可用的模型",
+  RATE_LIMITED: "模型请求频率超限，请稍后再试",
+  CANCELLED: "模型请求已取消",
 });
 
 /** 看起来像密钥的字段名，写日志前必须剔除。 */

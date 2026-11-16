@@ -1,80 +1,99 @@
 /**
- * 阶段二十一补充：统一模型 Provider 接口与最小模型管理层。
+ * 阶段二十二：统一 Model Provider / Registry / Manager。
  *
- * 设计目标：
- * 1. Agent Runtime 只依赖 { text, provider, fallback_level, usage }，不依赖 GLM 的 HTTP 细节。
- * 2. 现有 providers/glm.js、zhihu.js 不重写，只做适配器包装。
- * 3. 当前只注册 GLM（主）与知乎直答（备），不新增任何供应商。
- * 4. listModels()/错误日志不暴露 API Key。
- *
- * 未来接入 DeepSeek、通义千问、OpenAI 兼容 API 时，实现同样的 adapter 并注册即可；
- * 密钥存储与自定义地址校验属于阶段二十三/二十六，不在本文件实现。
+ * 边界：
+ * - 只管理“通用大模型”。知乎直答是独立辅助服务，不在通用 Provider 列表中。
+ * - GLM 是当前默认主模型；适配器只包装现有 providers/glm.js，不改其 HTTP 行为。
+ * - 不负责聊天 reply/pet_state 协议；聊天三级降级仍在 fallback.js。
+ * - 不保存 API Key；descriptor 可安全展示。
  */
 
 import { AppError, ERROR_CODES } from "./providers/errors.js";
+import { GLM } from "./config.js";
 import * as glmProvider from "./providers/glm.js";
-import * as zhihuProvider from "./providers/zhihu.js";
+import { normalizeModelError, toModelErrorJSON } from "./model-errors.js";
 
 export const ADAPTER_KINDS = Object.freeze([
   "glm",
-  "zhihu",
   "deepseek",
   "qwen",
   "openai-compatible",
   "custom",
 ]);
 
+export const MODEL_PROTOCOLS = Object.freeze([
+  "glm-chat",
+  "openai-chat",
+  "custom",
+]);
+
 export const CAPABILITY_KEYS = Object.freeze([
-  "chat",
-  "complete",
+  "textChat",
+  "multiTurn",
   "streaming",
   "toolCalling",
   "structuredOutput",
+  "contextTokens",
+  "maxOutputTokens",
+  "cancellation",
+  "multimodal",
+  // 兼容阶段二十一命名。
+  "chat",
+  "complete",
 ]);
 
-const DEFAULT_CAPABILITIES = Object.freeze({
-  chat: false,
-  complete: true,
-  streaming: false,
-  toolCalling: false,
-  structuredOutput: false,
-  contextTokens: null,
-  notes: [],
-});
+const UNKNOWN = "unknown";
 
 function stringValue(value, max = 80) {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, max);
 }
 
-/** 只允许安全、可展示的能力字段；不认识的字段直接丢弃。 */
-export function normalizeCapabilities(input = {}) {
-  const source = input && typeof input === "object" ? input : {};
-  const result = { ...DEFAULT_CAPABILITIES };
-  for (const key of ["chat", "complete", "streaming", "toolCalling", "structuredOutput"]) {
-    if (typeof source[key] === "boolean") result[key] = source[key];
-  }
-  const contextTokens = Number(source.contextTokens);
-  result.contextTokens = Number.isFinite(contextTokens) && contextTokens > 0
-    ? Math.floor(contextTokens)
-    : null;
-  result.notes = Array.isArray(source.notes)
-    ? source.notes.map((item) => stringValue(item, 160)).filter(Boolean).slice(0, 5)
-    : [];
-  return result;
+function normalizeTriState(value, fallback = UNKNOWN) {
+  if (value === true || value === false) return value;
+  if (value === UNKNOWN) return UNKNOWN;
+  return fallback;
 }
 
-/**
- * 把现有 Provider（glm/zhihu）包装成稳定适配器。
- * adapter 不复制 Key，只转发方法；descriptor 中的内容可以安全输出。
- */
+function normalizeLimit(value) {
+  if (value === undefined || value === null || value === UNKNOWN) return UNKNOWN;
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? Math.floor(number) : UNKNOWN;
+}
+
+/** 只保留安全、可展示的能力字段；未知能力明确标记为 unknown。 */
+export function normalizeCapabilities(input = {}) {
+  const source = input && typeof input === "object" ? input : {};
+  return {
+    textChat: normalizeTriState(source.textChat, true),
+    multiTurn: normalizeTriState(source.multiTurn, true),
+    streaming: normalizeTriState(source.streaming, UNKNOWN),
+    toolCalling: normalizeTriState(source.toolCalling, UNKNOWN),
+    structuredOutput: normalizeTriState(source.structuredOutput, UNKNOWN),
+    cancellation: normalizeTriState(source.cancellation, true),
+    multimodal: normalizeTriState(source.multimodal, UNKNOWN),
+    contextTokens: normalizeLimit(source.contextTokens),
+    maxOutputTokens: normalizeLimit(source.maxOutputTokens),
+    chat: normalizeTriState(source.chat, true),
+    complete: normalizeTriState(source.complete, true),
+    notes: Array.isArray(source.notes)
+      ? source.notes.map((item) => stringValue(item, 160)).filter(Boolean).slice(0, 5)
+      : [],
+  };
+}
+
+/** 把现有 Provider 包装成稳定 Adapter；descriptor 不含 Key/请求信息。 */
 export function createProviderAdapter({
   id,
   label,
   kind = "custom",
+  protocol = "custom",
+  version = "1",
   model = "",
+  models,
   provider,
   capabilities,
+  enabled = true,
 } = {}) {
   const providerId = stringValue(id, 40);
   if (!providerId) {
@@ -85,19 +104,27 @@ export function createProviderAdapter({
       provider: providerId,
     });
   }
-  if (!provider || typeof provider !== "object") {
-    throw new AppError("Provider adapter 需要 provider 实例", ERROR_CODES.INTERNAL_ERROR, {
+  if (!MODEL_PROTOCOLS.includes(protocol)) {
+    throw new AppError(`未知 Provider protocol: ${protocol}`, ERROR_CODES.INTERNAL_ERROR, {
       provider: providerId,
     });
   }
-  if (typeof provider.complete !== "function") {
+  if (!provider || typeof provider !== "object" || typeof provider.complete !== "function") {
     throw new AppError("Provider adapter 至少需要 complete()", ERROR_CODES.INTERNAL_ERROR, {
       provider: providerId,
     });
   }
 
+  const modelId = stringValue(model || provider.model, 120);
+  const modelList = Array.isArray(models)
+    ? models.map((item) => stringValue(item, 120)).filter(Boolean).slice(0, 20)
+    : modelId
+      ? [modelId]
+      : [];
+
   const normalizedCapabilities = normalizeCapabilities({
     ...capabilities,
+    textChat: capabilities?.textChat !== false,
     complete: capabilities?.complete !== false,
     chat: typeof provider.chat === "function" && capabilities?.chat !== false,
   });
@@ -106,7 +133,11 @@ export function createProviderAdapter({
     id: providerId,
     label: stringValue(label, 80) || providerId,
     kind,
-    model: stringValue(model, 120),
+    protocol,
+    version: stringValue(version, 40) || "1",
+    model: modelId,
+    models: modelList,
+    enabled: enabled !== false,
     capabilities: normalizedCapabilities,
     isConfigured: () =>
       typeof provider.isConfigured === "function" ? Boolean(provider.isConfigured()) : true,
@@ -116,7 +147,11 @@ export function createProviderAdapter({
         id: providerId,
         label: adapter.label,
         kind,
-        model: adapter.model,
+        protocol,
+        version: adapter.version,
+        enabled: adapter.enabled,
+        model: modelId,
+        models: [...modelList],
         capabilities: { ...normalizedCapabilities },
         configured: adapter.isConfigured(),
       };
@@ -126,15 +161,18 @@ export function createProviderAdapter({
   if (typeof provider.chat === "function") {
     adapter.chat = (params) => provider.chat(params);
   }
+  if (typeof provider.stream === "function") {
+    adapter.stream = (params) => provider.stream(params);
+  }
 
-  return Object.freeze(adapter);
+  return adapter;
 }
 
-/** 注册表：稳定 id 到 adapter；保持主/备顺序。 */
-export function createModelRegistry({ primary = "glm", fallback = "zhihu" } = {}) {
+/** 注册表：稳定 id 到 adapter；可选按模型 ID 查找；支持启用/禁用。 */
+export function createModelRegistry({ primary = "glm", fallback = "" } = {}) {
   const adapters = new Map();
   const primaryId = stringValue(primary, 40) || "glm";
-  const fallbackId = stringValue(fallback, 40) || "zhihu";
+  const fallbackId = stringValue(fallback, 40);
 
   function register(adapter) {
     if (!adapter || typeof adapter !== "object" || !adapter.id) {
@@ -151,23 +189,48 @@ export function createModelRegistry({ primary = "glm", fallback = "zhihu" } = {}
     return adapters.get(id) || null;
   }
 
-  function list() {
-    return [...adapters.values()].map((adapter) =>
-      typeof adapter.descriptor === "function"
-        ? adapter.descriptor()
-        : {
-            id: adapter.id,
-            label: adapter.label || adapter.id,
-            capabilities: normalizeCapabilities(adapter.capabilities),
-            configured: typeof adapter.isConfigured === "function" ? adapter.isConfigured() : true,
-          },
-    );
+  function findModel(modelId) {
+    const target = stringValue(modelId, 120);
+    if (!target) return null;
+    for (const adapter of adapters.values()) {
+      if (adapter.model === target || adapter.models?.includes(target)) return adapter;
+    }
+    return null;
   }
 
-  function resolve(order) {
+  function list({ includeDisabled = true } = {}) {
+    return [...adapters.values()]
+      .filter((adapter) => includeDisabled || adapter.enabled !== false)
+      .map((adapter) =>
+        typeof adapter.descriptor === "function"
+          ? adapter.descriptor()
+          : {
+              id: adapter.id,
+              label: adapter.label || adapter.id,
+              kind: adapter.kind || "custom",
+              protocol: adapter.protocol || "custom",
+              version: adapter.version || "1",
+              enabled: adapter.enabled !== false,
+              models: adapter.models || [],
+              capabilities: normalizeCapabilities(adapter.capabilities),
+              configured: typeof adapter.isConfigured === "function" ? adapter.isConfigured() : true,
+            },
+      );
+  }
+
+  function setEnabled(id, enabled) {
+    const adapter = adapters.get(id);
+    if (!adapter) return false;
+    adapter.enabled = enabled !== false;
+    return true;
+  }
+
+  function resolve(order, { modelId = "" } = {}) {
     const requested = Array.isArray(order) && order.length > 0
       ? order
-      : [primaryId, fallbackId];
+      : primaryId
+        ? [primaryId, fallbackId].filter(Boolean)
+        : [];
     const result = [];
     const seen = new Set();
     for (const raw of requested) {
@@ -177,13 +240,19 @@ export function createModelRegistry({ primary = "glm", fallback = "zhihu" } = {}
       const adapter = adapters.get(id);
       if (adapter) result.push(adapter);
     }
+    if (modelId) {
+      const adapter = findModel(modelId);
+      return adapter ? [adapter] : [];
+    }
     return result;
   }
 
   return {
     register,
     get,
+    findModel,
     list,
+    setEnabled,
     resolve,
     get primaryId() {
       return primaryId;
@@ -194,15 +263,47 @@ export function createModelRegistry({ primary = "glm", fallback = "zhihu" } = {}
   };
 }
 
+function normalizeAttemptError(error) {
+  return normalizeModelError(error).code || ERROR_CODES.PROVIDER_ERROR;
+}
+
+function normalizeProviderResult(result, adapter, index, latencyMs) {
+  if (!result || typeof result !== "object") {
+    throw new AppError("模型返回结果不是对象", ERROR_CODES.INVALID_RESPONSE, {
+      provider: adapter.id,
+    });
+  }
+  const text = typeof result.text === "string" ? result.text : "";
+  const toolCalls = Array.isArray(result.toolCalls) ? result.toolCalls : [];
+  if (text.trim() === "" && toolCalls.length === 0) {
+    throw new AppError("模型返回空内容", ERROR_CODES.INVALID_RESPONSE, {
+      provider: adapter.id,
+    });
+  }
+  return {
+    id: stringValue(result.id, 120) || null,
+    text,
+    provider: adapter.id,
+    providerId: adapter.id,
+    modelId: stringValue(result.modelId, 120) || adapter.model || null,
+    fallback_level: index + 1,
+    usage: result.usage || null,
+    finishReason: stringValue(result.finishReason, 60) || null,
+    toolCalls,
+    latencyMs: Number.isFinite(result.latencyMs) ? result.latencyMs : latencyMs,
+    streamed: Boolean(result.streamed),
+  };
+}
+
 /**
- * Manager：按顺序调用 complete，统一失败与结果结构。
- * 不负责聊天 JSON 协议；fallback.js 仍独立负责聊天三级降级。
+ * Manager：顺序调用、能力检查、统一结果/错误。
+ * 默认只注册 GLM；知乎直答不进入通用模型列表。
  */
 export function createModelManager({
   registry,
   providers,
   primary = "glm",
-  fallback = "zhihu",
+  fallback = "",
   logger = null,
 } = {}) {
   let reg = registry;
@@ -211,15 +312,23 @@ export function createModelManager({
     if (providers && typeof providers === "object") {
       for (const [id, provider] of Object.entries(providers)) {
         if (!provider) continue;
+        if (id === "zhihu") continue; // 知乎直答必须独立，不能混入通用模型。
         reg.register(
           createProviderAdapter({
             id,
             label: id,
-            kind: id === "glm" ? "glm" : id === "zhihu" ? "zhihu" : "custom",
+            kind: id === "glm" ? "glm" : "custom",
+            protocol: id === "glm" ? "glm-chat" : "custom",
+            model: provider.model || "",
             provider,
             capabilities: {
-              chat: typeof provider.chat === "function",
-              complete: typeof provider.complete === "function",
+              textChat: true,
+              complete: true,
+              streaming: typeof provider.stream === "function",
+              toolCalling: UNKNOWN,
+              structuredOutput: UNKNOWN,
+              cancellation: true,
+              contextTokens: UNKNOWN,
             },
           }),
         );
@@ -231,11 +340,12 @@ export function createModelManager({
     throw new AppError("ModelManager 需要有效 registry", ERROR_CODES.INTERNAL_ERROR);
   }
 
-  function attemptsToDetails(attempts) {
-    return attempts.map((item) => ({
-      provider: item.provider,
-      code: item.code,
-    }));
+  function candidates({ order, modelId } = {}) {
+    const resolved = reg.resolve(order, { modelId });
+    if (modelId && resolved.length === 0) {
+      throw new AppError(`模型 ${modelId} 不存在`, ERROR_CODES.MODEL_NOT_FOUND);
+    }
+    return resolved;
   }
 
   async function complete({
@@ -244,119 +354,165 @@ export function createModelManager({
     timeoutMs,
     signal,
     order,
+    modelId,
+    temperature,
   } = {}) {
     if (!Array.isArray(messages) || messages.length === 0) {
       throw new AppError("模型请求需要非空 messages", ERROR_CODES.INVALID_REQUEST);
     }
-
-    const candidates = reg.resolve(order);
+    const list = candidates({ order, modelId });
+    if (list.length === 0) {
+      throw new AppError("没有可用模型", ERROR_CODES.MODEL_UNAVAILABLE);
+    }
     const attempts = [];
-    for (let index = 0; index < candidates.length; index += 1) {
-      const adapter = candidates[index];
+    for (let index = 0; index < list.length; index += 1) {
+      const adapter = list[index];
       if (signal?.aborted) {
-        throw new AppError("模型请求已被取消", ERROR_CODES.TIMEOUT, {
-          provider: adapter.id,
-        });
+        throw new AppError("模型请求已取消", ERROR_CODES.CANCELLED, { provider: adapter.id });
       }
-      if (typeof adapter.isConfigured === "function" && !adapter.isConfigured()) {
-        attempts.push({
-          provider: adapter.id,
-          code: ERROR_CODES.PROVIDER_NOT_CONFIGURED,
-        });
+      if (adapter.enabled === false) {
+        attempts.push({ provider: adapter.id, code: "MODEL_DISABLED" });
         continue;
       }
+      if (adapter.capabilities?.complete === false) {
+        attempts.push({ provider: adapter.id, code: "CAPABILITY_UNSUPPORTED" });
+        continue;
+      }
+      if (typeof adapter.isConfigured === "function" && !adapter.isConfigured()) {
+        attempts.push({ provider: adapter.id, code: "INVALID_API_KEY" });
+        continue;
+      }
+      const startedAt = Date.now();
       try {
         const result = await adapter.complete({
           messages,
           maxTokens,
           timeoutMs,
+          temperature,
           signal,
         });
-        if (!result || typeof result.text !== "string" || result.text.trim() === "") {
-          throw new AppError("模型返回空文本", ERROR_CODES.INVALID_RESPONSE, {
+        return normalizeProviderResult(result, adapter, index, Date.now() - startedAt);
+      } catch (error) {
+        if (signal?.aborted || error?.code === ERROR_CODES.CANCELLED) {
+          throw new AppError("模型请求已取消", ERROR_CODES.CANCELLED, {
             provider: adapter.id,
+            cause: error,
           });
         }
-        return {
-          text: result.text,
-          provider: adapter.id,
-          fallback_level: index + 1,
-          usage: result.usage || null,
-        };
-      } catch (error) {
-        if (signal?.aborted || error?.code === ERROR_CODES.TIMEOUT) throw error;
         attempts.push({
           provider: adapter.id,
-          code: error?.code || "PROVIDER_ERROR",
+          code: normalizeAttemptError(error),
         });
         logger?.warn?.("模型调用失败", {
           provider: adapter.id,
-          code: error?.code || "PROVIDER_ERROR",
+          code: normalizeAttemptError(error),
         });
       }
     }
 
-    const attemptDetails = attemptsToDetails(attempts);
-    throw new AppError("当前没有可用的模型 Provider", ERROR_CODES.INTERNAL_ERROR, {
+    throw new AppError("当前没有可用模型", ERROR_CODES.MODEL_UNAVAILABLE, {
       details: {
-        attemptCount: attemptDetails.length,
-        failedProviders: attemptDetails.map((item) => item.provider).join(","),
+        attemptCount: attempts.length,
+        failedProviders: attempts.map((item) => item.provider).join(","),
       },
     });
   }
 
   async function chat(params = {}) {
-    const candidates = reg.resolve(params.order);
+    const list = candidates(params);
     const attempts = [];
-    for (const adapter of candidates) {
-      if (typeof adapter.chat !== "function") {
+    for (const adapter of list) {
+      if (adapter.enabled === false || typeof adapter.chat !== "function") {
         attempts.push({ provider: adapter.id, code: "CHAT_UNSUPPORTED" });
-        continue;
-      }
-      if (typeof adapter.isConfigured === "function" && !adapter.isConfigured()) {
-        attempts.push({ provider: adapter.id, code: ERROR_CODES.PROVIDER_NOT_CONFIGURED });
         continue;
       }
       try {
         return await adapter.chat(params);
       } catch (error) {
-        if (params.signal?.aborted || error?.code === ERROR_CODES.TIMEOUT) throw error;
-        attempts.push({ provider: adapter.id, code: error?.code || "PROVIDER_ERROR" });
+        if (params.signal?.aborted) throw error;
+        attempts.push({ provider: adapter.id, code: normalizeAttemptError(error) });
       }
     }
-    const attemptDetails = attemptsToDetails(attempts);
-    throw new AppError("当前没有可用的聊天模型", ERROR_CODES.INTERNAL_ERROR, {
+    throw new AppError("当前没有可用聊天模型", ERROR_CODES.MODEL_UNAVAILABLE, {
       details: {
-        attemptCount: attemptDetails.length,
-        failedProviders: attemptDetails.map((item) => item.provider).join(","),
+        attemptCount: attempts.length,
+        failedProviders: attempts.map((item) => item.provider).join(","),
       },
     });
   }
 
   return {
     registry: reg,
-    listModels: () => reg.list(),
+    listModels: (options) => reg.list(options),
     getModel: (id) => reg.get(id),
+    findModel: (modelId) => reg.findModel(modelId),
+    setEnabled: (id, enabled) => reg.setEnabled(id, enabled),
     supports(id, capability) {
+      return this.capability(id, capability) === "supported";
+    },
+    capability(id, capability) {
       const adapter = reg.get(id);
-      if (!adapter) return false;
-      if (!CAPABILITY_KEYS.includes(capability) && capability !== "contextTokens") return false;
-      return Boolean(adapter.capabilities?.[capability]);
+      if (!adapter) return "unsupported";
+      if (!CAPABILITY_KEYS.includes(capability)) return "unsupported";
+      const value = adapter.capabilities?.[capability];
+      if (value === true) return "supported";
+      if (value === false) return "unsupported";
+      return "unknown";
     },
     complete,
     chat,
+    async invoke(params = {}) {
+      try {
+        const response = await complete(params);
+        return { ok: true, response };
+      } catch (error) {
+        return { ok: false, error: toModelErrorJSON(error) };
+      }
+    },
+    describe() {
+      return {
+        primary: reg.primaryId,
+        fallback: reg.fallbackId || null,
+        models: reg.list(),
+      };
+    },
   };
 }
 
-/** 生产默认组合：仍是 GLM 主、知乎备；不新增供应商。 */
+/** 生产默认组合：只注册 GLM；知乎直答保持独立，不混入通用模型。 */
 export function createDefaultModelManager(options = {}) {
+  const registry = createModelRegistry({ primary: "glm", fallback: "" });
+  registry.register(
+    createProviderAdapter({
+      id: "glm",
+      label: "智谱 GLM",
+      kind: "glm",
+      protocol: "glm-chat",
+      model: GLM.model,
+      provider: glmProvider,
+      capabilities: {
+        textChat: true,
+        multiTurn: true,
+        streaming: false,
+        toolCalling: false,
+        structuredOutput: UNKNOWN,
+        cancellation: true,
+        multimodal: false,
+        contextTokens: UNKNOWN,
+        maxOutputTokens: UNKNOWN,
+      },
+    }),
+  );
   return createModelManager({
-    providers: {
-      glm: glmProvider,
-      zhihu: zhihuProvider,
-    },
+    registry,
     primary: "glm",
-    fallback: "zhihu",
+    fallback: "",
     logger: options.logger || null,
   });
 }
+
+/** 默认 GLM 的显示信息，供测试/文档确认默认模型未改变。 */
+export const DEFAULT_MODEL_INFO = Object.freeze({
+  provider: "glm",
+  model: GLM.model,
+});
