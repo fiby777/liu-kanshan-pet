@@ -7,17 +7,17 @@
     {
       "name": "连续两轮使用同一 conversation_id",
       "status": "PASS",
-      "durationMs": 4350
+      "durationMs": 4392
     },
     {
       "name": "刷新后 conversation_id 持久，不被重新生成",
       "status": "PASS",
-      "durationMs": 2049
+      "durationMs": 2037
     },
     {
       "name": "连续十五轮保持同一会话并保留聊天上下文",
       "status": "PASS",
-      "durationMs": 6820
+      "durationMs": 6856
     },
     {
       "name": "清空聊天后生成新的 conversation_id",

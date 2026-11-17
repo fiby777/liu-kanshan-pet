@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.24.0（阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
+> 版本：0.25.0（阶段二十五「提醒即时同步与交互可靠性」；阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -667,6 +667,16 @@ Agent Runtime / 业务模块
 - **安全**：只监听 127.0.0.1；CORS/Host 白名单；`/models` 32KB、60 次/分钟；Base URL 拒绝私网/metadata；Key 不返回前端/日志；前端不存 Key。
 - **测试**：后端 373/373；浏览器 `stage23` 8/8；真实 GLM 连接测试/聊天 PASS；本地 OpenAI-Compatible 上游测试/默认/聊天 PASS；真实第三方 API NOT TESTED。
 - **未迁移**：summary/learning/intent 仍直接用 provider；聊天仍保留 fallback.js；无自动路由/能力探测。
+
+### 4.21 提醒即时同步与交互可靠性（阶段二十五）
+
+阶段二十五只修复阶段十六定时提醒的前端状态同步，不改变提醒数据结构和调度：
+
+- `js/proactive.js` 的 `addReminder` / `removeReminder` 由同步返回普通对象改为 `async`，先 `persistStateNow()` 落盘；失败回滚内存状态并返回 `{ok:false,reason}`，不会出现“界面成功、存储失败”。
+- 设置页新增 `renderReminderItems()`、`setSettingsStatus()`、`deleteReminderItem()`；添加/删除成功后只重绘提醒列表，不整页 `rebuild()`；按钮在请求期间禁用，快速双击被拦截。
+- 数据仍为 `chrome.storage.local` 的 `proactiveState.reminders`，单一内存状态与存储一致；无迁移、无清空。
+- 审计确认其他模块没有同型“同步返回值误用 `.then`”缺陷；任务/记忆写入失败仅控制台警告列为后续改进项。
+- 验证：`stage25` 5/5、`test-proactive-reminder` 5/5、`stage16` 11/11；后端总计 391/391。
 
 ### 4.20 上下文增强与连续对话（阶段二十四）
 

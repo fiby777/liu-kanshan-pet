@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.24.0）
+# 刘看山 2.0 · 系统架构（0.25.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -209,3 +209,22 @@ Agent Runtime / 业务模块
 - 每会话原子持久化，损坏文件隔离，最多 2000 条/8MB/100 会话；当前消息超预算返回 413。
 - 后端 386/386、`stage24` 4/4、真实 50 轮与 5/8/15/30 轮 GLM 通过；摘要网络故障注入未真实制造。
 - 详细见根目录 `STAGE24_ARCHITECTURE.md`、`STAGE24_SUMMARY_SYSTEM.md`、`STAGE24_TOKEN_BUDGET.md`。
+
+## 阶段二十五：提醒即时同步与交互可靠性
+
+```text
+用户填写提醒
+  → 设置页 async 提交
+  → ProactiveManager.addReminder（async）
+      ├─ 更新单一内存状态
+      ├─ persistStateNow() 写 chrome.storage.local
+      └─ 失败回滚 + {ok:false,reason}
+  → 成功：renderReminderItems() 只重绘列表
+  → 失败：保留原列表并显示原因
+```
+
+- 根因：`addReminder` / `removeReminder` 原为同步函数，界面错误地对普通对象调用 `.then()`，保存虽发生但渲染被中断；刷新后 `init()` 重新读存储才显示。
+- 修复：两个方法改为 async，落盘成功才返回成功；失败回滚；添加/删除按钮请求期间禁用，防止重复提交。
+- 数据仍是 `proactiveState.reminders`，无迁移；任务/番茄钟/纸条/签到/聊天/记忆/模型中心审计未发现同型 Promise 误用。
+- 提醒编辑、暂停/恢复当前不存在，标 `NOT APPLICABLE`，不新增。
+- 验证：后端 391/391；`stage25` 5/5、提醒单元 5/5、`stage16` 11/11；详见 `STAGE25_AUDIT_REPORT.md`、`STAGE25_TEST_REPORT.md`。

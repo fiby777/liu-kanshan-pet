@@ -408,6 +408,28 @@
       });
     }
 
+    /**
+     * 提醒增删需要“先落盘、再更新界面”，失败必须回滚。
+     * 与 saveStateSoon 的合并写入分开，避免界面显示成功但实际未保存。
+     */
+    async function persistStateNow() {
+      if (saveTimer !== null) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
+      state.updatedAt = now();
+      if (!storage || typeof storage.saveProactiveState !== "function") {
+        return true;
+      }
+      try {
+        await Promise.resolve(storage.saveProactiveState(state));
+        return true;
+      } catch (error) {
+        console.warn("[刘看山] 保存主动交互状态失败：", error && error.message);
+        return false;
+      }
+    }
+
     function isSameDay(timestamp, reference) {
       return dayKey(dateAt(timestamp)) === dayKey(dateAt(reference));
     }
@@ -781,13 +803,14 @@
       return results;
     }
 
-    function addReminder(input) {
+    async function addReminder(input) {
       const data = input && typeof input === "object" ? input : {};
       const text = truncate(data.text, 120);
       const at = Number(data.at);
       if (!text || !Number.isFinite(at) || at <= 0) {
         return { ok: false, reason: "invalid_reminder" };
       }
+      const previous = state.reminders;
       const reminder = {
         id: "rem_" + now() + "_" + Math.random().toString(36).slice(2, 7),
         text,
@@ -796,19 +819,31 @@
         createdAt: now(),
         firedAt: 0,
       };
-      state.reminders = state.reminders.concat(reminder).slice(-20);
-      saveStateSoon();
+      state.reminders = previous.concat(reminder).slice(-20);
+      if (!(await persistStateNow())) {
+        state.reminders = previous;
+        onStateChange(snapshot());
+        return { ok: false, reason: "storage_failed", snapshot: snapshot() };
+      }
       onStateChange(snapshot());
-      return { ok: true, reminder, snapshot: snapshot() };
+      return { ok: true, persisted: true, reminder, snapshot: snapshot() };
     }
 
-    function removeReminder(id) {
+    async function removeReminder(id) {
       const target = String(id || "");
-      const before = state.reminders.length;
-      state.reminders = state.reminders.filter((item) => item.id !== target);
-      saveStateSoon();
+      const previous = state.reminders;
+      const next = previous.filter((item) => item.id !== target);
+      if (next.length === previous.length) {
+        return { ok: false, reason: "not_found", snapshot: snapshot() };
+      }
+      state.reminders = next;
+      if (!(await persistStateNow())) {
+        state.reminders = previous;
+        onStateChange(snapshot());
+        return { ok: false, reason: "storage_failed", snapshot: snapshot() };
+      }
       onStateChange(snapshot());
-      return { ok: state.reminders.length !== before, snapshot: snapshot() };
+      return { ok: true, persisted: true, snapshot: snapshot() };
     }
 
     function checkIdle() {
@@ -1215,10 +1250,19 @@
     const reminderList = el("div", "lks-proactive-reminder-list");
     reminderList.id = "lks-proactive-reminder-list";
     reminderBox.appendChild(reminderList);
-    const currentReminders = manager.getSnapshot().state.reminders || [];
-    if (currentReminders.length === 0) {
-      reminderList.appendChild(el("div", "lks-proactive-empty", "还没有定时提醒。"));
-    } else {
+    function setSettingsStatus(message) {
+      if (status && status.isConnected) {
+        status.textContent = message;
+      }
+    }
+
+    function renderReminderItems() {
+      const currentReminders = manager.getSnapshot().state.reminders || [];
+      reminderList.textContent = "";
+      if (currentReminders.length === 0) {
+        reminderList.appendChild(el("div", "lks-proactive-empty", "还没有定时提醒。"));
+        return;
+      }
       currentReminders.forEach((reminder) => {
         const item = el("div", "lks-proactive-reminder-item");
         const main = el("div", "lks-proactive-reminder-main");
@@ -1234,13 +1278,50 @@
         );
         const del = el("button", "lks-btn lks-btn--mini lks-btn--ghost", "删除");
         del.type = "button";
-        del.addEventListener("click", () => manager.removeReminder(reminder.id).then(rebuild));
+        del.addEventListener("click", () => deleteReminderItem(reminder.id, del));
         item.appendChild(main);
         item.appendChild(del);
         reminderList.appendChild(item);
       });
     }
-    reminderAdd.addEventListener("click", () => {
+
+    async function deleteReminderItem(id, button) {
+      if (!button || button.disabled) {
+        return;
+      }
+      const original = button.textContent;
+      button.disabled = true;
+      button.textContent = "删除中…";
+      try {
+        const result = await manager.removeReminder(id);
+        if (result && result.ok) {
+          renderReminderItems();
+          setSettingsStatus("提醒已删除。");
+          return;
+        }
+        renderReminderItems();
+        setSettingsStatus(
+          result && result.reason === "storage_failed"
+            ? "删除失败：本地存储不可用，提醒已保留。"
+            : "删除失败：提醒不存在或已被移除。"
+        );
+      } catch (error) {
+        console.warn("[刘看山] 删除定时提醒失败：", error && error.message);
+        renderReminderItems();
+        setSettingsStatus("删除失败，请稍后重试。");
+      } finally {
+        if (button.isConnected) {
+          button.disabled = false;
+          button.textContent = original;
+        }
+      }
+    }
+
+    renderReminderItems();
+    reminderAdd.addEventListener("click", async () => {
+      if (reminderAdd.disabled) {
+        return;
+      }
       const at = Date.parse(reminderAt.value);
       if (!reminderAt.value || !Number.isFinite(at)) {
         status.textContent = "请选择提醒时间。";
@@ -1251,15 +1332,32 @@
         status.textContent = "请填写提醒内容。";
         return;
       }
-      manager
-        .addReminder({ text: value, at, type: reminderType.value })
-        .then((result) => {
-          if (result && result.ok) {
-            rebuild();
-          } else {
-            status.textContent = "提醒保存失败，请检查内容。";
-          }
+      const original = reminderAdd.textContent;
+      reminderAdd.disabled = true;
+      reminderAdd.textContent = "保存中…";
+      try {
+        const result = await manager.addReminder({
+          text: value,
+          at,
+          type: reminderType.value,
         });
+        if (result && result.ok) {
+          renderReminderItems();
+          setSettingsStatus("提醒已添加。");
+          return;
+        }
+        setSettingsStatus(
+          result && result.reason === "storage_failed"
+            ? "提醒保存失败：本地存储不可用，未添加。"
+            : "提醒保存失败，请检查内容。"
+        );
+      } catch (error) {
+        console.warn("[刘看山] 添加定时提醒失败：", error && error.message);
+        setSettingsStatus("提醒保存失败，请稍后重试。");
+      } finally {
+        reminderAdd.disabled = false;
+        reminderAdd.textContent = original;
+      }
     });
     wrap.appendChild(reminderBox);
 
