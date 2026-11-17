@@ -8,169 +8,169 @@
     {
       "name": "扩展加载与桌宠注入",
       "status": "PASS",
-      "durationMs": 3096,
+      "durationMs": 3866,
       "detail": ""
     },
     {
       "name": "点击桌宠打开/关闭面板与 Escape",
       "status": "PASS",
-      "durationMs": 602,
+      "durationMs": 697,
       "detail": ""
     },
     {
       "name": "九种姿态切换、图片与装饰",
       "status": "PASS",
-      "durationMs": 7624,
+      "durationMs": 8043,
       "detail": ""
     },
     {
       "name": "呼吸动画、眨眼与 reduced-motion",
       "status": "PASS",
-      "durationMs": 9728,
+      "durationMs": 8222,
       "detail": ""
     },
     {
       "name": "状态图片加载失败降级",
       "status": "PASS",
-      "durationMs": 6626,
+      "durationMs": 6692,
       "detail": ""
     },
     {
       "name": "聊天欢迎语、Agent Core 回复与姿态联动",
       "status": "PASS",
-      "durationMs": 5354,
+      "durationMs": 5515,
       "detail": ""
     },
     {
       "name": "聊天空输入与不可信文本安全处理",
       "status": "PASS",
-      "durationMs": 3889,
+      "durationMs": 3911,
       "detail": ""
     },
     {
       "name": "今日任务添加/完成/删除/刷新持久化",
       "status": "PASS",
-      "durationMs": 8550,
+      "durationMs": 9023,
       "detail": ""
     },
     {
       "name": "今日任务文本编辑：保存/取消/空值/完成状态/持久化",
       "status": "PASS",
-      "durationMs": 9139,
+      "durationMs": 9513,
       "detail": ""
     },
     {
       "name": "任务输入边界与 50 条上限",
       "status": "PASS",
-      "durationMs": 13945,
+      "durationMs": 14264,
       "detail": ""
     },
     {
       "name": "任务文本修改能力",
       "status": "PASS",
-      "durationMs": 4000,
+      "durationMs": 4045,
       "detail": ""
     },
     {
       "name": "跨天任务重置与损坏数据容错",
       "status": "PASS",
-      "durationMs": 6801,
+      "durationMs": 6980,
       "detail": ""
     },
     {
       "name": "番茄钟开始/暂停/继续/重置",
       "status": "PASS",
-      "durationMs": 8700,
+      "durationMs": 9223,
       "detail": ""
     },
     {
       "name": "番茄钟设置持久化与非法值",
       "status": "PASS",
-      "durationMs": 6630,
+      "durationMs": 7066,
       "detail": ""
     },
     {
       "name": "番茄钟阶段结束与休眠恢复（模块级）",
       "status": "PASS",
-      "durationMs": 2969,
+      "durationMs": 3011,
       "detail": ""
     },
     {
       "name": "番茄钟整分钟端到端结束",
       "status": "PASS",
-      "durationMs": 66271,
+      "durationMs": 66388,
       "detail": ""
     },
     {
       "name": "知识纸条打开/切换/关闭/重开",
       "status": "PASS",
-      "durationMs": 5054,
+      "durationMs": 5214,
       "detail": ""
     },
     {
       "name": "情绪签到四种选择、姿态与持久化",
       "status": "PASS",
-      "durationMs": 6604,
+      "durationMs": 6668,
       "detail": ""
     },
     {
       "name": "情绪历史显示与损坏数据",
       "status": "PASS",
-      "durationMs": 7133,
+      "durationMs": 7228,
       "detail": ""
     },
     {
       "name": "文章页面读取与 AI 摘要卡片",
       "status": "PASS",
-      "durationMs": 4270,
+      "durationMs": 4979,
       "detail": ""
     },
     {
       "name": "回答读取与问题描述兜底",
       "status": "PASS",
-      "durationMs": 8022,
+      "durationMs": 8340,
       "detail": ""
     },
     {
       "name": "无正文页面读取失败",
       "status": "PASS",
-      "durationMs": 7538,
+      "durationMs": 7709,
       "detail": ""
     },
     {
       "name": "长文分段总结与完整性",
       "status": "PASS",
-      "durationMs": 4023,
+      "durationMs": 4068,
       "detail": ""
     },
     {
       "name": "取消读取后不产生迟到结果",
       "status": "PASS",
-      "durationMs": 4683,
+      "durationMs": 4728,
       "detail": ""
     },
     {
       "name": "SPA 跳转清除旧摘要",
       "status": "PASS",
-      "durationMs": 5308,
+      "durationMs": 5422,
       "detail": ""
     },
     {
       "name": "重新生成/重新读取/关闭卡片",
       "status": "PASS",
-      "durationMs": 5065,
+      "durationMs": 5252,
       "detail": ""
     },
     {
       "name": "复制摘要",
       "status": "PASS",
-      "durationMs": 4577,
+      "durationMs": 5516,
       "detail": ""
     },
     {
       "name": "读取时过滤隐藏/脚本/图片内容",
       "status": "PASS",
-      "durationMs": 3994,
+      "durationMs": 4091,
       "detail": ""
     }
   ]

@@ -546,6 +546,15 @@
   border-top-color: #efcfca;
 }
 
+#liu-kanshan-pet .lks-model-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--lks-faint);
+  font-size: 9.5px;
+  line-height: 1.4;
+  cursor: help;
+}
+
 #liu-kanshan-pet .lks-msg--error .lks-bubble {
   border-color: #efcfca;
   background: var(--lks-danger-soft);

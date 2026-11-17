@@ -116,6 +116,84 @@
   margin-top: 7px;
 }
 
+#liu-kanshan-pet .lks-model-routing {
+  padding: 10px;
+  border: 1px solid var(--lks-line, #e6dccb);
+  border-radius: 12px;
+  background: var(--lks-surface, #fffdf8);
+}
+
+#liu-kanshan-pet .lks-model-routing[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-model-routing-head {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+#liu-kanshan-pet .lks-model-routing-hint {
+  margin-top: 3px;
+  color: var(--lks-faint, #a49b8c);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+#liu-kanshan-pet .lks-model-routing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+#liu-kanshan-pet .lks-model-routing-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--lks-muted, #776f61);
+  font-size: 9.5px;
+}
+
+#liu-kanshan-pet .lks-model-routing-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid var(--lks-line, #e6dccb);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--lks-ink, #3d352a);
+  font: inherit;
+  font-size: 10.5px;
+}
+
+#liu-kanshan-pet .lks-model-routing .lks-model-check {
+  margin-top: 7px;
+  font-size: 9.5px;
+}
+
+#liu-kanshan-pet .lks-model-routing-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 7px;
+}
+
+#liu-kanshan-pet .lks-model-routing-actions .lks-model-btn {
+  padding: 5px 10px;
+  font-size: 10px;
+}
+
+#liu-kanshan-pet .lks-model-routing .lks-model-status {
+  margin-top: 6px;
+}
+
+#liu-kanshan-pet .lks-model-routing [data-kind="success"] {
+  color: var(--lks-success, #167a6e);
+}
+
+#liu-kanshan-pet .lks-model-routing [data-kind="error"] {
+  color: var(--lks-danger, #b42318);
+}
+
 #liu-kanshan-pet .lks-model-status {
   padding: 6px 8px;
   border-radius: 8px;
@@ -442,4 +520,25 @@
 #liu-kanshan-pet .lks-model-center[data-busy="true"] .lks-model-action {
   pointer-events: none;
   opacity: 0.55;
+}
+
+#liu-kanshan-pet .lks-model-tags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  font-size: 10px;
+  color: var(--lks-ink-soft);
+}
+#liu-kanshan-pet .lks-model-tags label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  cursor: pointer;
+}
+#liu-kanshan-pet .lks-model-tags input { margin: 0; }
+#liu-kanshan-pet .lks-model-route-meta {
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: var(--lks-ink-soft);
 }

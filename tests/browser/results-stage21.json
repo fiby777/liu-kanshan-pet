@@ -2,31 +2,31 @@
   {
     "name": "Agent 启动：真实进度卡、工具步骤与完成回复",
     "status": "PASS",
-    "durationMs": 7745
+    "durationMs": 7903
   },
   {
     "name": "取消任务：后端状态变为 cancelled，界面可恢复",
     "status": "PASS",
-    "durationMs": 5285
+    "durationMs": 7903
   },
   {
     "name": "任务失败：显示后端真实错误，不伪造完成",
     "status": "PASS",
-    "durationMs": 5334
+    "durationMs": 6920
   },
   {
     "name": "启动失败：不保留伪造进度，提示 Agent 服务异常",
     "status": "PASS",
-    "durationMs": 3490
+    "durationMs": 3558
   },
   {
     "name": "普通聊天：问候不启动 Agent，仍走 /chat",
     "status": "PASS",
-    "durationMs": 3481
+    "durationMs": 3723
   },
   {
     "name": "九标签与阶段二十 UI 未破坏",
     "status": "PASS",
-    "durationMs": 4
+    "durationMs": 16
   }
 ]

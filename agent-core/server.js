@@ -59,8 +59,12 @@ import { AGENT_LIMITS } from "./agent/config.js";
 import { createAgentCompleter } from "./agent/completer.js";
 import { createDefaultModelManager } from "./model-manager.js";
 import { createModelCenter } from "./model-center.js";
+import { createModelRoutingStore } from "./model-routing-store.js";
+import { buildPersonalization } from "./personalization.js";
+import { classifyTask, selectModel } from "./model-router.js";
 import { createContextManager } from "./context/context-manager.js";
 import { sanitizeConversationId } from "./context/context-store.js";
+import { estimateTextTokens } from "./context/context-budget.js";
 import { createAgentRuntime } from "./agent/runtime.js";
 import { createTaskStore } from "./agent/task-store.js";
 import { createToolRegistry } from "./agent/tools.js";
@@ -309,6 +313,7 @@ export function createApp(options = {}) {
   const modelManager = options.modelManager || createDefaultModelManager({ logger });
   const modelCenter = options.modelCenter || createModelCenter({ modelManager, logger });
   if (typeof modelCenter?.init === "function") modelCenter.init();
+  const modelRouting = options.modelRouting || createModelRoutingStore({ logger });
   const contextManager =
     options.contextManager !== undefined
       ? options.contextManager
@@ -323,43 +328,140 @@ export function createApp(options = {}) {
     });
   }
 
-  /**
-   * 阶段二十三：用户若把自定义模型设为默认，优先经统一 ModelManager 调用；
-   * 失败时返回 null，让既有 GLM→知乎→本地预设降级链接管。
-   * GLM 默认仍走原有聊天链，避免改变既有行为。
-   */
-  async function completeWithConfiguredDefault({ scene, messages, signal, context, memories }) {
-    const defaultId = typeof modelCenter?.getDefaultId === "function" ? modelCenter.getDefaultId() : "glm";
-    if (!defaultId || defaultId === "glm") return null;
-    const model = typeof modelCenter?.getModel === "function" ? modelCenter.getModel(defaultId) : null;
-    if (!model || model.builtin || model.enabled === false || model.status !== "CONNECTED") return null;
+  function modelListForRouting() {
     try {
-      const lastUser = [...messages].reverse().find((message) => message.role === "user");
-      const intentResult = recognizeIntent(lastUser?.content ?? "");
+      return typeof modelCenter?.listModels === "function" ? modelCenter.listModels() : [];
+    } catch (error) {
+      logger.warn?.("读取模型列表失败，按 GLM 处理", { code: error?.code || "MODEL_LIST_FAILED" });
+      return [];
+    }
+  }
+
+  function normalizeRoutingMode(value, fallback = "default") {
+    if (value === undefined || value === null || value === "") return fallback;
+    return ["manual", "default", "auto"].includes(value) ? value : null;
+  }
+
+  /** 解析本轮调度：请求字段优先，其次持久化设置；旧请求没有字段时保持默认模式。 */
+  function resolveChatRoute({ body, rawContext, scene, messages }) {
+    const lastUser = [...messages].reverse().find((message) => message.role === "user");
+    const messageText = lastUser?.content ?? "";
+    const intentResult = recognizeIntent(messageText);
+    const taskInfo = classifyTask({ message: messageText, intent: intentResult, scene });
+    const saved = modelRouting.get();
+    const bodyMode = body.model_mode ?? body.modelMode;
+    const mode = normalizeRoutingMode(bodyMode, saved.mode);
+    if (!mode) {
+      throw new AppError("model_mode 必须是 manual/default/auto", ERROR_CODES.INVALID_REQUEST, { status: 400 });
+    }
+    const manualId = typeof body.model_id === "string"
+      ? body.model_id.trim().slice(0, 80)
+      : saved.manualModelId;
+    const allowFallback = typeof body.allow_model_fallback === "boolean"
+      ? body.allow_model_fallback
+      : saved.allowFallback !== false;
+    const defaultId = modelCenter.getDefaultId();
+    const models = modelListForRouting();
+    const route = selectModel({
+      task: taskInfo.task,
+      models,
+      mode,
+      manualId,
+      defaultId,
+      estimatedTokens: rawContext.estimated_context_tokens || 0,
+      allowFallback,
+    });
+    if (route.ok) return { route, taskInfo, intent: intentResult };
+
+    // 手动指定不可用：只有显式允许降级才回退；否则明确报错，不静默替换。
+    if (route.code === "MODEL_NOT_FOUND" || route.code === "MODEL_UNAVAILABLE" || route.code === "MODEL_REQUIRED") {
+      if (mode === "manual" && allowFallback) {
+        const fallback = selectModel({
+          task: taskInfo.task, models, mode: "default", defaultId, estimatedTokens: 0, allowFallback: true,
+        });
+        if (fallback.ok) {
+          return {
+            route: { ...fallback, requestedModelId: manualId || null, reason: `手动模型不可用，按允许降级使用 ${fallback.model?.label || fallback.modelId}` },
+            taskInfo,
+            intent: intentResult,
+          };
+        }
+      }
+      const status = route.code === "MODEL_REQUIRED" ? 400 : 409;
+      throw new AppError(route.message || "指定模型不可用", ERROR_CODES.MODEL_UNAVAILABLE, {
+        status,
+        details: { modelId: manualId, mode, code: route.code },
+      });
+    }
+    // auto/default 没有候选时回退 GLM；GLM 也不可用才报错。
+    if (mode !== "manual") {
+      const fallback = selectModel({ task: taskInfo.task, models, mode: "default", defaultId, allowFallback: true });
+      if (fallback.ok) {
+        return { route: { ...fallback, requestedModelId: route.modelId || null, reason: "自动调度无可用候选，回退默认模型" }, taskInfo, intent: intentResult };
+      }
+    }
+    throw new AppError(route.message || "当前没有可用模型", ERROR_CODES.MODEL_UNAVAILABLE, { status: 503 });
+  }
+
+  /**
+   * 阶段二十六：按调度结果调用模型并保留三级降级。
+   * 默认 GLM 仍走既有 generateReply，避免改变老路径；
+   * 手动模式且禁止降级时，失败必须明确返回，不允许静默换模型。
+   */
+  async function completeWithRoutedModel({ route, scene, messages, signal, context, memories, personalization, intent }) {
+    const selectedId = route?.modelId;
+    if (!selectedId) return null;
+    const selected = modelCenter.getModel(selectedId);
+    if (!selected) return null;
+    const allowFallback = route.fallbackAllowed !== false;
+    // 默认/自动模式指向 GLM 时保持既有 GLM→知乎→本地预设链。
+    if (selectedId === "glm" && !(route.mode === "manual" && !allowFallback)) return null;
+    if (selected.enabled === false) {
+      if (!allowFallback) throw new AppError("指定模型已禁用", ERROR_CODES.MODEL_UNAVAILABLE, { status: 409 });
+      return null;
+    }
+    const order = [selectedId];
+    if (allowFallback) {
+      for (const id of [route.fallbackModelId, modelCenter.getDefaultId(), "glm"]) {
+        if (id && !order.includes(id)) order.push(id);
+      }
+    }
+    try {
       const promptMessages = buildPromptMessages({
         scene,
         messages,
-        intent: intentResult,
+        intent,
         context,
         memories,
+        personalization,
       });
       const maxTokens = REPLY_MAX_TOKENS[scene] ?? REPLY_MAX_TOKENS.default;
-      const result = await modelManager.chat({ messages: promptMessages, signal, maxTokens });
-      if (!result || typeof result.reply !== "string" || !result.reply.trim()) return null;
+      const result = await modelManager.chat({ messages: promptMessages, signal, maxTokens, order });
+      if (!result || typeof result.reply !== "string" || !result.reply.trim()) {
+        throw new AppError("模型返回空回复", ERROR_CODES.INVALID_RESPONSE);
+      }
       const parsed = parseModelReply(result.reply, {
-        provider: result.provider || defaultId,
+        provider: result.provider || selectedId,
         maxReplyChars: LIMITS.maxReplyChars,
       });
       return {
         reply: parsed.reply,
         pet_state: parsed.pet_state,
-        provider: result.provider || defaultId,
+        provider: result.provider || selectedId,
         usage: result.usage,
-        fallback_level: result.provider && result.provider !== defaultId ? 2 : 1,
+        fallback_level: result.provider && result.provider !== selectedId ? 2 : 1,
       };
     } catch (error) {
-      logger.warn?.("自定义默认模型调用失败，回退既有降级链", {
+      if (!allowFallback) {
+        throw new AppError("指定模型调用失败，且未允许降级", ERROR_CODES.MODEL_UNAVAILABLE, {
+          status: 502,
+          cause: error,
+          details: { modelId: selectedId },
+        });
+      }
+      logger.warn?.("调度模型调用失败，回退既有降级链", {
         code: error?.code || "UNKNOWN",
+        modelId: selectedId,
       });
       return null;
     }
@@ -387,10 +489,11 @@ export function createApp(options = {}) {
    */
   const recentReplies = new Map();
 
-  function dedupeKey(sessionId, messages) {
+  function dedupeKey(sessionId, messages, routingKey = "") {
     const lastUser = [...messages].reverse().find((message) => message.role === "user");
     if (!lastUser) return null;
-    return `${sessionId}\u0000${lastUser.content.trim()}`;
+    // 阶段二十六：同一条消息在不同调度模式下不能复用上一次的模型结果。
+    return `${sessionId}\u0000${routingKey}\u0000${lastUser.content.trim()}`;
   }
 
   function takeRecentReply(key, now) {
@@ -597,6 +700,23 @@ export function createApp(options = {}) {
           promptContext[field] = rawContext[field].trim().slice(0, 120);
         }
       }
+      const lastUserMessage = [...normalized].reverse().find((message) => message.role === "user");
+      const routeResult = resolveChatRoute({
+        body,
+        rawContext,
+        scene,
+        messages: normalized,
+      });
+      const personalization = buildPersonalization({
+        message: lastUserMessage?.content ?? "",
+        intent: routeResult.intent,
+        memories,
+        context: rawContext,
+        settings: body.memory_settings && typeof body.memory_settings === "object"
+          ? body.memory_settings
+          : rawContext.memory_settings,
+      });
+
       const contextSummary = sanitizeContextSummary(
         body.context_summary ?? rawContext.conversation_summary,
       );
@@ -617,10 +737,15 @@ export function createApp(options = {}) {
       );
       if (conversationId && contextManager) {
         try {
+          const extraPromptText = [
+            personalization.promptText || "",
+            ...memories.map((memory) => `${memory.category || "memory"}:${memory.content || ""}`),
+          ].join("\n");
           preparedContext = await contextManager.prepare({
             conversationId,
             messages: normalized,
             scene,
+            extraTokens: estimateTextTokens(extraPromptText),
           });
           messages = preparedContext.messages;
           Object.assign(promptContext, preparedContext.contextPatch);
@@ -640,7 +765,11 @@ export function createApp(options = {}) {
         });
       }
 
-      const key = dedupeKey(sessionId, messages);
+      const key = dedupeKey(
+        sessionId,
+        messages,
+        `${routeResult.route.mode}:${routeResult.route.modelId}:${routeResult.route.fallbackAllowed ? 1 : 0}`,
+      );
       const cached = takeRecentReply(key, startedAt);
       if (cached) {
         logger.info("chat 命中短时去重，未调用模型", {
@@ -661,12 +790,15 @@ export function createApp(options = {}) {
 
       let raw;
       try {
-        raw = await completeWithConfiguredDefault({
+        raw = await completeWithRoutedModel({
+          route: routeResult.route,
           scene,
           messages,
           signal: controller.signal,
           context: Object.keys(promptContext).length ? promptContext : null,
           memories,
+          personalization,
+          intent: routeResult.intent,
         });
         if (!raw) {
           raw = await generateReply({
@@ -676,6 +808,7 @@ export function createApp(options = {}) {
             requestId,
             context: Object.keys(promptContext).length ? promptContext : null,
             memories,
+            personalization,
           });
         }
       } finally {
@@ -690,6 +823,19 @@ export function createApp(options = {}) {
         ...raw,
         metadata: { request_id: raw?.metadata?.request_id ?? requestId },
       });
+      payload.model_info = {
+        mode: routeResult.route.mode,
+        task: routeResult.route.task,
+        task_label: routeResult.route.taskLabel,
+        selected_model_id: routeResult.route.modelId,
+        selected_model_label: routeResult.route.model?.label || routeResult.route.modelId,
+        reason: routeResult.route.reason,
+        requested_model_id: routeResult.route.requestedModelId || null,
+        fallback_allowed: routeResult.route.fallbackAllowed !== false,
+        fallback_used: payload.provider !== routeResult.route.modelId,
+        final_provider: payload.provider,
+        warnings: Array.isArray(routeResult.route.warnings) ? routeResult.route.warnings.slice(0, 4) : [],
+      };
 
       if (preparedContext && conversationId) {
         payload.conversation_id = conversationId;
@@ -1252,6 +1398,59 @@ export function createApp(options = {}) {
         credentialStoreAvailable: modelCenter.isCredentialStoreAvailable(),
         presets: modelCenter.presets || {},
       });
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.get("/models/routing", (req, res) => {
+    try {
+      const routing = modelRouting.get();
+      modelOk(res, {
+        ...routing,
+        availableModes: ["manual", "default", "auto"],
+        models: modelCenter.listModels().map((model) => ({
+          id: model.id,
+          label: model.label,
+          enabled: model.enabled,
+          status: model.status,
+          isDefault: model.isDefault,
+        })),
+      });
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.put("/models/routing", modelGate, (req, res) => {
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const mode = body.mode === undefined ? undefined : String(body.mode);
+      if (mode !== undefined && !["manual", "default", "auto"].includes(mode)) {
+        return res.status(400).json({ success: false, error: { code: "INVALID_MODEL_MODE", message: "调度模式必须是 manual/default/auto", retryable: false } });
+      }
+      const manualModelId = body.manualModelId === undefined ? undefined : String(body.manualModelId || "").trim();
+      if (manualModelId) {
+        const model = modelCenter.getModel(manualModelId);
+        if (!model) {
+          return res.status(404).json({ success: false, error: { code: "MODEL_NOT_FOUND", message: "指定模型不存在", retryable: false } });
+        }
+        if (model.enabled === false) {
+          return res.status(409).json({ success: false, error: { code: "MODEL_DISABLED", message: "指定模型已禁用", retryable: false } });
+        }
+      }
+      const currentRouting = modelRouting.get();
+      const nextMode = mode === undefined ? currentRouting.mode : mode;
+      const nextManual = manualModelId === undefined ? currentRouting.manualModelId : manualModelId;
+      if (nextMode === "manual" && !nextManual) {
+        return res.status(400).json({ success: false, error: { code: "MODEL_REQUIRED", message: "手动模式需要先选择模型", retryable: false } });
+      }
+      const saved = modelRouting.save({
+        ...(mode === undefined ? {} : { mode }),
+        ...(manualModelId === undefined ? {} : { manualModelId }),
+        ...(typeof body.allowFallback === "boolean" ? { allowFallback: body.allowFallback } : {}),
+      });
+      modelOk(res, saved);
     } catch (error) {
       modelFailure(res, error);
     }

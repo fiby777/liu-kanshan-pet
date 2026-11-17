@@ -37,7 +37,23 @@
     autoCapture: true,
     useMemories: true,
     maxPerChat: 3,
+    personalize: true,
+    personalStyle: "auto",
     updated_at: null,
+  };
+
+  const MEMORY_STATES = ["current", "historical"];
+  const PERSONAL_STYLES = ["auto", "concise", "detailed", "teaching", "technical"];
+
+  // 只用于检索召回，不改变记忆原文；避免“高数/高等数学”这类同义表达完全召不回。
+  const TERM_SYNONYMS = {
+    高数: ["高等数学", "微积分", "数学"],
+    高等数学: ["高数", "微积分", "数学"],
+    桌宠: ["宠物", "看山", "桌宠项目"],
+    编程: ["代码", "开发", "实现"],
+    代码: ["编程", "开发", "实现"],
+    复习: ["巩固", "练习"],
+    模型: ["provider", "模型商"],
   };
 
   const SENSITIVE_RULES = [
@@ -135,6 +151,11 @@
       last_used_at: normalizeDate(raw.last_used_at),
       expires_at: normalizeDate(raw.expires_at),
       status: raw.status === "expired" ? "expired" : "active",
+      state: MEMORY_STATES.includes(raw.state) ? raw.state : "current",
+      supersedes: typeof raw.supersedes === "string" && raw.supersedes.trim()
+        ? raw.supersedes.trim().slice(0, 80)
+        : null,
+      temporary: raw.temporary === true || category === "task",
       history: normalizeHistory(raw.history),
     };
   }
@@ -174,6 +195,8 @@
       autoCapture: source.autoCapture !== false,
       useMemories: source.useMemories !== false,
       maxPerChat: clamp(Number.isFinite(Number(source.maxPerChat)) ? Number(source.maxPerChat) : 3, 1, 8),
+      personalize: source.personalize !== false,
+      personalStyle: PERSONAL_STYLES.includes(source.personalStyle) ? source.personalStyle : "auto",
       updated_at: normalizeDate(source.updated_at),
     };
   }
@@ -356,25 +379,94 @@
     return Date.parse(memory.expires_at) <= (now || Date.now());
   }
 
+  function isTemporaryMemory(memory) {
+    if (!memory) return false;
+    return memory.temporary === true || memory.category === "task";
+  }
+
+  /** 只把到期记忆标记为 expired，不删除原文；调用方决定是否持久化。 */
+  function expireMemories(memories, now) {
+    const time = now == null ? Date.now() : now;
+    return normalizeMemories(memories).map((memory) => {
+      if (memory.status === "active" && isExpired(memory, time)) {
+        return { ...memory, status: "expired" };
+      }
+      return memory;
+    });
+  }
+
+  /** 检索命中后更新最近使用时间；返回新数组，不原地修改调用方数据。 */
+  function touchMemories(memories, ids, now) {
+    const selected = new Set(Array.isArray(ids) ? ids : []);
+    if (!selected.size) return normalizeMemories(memories);
+    const at = new Date(now == null ? Date.now() : now).toISOString();
+    return normalizeMemories(memories).map((memory) =>
+      selected.has(memory.id) ? { ...memory, last_used_at: at } : memory
+    );
+  }
+
+  function buildMemoryExport(memories, settings) {
+    return {
+      version: 2,
+      exported_at: nowIso(),
+      memories: normalizeMemories(memories),
+      settings: normalizeSettings(settings),
+    };
+  }
+
+  /** 合并导入；不删除现有记忆，同 id 仅接受更新时间不早于现有的版本。 */
+  function importMemories(current, incoming) {
+    const existing = normalizeMemories(current);
+    const byId = new Map(existing.map((memory) => [memory.id, memory]));
+    let imported = 0;
+    let skipped = 0;
+    for (const memory of normalizeMemories(incoming)) {
+      const previous = byId.get(memory.id);
+      if (previous && Date.parse(previous.updated_at) > Date.parse(memory.updated_at)) {
+        skipped += 1;
+        continue;
+      }
+      if (!previous && existing.some((item) => item.content === memory.content && item.category === memory.category)) {
+        skipped += 1;
+        continue;
+      }
+      byId.set(memory.id, memory);
+      imported += 1;
+    }
+    return { memories: normalizeMemories(Array.from(byId.values())), imported, skipped };
+  }
+
+  function expandQueryKeywords(text) {
+    const expanded = new Set(extractKeywords(text));
+    for (const keyword of Array.from(expanded)) {
+      const synonyms = TERM_SYNONYMS[keyword];
+      if (Array.isArray(synonyms)) for (const synonym of synonyms) expanded.add(synonym);
+    }
+    return expanded;
+  }
+
   function retrieveMemories(memories, text, intent, settings, limit) {
     const normalizedSettings = normalizeSettings(settings);
     if (!normalizedSettings.useMemories) return [];
     const scene = sceneForIntent(intent, text);
     const preferredCategories = categoryForScene(scene, intent);
-    const queryKeywords = extractKeywords(text);
+    const queryKeywords = expandQueryKeywords(text);
     const max = Math.min(8, limit || normalizedSettings.maxPerChat || RETRIEVAL_LIMITS[scene] || 3);
     const now = Date.now();
     const scored = [];
     for (const memory of normalizeMemories(memories)) {
       if (memory.status !== "active" || isExpired(memory, now)) continue;
+      if (memory.state === "historical" && scene !== "project") continue;
       let score = memory.importance * 3;
       if (preferredCategories.includes(memory.category)) score += 3;
+      if (memory.state === "current") score += 0.8;
+      if (isTemporaryMemory(memory) && scene !== "task") score -= 1.6;
       let hits = 0;
       for (const keyword of queryKeywords) {
         if (memory.content.includes(keyword)) hits += 1;
-        if (hits >= 4) break;
+        if (hits >= 6) break;
       }
-      score += Math.min(4, hits) * 0.9;
+      score += Math.min(6, hits) * 0.9;
       if (memory.last_used_at) {
         const age = now - Date.parse(memory.last_used_at);
         if (Number.isFinite(age) && age < 7 * 24 * 60 * 60 * 1000) score += 0.5;
@@ -393,7 +485,7 @@
 
   function buildPromptMemories(memories) {
     return normalizeMemories(memories)
-      .filter((memory) => memory.status === "active" && !isExpired(memory))
+      .filter((memory) => memory.status === "active" && !isExpired(memory) && memory.state !== "historical")
       .slice(0, 8)
       .map((memory) => ({
         category: memory.category,
@@ -458,6 +550,8 @@
     CONTEXT_SUMMARY_LIMIT,
     RETRIEVAL_LIMITS,
     DEFAULT_SETTINGS,
+    MEMORY_STATES,
+    PERSONAL_STYLES,
     normalizeMemory,
     normalizeMemories,
     normalizeSettings,
@@ -469,12 +563,17 @@
     memoryKey,
     candidateKey,
     stripSensitiveForExport,
+    isTemporaryMemory,
+    expireMemories,
+    touchMemories,
+    buildMemoryExport,
+    importMemories,
     retrieveMemories,
     buildPromptMemories,
     buildConversationSummary,
     mergeCandidates,
     truncate,
     makeId,
-    _internal: { extractKeywords, sceneForIntent, categoryForScene, isExpired, cleanMemoryContent, buildSummary, detectCategory },
+    _internal: { extractKeywords, expandQueryKeywords, sceneForIntent, categoryForScene, isExpired, cleanMemoryContent, buildSummary, detectCategory },
   };
 })(typeof window !== "undefined" ? window : globalThis);

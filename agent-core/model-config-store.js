@@ -19,6 +19,7 @@ const ID_PATTERN = /^[a-z][a-z0-9_-]{2,39}$/;
 const RESERVED = new Set(["glm", "zhihu"]);
 const PROTOCOLS = new Set(["openai-chat"]);
 const MAX_MODELS = 20;
+const TASK_TAGS = new Set(["chat", "knowledge", "math", "coding", "long_text", "reasoning", "creative", "tool"]);
 const PUBLIC_STATUS = new Set([
   "NOT_TESTED",
   "CONNECTED",
@@ -116,6 +117,10 @@ export function createModelConfigStore(options = {}) {
       capabilities: input.capabilities && typeof input.capabilities === "object"
         ? { ...input.capabilities }
         : {},
+      priority: Number.isFinite(Number(input.priority)) ? Math.max(0, Math.min(100, Math.round(Number(input.priority)))) : 50,
+      tags: Array.isArray(input.tags)
+        ? Array.from(new Set(input.tags.filter((item) => typeof item === "string" && TASK_TAGS.has(item)))).slice(0, 8)
+        : [],
       createdAt: Number(input.createdAt) || now(),
       updatedAt: Number(input.updatedAt) || now(),
     };

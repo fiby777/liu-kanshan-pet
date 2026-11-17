@@ -209,6 +209,26 @@ function normalizeChatExtras(payload) {
   ) {
     extras.conversation_id = payload.conversation_id.trim();
   }
+  // 阶段二十六：模型模式/手动模型/是否允许降级。非法值不阻断聊天，交后端按默认模式处理。
+  if (["manual", "default", "auto"].includes(payload.model_mode)) {
+    extras.model_mode = payload.model_mode;
+  }
+  if (typeof payload.model_id === "string" && payload.model_id.trim()) {
+    extras.model_id = payload.model_id.trim().slice(0, 80);
+  }
+  if (typeof payload.allow_model_fallback === "boolean") {
+    extras.allow_model_fallback = payload.allow_model_fallback;
+  }
+  if (payload.memory_settings && typeof payload.memory_settings === "object" && !Array.isArray(payload.memory_settings)) {
+    const settings = {};
+    if (typeof payload.memory_settings.personalize === "boolean") {
+      settings.personalize = payload.memory_settings.personalize;
+    }
+    if (["auto", "concise", "detailed", "teaching", "technical"].includes(payload.memory_settings.personalStyle)) {
+      settings.personalStyle = payload.memory_settings.personalStyle;
+    }
+    if (Object.keys(settings).length) extras.memory_settings = settings;
+  }
   return extras;
 }
 
@@ -325,6 +345,25 @@ function withOptionalFields(data, payload) {
   }
   if (data.context_info && typeof data.context_info === "object" && !Array.isArray(data.context_info)) {
     payload.context_info = data.context_info;
+  }
+
+  if (data.model_info && typeof data.model_info === "object" && !Array.isArray(data.model_info)) {
+    const info = data.model_info;
+    const modelInfo = {};
+    if (["manual", "default", "auto"].includes(info.mode)) modelInfo.mode = info.mode;
+    if (typeof info.task === "string") modelInfo.task = info.task.slice(0, 40);
+    if (typeof info.task_label === "string") modelInfo.task_label = info.task_label.slice(0, 40);
+    if (typeof info.selected_model_id === "string") modelInfo.selected_model_id = info.selected_model_id.slice(0, 80);
+    if (typeof info.selected_model_label === "string") modelInfo.selected_model_label = info.selected_model_label.slice(0, 80);
+    if (typeof info.reason === "string") modelInfo.reason = info.reason.slice(0, 300);
+    if (typeof info.final_provider === "string") modelInfo.final_provider = info.final_provider.slice(0, 80);
+    if (typeof info.fallback_used === "boolean") modelInfo.fallback_used = info.fallback_used;
+    if (typeof info.fallback_allowed === "boolean") modelInfo.fallback_allowed = info.fallback_allowed;
+    if (typeof info.requested_model_id === "string") modelInfo.requested_model_id = info.requested_model_id.slice(0, 80);
+    if (Array.isArray(info.warnings)) {
+      modelInfo.warnings = info.warnings.filter((item) => typeof item === "string").slice(0, 4).map((item) => item.slice(0, 160));
+    }
+    if (Object.keys(modelInfo).length) payload.model_info = modelInfo;
   }
 
   const requestId =
@@ -538,6 +577,27 @@ async function handleModelEnable(requestId, payload) {
   const suffix = payload?.enabled === false ? "disable" : "enable";
   const result = await requestAgentCore({
     requestId, path: `/models/${encodeURIComponent(id)}/${suffix}`, method: "POST", timeoutMs: MODEL_MUTATE_TIMEOUT_MS, body: {},
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleModelRoutingGet(requestId) {
+  const result = await requestAgentCore({
+    requestId, path: "/models/routing", method: "GET", timeoutMs: MODEL_LIST_TIMEOUT_MS,
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleModelRoutingSave(requestId, payload) {
+  const body = payload && typeof payload === "object" ? payload : {};
+  if (!["manual", "default", "auto"].includes(body.mode)) {
+    return failure("INVALID_PARAMS", "调度模式必须是 manual/default/auto。");
+  }
+  if (body.mode === "manual" && !body.manualModelId) {
+    return failure("INVALID_PARAMS", "手动模式需要选择模型。");
+  }
+  const result = await requestAgentCore({
+    requestId, path: "/models/routing", method: "PUT", timeoutMs: MODEL_MUTATE_TIMEOUT_MS, body,
   });
   return normalizeModelResponse(result);
 }
@@ -1044,6 +1104,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message.action === "models-enable") {
     handleModelEnable(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "models-routing-get") {
+    handleModelRoutingGet(requestId).then(respond);
+    return true;
+  }
+  if (message.action === "models-routing-save") {
+    handleModelRoutingSave(requestId, message.payload).then(respond);
     return true;
   }
 

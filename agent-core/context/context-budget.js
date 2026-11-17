@@ -59,11 +59,13 @@ export function resolveModelWindow(modelManager, defaults = CONTEXT_MANAGEMENT) 
 /**
  * 计算本轮可用预算。
  *
- * @param {{modelManager?:object,currentText?:string,systemText?:string,taskText?:string,summaryText?:string,config?:object}} options
+ * @param {{modelManager?:object,currentText?:string,systemText?:string,taskText?:string,summaryText?:string,extraTokens?:number,config?:object}} options
+ * extraTokens 用于长期记忆/个性化等 prompt 固定块，先占用预算再选最近对话。
  */
 export function computeBudget(options = {}) {
   const config = options.config || CONTEXT_MANAGEMENT;
   const window = resolveModelWindow(options.modelManager, config);
+  const extraTokens = Math.max(0, Number(options.extraTokens) || 0);
   const currentTokens =
     estimateTextTokens(options.currentText) +
     4 +
@@ -76,7 +78,7 @@ export function computeBudget(options = {}) {
   const safety = Math.max(0, Number(config.safetyTokens) || 0);
   const available = Math.max(
     800,
-    window.contextTokens - outputReserve - safety - systemTokens,
+    window.contextTokens - outputReserve - safety - systemTokens - extraTokens,
   );
 
   const summaryBudget = Math.floor(available * (Number(config.summaryRatio) || 0.25));
@@ -90,7 +92,7 @@ export function computeBudget(options = {}) {
   );
 
   const totalRequested =
-    historyBudget + summaryBudget + taskBudget + currentTokens + systemTokens + outputReserve + safety;
+    historyBudget + summaryBudget + taskBudget + currentTokens + systemTokens + outputReserve + safety + extraTokens;
   return {
     modelId: window.modelId,
     contextTokens: window.contextTokens,
@@ -104,6 +106,7 @@ export function computeBudget(options = {}) {
     systemTokens,
     outputReserve,
     safety,
+    extraTokens,
     totalRequested,
     overWindow: totalRequested > window.contextTokens,
   };

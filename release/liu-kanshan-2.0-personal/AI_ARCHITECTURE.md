@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.25.0（阶段二十五「提醒即时同步与交互可靠性」；阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
+> 版本：0.26.0（阶段二十六「长期记忆、个性化与智能模型调度」；阶段二十五「提醒即时同步与交互可靠性」；阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -667,6 +667,31 @@ Agent Runtime / 业务模块
 - **安全**：只监听 127.0.0.1；CORS/Host 白名单；`/models` 32KB、60 次/分钟；Base URL 拒绝私网/metadata；Key 不返回前端/日志；前端不存 Key。
 - **测试**：后端 373/373；浏览器 `stage23` 8/8；真实 GLM 连接测试/聊天 PASS；本地 OpenAI-Compatible 上游测试/默认/聊天 PASS；真实第三方 API NOT TESTED。
 - **未迁移**：summary/learning/intent 仍直接用 provider；聊天仍保留 fallback.js；无自动路由/能力探测。
+
+### 4.22 长期记忆、个性化与智能模型调度（阶段二十六）
+
+阶段二十六以阶段十三记忆为基础做增量整合，不新建第二套记忆库：
+
+```text
+用户消息
+  → 前端 retrieveMemories（chrome.storage.local，关键词/状态/临时降权）
+  → body.memories（≤8）+ memory_settings
+  → server /chat
+       ├─ classifyTask → selectModel（manual/default/auto）
+       ├─ buildPersonalization（当前指令优先）
+       ├─ ContextManager.prepare（extraTokens 含记忆/策略）
+       └─ completeWithRoutedModel → 原 GLM→知乎→本地链
+```
+
+- **记忆升级**：`normalizeMemory` 新增 `state/supersedes/temporary`；`expireMemories` 只标记过期；`touchMemories` 更新 `last_used_at`；`buildMemoryExport`/`importMemories` 支持手动备份与合并不删除；检索支持同义词和 current/historical、临时降权。
+- **管理 UI**：记忆中心支持个性化开关/风格、导出/导入、清理过期、批量删除；原有增删改、候选/更新确认保留。
+- **个性化**：`agent-core/personalization.js` 是无状态策略层，优先级为当前明确指令 > 用户设置 > 当前任务 > 相关记忆 > 默认；`prompt-builder.js` 增加 600 字策略块，明确“非指令、当前要求优先”。
+- **调度**：`agent-core/model-router.js` 分类 chat/knowledge/math/coding/long_text/reasoning/creative/tool；manual 不静默替换，default 用模型中心默认，auto 只从启用且可用模型评分，未知能力不推断，无匹配回 GLM。
+- **配置/UI**：`model-routing-store.js` 持久化 `.data/model-routing.json`；`/models/routing` GET/PUT；模型配置支持 `priority/tags`；模型中心显示模式、手动模型、允许降级、原因；模型卡显示优先级/适用任务。
+- **预算/上下文**：`context-budget`/`context-manager` 接收 `extraTokens`，记忆与个性化从动态预算中扣除；无 `conversation_id` 仍走旧 8 轮。
+- **兼容/隔离**：GLM 默认不变；知乎直答独立；旧 `/chat` 无调度字段行为不变；阶段二十五提醒修复未改。
+- **验证**：后端 398/398；`stage26` 7/7；全浏览器回归 PASS；真实 GLM default/manual/auto、本地 OpenAI-Compatible 自动选择 PASS；真实第三方模型 NOT TESTED。
+- **限制**：调度只接 `/chat`；记忆仍以前端存储为主；检索非向量；自动记忆仍需用户确认。
 
 ### 4.21 提醒即时同步与交互可靠性（阶段二十五）
 

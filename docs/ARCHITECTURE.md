@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.25.0）
+# 刘看山 2.0 · 系统架构（0.26.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -228,3 +228,15 @@ Agent Runtime / 业务模块
 - 数据仍是 `proactiveState.reminders`，无迁移；任务/番茄钟/纸条/签到/聊天/记忆/模型中心审计未发现同型 Promise 误用。
 - 提醒编辑、暂停/恢复当前不存在，标 `NOT APPLICABLE`，不新增。
 - 验证：后端 391/391；`stage25` 5/5、提醒单元 5/5、`stage16` 11/11；详见 `STAGE25_AUDIT_REPORT.md`、`STAGE25_TEST_REPORT.md`。
+
+## 阶段二十六：长期记忆、个性化与智能模型调度
+
+在阶段十三记忆、阶段十六个性化、阶段二十三模型中心和阶段二十四上下文之上做增量整合：
+
+- 记忆：新增 current/historical、temporary、supersedes、last_used/过期标记、导出/导入/批量删除；仍保存在 chrome.storage.local，不建第二套数据库。
+- 个性化：agent-core/personalization.js 生成回答策略，当前明确指令优先于历史偏好；prompt-builder 增加策略块。
+- 调度：agent-core/model-router.js 做任务分类和 manual/default/auto 选择；模型中心新增模式、手动模型、允许降级、priority/tags；默认仍为 GLM-4-Flash。
+- 上下文：记忆/策略作为 extraTokens 纳入 Context Budget；无 conversation_id 仍走旧 8 轮路径。
+- 知乎直答保持独立；阶段二十五提醒同步机制不变。
+
+详见 [STAGE26_ARCHITECTURE.md](../STAGE26_ARCHITECTURE.md)、[STAGE26_MEMORY_UPGRADE.md](../STAGE26_MEMORY_UPGRADE.md)、[STAGE26_PERSONALIZATION.md](../STAGE26_PERSONALIZATION.md)、[STAGE26_MODEL_SCHEDULING.md](../STAGE26_MODEL_SCHEDULING.md)。

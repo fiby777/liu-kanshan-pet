@@ -44,6 +44,7 @@ async function startMockAgentCore(options = {}) {
   let modelDefaultId = "glm";
   let modelSeq = 0;
   let modelCredentialAvailable = true;
+  let modelRouting = { mode: "default", manualModelId: "", allowFallback: true };
   const modelStore = [{
     id: "glm",
     label: "智谱 GLM",
@@ -144,6 +145,41 @@ async function startMockAgentCore(options = {}) {
 
     if (req.url === "/health" && req.method === "GET") {
       sendJson(200, { ok: true });
+      return;
+    }
+
+    if (req.url === "/models/routing" && req.method === "GET") {
+      sendJson(200, {
+        success: true,
+        data: {
+          ...modelRouting,
+          availableModes: ["manual", "default", "auto"],
+          models: modelStore.map((item) => ({
+            id: item.id,
+            label: item.label,
+            enabled: item.enabled,
+            status: item.status,
+            isDefault: item.id === modelDefaultId,
+          })),
+        },
+      });
+      return;
+    }
+    if (req.url === "/models/routing" && req.method === "PUT") {
+      if (!payload || !["manual", "default", "auto"].includes(payload.mode)) {
+        sendJson(400, { success: false, error: { code: "INVALID_MODEL_MODE", message: "调度模式无效", retryable: false } });
+        return;
+      }
+      if (payload.mode === "manual" && !payload.manualModelId) {
+        sendJson(400, { success: false, error: { code: "MODEL_NOT_FOUND", message: "请选择手动模型", retryable: false } });
+        return;
+      }
+      modelRouting = {
+        mode: payload.mode,
+        manualModelId: String(payload.manualModelId || ""),
+        allowFallback: payload.allowFallback !== false,
+      };
+      sendJson(200, { success: true, data: { ...modelRouting } });
       return;
     }
 
@@ -599,11 +635,28 @@ async function startMockAgentCore(options = {}) {
       (chatResponse && chatResponse.pet_state) ||
       options.petState ||
       (zhihu ? "note_push" : "happy_wave");
+    const requestMode = payload && payload.model_mode ? payload.model_mode : "default";
+    const requestModelId = payload && payload.model_id ? payload.model_id : modelRouting.manualModelId;
+    const selectedModel = requestMode === "manual" && requestModelId
+      ? modelStore.find((item) => item.id === requestModelId)
+      : modelStore.find((item) => item.id === modelDefaultId);
     const responseBody = {
       reply: baseReply,
       pet_state: basePetState,
       provider,
       fallback_level: fallbackLevel,
+      model_info: {
+        mode: requestMode,
+        task: "chat",
+        task_label: "普通聊天",
+        selected_model_id: selectedModel ? selectedModel.id : "glm",
+        selected_model_label: selectedModel ? selectedModel.label : "智谱 GLM",
+        reason: requestMode === "manual" ? "Mock：用户手动指定模型" : "Mock：使用默认模型",
+        fallback_allowed: payload ? payload.allow_model_fallback !== false : true,
+        fallback_used: false,
+        final_provider: provider,
+        warnings: [],
+      },
     };
     const emotion = chatResponse ? chatResponse.emotion : options.emotion;
     const action = chatResponse ? chatResponse.action : options.action;

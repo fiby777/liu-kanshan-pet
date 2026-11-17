@@ -1935,6 +1935,44 @@
   accent-color: #2563eb;
 }
 
+#liu-kanshan-pet .lks-memory-personalize {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid #e5eefb;
+  border-radius: 9px;
+  background: #f8fbff;
+}
+
+#liu-kanshan-pet .lks-memory-personalize .lks-memory-toggle {
+  min-width: 0;
+}
+
+#liu-kanshan-pet .lks-memory-personalize .lks-memory-select {
+  max-width: 104px;
+}
+
+#liu-kanshan-pet .lks-memory-tools {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+#liu-kanshan-pet .lks-memory-tools .lks-btn {
+  flex: 1 1 auto;
+}
+
+#liu-kanshan-pet .lks-memory-selectbox {
+  width: 13px;
+  height: 13px;
+  margin: 0 2px 0 0;
+  accent-color: #2563eb;
+}
+
 #liu-kanshan-pet .lks-memory-form {
   flex: 0 0 auto;
   display: flex;

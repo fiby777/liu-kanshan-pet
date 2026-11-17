@@ -35,6 +35,7 @@
   let editorView = null;
   let listEl = null;
   let defaultEl = null;
+  let routingEl = null;
   let listStatusEl = null;
   let credentialBanner = null;
   let addButton = null;
@@ -47,6 +48,8 @@
   let modelInput = null;
   let keyInput = null;
   let allowLocalInput = null;
+  let priorityInput = null;
+  let tagInputs = [];
   let editorStatusEl = null;
   let testResultEl = null;
   let testButton = null;
@@ -57,6 +60,8 @@
   let models = [];
   let presets = {};
   let defaultId = "glm";
+  let routing = { mode: "default", manualModelId: "", allowFallback: true };
+  let routingAvailable = false;
   let credentialStoreAvailable = true;
   let editingId = "";
   let busy = false;
@@ -112,6 +117,7 @@
       <div class="lks-model-listview">
         <div class="lks-model-scroll">
           <div class="lks-model-default" id="lks-model-default"></div>
+          <div class="lks-model-routing" id="lks-model-routing" hidden></div>
           <div class="lks-model-status" id="lks-model-list-status" hidden></div>
           <div class="lks-model-list" id="lks-model-list"></div>
           <button class="lks-model-add" id="lks-model-add" type="button">+ 添加模型</button>
@@ -136,6 +142,19 @@
             <summary>高级选项</summary>
             <label class="lks-model-field"><span>API 协议</span><input id="lks-model-protocol" type="text" value="OpenAI-Compatible" readonly></label>
             <label class="lks-model-check"><input id="lks-model-allow-local" type="checkbox"> <span>允许访问本机地址（仅在你明确知道该服务用途时勾选）</span></label>
+            <label class="lks-model-field"><span>调度优先级（0–100）</span><input id="lks-model-priority" type="number" min="0" max="100" step="5" placeholder="50"></label>
+            <div class="lks-model-field"><span>适用任务（自动模式参考）</span>
+              <div class="lks-model-tags">
+                <label><input type="checkbox" data-model-tag="chat"> 普通聊天</label>
+                <label><input type="checkbox" data-model-tag="knowledge"> 知识问答</label>
+                <label><input type="checkbox" data-model-tag="math"> 数学推导</label>
+                <label><input type="checkbox" data-model-tag="coding"> 编程开发</label>
+                <label><input type="checkbox" data-model-tag="long_text"> 长文本</label>
+                <label><input type="checkbox" data-model-tag="reasoning"> 复杂推理</label>
+                <label><input type="checkbox" data-model-tag="creative"> 内容创作</label>
+                <label><input type="checkbox" data-model-tag="tool"> 工具任务</label>
+              </div>
+            </div>
           </details>
           <div class="lks-model-hint">当前版本优先支持 OpenAI-Compatible 接口；其他协议不会被假装支持。</div>
           <div class="lks-model-status" id="lks-model-editor-status" hidden></div>
@@ -151,6 +170,7 @@
     editorView = root.querySelector(".lks-model-editor");
     listEl = root.querySelector("#lks-model-list");
     defaultEl = root.querySelector("#lks-model-default");
+    routingEl = root.querySelector("#lks-model-routing");
     listStatusEl = root.querySelector("#lks-model-list-status");
     credentialBanner = root.querySelector("#lks-model-banner");
     addButton = root.querySelector("#lks-model-add");
@@ -163,6 +183,8 @@
     modelInput = root.querySelector("#lks-model-model");
     keyInput = root.querySelector("#lks-model-key");
     allowLocalInput = root.querySelector("#lks-model-allow-local");
+    priorityInput = root.querySelector("#lks-model-priority");
+    tagInputs = Array.from(root.querySelectorAll("[data-model-tag]"));
     editorStatusEl = root.querySelector("#lks-model-editor-status");
     testResultEl = root.querySelector("#lks-model-test-result");
     testButton = root.querySelector("#lks-model-test");
@@ -176,6 +198,8 @@
     saveButton.addEventListener("click", saveModel);
     presetSelect.addEventListener("change", applyPreset);
     listEl.addEventListener("click", onListClick);
+    routingEl.addEventListener("change", onRoutingChange);
+    routingEl.addEventListener("click", onRoutingClick);
     root.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
         if (!editorView.hidden) closeEditor();
@@ -198,7 +222,9 @@
     root.hidden = false;
     root.classList.add("is-open");
     setEditorStatus("");
-    loadModels();
+    loadModels()
+      .then(() => loadRouting())
+      .catch(() => {});
   }
 
   function close() {
@@ -291,6 +317,154 @@
     renderList();
   }
 
+  const MODE_LABELS = { manual: "手动", default: "默认", auto: "自动" };
+  const TAG_LABELS = { chat: "聊天", knowledge: "知识", math: "数学", coding: "编程", long_text: "长文", reasoning: "推理", creative: "创作", tool: "工具" };
+
+  async function loadRouting() {
+    if (!routingEl) return;
+    const client = api();
+    if (!client || typeof client.getModelRouting !== "function") {
+      routingAvailable = false;
+      renderRouting();
+      return;
+    }
+    const result = await client.getModelRouting();
+    if (!result.ok) {
+      routingAvailable = false;
+      renderRouting();
+      return;
+    }
+    const data = result.data || {};
+    routing = {
+      mode: ["manual", "default", "auto"].includes(data.mode) ? data.mode : "default",
+      manualModelId: typeof data.manualModelId === "string" ? data.manualModelId : "",
+      allowFallback: data.allowFallback !== false,
+    };
+    routingAvailable = true;
+    renderRouting();
+  }
+
+  function routingStatus(message, kind = "") {
+    const node = routingEl?.querySelector("#lks-routing-status");
+    if (!node) return;
+    node.textContent = message || "";
+    node.dataset.kind = kind;
+    node.hidden = !message;
+  }
+
+  function renderRouting() {
+    if (!routingEl) return;
+    routingEl.hidden = !routingAvailable;
+    if (!routingAvailable) {
+      routingEl.innerHTML = "";
+      return;
+    }
+    routingEl.innerHTML = "";
+    const head = createElement("div", "lks-model-routing-head", "智能调度");
+    routingEl.appendChild(head);
+    routingEl.appendChild(
+      createElement(
+        "div",
+        "lks-model-routing-hint",
+        "默认使用默认模型；手动固定一个模型；自动按任务和已确认能力选择。能力未知不会被当作强项。"
+      )
+    );
+
+    const grid = createElement("div", "lks-model-routing-grid");
+    const modeLabel = createElement("label", "lks-model-routing-field", "调度模式");
+    const modeSelect = createElement("select");
+    modeSelect.id = "lks-routing-mode";
+    for (const mode of ["default", "auto", "manual"]) {
+      const option = createElement("option", "", MODE_LABELS[mode]);
+      option.value = mode;
+      option.selected = routing.mode === mode;
+      modeSelect.appendChild(option);
+    }
+    modeLabel.appendChild(modeSelect);
+    grid.appendChild(modeLabel);
+
+    const manualLabel = createElement("label", "lks-model-routing-field", "手动模型");
+    const manualSelect = createElement("select");
+    manualSelect.id = "lks-routing-manual";
+    manualSelect.disabled = routing.mode !== "manual";
+    const placeholder = createElement("option", "", "请选择模型");
+    placeholder.value = "";
+    manualSelect.appendChild(placeholder);
+    for (const model of models.filter((item) => item.enabled !== false)) {
+      const option = createElement(
+        "option",
+        "",
+        model.label + (model.status === "CONNECTED" ? "" : "（未连接）")
+      );
+      option.value = model.id;
+      option.selected = routing.manualModelId === model.id;
+      manualSelect.appendChild(option);
+    }
+    manualLabel.appendChild(manualSelect);
+    grid.appendChild(manualLabel);
+    routingEl.appendChild(grid);
+
+    const fallbackLabel = createElement("label", "lks-model-check", "");
+    const fallback = createElement("input");
+    fallback.type = "checkbox";
+    fallback.id = "lks-routing-fallback";
+    fallback.checked = routing.allowFallback !== false;
+    fallbackLabel.appendChild(fallback);
+    fallbackLabel.appendChild(createElement("span", "", "允许多模型降级；关闭后手动模型失败会直接提示，不静默替换"));
+    routingEl.appendChild(fallbackLabel);
+
+    const actions = createElement("div", "lks-model-routing-actions");
+    const save = createElement("button", "lks-model-btn is-primary", "保存调度设置");
+    save.type = "button";
+    save.dataset.role = "save-routing";
+    actions.appendChild(save);
+    routingEl.appendChild(actions);
+    const status = createElement("div", "lks-model-status", "");
+    status.id = "lks-routing-status";
+    status.hidden = true;
+    routingEl.appendChild(status);
+  }
+
+  function onRoutingChange(event) {
+    if (event.target.id === "lks-routing-mode") {
+      routing.mode = event.target.value;
+      renderRouting();
+    } else if (event.target.id === "lks-routing-manual") {
+      routing.manualModelId = event.target.value;
+    } else if (event.target.id === "lks-routing-fallback") {
+      routing.allowFallback = event.target.checked;
+    }
+  }
+
+  async function onRoutingClick(event) {
+    const button = event.target.closest('[data-role="save-routing"]');
+    if (!button || busy) return;
+    const client = api();
+    if (!client || typeof client.saveModelRouting !== "function") {
+      routingStatus("当前版本没有加载调度接口，请重新加载扩展。", "error");
+      return;
+    }
+    if (routing.mode === "manual" && !routing.manualModelId) {
+      routingStatus("手动模式需要选择一个模型。", "error");
+      return;
+    }
+    button.disabled = true;
+    routingStatus("正在保存…");
+    const result = await client.saveModelRouting({
+      mode: routing.mode,
+      manualModelId: routing.manualModelId,
+      allowFallback: routing.allowFallback !== false,
+    });
+    button.disabled = false;
+    if (!result.ok) {
+      routingStatus("保存失败：" + errorMessage(result, "请检查模型配置。"), "error");
+      return;
+    }
+    await loadRouting();
+    routingStatus("调度设置已保存。", "success");
+    window.dispatchEvent(new CustomEvent("lks-model-routing-changed"));
+  }
+
   function makeBadge(label, cls) {
     return createElement("span", "lks-model-badge " + (cls || ""), label);
   }
@@ -347,6 +521,10 @@
     if (!model.apiKeyConfigured) key.classList.add("is-missing");
     card.appendChild(key);
     card.appendChild(createElement("div", "lks-model-caps", capabilityText(model)));
+    const tags = Array.isArray(model.tags) ? model.tags : [];
+    const routeBits = ["优先级 " + (Number.isFinite(Number(model.priority)) ? model.priority : 50)];
+    if (tags.length) routeBits.push("适用 " + tags.map((tag) => TAG_LABELS[tag] || tag).join("、"));
+    card.appendChild(createElement("div", "lks-model-route-meta", routeBits.join(" · ")));
     if (model.lastError) card.appendChild(createElement("div", "lks-model-error", String(model.lastError).slice(0, 120)));
     if (model.lastTestedAt) card.appendChild(createElement("div", "lks-model-time", "最近测试 " + formatTime(model.lastTestedAt)));
     const actions = createElement("div", "lks-model-actions");
@@ -384,6 +562,9 @@
     baseUrlInput.value = model?.baseUrl || "";
     modelInput.value = model?.model || "";
     allowLocalInput.checked = Boolean(model?.allowLocalhost);
+    priorityInput.value = Number.isFinite(Number(model?.priority)) ? String(model.priority) : "50";
+    const tags = Array.isArray(model?.tags) ? model.tags : [];
+    tagInputs.forEach((input) => { input.checked = tags.includes(input.dataset.modelTag); });
     const advanced = editorView.querySelector(".lks-model-advanced");
     if (advanced) advanced.open = Boolean(model?.allowLocalhost);
     clearKey();
@@ -413,6 +594,8 @@
       baseUrl: baseUrlInput.value.trim(),
       model: modelInput.value.trim(),
       allowLocalhost: allowLocalInput.checked,
+      priority: Number.isFinite(Number(priorityInput.value)) ? Number(priorityInput.value) : 50,
+      tags: tagInputs.filter((input) => input.checked).map((input) => input.dataset.modelTag),
       protocol: "openai-chat",
     };
   }

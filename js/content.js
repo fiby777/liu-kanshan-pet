@@ -1383,6 +1383,48 @@
       renderMemoryCenter();
     });
 
+    const memoryPersonalize = createElement("div", "lks-memory-personalize");
+    const personalizeToggleLabel = createElement("label", "lks-memory-toggle");
+    const personalizeToggle = document.createElement("input");
+    personalizeToggle.type = "checkbox";
+    personalizeToggle.id = "lks-memory-personalize";
+    personalizeToggleLabel.appendChild(personalizeToggle);
+    personalizeToggleLabel.appendChild(createElement("span", "", "根据记忆调整回答方式"));
+    const personalStyle = document.createElement("select");
+    personalStyle.className = "lks-memory-select";
+    personalStyle.id = "lks-memory-personal-style";
+    personalStyle.setAttribute("aria-label", "默认回答风格");
+    const styleLabels = {
+      auto: "自动风格",
+      concise: "简洁",
+      detailed: "详细",
+      teaching: "教学式",
+      technical: "技术文档式",
+    };
+    for (const style of MEMORY_API.PERSONAL_STYLES) {
+      const option = document.createElement("option");
+      option.value = style;
+      option.textContent = styleLabels[style] || style;
+      personalStyle.appendChild(option);
+    }
+    memoryPersonalize.appendChild(personalizeToggleLabel);
+    memoryPersonalize.appendChild(personalStyle);
+    const savePersonalization = () => {
+      memorySettings = MEMORY_API.normalizeSettings(
+        Object.assign({}, memorySettings, {
+          personalize: personalizeToggle.checked,
+          personalStyle: personalStyle.value,
+          updated_at: new Date().toISOString(),
+        })
+      );
+      STORAGE_API.saveMemorySettings(memorySettings).catch((error) => {
+        console.warn("[刘看山] 保存个性化设置失败：", error);
+      });
+      renderMemoryCenter();
+    };
+    personalizeToggle.addEventListener("change", savePersonalization);
+    personalStyle.addEventListener("change", savePersonalization);
+
     const memoryForm = createElement("form", "lks-memory-form");
     memoryForm.id = "lks-memory-form";
     const memoryInput = document.createElement("input");
@@ -1417,6 +1459,35 @@
       event.preventDefault();
       saveManualMemory();
     });
+
+    const memoryTools = createElement("div", "lks-memory-tools");
+    const memoryExport = createElement("button", "lks-btn lks-btn--mini", "导出");
+    memoryExport.type = "button";
+    memoryExport.addEventListener("click", exportMemories);
+    const memoryImport = createElement("button", "lks-btn lks-btn--mini", "导入");
+    memoryImport.type = "button";
+    const memoryImportInput = document.createElement("input");
+    memoryImportInput.type = "file";
+    memoryImportInput.accept = "application/json,.json";
+    memoryImportInput.hidden = true;
+    memoryImport.addEventListener("click", () => memoryImportInput.click());
+    memoryImportInput.addEventListener("change", () => {
+      const file = memoryImportInput.files?.[0];
+      memoryImportInput.value = "";
+      if (file) importMemoryFile(file);
+    });
+    const memoryExpire = createElement("button", "lks-btn lks-btn--mini", "清理过期");
+    memoryExpire.type = "button";
+    memoryExpire.addEventListener("click", expireMemoryEntries);
+    const memoryBatchDelete = createElement("button", "lks-btn lks-btn--mini lks-btn--danger", "删除选中");
+    memoryBatchDelete.type = "button";
+    memoryBatchDelete.id = "lks-memory-batch-delete";
+    memoryBatchDelete.addEventListener("click", deleteSelectedMemories);
+    memoryTools.appendChild(memoryExport);
+    memoryTools.appendChild(memoryImport);
+    memoryTools.appendChild(memoryExpire);
+    memoryTools.appendChild(memoryBatchDelete);
+    memoryTools.appendChild(memoryImportInput);
 
     const memoryUpdatesBox = createElement("div", "lks-memory-updates");
     memoryUpdatesBox.id = "lks-memory-updates";
@@ -1458,7 +1529,9 @@
     memoryCenter.appendChild(memoryStats);
     memoryCenter.appendChild(memoryStatus);
     memoryCenter.appendChild(memoryToggles);
+    memoryCenter.appendChild(memoryPersonalize);
     memoryCenter.appendChild(memoryForm);
+    memoryCenter.appendChild(memoryTools);
     memoryCenter.appendChild(memoryUpdatesBox);
     memoryCenter.appendChild(memoryList);
     memoryCenter.appendChild(memoryEmpty);
@@ -1537,12 +1610,15 @@
     let chatContext = [];
     let chatConversationId = "";
     let chatSummary = "";
+    let chatModelRouting = { mode: "default", manualModelId: "", allowFallback: true };
     let memoryMemories = [];
     let memoryCandidates = [];
     let memorySettings = Object.assign({}, MEMORY_API.DEFAULT_SETTINGS);
     let memoryDismissed = [];
     let memoryEditingId = "";
     let memoryDeleteArmedId = "";
+    let memorySelectedIds = new Set();
+    let memoryBatchArmed = false;
     let memoryClearArmed = false;
     let memoryClearTimer = null;
     let memoryCenterOpen = false;
@@ -2140,6 +2216,21 @@
         bubble.appendChild(tag);
       }
 
+      if (entry.modelInfo && typeof entry.modelInfo === "object") {
+        const info = entry.modelInfo;
+        const modeLabel = info.mode === "manual" ? "手动" : info.mode === "auto" ? "自动" : "默认";
+        const modelLabel = info.selected_model_label || info.selected_model_id || "";
+        const taskLabel = info.task_label || "";
+        const suffix = info.fallback_used ? " · 已降级" : "";
+        const note = createElement(
+          "span",
+          "lks-model-note",
+          [modeLabel, taskLabel, modelLabel].filter(Boolean).join(" · ") + suffix
+        );
+        note.title = info.reason || "本次模型调度结果";
+        bubble.appendChild(note);
+      }
+
       messages.appendChild(row);
       if (!options || options.scroll !== false) {
         if ((options && options.forceScroll) || chatStickToBottom) {
@@ -2185,6 +2276,9 @@
         entry.provider ? { provider: entry.provider } : {},
         [1, 2, 3].includes(entry.fallbackLevel)
           ? { fallbackLevel: entry.fallbackLevel }
+          : {},
+        entry.modelInfo && typeof entry.modelInfo === "object"
+          ? { modelInfo: entry.modelInfo }
           : {}
       );
 
@@ -2307,6 +2401,16 @@
       }`;
       autoToggle.checked = memorySettings.autoCapture;
       useToggle.checked = memorySettings.useMemories;
+      personalizeToggle.checked = memorySettings.personalize !== false;
+      personalStyle.value = MEMORY_API.PERSONAL_STYLES.includes(memorySettings.personalStyle)
+        ? memorySettings.personalStyle
+        : "auto";
+      personalStyle.disabled = memorySettings.personalize === false;
+      memorySelectedIds = new Set(
+        Array.from(memorySelectedIds).filter((id) => memoryMemories.some((memory) => memory.id === id))
+      );
+      if (!memorySelectedIds.size) memoryBatchArmed = false;
+      updateMemoryBatchButton();
       memoryAdd.textContent = memoryEditingId ? "保存修改" : "添加";
       memoryCancelEdit.hidden = !memoryEditingId;
       memoryEmpty.hidden = total > 0;
@@ -2320,7 +2424,22 @@
         row.dataset.id = memory.id;
         if (memory.id === memoryEditingId) row.classList.add("is-editing");
         const head = createElement("div", "lks-memory-item-head");
+        const select = document.createElement("input");
+        select.type = "checkbox";
+        select.className = "lks-memory-selectbox";
+        select.checked = memorySelectedIds.has(memory.id);
+        select.setAttribute("aria-label", "选择这条记忆");
+        select.addEventListener("change", () => {
+          if (select.checked) memorySelectedIds.add(memory.id);
+          else memorySelectedIds.delete(memory.id);
+          memoryBatchArmed = false;
+          updateMemoryBatchButton();
+        });
+        head.appendChild(select);
         head.appendChild(createElement("span", "lks-memory-category", MEMORY_API.CATEGORY_LABELS[memory.category]));
+        if (memory.status === "expired") {
+          head.appendChild(createElement("span", "lks-memory-source", "已过期"));
+        }
         head.appendChild(createElement("span", "lks-memory-source", MEMORY_API.SOURCE_LABELS[memory.source] || "已保存"));
         const time = formatMemoryTime(memory.updated_at || memory.created_at);
         if (time) head.appendChild(createElement("time", "lks-memory-time", time));
@@ -2777,6 +2896,84 @@
       memoryInput.select();
     }
 
+    function updateMemoryBatchButton() {
+      const count = memorySelectedIds.size;
+      if (count === 0) memoryBatchArmed = false;
+      memoryBatchDelete.hidden = count === 0;
+      memoryBatchDelete.textContent = memoryBatchArmed
+        ? `确认删除 ${count} 条`
+        : count
+          ? `删除选中（${count}）`
+          : "删除选中";
+    }
+
+    function persistMemoryList(message) {
+      STORAGE_API.saveMemories(memoryMemories).catch((error) => {
+        console.warn("[刘看山] 保存记忆失败：", error);
+      });
+      if (message) setMemoryStatus(message);
+      renderMemoryCenter();
+    }
+
+    function deleteSelectedMemories() {
+      const count = memorySelectedIds.size;
+      if (!count) return;
+      if (!memoryBatchArmed) {
+        memoryBatchArmed = true;
+        updateMemoryBatchButton();
+        setMemoryStatus(`再点一次确认删除选中的 ${count} 条记忆。`);
+        return;
+      }
+      memoryMemories = memoryMemories.filter((memory) => !memorySelectedIds.has(memory.id));
+      memorySelectedIds.clear();
+      memoryBatchArmed = false;
+      if (memoryEditingId && !memoryMemories.some((memory) => memory.id === memoryEditingId)) {
+        resetMemoryForm();
+      }
+      persistMemoryList(`已删除选中的 ${count} 条记忆。`);
+    }
+
+    function exportMemories() {
+      try {
+        const payload = MEMORY_API.buildMemoryExport(memoryMemories, memorySettings);
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `liukanshan-memories-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setMemoryStatus(`已导出 ${memoryMemories.length} 条记忆。`);
+      } catch (error) {
+        console.warn("[刘看山] 导出记忆失败：", error);
+        setMemoryStatus("导出失败，请稍后重试。");
+      }
+    }
+
+    async function importMemoryFile(file) {
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const incoming = Array.isArray(parsed) ? parsed : parsed?.memories;
+        if (!Array.isArray(incoming)) throw new Error("missing memories array");
+        const result = MEMORY_API.importMemories(memoryMemories, incoming);
+        memoryMemories = result.memories;
+        persistMemoryList(`已导入 ${result.imported} 条，跳过 ${result.skipped} 条重复或旧版本记忆。`);
+      } catch (error) {
+        console.warn("[刘看山] 导入记忆失败：", error);
+        setMemoryStatus("导入失败：请选择由本桌宠导出的 JSON 文件。");
+      }
+    }
+
+    function expireMemoryEntries() {
+      const before = memoryMemories.filter((memory) => memory.status === "expired").length;
+      memoryMemories = MEMORY_API.expireMemories(memoryMemories);
+      const after = memoryMemories.filter((memory) => memory.status === "expired").length;
+      persistMemoryList(after > before ? `已标记 ${after - before} 条过期记忆。` : "没有新的过期记忆。");
+    }
+
     function deleteMemory(id) {
       if (memoryDeleteArmedId !== id) {
         memoryDeleteArmedId = id;
@@ -2800,6 +2997,8 @@
       memoryUpdates = [];
       memoryDismissed = [];
       memoryDeleteArmedId = "";
+      memorySelectedIds.clear();
+      memoryBatchArmed = false;
       resetMemoryForm();
       STORAGE_API.clearMemories().catch((error) => {
         console.warn("[刘看山] 清空记忆失败：", error);
@@ -2813,6 +3012,26 @@
       renderMemoryCenter();
     }
 
+    async function refreshChatModelRouting() {
+      if (!AGENT_API || typeof AGENT_API.getModelRouting !== "function") return;
+      const result = await AGENT_API.getModelRouting();
+      if (!result?.ok) return;
+      const data = result.data || {};
+      chatModelRouting = {
+        mode: ["manual", "default", "auto"].includes(data.mode) ? data.mode : "default",
+        manualModelId: typeof data.manualModelId === "string" ? data.manualModelId : "",
+        allowFallback: data.allowFallback !== false,
+      };
+    }
+
+    function buildChatMemorySettings() {
+      return {
+        personalize: memorySettings.personalize !== false,
+        personalStyle: memorySettings.personalStyle || "auto",
+        useMemories: memorySettings.useMemories !== false,
+      };
+    }
+
     function buildChatMemories(text, intent) {
       if (!memorySettings.useMemories || !memoryMemories.length) return [];
       const selected = MEMORY_API.retrieveMemories(
@@ -2822,6 +3041,13 @@
         memorySettings,
         memorySettings.maxPerChat
       );
+      if (selected.length) {
+        const ids = selected.map((memory) => memory.id);
+        memoryMemories = MEMORY_API.touchMemories(memoryMemories, ids);
+        STORAGE_API.saveMemories(memoryMemories).catch((error) => {
+          console.warn("[刘看山] 更新记忆使用时间失败：", error);
+        });
+      }
       return MEMORY_API.buildPromptMemories(selected);
     }
 
@@ -6596,6 +6822,10 @@
           memories,
           contextSummary: chatSummary,
           conversationId: ensureChatConversationId(),
+          memorySettings: buildChatMemorySettings(),
+          modelMode: chatModelRouting.mode,
+          modelId: chatModelRouting.mode === "manual" ? chatModelRouting.manualModelId : undefined,
+          allowModelFallback: chatModelRouting.allowFallback !== false,
         });
       } catch (error) {
         console.warn("[刘看山] 调用 Agent Core 失败：", error);
@@ -6656,6 +6886,7 @@
         kind: "chat",
         provider: data.provider,
         fallbackLevel: data.fallback_level,
+        modelInfo: data.model_info,
       });
 
       // 只有成功完成的这一轮才进入模型上下文；失败/本地功能回答不污染上下文。
@@ -6930,6 +7161,10 @@
     loadChatData();
     loadReadingData();
     loadMemoryData();
+    refreshChatModelRouting().catch(() => {});
+    window.addEventListener("lks-model-routing-changed", () => {
+      refreshChatModelRouting().catch(() => {});
+    });
   }
 
   if (document.readyState === "loading") {

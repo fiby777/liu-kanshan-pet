@@ -305,6 +305,28 @@
         messages_used: Number.isInteger(info.messages_used) ? info.messages_used : 0,
         persisted: info.persisted !== false,
       };
+      if (Number.isFinite(Number(info.estimated_context_tokens))) {
+        payload.context_info.estimated_context_tokens = Math.max(0, Math.floor(Number(info.estimated_context_tokens)));
+      }
+    }
+
+    if (data.model_info && typeof data.model_info === "object" && !Array.isArray(data.model_info)) {
+      const info = data.model_info;
+      const modelInfo = {};
+      if (["manual", "default", "auto"].includes(info.mode)) modelInfo.mode = info.mode;
+      if (typeof info.task === "string") modelInfo.task = info.task.slice(0, 40);
+      if (typeof info.task_label === "string") modelInfo.task_label = info.task_label.slice(0, 40);
+      if (typeof info.selected_model_id === "string") modelInfo.selected_model_id = info.selected_model_id.slice(0, 80);
+      if (typeof info.selected_model_label === "string") modelInfo.selected_model_label = info.selected_model_label.slice(0, 80);
+      if (typeof info.reason === "string") modelInfo.reason = info.reason.slice(0, 300);
+      if (typeof info.final_provider === "string") modelInfo.final_provider = info.final_provider.slice(0, 80);
+      if (typeof info.fallback_used === "boolean") modelInfo.fallback_used = info.fallback_used;
+      if (typeof info.fallback_allowed === "boolean") modelInfo.fallback_allowed = info.fallback_allowed;
+      if (typeof info.requested_model_id === "string") modelInfo.requested_model_id = info.requested_model_id.slice(0, 80);
+      if (Array.isArray(info.warnings)) {
+        modelInfo.warnings = info.warnings.filter((item) => typeof item === "string").slice(0, 4).map((item) => item.slice(0, 160));
+      }
+      if (Object.keys(modelInfo).length) payload.model_info = modelInfo;
     }
 
     const requestId =
@@ -465,7 +487,17 @@
       .join("");
   }
 
-  async function chat({ scene, messages, memories, contextSummary, conversationId } = {}) {
+  async function chat({
+    scene,
+    messages,
+    memories,
+    contextSummary,
+    conversationId,
+    modelMode,
+    modelId,
+    allowModelFallback,
+    memorySettings,
+  } = {}) {
     const sceneError = validateScene(scene);
     if (sceneError) return makeError("INVALID_PARAMS", sceneError);
 
@@ -486,6 +518,23 @@
     const conversation = typeof conversationId === "string" ? conversationId.trim() : "";
     if (conversation && CONVERSATION_ID_PATTERN.test(conversation)) {
       payload.conversation_id = conversation;
+    }
+    if (["manual", "default", "auto"].includes(modelMode)) {
+      payload.model_mode = modelMode;
+    }
+    if (typeof modelId === "string" && modelId.trim()) {
+      payload.model_id = modelId.trim().slice(0, 80);
+    }
+    if (typeof allowModelFallback === "boolean") {
+      payload.allow_model_fallback = allowModelFallback;
+    }
+    if (memorySettings && typeof memorySettings === "object" && !Array.isArray(memorySettings)) {
+      const settings = {};
+      if (typeof memorySettings.personalize === "boolean") settings.personalize = memorySettings.personalize;
+      if (["auto", "concise", "detailed", "teaching", "technical"].includes(memorySettings.personalStyle)) {
+        settings.personalStyle = memorySettings.personalStyle;
+      }
+      if (Object.keys(settings).length) payload.memory_settings = settings;
     }
 
     const requestId = createRequestId();
@@ -904,6 +953,29 @@
     return modelRequest("models-enable", { id, enabled: Boolean(enabled) }, MODEL_MUTATE_TIMEOUT_MS);
   }
 
+  async function getModelRouting() {
+    return modelRequest("models-routing-get", {}, MODEL_LIST_TIMEOUT_MS);
+  }
+
+  async function saveModelRouting(payload) {
+    const body = payload && typeof payload === "object" ? payload : {};
+    if (!["manual", "default", "auto"].includes(body.mode)) {
+      return makeError("INVALID_PARAMS", "调度模式必须是 manual/default/auto。");
+    }
+    if (body.mode === "manual" && (typeof body.manualModelId !== "string" || !body.manualModelId.trim())) {
+      return makeError("INVALID_PARAMS", "手动模式需要选择模型。");
+    }
+    return modelRequest(
+      "models-routing-save",
+      {
+        mode: body.mode,
+        ...(typeof body.manualModelId === "string" ? { manualModelId: body.manualModelId.trim().slice(0, 80) } : {}),
+        ...(typeof body.allowFallback === "boolean" ? { allowFallback: body.allowFallback } : {}),
+      },
+      MODEL_MUTATE_TIMEOUT_MS,
+    );
+  }
+
   window.LiuKanshanAgent = {
     PAGE_CHAT_TIMEOUT_MS,
     PAGE_SUMMARY_TIMEOUT_MS,
@@ -927,6 +999,8 @@
     testDraft,
     setDefaultModel,
     setModelEnabled,
+    getModelRouting,
+    saveModelRouting,
     cancel: cancelRequest,
   };
 })();

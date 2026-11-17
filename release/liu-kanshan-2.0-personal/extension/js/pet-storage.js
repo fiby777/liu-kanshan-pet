@@ -480,6 +480,9 @@
       last_used_at: normalizeIsoDate(item.last_used_at),
       expires_at: normalizeIsoDate(item.expires_at),
       status: item.status === "expired" ? "expired" : "active",
+      state: item.state === "historical" ? "historical" : "current",
+      supersedes: typeof item.supersedes === "string" && item.supersedes ? item.supersedes.slice(0, 80) : null,
+      temporary: item.temporary === true || category === "task",
       history: normalizeMemoryHistory(item.history),
     };
   }
@@ -555,6 +558,10 @@
       maxPerChat: Number.isFinite(source.maxPerChat)
         ? Math.min(8, Math.max(1, Math.round(source.maxPerChat)))
         : 3,
+      personalize: source.personalize !== false,
+      personalStyle: ["auto", "concise", "detailed", "teaching", "technical"].includes(source.personalStyle)
+        ? source.personalStyle
+        : "auto",
       updated_at: normalizeIsoDate(source.updated_at),
     };
   }

@@ -83,6 +83,8 @@ export function createModelCenter(options = {}) {
       capabilities: adapter?.capabilities || normalizeCapabilities({
         textChat: true, multiTurn: true, streaming: false, toolCalling: false, cancellation: true,
       }),
+      priority: 50,
+      tags: [],
       status: glmTest.status, lastTestedAt: glmTest.lastTestedAt, lastError: glmTest.lastError,
       apiKeyConfigured: Boolean(process.env.GLM_API_KEY),
     };
@@ -154,6 +156,8 @@ export function createModelCenter(options = {}) {
       builtin: item.id === "glm", enabled: item.enabled !== false,
       isDefault: item.id === defaultId, status, apiKeyConfigured: configured,
       capabilities: normalizeCapabilities(item.capabilities || {}),
+      priority: Number.isFinite(Number(item.priority)) ? Number(item.priority) : 50,
+      tags: Array.isArray(item.tags) ? item.tags.slice(0, 8) : [],
       lastTestedAt: item.lastTestedAt || null, lastError: item.lastError || "",
       updatedAt: item.updatedAt || null,
     };

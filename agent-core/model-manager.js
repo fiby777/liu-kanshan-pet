@@ -37,6 +37,10 @@ export const CAPABILITY_KEYS = Object.freeze([
   "maxOutputTokens",
   "cancellation",
   "multimodal",
+  // 阶段二十六：只作为可选能力声明，默认 unknown，不按模型名推断。
+  "code",
+  "reasoning",
+  "longContext",
   // 兼容阶段二十一命名。
   "chat",
   "complete",
@@ -72,6 +76,9 @@ export function normalizeCapabilities(input = {}) {
     structuredOutput: normalizeTriState(source.structuredOutput, UNKNOWN),
     cancellation: normalizeTriState(source.cancellation, true),
     multimodal: normalizeTriState(source.multimodal, UNKNOWN),
+    code: normalizeTriState(source.code, UNKNOWN),
+    reasoning: normalizeTriState(source.reasoning, UNKNOWN),
+    longContext: normalizeTriState(source.longContext, UNKNOWN),
     contextTokens: normalizeLimit(source.contextTokens),
     maxOutputTokens: normalizeLimit(source.maxOutputTokens),
     chat: normalizeTriState(source.chat, true),

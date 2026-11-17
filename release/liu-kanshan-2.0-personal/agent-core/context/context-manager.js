@@ -165,7 +165,7 @@ export function createContextManager(options = {}) {
   /**
    * 准备一次请求：只读，不落盘。失败时上层回退旧裁剪。
    */
-  async function prepare({ conversationId, messages, scene = "chat" } = {}) {
+  async function prepare({ conversationId, messages, scene = "chat", extraTokens = 0 } = {}) {
     const id = sanitizeConversationId(conversationId);
     if (!id) throw new AppError("conversation_id 不合法", ERROR_CODES.INVALID_REQUEST);
     // 用户发来新消息时，先让正在跑的摘要让路，避免摘要的模型调用
@@ -188,6 +188,7 @@ export function createContextManager(options = {}) {
     const budget = computeBudget({
       modelManager: options.modelManager,
       currentText: lastUser.content,
+      extraTokens: Math.max(0, Number(extraTokens) || 0),
       config,
     });
     const selected = selectRecentMessages(working, {
@@ -236,7 +237,8 @@ export function createContextManager(options = {}) {
         estimateMessagesTokens(selected.messages) +
         estimateTextTokens(promptSummary) +
         estimateTextTokens(promptTask) +
-        config.systemTokens,
+        config.systemTokens +
+        budget.extraTokens,
       contextPatch: {
         ...(promptSummary ? { rolling_summary: promptSummary } : {}),
         ...(promptTask ? { active_task: promptTask } : {}),
