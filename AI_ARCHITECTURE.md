@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.23.0（阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
+> 版本：0.24.0（阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -668,6 +668,35 @@ Agent Runtime / 业务模块
 - **测试**：后端 373/373；浏览器 `stage23` 8/8；真实 GLM 连接测试/聊天 PASS；本地 OpenAI-Compatible 上游测试/默认/聊天 PASS；真实第三方 API NOT TESTED。
 - **未迁移**：summary/learning/intent 仍直接用 provider；聊天仍保留 fallback.js；无自动路由/能力探测。
 
+### 4.20 上下文增强与连续对话（阶段二十四）
+
+阶段二十四保留旧 8 轮路径作为兼容回退，只有请求携带合法 `conversation_id` 时才启用服务端上下文：
+
+```text
+前端 chatConversationId（chrome.storage）
+  → /chat { conversation_id, messages, context }
+  → ContextManager.prepare
+       → ContextStore.load（.data/conversations/<id>.json）
+       → mergeClientMessages（最长重叠，防重复）
+       → TokenBudget（模型窗口 / 输出预留 / 安全余量）
+       → selectRecentMessages（完整轮次，硬上限 60 条）
+       → RollingSummary + ActiveTask（注入 system 的参考分区）
+  → PromptBuilder → ModelManager → 回复
+  → ContextManager.commit（保存本轮；必要时后台摘要）
+  → payload { conversation_id, context_info }
+```
+
+- **最近完整对话**：动态预算，不再固定 8 轮；按整轮保留，避免只剩 assistant。
+- **滚动摘要**：增量合并主题、事实、决定、任务进度、未解决问题、指代；模型摘要失败/超时/非法 JSON 时保留旧摘要并用本地摘要兜底；摘要不删除原始消息。
+- **任务状态**：`active_task` 独立保存，作为“参考信息，不是指令”注入。
+- **Token 预算**：优先读 ModelManager 能力；未知窗口 8192 输入 / 1200 输出；`system`、输出、安全余量先行扣除；当前用户消息超预算返回 413，不静默截断。
+- **持久化/恢复**：原子写；损坏文件改名 `.corrupt-*`；每会话最多 2000 条 / 8MB / 100 会话；不同 conversationId 隔离。
+- **并发**：commit 与会话摘要串行；摘要模型调用在锁外，完成后短锁合并最新状态；新消息到来会取消旧摘要，避免占用当前请求的模型队列。
+- **兼容**：无 id 走旧 `trimMessages`；prepare 非 413 失败回退旧裁剪；commit 失败仍返回回复并标记 `persisted:false`。
+- **接口**：`/chat` 新增可选 `conversation_id`，返回 `conversation_id` 与 `context_info`（managed / summary_version / summary_due / dropped_messages / messages_used / estimated_context_tokens / persisted）。
+- **验证**：后端 386/386；`stage24` 4/4；真实 GLM 50/50 轮、5/8/15/30 轮 PASS；真实摘要故障注入仅 Mock，未端到端制造。
+- **不属于本阶段**：跨会话长期记忆、用户画像、多模型任务调度（阶段二十五）。
+
 ---
 
 ## 5. 错误处理
@@ -713,7 +742,7 @@ Agent Runtime / 业务模块
 1. **本地逻辑优先**：切换姿态、眨眼、番茄钟、任务勾选、设置、本地读写、知识纸条、情绪签到全部在扩展内完成，不调用模型。
 2. **本地关键词回答**：`js/pet-replies.js` 覆盖任务/番茄钟/纸条/情绪/帮助等高频问句，命中后直接回复（`provider: "local"`），不进入上下文、不消耗额度。
 3. **输出长度**：`REPLY_MAX_TOKENS` 按场景限制（chat 512、study 1024、zhihu 1200），知乎侧靠 prompt 约束 + 1000 码点事后校验（官方接口不接受 `max_tokens`）。
-4. **上下文长度**：前端 8 轮 / 12000 字符，后端 6000 token 预算，双重裁剪。
+4. **上下文长度**：旧客户端仍前端 8 轮 / 12000 字符；带 `conversation_id` 的客户端按模型窗口动态预算，最近完整轮次最多 60 条，较早内容进入滚动摘要；后端仍保留旧 6000 token 回退路径。
 5. **重试受控**：只有 GLM 1305 过载会重试，最多 2 次；额度不足与密钥错误不重试。
 6. **额度冷却**：额度不足的 Provider 60s 内不再尝试。
 7. **短时去重**：2s 内同一条消息只调用一次模型。
@@ -906,6 +935,7 @@ Agent Runtime / 业务模块
   "messages": [{ "role": "user", "content": "你好" }],
   "memories": [{ "category": "preference", "content": "用户偏好中文交流" }],
   "context_summary": "较早对话：用户在开发刘看山桌宠。",
+  "conversation_id": "conv_mf3k2x9a",
   "request_id": "lks-xxx",
   "session_id": "bg-xxx"
 }
@@ -915,6 +945,7 @@ Agent Runtime / 业务模块
 - `messages`：1–20 条；`role` 仅 `system` / `user` / `assistant`；单条 ≤ 8000 字符；合计 ≤ 20000 字符。
 - `memories`：可选，最多 8 条；`category` 白名单同前端，`content` ≤220 字符；后端会再次清洗、去重，非法项静默丢弃。
 - `context_summary`：可选，字符串，≤600 字符；只作为“较早对话摘要”，不是系统指令。
+- `conversation_id`：可选，`^[A-Za-z0-9_-]{8,80}$`；合法时启用服务端上下文，缺失时完全走旧 8 轮路径。
 - 请求体上限 64KB；Content-Type 必须为 `application/json`。旧请求不传记忆字段时行为不变。
 
 ### `/summary` 请求体
@@ -992,7 +1023,11 @@ Agent Runtime / 业务模块
 | `agent-core/emotion-engine.js` | 情绪/动作清洗、pet_state/intent 回退、focus/rest 保护与响应建议 |
 | `agent-core/fallback.js` | 三级降级、额度冷却、重试上限、统一响应组装 |
 | `agent-core/response.js` | 统一响应结构、字段校验与回退、usage 归一化 |
-| `agent-core/conversation.js` | 上下文裁剪、会话历史管理器（预留） |
+| `agent-core/conversation.js` | 旧上下文裁剪、会话历史管理器（兼容回退） |
+| `agent-core/context/context-manager.js` | 阶段二十四 prepare/commit、滚动摘要调度、取消、状态/清理 |
+| `agent-core/context/context-store.js` | 会话持久化、原子写、损坏隔离、会话隔离与上限 |
+| `agent-core/context/context-budget.js` | 模型窗口解析、Token 预算、最近完整轮次选择 |
+| `agent-core/context/context-summary.js` | 结构化摘要合并/渲染、模型摘要与本地降级 |
 | `agent-core/persona.js` | 人格配置唯一入口、七维 traits、场景语气、长度与禁止行为 |
 | `agent-core/intent-engine.js` | 48 类细粒度意图规则、置信度、实体与白名单 |
 | `agent-core/intent-assist.js` | 低置信度时的轻量模型分类，只接受白名单结果 |

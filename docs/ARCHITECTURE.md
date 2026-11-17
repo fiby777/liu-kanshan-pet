@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.21.0）
+# 刘看山 2.0 · 系统架构（0.24.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -59,7 +59,8 @@
 | `config.js` | 模型、上下文、超时、配额、限制常量 |
 | `fallback.js` | GLM→知乎→本地预设、额度冷却、有限重试 |
 | `prompt-builder.js` / `persona.js` / `prompts.js` | 分区系统提示、人格、场景、不可信边界 |
-| `context.js` | 消息归一化与 8 轮/预算裁剪 |
+| `context.js` | 消息归一化与旧 8 轮/预算裁剪（兼容回退） |
+| `context/` | 阶段二十四会话持久化、动态预算、滚动摘要、任务状态与 ContextManager |
 | `providers/` | GLM、知乎 provider 与解析 |
 | `summary/` | 长文分段、分块总结、全文综合 |
 | `memory*.js` | 记忆 Prompt 清洗、语义分析、更新提案 |
@@ -75,10 +76,10 @@
 1. 用户在 content script 输入。
 2. 本地意图 Router 先判断是否任务/番茄钟/纸条/情绪等本地动作。
 3. 需要模型时，`background.js` 转发 `/chat`。
-4. Agent Core 归一化消息、裁剪上下文、构造分区 Prompt。
+4. Agent Core 归一化消息；有 `conversation_id` 时由 ContextManager 组装最近完整轮次、滚动摘要和任务状态，无 id 时走旧裁剪；构造分区 Prompt。
 5. GLM 返回 JSON；解析 reply/pet_state/emotion/action。
 6. 失败时按知乎直答→本地预设降级，来源如实返回。
-7. 前端安全渲染，更新姿态/情绪，保存最近聊天。
+7. 前端安全渲染，更新姿态/情绪，保存最近聊天；服务端异步提交会话并在需要时更新摘要。
 
 ### 长文
 
@@ -187,3 +188,24 @@ Agent Runtime / 业务模块
 - Key 与配置分离；DPAPI 不可用时明确失败，不写明文；前端不存 Key。
 - `GET/POST /models`、`GET/PUT/DELETE /models/:id`、`POST /models/test|:id/test|:id/default|:id/enable|:id/disable`。
 - 详细见根目录 `STAGE23_MODEL_MANAGEMENT_API.md`、`STAGE23_CREDENTIAL_STORE_REPORT.md`、`STAGE23_SECURITY_REPORT.md`。
+
+## 阶段二十四：上下文增强与连续对话
+
+```text
+前端 chatConversationId
+  → /chat（conversation_id 可选）
+  → ContextManager.prepare
+      ├─ ContextStore（.data/conversations/<id>.json）
+      ├─ ContextBudget（模型窗口、输出预留、历史预算）
+      ├─ Recent complete rounds（硬上限 60 条）
+      └─ RollingSummary + ActiveTask
+  → PromptBuilder → ModelManager
+  → ContextManager.commit（保存本轮）
+  → 后台增量摘要（失败保留旧摘要/原文）
+```
+
+- 只有合法 `conversation_id` 才启用新上下文；无 id 完全走旧 8 轮路径，保证旧客户端兼容。
+- 摘要、任务状态以参考信息注入，不是系统指令；摘要失败/超时不影响正常回复。
+- 每会话原子持久化，损坏文件隔离，最多 2000 条/8MB/100 会话；当前消息超预算返回 413。
+- 后端 386/386、`stage24` 4/4、真实 50 轮与 5/8/15/30 轮 GLM 通过；摘要网络故障注入未真实制造。
+- 详细见根目录 `STAGE24_ARCHITECTURE.md`、`STAGE24_SUMMARY_SYSTEM.md`、`STAGE24_TOKEN_BUDGET.md`。

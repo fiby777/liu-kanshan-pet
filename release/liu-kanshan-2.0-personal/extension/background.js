@@ -203,6 +203,12 @@ function normalizeChatExtras(payload) {
         .join("");
     }
   }
+  if (
+    typeof payload.conversation_id === "string" &&
+    /^[A-Za-z0-9_-]{8,80}$/.test(payload.conversation_id.trim())
+  ) {
+    extras.conversation_id = payload.conversation_id.trim();
+  }
   return extras;
 }
 
@@ -309,6 +315,16 @@ function validateChatResponse(data) {
 function withOptionalFields(data, payload) {
   if (INTENTS.includes(data.intent)) {
     payload.intent = data.intent;
+  }
+
+  if (
+    typeof data.conversation_id === "string" &&
+    /^[A-Za-z0-9_-]{8,80}$/.test(data.conversation_id)
+  ) {
+    payload.conversation_id = data.conversation_id;
+  }
+  if (data.context_info && typeof data.context_info === "object" && !Array.isArray(data.context_info)) {
+    payload.context_info = data.context_info;
   }
 
   const requestId =

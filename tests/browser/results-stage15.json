@@ -1,40 +1,40 @@
 {
-  "at": "2026-11-16T12:36:07.594Z",
+  "at": "2026-11-16T16:56:33.065Z",
   "results": [
     {
       "name": "文本摘要入口：摘要与学习两个入口同时可见",
       "status": "PASS",
-      "durationMs": 3507
+      "durationMs": 3468
     },
     {
       "name": "学习入口：第 8 个标签、六种方式与讲解结果",
       "status": "PASS",
-      "durationMs": 3784
+      "durationMs": 3734
     },
     {
       "name": "循序渐进辅导：只给提示并等待学生",
       "status": "PASS",
-      "durationMs": 650
+      "durationMs": 668
     },
     {
       "name": "专项练习：生成、提交批改与薄弱点证据",
       "status": "PASS",
-      "durationMs": 940
+      "durationMs": 963
     },
     {
       "name": "知识整理：保存笔记与刷新持久化",
       "status": "PASS",
-      "durationMs": 2786
+      "durationMs": 2789
     },
     {
       "name": "学习计划：候选任务确认后加入今日任务",
       "status": "PASS",
-      "durationMs": 991
+      "durationMs": 1017
     },
     {
       "name": "服务失败：显示失败状态且不伪造学习结果",
       "status": "PASS",
-      "durationMs": 509
+      "durationMs": 494
     }
   ]
 }

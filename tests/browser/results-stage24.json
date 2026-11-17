@@ -1,0 +1,28 @@
+{
+  "stage": 24,
+  "total": 4,
+  "pass": 4,
+  "fail": 0,
+  "results": [
+    {
+      "name": "连续两轮使用同一 conversation_id",
+      "status": "PASS",
+      "durationMs": 4350
+    },
+    {
+      "name": "刷新后 conversation_id 持久，不被重新生成",
+      "status": "PASS",
+      "durationMs": 2049
+    },
+    {
+      "name": "连续十五轮保持同一会话并保留聊天上下文",
+      "status": "PASS",
+      "durationMs": 6820
+    },
+    {
+      "name": "清空聊天后生成新的 conversation_id",
+      "status": "PASS",
+      "durationMs": 814
+    }
+  ]
+}

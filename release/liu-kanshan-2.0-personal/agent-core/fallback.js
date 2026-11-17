@@ -28,6 +28,13 @@ import * as glmProvider from "./providers/glm.js";
 /** 预设文件位置（相对本文件，不受启动目录影响）。 */
 const PRESETS_URL = new URL("./presets.json", import.meta.url);
 
+/**
+ * 阶段二十四：/chat 的入参上限仍是 20 条，但 ContextManager 组装后的
+ * 动态上下文可能超过 20 条（摘要 + 近期完整对话）。三级降级接收的是
+ * 已经过服务端预算裁剪的内部消息，不应再被入参条数上限误伤。
+ */
+const INTERNAL_FALLBACK_MAX_MESSAGES = 64;
+
 /** 极端情况下的最后兜底（presets.json 缺少 generic 时才会用到）。 */
 const LAST_RESORT_REPLY = "嗯，我在。";
 
@@ -164,7 +171,11 @@ export function createGenerateReply(deps = {}) {
   return async function generateReply({ scene, messages, signal, requestId, context = null, memories = [] } = {}) {
     // 1) 入参不合法直接抛 INVALID_REQUEST，不进入模型降级（这不是模型故障）。
     const normalizedScene = normalizeScene(scene);
-    const normalizedMessages = normalizeMessages(messages);
+    const normalizedMessages = normalizeMessages(messages, {
+      maxMessages: INTERNAL_FALLBACK_MAX_MESSAGES,
+      maxMessageChars: LIMITS.maxMessageChars,
+      maxTotalChars: LIMITS.maxTotalChars,
+    });
 
     // 意图只在本地用规则判断，不额外调用模型；结果同时用于 Prompt 与响应元数据。
     const lastUser = [...normalizedMessages]

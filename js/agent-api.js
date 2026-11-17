@@ -70,6 +70,7 @@
   const MAX_MEMORIES = 8;
   const MAX_MEMORY_CHARS = 220;
   const MAX_CONTEXT_SUMMARY_CHARS = 600;
+  const CONVERSATION_ID_PATTERN = /^[A-Za-z0-9_-]{8,80}$/;
   const MEMORY_CATEGORIES = ["preference", "learning", "project", "interaction", "task"];
 
   /** 阶段八新增：可选字段白名单（与 Background / Agent Core 一致）。 */
@@ -290,6 +291,22 @@
       payload.intent = data.intent;
     }
 
+    if (typeof data.conversation_id === "string" && CONVERSATION_ID_PATTERN.test(data.conversation_id)) {
+      payload.conversation_id = data.conversation_id;
+    }
+
+    if (data.context_info && typeof data.context_info === "object" && !Array.isArray(data.context_info)) {
+      const info = data.context_info;
+      payload.context_info = {
+        managed: info.managed === true,
+        summary_version: Number.isInteger(info.summary_version) ? info.summary_version : 0,
+        summary_due: info.summary_due === true,
+        dropped_messages: Number.isInteger(info.dropped_messages) ? info.dropped_messages : 0,
+        messages_used: Number.isInteger(info.messages_used) ? info.messages_used : 0,
+        persisted: info.persisted !== false,
+      };
+    }
+
     const requestId =
       data.metadata && typeof data.metadata.request_id === "string"
         ? data.metadata.request_id.trim()
@@ -448,7 +465,7 @@
       .join("");
   }
 
-  async function chat({ scene, messages, memories, contextSummary } = {}) {
+  async function chat({ scene, messages, memories, contextSummary, conversationId } = {}) {
     const sceneError = validateScene(scene);
     if (sceneError) return makeError("INVALID_PARAMS", sceneError);
 
@@ -466,6 +483,10 @@
     if (promptMemories.length) payload.memories = promptMemories;
     const summary = normalizeContextSummary(contextSummary);
     if (summary) payload.context_summary = summary;
+    const conversation = typeof conversationId === "string" ? conversationId.trim() : "";
+    if (conversation && CONVERSATION_ID_PATTERN.test(conversation)) {
+      payload.conversation_id = conversation;
+    }
 
     const requestId = createRequestId();
     const result = await sendToBackground(

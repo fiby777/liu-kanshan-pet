@@ -27,6 +27,7 @@ import {
   ALLOW_CHROME_EXTENSION_ORIGINS,
   CHAT,
   CONTEXT,
+  CONTEXT_MANAGEMENT,
   HOST,
   LIMITS,
   MEMORY,
@@ -58,6 +59,8 @@ import { AGENT_LIMITS } from "./agent/config.js";
 import { createAgentCompleter } from "./agent/completer.js";
 import { createDefaultModelManager } from "./model-manager.js";
 import { createModelCenter } from "./model-center.js";
+import { createContextManager } from "./context/context-manager.js";
+import { sanitizeConversationId } from "./context/context-store.js";
 import { createAgentRuntime } from "./agent/runtime.js";
 import { createTaskStore } from "./agent/task-store.js";
 import { createToolRegistry } from "./agent/tools.js";
@@ -306,6 +309,19 @@ export function createApp(options = {}) {
   const modelManager = options.modelManager || createDefaultModelManager({ logger });
   const modelCenter = options.modelCenter || createModelCenter({ modelManager, logger });
   if (typeof modelCenter?.init === "function") modelCenter.init();
+  const contextManager =
+    options.contextManager !== undefined
+      ? options.contextManager
+      : CONTEXT_MANAGEMENT.enabled
+        ? createContextManager({ modelManager, logger })
+        : null;
+  if (typeof contextManager?.init === "function") {
+    Promise.resolve(contextManager.init()).catch((error) => {
+      logger.warn?.("上下文存储初始化失败，本次仍按旧路径运行", {
+        code: error?.code || "CONTEXT_INIT_FAILED",
+      });
+    });
+  }
 
   /**
    * 阶段二十三：用户若把自定义模型设为默认，优先经统一 ModelManager 调用；
@@ -556,12 +572,8 @@ export function createApp(options = {}) {
       const scene = validateScene(body.scene);
       // 第一道校验：消息数量、单条长度、总长度、role 白名单。
       const normalized = normalizeMessages(body.messages, limits);
-      // 第二道裁剪：按 token 预算与最近轮数再裁一次，防止上下文无限增长。
-      const messages = trimMessages(normalized, {
-        budgetTokens: CONTEXT.budgetTokens,
-        maxRounds: CONTEXT.maxRounds,
-        perMessageOverhead: CONTEXT.perMessageOverhead,
-      });
+      let messages = normalized;
+      let preparedContext = null;
 
       // request_id 由前端提供则复用（便于前后端串起同一次请求），否则服务端生成。
       const requestId = normalizeClientRequestId(body.request_id) ?? randomUUID();
@@ -589,6 +601,44 @@ export function createApp(options = {}) {
         body.context_summary ?? rawContext.conversation_summary,
       );
       if (contextSummary) promptContext.conversation_summary = contextSummary;
+      if (typeof rawContext.rolling_summary === "string") {
+        const rolling = sanitizeContextSummary(rawContext.rolling_summary, 1800);
+        if (rolling) promptContext.rolling_summary = rolling;
+      }
+      if (typeof rawContext.active_task === "string") {
+        const activeTask = sanitizeContextSummary(rawContext.active_task, 700);
+        if (activeTask) promptContext.active_task = activeTask;
+      }
+
+      // 阶段二十四：只有携带 conversation_id 的客户端才启用持久上下文；
+      // 旧客户端完全走原来的 8 轮裁剪路径，保证兼容。
+      const conversationId = sanitizeConversationId(
+        body.conversation_id ?? rawContext.conversation_id,
+      );
+      if (conversationId && contextManager) {
+        try {
+          preparedContext = await contextManager.prepare({
+            conversationId,
+            messages: normalized,
+            scene,
+          });
+          messages = preparedContext.messages;
+          Object.assign(promptContext, preparedContext.contextPatch);
+        } catch (error) {
+          if (isAppError(error) && error.status === 413) throw error;
+          logger.warn?.("上下文装配失败，回退旧裁剪路径", {
+            code: error?.code || "CONTEXT_FAILED",
+          });
+          preparedContext = null;
+        }
+      }
+      if (!preparedContext) {
+        messages = trimMessages(normalized, {
+          budgetTokens: CONTEXT.budgetTokens,
+          maxRounds: CONTEXT.maxRounds,
+          perMessageOverhead: CONTEXT.perMessageOverhead,
+        });
+      }
 
       const key = dedupeKey(sessionId, messages);
       const cached = takeRecentReply(key, startedAt);
@@ -640,6 +690,32 @@ export function createApp(options = {}) {
         ...raw,
         metadata: { request_id: raw?.metadata?.request_id ?? requestId },
       });
+
+      if (preparedContext && conversationId) {
+        payload.conversation_id = conversationId;
+        payload.context_info = {
+          managed: true,
+          summary_version: preparedContext.summaryVersion,
+          summary_due: preparedContext.summaryDue,
+          dropped_messages: preparedContext.droppedCount,
+          messages_used: preparedContext.messages.length,
+          estimated_context_tokens: preparedContext.estimatedTokens ?? null,
+          persisted: true,
+        };
+        try {
+          await contextManager.commit({
+            conversationId,
+            userText: preparedContext.currentUser?.content || "",
+            reply: payload.reply,
+            requestId,
+          });
+        } catch (error) {
+          logger.warn?.("上下文保存失败，本轮回复仍返回", {
+            code: error?.code || "CONTEXT_COMMIT_FAILED",
+          });
+          payload.context_info.persisted = false;
+        }
+      }
 
       recorded = true;
       stats.record({

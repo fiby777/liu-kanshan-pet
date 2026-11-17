@@ -180,6 +180,38 @@ export const MEMORY = Object.freeze({
   minConfidence: 0.35,
 });
 
+/**
+ * 阶段二十四：会话上下文管理。
+ *
+ * 只服务普通聊天；Agent Runtime 的工具上下文保持独立。
+ * 上下文文件属于本地用户数据，发布包必须排除 .data。
+ */
+export const CONTEXT_MANAGEMENT = Object.freeze({
+  enabled: process.env.CONTEXT_MANAGEMENT !== "off",
+  /** 相对 agent-core 目录。 */
+  dir: process.env.CONTEXT_STORE_DIR || ".data/conversations",
+  maxMessages: readInt("CONTEXT_MAX_MESSAGES", 2000),
+  maxFileBytes: readInt("CONTEXT_MAX_FILE_BYTES", 8 * 1024 * 1024),
+  maxConversations: readInt("CONTEXT_MAX_CONVERSATIONS", 100),
+  /** 模型未声明窗口时的保守默认值，不用于宣称真实模型上限。 */
+  defaultContextTokens: readInt("CONTEXT_DEFAULT_WINDOW", 8192),
+  defaultMaxOutputTokens: readInt("CONTEXT_DEFAULT_OUTPUT", 1200),
+  safetyTokens: readInt("CONTEXT_SAFETY_TOKENS", 800),
+  systemTokens: readInt("CONTEXT_SYSTEM_TOKENS", 900),
+  historyRatio: 0.55,
+  summaryRatio: 0.25,
+  taskRatio: 0.1,
+  currentReserveTokens: 200,
+  summaryTriggerMessages: readInt("CONTEXT_SUMMARY_TRIGGER_MESSAGES", 12),
+  summaryTriggerTokens: readInt("CONTEXT_SUMMARY_TRIGGER_TOKENS", 1200),
+  recentKeepMessages: readInt("CONTEXT_RECENT_KEEP", 6),
+  maxPromptMessages: readInt("CONTEXT_MAX_PROMPT_MESSAGES", 60),
+  summaryMaxTokens: readInt("CONTEXT_SUMMARY_MAX_TOKENS", 1000),
+  summaryTimeoutMs: readInt("CONTEXT_SUMMARY_TIMEOUT_MS", 45000),
+  summaryMaxChars: readInt("CONTEXT_SUMMARY_MAX_CHARS", 1800),
+  taskMaxChars: readInt("CONTEXT_TASK_MAX_CHARS", 600),
+});
+
 /** 统计数据的落盘位置（相对 agent-core 目录）。 */
 export const STATS = Object.freeze({
   file: process.env.STATS_FILE || ".data/stats.json",

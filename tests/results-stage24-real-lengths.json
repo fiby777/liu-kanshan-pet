@@ -1,0 +1,47 @@
+{
+  "stage": 24,
+  "kind": "real-glm-lengths",
+  "results": [
+    {
+      "length": 5,
+      "ok": true,
+      "reply": "辅助函数构造。",
+      "provider": "glm",
+      "summary_version": 0,
+      "dropped": 0,
+      "used": 9,
+      "elapsed_ms": 9584
+    },
+    {
+      "length": 8,
+      "ok": true,
+      "reply": "辅助函数构造。",
+      "provider": "glm",
+      "summary_version": 0,
+      "dropped": 0,
+      "used": 15,
+      "elapsed_ms": 13394
+    },
+    {
+      "length": 15,
+      "ok": true,
+      "reply": "辅助函数构造。",
+      "provider": "glm",
+      "summary_version": 0,
+      "dropped": 0,
+      "used": 29,
+      "elapsed_ms": 30986
+    },
+    {
+      "length": 30,
+      "ok": true,
+      "reply": "辅助函数构造。",
+      "provider": "glm",
+      "summary_version": 0,
+      "dropped": 0,
+      "used": 59,
+      "elapsed_ms": 114463
+    }
+  ],
+  "passed": true
+}

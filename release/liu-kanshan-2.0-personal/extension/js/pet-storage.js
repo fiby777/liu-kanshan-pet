@@ -21,6 +21,8 @@
   const CHAT_DISPLAY_LIMIT = 60;
   const CHAT_CONTEXT_LIMIT = 16;
   const CHAT_TEXT_LIMIT = 8000;
+  const CHAT_CONVERSATION_KEY = "chatConversationId";
+  const CHAT_CONVERSATION_PATTERN = /^[A-Za-z0-9_-]{8,80}$/;
   const CHAT_CONTEXT_TOTAL_LIMIT = 12000;
   const CHAT_KINDS = ["welcome", "chat", "feature", "error"];
   const READ_HISTORY_LIMIT = 20;
@@ -285,20 +287,38 @@
     return value.map(normalizeChatDisplayEntry).filter(Boolean).slice(-CHAT_DISPLAY_LIMIT);
   }
 
+  function normalizeChatConversationId(value) {
+    return typeof value === "string" && CHAT_CONVERSATION_PATTERN.test(value.trim())
+      ? value.trim()
+      : "";
+  }
+
+  function createChatConversationId() {
+    const random =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID().replace(/-/g, "")
+        : Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    return normalizeChatConversationId(`conv_${Date.now().toString(36)}${random}`);
+  }
+
   /** 读取聊天展示记录与模型上下文。两者用途不同，不能互相替代。 */
   async function loadChat() {
-    const raw = await storageGet(["chatDisplay", "chatContext"]);
+    const raw = await storageGet(["chatDisplay", "chatContext", CHAT_CONVERSATION_KEY]);
     return {
       display: normalizeChatDisplay(raw.chatDisplay),
       context: normalizeChatContext(raw.chatContext),
+      conversationId: normalizeChatConversationId(raw[CHAT_CONVERSATION_KEY]),
     };
   }
 
   async function saveChat(chat) {
     const display = normalizeChatDisplay(chat && chat.display);
     const context = normalizeChatContext(chat && chat.context);
-    await storageSet({ chatDisplay: display, chatContext: context });
-    return { display: clone(display), context: clone(context) };
+    const conversationId = normalizeChatConversationId(chat && chat.conversationId);
+    const payload = { chatDisplay: display, chatContext: context };
+    if (conversationId) payload[CHAT_CONVERSATION_KEY] = conversationId;
+    await storageSet(payload);
+    return { display: clone(display), context: clone(context), conversationId };
   }
 
   /**
@@ -307,8 +327,13 @@
    * 只清聊天，不动任务、番茄钟、情绪与统计。
    */
   async function clearChat() {
-    await storageSet({ chatDisplay: [], chatContext: [] });
-    return { display: [], context: [] };
+    const conversationId = createChatConversationId();
+    await storageSet({
+      chatDisplay: [],
+      chatContext: [],
+      [CHAT_CONVERSATION_KEY]: conversationId,
+    });
+    return { display: [], context: [], conversationId };
   }
 
 
@@ -930,7 +955,9 @@
     MEMORY_SUMMARY_LIMIT,
     CONTEXT_SUMMARY_LIMIT,
     MEMORY_DISMISSED_LIMIT,
+    CHAT_CONVERSATION_PATTERN,
     createId,
+    createChatConversationId,
     getDateKey,
     loadAll,
     loadChat,

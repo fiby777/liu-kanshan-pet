@@ -1535,6 +1535,7 @@
     let activeChapterTitle = "";
     let chatDisplay = [];
     let chatContext = [];
+    let chatConversationId = "";
     let chatSummary = "";
     let memoryMemories = [];
     let memoryCandidates = [];
@@ -2156,10 +2157,18 @@
       scrollChatToBottom();
     }
 
+    function ensureChatConversationId() {
+      if (!chatConversationId) {
+        chatConversationId = STORAGE_API.createChatConversationId();
+      }
+      return chatConversationId;
+    }
+
     function persistChat() {
       STORAGE_API.saveChat({
         display: chatDisplay,
         context: chatContext,
+        conversationId: ensureChatConversationId(),
       }).catch((error) => {
         console.warn("[刘看山] 保存聊天记录失败：", error);
       });
@@ -5929,6 +5938,7 @@
         const chat = await STORAGE_API.loadChat();
         chatDisplay = chat.display;
         chatContext = chat.context;
+        chatConversationId = chat.conversationId || "";
         const summary = await STORAGE_API.loadChatSummary();
         chatSummary = summary || "";
         if (!chatSummary && chatDisplay.length > 12) {
@@ -5942,6 +5952,10 @@
         chatDisplay = [];
         chatContext = [];
         chatSummary = "";
+      }
+      if (!chatConversationId) {
+        ensureChatConversationId();
+        persistChat();
       }
 
       renderChatHistory();
@@ -6115,6 +6129,7 @@
       chatDisplay = [];
       chatContext = [];
       chatSummary = "";
+      chatConversationId = STORAGE_API.createChatConversationId();
       memoryCandidates = [];
       memoryUpdates = [];
       memoryAnalyzed = [];
@@ -6130,7 +6145,8 @@
         .catch((error) => {
           console.warn("[刘看山] 清空聊天记录失败：", error);
         })
-        .then(() => {
+        .then((chat) => {
+          if (chat && chat.conversationId) chatConversationId = chat.conversationId;
           ensureWelcomeMessage();
         });
 
@@ -6579,6 +6595,7 @@
           messages: buildAgentMessages(text, articleContext),
           memories,
           contextSummary: chatSummary,
+          conversationId: ensureChatConversationId(),
         });
       } catch (error) {
         console.warn("[刘看山] 调用 Agent Core 失败：", error);
@@ -6626,6 +6643,7 @@
       }
 
       const data = result.data;
+      if (data.conversation_id) chatConversationId = data.conversation_id;
       const usedFallback =
         data.fallback_level > 1 || data.provider === "preset" || data.provider === "zhihu";
       setChatStatus(
