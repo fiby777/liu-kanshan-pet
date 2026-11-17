@@ -169,8 +169,8 @@ async function tab(id) {
       await api.screenshot("tests/browser/shots/20-page.png");
       await tab("learning");
       assert(
-        await api.evalPage('document.querySelectorAll(".lks-learning-mode").length === 6'),
-        "学习应有六种方式"
+        await api.evalPage('document.querySelectorAll(".lks-learning-mode").length === 8'),
+        "学习应有八种方式"
       );
       await api.screenshot("tests/browser/shots/20-learning.png");
       await tab("emotion");

@@ -123,13 +123,13 @@ async function main() {
       await api.screenshot("tests/browser/shots/15-summary-entry.png");
     });
 
-    await test("学习入口：第 8 个标签、六种方式与讲解结果", async () => {
+    await test("学习入口：第 8 个标签、八种方式与讲解结果", async () => {
       await fresh();
       await openLearning();
       const tabs = await api.evalPage('document.querySelectorAll(".lks-tabs .lks-tab").length');
       assert(tabs === 9, "应有 9 个功能标签，实际 " + tabs);
       const modes = await api.evalPage('document.querySelectorAll(".lks-learning-mode").length');
-      assert(modes === 6, "应有 6 种学习方式，实际 " + modes);
+      assert(modes === 8, "应有 8 种学习方式，实际 " + modes);
       await ask("什么是隐函数求导？");
       const text = await resultText();
       assert(text.includes("隐函数求导"), "讲解结果缺少知识点标题");

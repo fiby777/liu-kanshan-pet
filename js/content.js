@@ -6195,6 +6195,18 @@
       onPhaseEnd: handlePomodoroPhaseEnd,
     });
 
+    document.addEventListener("lks-start-pomodoro", (event) => {
+      const minutes = Number(event?.detail?.minutes);
+      const snapshot = pomodoro.getSnapshot();
+      if (snapshot.status === "idle" && Number.isFinite(minutes) && minutes >= 1 && minutes <= 120) {
+        pomodoroSettings = { focusMinutes: Math.round(minutes) };
+        pomodoro.setFocusMinutes(pomodoroSettings.focusMinutes);
+        pomodoro.start();
+      }
+      switchTab("pomodoro");
+      renderPomodoro(pomodoro.getSnapshot());
+    });
+
     function updatePanelPlacement() {
       if (!isOpen) {
         panel.classList.remove("lks-panel--below");

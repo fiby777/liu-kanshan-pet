@@ -58,6 +58,25 @@ const EXPLAIN_STRUCTURE = {
     "综合应用",
     "拓展思考",
   ],
+  compare: [
+    "比较对象",
+    "相同点",
+    "核心差异",
+    "成立条件",
+    "适用场景",
+    "典型例题",
+    "总结",
+  ],
+  example: [
+    "题目分析",
+    "已知条件",
+    "解题思路",
+    "所用知识点",
+    "详细步骤",
+    "最终答案",
+    "方法总结",
+    "同类拓展",
+  ],
 };
 
 const TUTOR_RULES = {
@@ -87,7 +106,11 @@ function schemaFor(action) {
   "key_points": ["关键点"],
   "example": "一个简单例子",
   "pitfalls": ["常见误区"],
-  "summary": "小结"
+  "summary": "小结",
+  "comparison": {"columns": ["对比项", "对象 A", "对象 B"], "rows": [["定义", "...", "..."]]},
+  "steps": [{"heading": "步骤标题", "content": "步骤内容"}],
+  "answer": "例题最终答案",
+  "method_summary": "方法总结"
 }`;
     case "tutor":
       return `{
@@ -172,6 +195,12 @@ function actionInstruction(request) {
         `讲解模式：${request.mode}。`,
         `按以下顺序组织 sections：${(EXPLAIN_STRUCTURE[request.mode] || EXPLAIN_STRUCTURE.basic).join(" → ")}。`,
         "先解释概念与逻辑，再给公式；advanced 模式也不要引入无关高难内容。",
+        request.mode === "compare"
+          ? "必须用 comparison 表格对比多个对象；列首为对比项，rows 每行只放对应列；无法确认的差异标注未知，不要编造。"
+          : "",
+        request.mode === "example"
+          ? "必须完整解一道例题：steps 分步、answer 明确、method_summary 说明方法选择；无法严格验证时在 warnings 中说明。"
+          : "",
       ].join("\n");
     case "tutor":
       return [

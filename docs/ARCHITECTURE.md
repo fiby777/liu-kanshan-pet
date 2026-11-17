@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.26.0）
+# 刘看山 2.0 · 系统架构（0.27.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -228,6 +228,18 @@ Agent Runtime / 业务模块
 - 数据仍是 `proactiveState.reminders`，无迁移；任务/番茄钟/纸条/签到/聊天/记忆/模型中心审计未发现同型 Promise 误用。
 - 提醒编辑、暂停/恢复当前不存在，标 `NOT APPLICABLE`，不新增。
 - 验证：后端 391/391；`stage25` 5/5、提醒单元 5/5、`stage16` 11/11；详见 `STAGE25_AUDIT_REPORT.md`、`STAGE25_TEST_REPORT.md`。
+
+## 阶段二十七：AI 学习助手
+
+在既有 Agent Core 上增加学习工作流，不新建模型服务：
+
+- **学习 UI**：`js/learning.js` 提供讲解、引导、练习、整理、计划、进度、错题、复习视图；`js/learning-data.js` 管理本地学习数据。
+- **后端**：复用 `POST /learn` 与 `learning-engine`；新增 comparison/example 结构、`model_info`、可选 model-router 调度；默认仍 GLM→知乎→本地。
+- **数据**：错题/目标/记录/复习/掌握度存 `chrome.storage.local`，错误数据隔离；错题需用户确认，不自动写长期记忆。
+- **联动**：计划加入今日任务；学习页启动现有番茄钟；上下文/长期记忆保持既有边界。
+- **验证**：后端 399/399；`stage27` 8/8；全浏览器回归见阶段二十七测试报告。
+
+---
 
 ## 阶段二十六：长期记忆、个性化与智能模型调度
 

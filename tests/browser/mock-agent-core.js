@@ -449,6 +449,28 @@ async function startMockAgentCore(options = {}) {
         sendJson(200, { ...base, ...learningResponse });
         return;
       }
+      if (action === "explain" && payload && payload.mode === "compare") {
+        sendJson(200, {
+          ...base,
+          result: {
+            title: "罗尔定理与拉格朗日中值定理",
+            overview: "两者都依赖连续与可导条件。",
+            sections: [{ heading: "结论", content: "罗尔是拉格朗日的特例。" }],
+            key_points: ["相同条件", "结论不同"],
+            comparison: {
+              columns: ["对比项", "罗尔定理", "拉格朗日中值定理"],
+              rows: [
+                ["端点值", "f(a)=f(b)", "无要求"],
+                ["结论", "存在 f'(ξ)=0", "存在 f'(ξ)=(f(b)-f(a))/(b-a)"],
+              ],
+            },
+            steps: [],
+            answer: "",
+            method_summary: "",
+          },
+        });
+        return;
+      }
       const results = {
         explain: {
           title: "隐函数求导",

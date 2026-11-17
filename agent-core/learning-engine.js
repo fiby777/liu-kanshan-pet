@@ -166,6 +166,23 @@ function normalizeSections(value) {
     .slice(0, 10);
 }
 
+function normalizeComparison(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const columns = Array.isArray(value.columns)
+    ? value.columns.map((item) => text(item, 80)).filter(Boolean).slice(0, 6)
+    : [];
+  const rows = Array.isArray(value.rows)
+    ? value.rows
+        .map((row) =>
+          Array.isArray(row) ? row.map((item) => text(item, 500)).slice(0, columns.length) : []
+        )
+        .filter((row) => row.length > 0)
+        .slice(0, 12)
+    : [];
+  if (columns.length < 2 || rows.length === 0) return null;
+  return { columns, rows };
+}
+
 function normalizeQuestions(value) {
   if (!Array.isArray(value)) return [];
   return value
@@ -239,6 +256,10 @@ export function normalizeLearningResult(action, raw) {
           example: text(raw.example, 2000),
           pitfalls: list(raw.pitfalls, 6),
           summary: text(raw.summary, 1000),
+          comparison: normalizeComparison(raw.comparison),
+          steps: normalizeSections(raw.steps),
+          answer: text(raw.answer, 1500),
+          method_summary: text(raw.method_summary, 1200),
         },
         warnings,
       };
@@ -351,6 +372,10 @@ export function localLearningFallback(request) {
           example: "",
           pitfalls: [],
           summary: "",
+          comparison: null,
+          steps: [],
+          answer: "",
+          method_summary: "",
         },
       };
     case "tutor":
@@ -427,6 +452,8 @@ export async function generateLearningReply({
   signal,
   primary = completeGlm,
   secondary = completeZhihu,
+  primaryLabel = "glm",
+  secondaryLabel = "zhihu",
   logger = null,
   now = Date.now,
 } = {}) {
@@ -458,7 +485,7 @@ export async function generateLearningReply({
   }
 
   try {
-    const primaryResult = await attempt(primary, "glm", 1);
+    const primaryResult = await attempt(primary, primaryLabel, 1);
     return { ...primaryResult, duration_ms: now() - startedAt };
   } catch (error) {
     if (signal?.aborted) throw error;
@@ -469,7 +496,7 @@ export async function generateLearningReply({
   }
 
   try {
-    const secondaryResult = await attempt(secondary, "zhihu", 2);
+    const secondaryResult = await attempt(secondary, secondaryLabel, 2);
     return { ...secondaryResult, duration_ms: now() - startedAt };
   } catch (error) {
     if (signal?.aborted) throw error;

@@ -194,6 +194,7 @@ export function createStatsRecorder(options = {}) {
   const filePath = options.filePath ?? defaultStatsPath();
   let stats = createEmptyStats();
   let writeChain = Promise.resolve();
+  let flushChain = Promise.resolve();
   let pendingWrite = false;
 
   function touch() {
@@ -329,15 +330,19 @@ export function createStatsRecorder(options = {}) {
       });
   }
 
-  /** 立即写盘（测试与优雅退出时调用）。 */
-  async function flush() {
-    if (!persist) return false;
+  /** 立即写盘（测试与优雅退出时调用）。所有写盘串行，避免共用 .tmp 互相覆盖。 */
+  function flush() {
+    if (!persist) return Promise.resolve(false);
     const target = filePath;
     const temp = `${target}.tmp`;
-    await mkdir(dirname(target), { recursive: true });
-    await writeFile(temp, JSON.stringify(stats, null, 2), "utf8");
-    await rename(temp, target);
-    return true;
+    const run = flushChain.then(async () => {
+      await mkdir(dirname(target), { recursive: true });
+      await writeFile(temp, JSON.stringify(stats, null, 2), "utf8");
+      await rename(temp, target);
+      return true;
+    });
+    flushChain = run.catch(() => undefined);
+    return run;
   }
 
   /** 从磁盘恢复；文件不存在或损坏时使用空统计，不抛错。 */

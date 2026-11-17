@@ -2574,6 +2574,41 @@
   min-width: 0;
 }
 
+#liu-kanshan-pet .lks-learning-compare {
+  width: 100%;
+  margin: 8px 0;
+  border-collapse: collapse;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+#liu-kanshan-pet .lks-learning-compare th,
+#liu-kanshan-pet .lks-learning-compare td {
+  padding: 5px 6px;
+  border: 1px solid var(--lks-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+#liu-kanshan-pet .lks-learning-compare th {
+  background: var(--lks-surface-muted, #f4f1ea);
+  font-weight: 600;
+}
+
+#liu-kanshan-pet .lks-learning-mistake-form {
+  display: grid;
+  gap: 6px;
+  padding: 9px;
+  border: 1px solid var(--lks-line);
+  border-radius: 9px;
+  background: var(--lks-surface);
+}
+
+#liu-kanshan-pet .lks-learning-mistake-list {
+  display: grid;
+  gap: 7px;
+}
+
 #liu-kanshan-pet .lks-learning-label {
   color: var(--lks-muted);
   font-size: 10px;

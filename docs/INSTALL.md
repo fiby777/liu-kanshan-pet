@@ -1,8 +1,8 @@
-# 刘看山 2.0 · Windows 安装说明（0.26.0）
+# 刘看山 2.0 · Windows 安装说明（0.27.0）
 
 本文档面向第一次使用本项目的 Windows 用户。按顺序操作即可，不需要 React、Vue 或任何构建工具。
 
-> 适用版本：**0.26.0**
+> 适用版本：**0.27.0**
 > 发布目录：`release/liu-kanshan-2.0-personal/`
 > 发布 ZIP：`release/liu-kanshan-2.0-personal-release.zip`；SHA-256 见同目录 `release/SHA256.txt`（避免把哈希写进包内造成自引用）。
 > 扩展目录：发布目录下的 `extension/`，这一层必须直接包含 `manifest.json`。
@@ -158,7 +158,7 @@ True
 D:\LiuKanshan\liu-kanshan-2.0-personal\extension
 ```
 
-5. 确认卡片名称为“刘看山 AI 桌宠”，版本为 **0.26.0**。
+5. 确认卡片名称为“刘看山 AI 桌宠”，版本为 **0.27.0**。
 6. 打开或刷新 <https://www.zhihu.com/>。
 7. 右下角出现桌宠。
 

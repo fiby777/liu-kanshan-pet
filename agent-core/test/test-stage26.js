@@ -223,3 +223,36 @@ test("POST /chat：手动指定不存在且禁止降级时明确报错", async (
     assert.equal(result.body.error.code, "MODEL_UNAVAILABLE");
   });
 });
+
+test("POST /learn：复用调度并返回 model_info，不改变默认学习链", async () => {
+  const center = fakeCenter();
+  const routing = memoryRouting({ mode: "manual", manualModelId: "demo" });
+  let seenPrimary = "";
+  await withApp({
+    modelCenter: center,
+    modelRouting: routing,
+    modelManager: fakeManager(),
+    learningGenerator: async ({ primaryLabel }) => {
+      seenPrimary = primaryLabel || "";
+      return { result: { title: "讲解" }, provider: "demo", fallback_level: 1, warnings: [] };
+    },
+  }, async ({ base }) => {
+    const response = await fetch(`${base}/learn`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "https://www.zhihu.com" },
+      body: JSON.stringify({
+        action: "explain",
+        mode: "compare",
+        subject: "math",
+        question: "比较罗尔定理和拉格朗日中值定理",
+      }),
+    });
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.model_info.mode, "manual");
+    assert.equal(body.model_info.selected_model_id, "demo");
+    assert.equal(body.model_info.task, "math");
+    assert.equal(seenPrimary, "demo");
+    assert.equal(body.provider, "demo");
+  });
+});

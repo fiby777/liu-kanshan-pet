@@ -16,7 +16,7 @@ export const LEARNING_ACTIONS = [
 ];
 
 export const LEARNING_MODES = {
-  explain: ["basic", "system", "exam", "advanced"],
+  explain: ["basic", "system", "exam", "advanced", "compare", "example"],
   tutor: ["hint", "step", "full", "check"],
 };
 

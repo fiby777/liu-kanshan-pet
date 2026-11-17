@@ -2,31 +2,31 @@
   {
     "name": "发布包静态验收：版本、脚本、无密钥/依赖/测试目录",
     "status": "PASS",
-    "durationMs": 14
+    "durationMs": 12
   },
   {
     "name": "发布扩展加载：桌宠、九标签、页面辅助入口",
     "status": "PASS",
-    "durationMs": 3652
+    "durationMs": 3129
   },
   {
     "name": "发布扩展聊天：GLM 回复、来源、时间与安全渲染",
     "status": "PASS",
-    "durationMs": 530
+    "durationMs": 413
   },
   {
     "name": "发布扩展今日任务：添加并刷新保留",
     "status": "PASS",
-    "durationMs": 2101
+    "durationMs": 1928
   },
   {
     "name": "发布扩展页面读取：长文/文章卡片与截断状态",
     "status": "PASS",
-    "durationMs": 1981
+    "durationMs": 1972
   },
   {
     "name": "发布扩展拖动：位置持久化与恢复默认",
     "status": "PASS",
-    "durationMs": 3432
+    "durationMs": 3402
   }
 ]

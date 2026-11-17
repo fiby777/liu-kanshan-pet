@@ -8,6 +8,7 @@
   "use strict";
 
   const AGENT_API = window.LiuKanshanAgent;
+  const DATA = window.LiuKanshanLearningData;
   const STORAGE_KEYS = {
     sessions: "learningSessions",
     notes: "learningNotes",
@@ -35,6 +36,8 @@
         ["system", "系统讲解"],
         ["exam", "考试技巧"],
         ["advanced", "进阶拓展"],
+        ["compare", "对比讲解"],
+        ["example", "例题讲解"],
       ],
     },
     {
@@ -80,6 +83,8 @@
       placeholder: "",
       options: [],
     },
+    { id: "mistakes", label: "错题", action: "", placeholder: "", options: [] },
+    { id: "review", label: "复习", action: "", placeholder: "", options: [] },
   ];
   const PROVIDER_LABELS = { glm: "GLM 主模型", zhihu: "知乎直答", local: "本地提示" };
 
@@ -92,6 +97,11 @@
 
   function uid(prefix) {
     return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function dayLabel(value) {
+    const raw = typeof value === "string" ? value.slice(0, 10) : "";
+    return raw || "待安排";
   }
 
   function text(value, max = 3000) {
@@ -235,6 +245,10 @@
         lastResult: null,
         busy: false,
         noteQuery: "",
+        mistakeQuery: "",
+        mistakeSubject: "all",
+        mistakeError: "all",
+        learningData: null,
       };
       this.container = null;
       this.callbacks = {};
@@ -245,7 +259,7 @@
       this.container = container;
       this.callbacks = options;
       this.build();
-      this.load().then(() => {
+      Promise.all([this.load(), this.loadLearningData()]).then(() => {
         this.renderArchive();
         this.setMode(this.state.mode);
       });
@@ -344,7 +358,9 @@
       });
 
       const isProgress = config.id === "progress";
-      this.nodes.form.hidden = isProgress;
+      const isMistakes = config.id === "mistakes";
+      const isReview = config.id === "review";
+      this.nodes.form.hidden = isProgress || isMistakes || isReview;
       this.nodes.question.placeholder = config.placeholder;
       this.nodes.mode.textContent = "";
       const options = config.options.length ? config.options : [["", "无"]];
@@ -362,6 +378,10 @@
 
       if (isProgress) {
         this.renderProgress();
+      } else if (isMistakes) {
+        this.renderMistakes();
+      } else if (isReview) {
+        this.renderReview();
       } else {
         this.nodes.result.hidden = true;
         this.nodes.status.textContent = "";
@@ -381,6 +401,16 @@
         .map(normalizeWeakness)
         .filter(Boolean);
       this.state.progress = normalizeProgress(items[STORAGE_KEYS.progress]);
+    }
+
+    async loadLearningData() {
+      if (!DATA) return;
+      try {
+        this.state.learningData = await DATA.load();
+      } catch {
+        this.state.learningData = null;
+        this.nodes.status.textContent = "学习数据读取失败，学习功能仍可使用。";
+      }
     }
 
     async persist() {
@@ -473,6 +503,19 @@
       this.state.progress.sessions += 1;
       this.state.progress.updated_at = new Date().toISOString();
       this.persist();
+      if (DATA && payload.topic) {
+        DATA.addRecord({
+          subject: payload.subject,
+          topic: payload.topic,
+          action: result.action,
+          mode: payload.mode,
+          summary: (result.result && (result.result.overview || result.result.summary)) || "",
+        })
+          .then((saved) => {
+            if (saved.ok) this.state.learningData = saved.data;
+          })
+          .catch(() => {});
+      }
     }
 
     section(title, textValue) {
@@ -527,7 +570,34 @@
               box.appendChild(this.section(section.heading || "讲解", section.content));
             }
           });
+          if (result.comparison && result.comparison.columns && result.comparison.columns.length) {
+            const table = el("table", "lks-learning-compare");
+            const head = document.createElement("tr");
+            result.comparison.columns.forEach((column) => {
+              const cell = document.createElement("th");
+              cell.textContent = column;
+              head.appendChild(cell);
+            });
+            table.appendChild(head);
+            (result.comparison.rows || []).forEach((row) => {
+              const tr = document.createElement("tr");
+              row.forEach((value) => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                tr.appendChild(cell);
+              });
+              table.appendChild(tr);
+            });
+            box.appendChild(table);
+          }
           this.appendListSection(box, "关键点", result.key_points);
+          this.appendListSection(
+            box,
+            "解题步骤",
+            (result.steps || []).map((step) => `${step.heading || "步骤"}：${step.content || ""}`)
+          );
+          if (result.answer) box.appendChild(this.section("答案", result.answer));
+          if (result.method_summary) box.appendChild(this.section("方法总结", result.method_summary));
           if (result.example) box.appendChild(this.section("例子", result.example));
           this.appendListSection(box, "易错点", result.pitfalls);
           if (result.summary) box.appendChild(this.section("小结", result.summary));
@@ -643,6 +713,43 @@
         button.type = "button";
         button.addEventListener("click", () => this.recordWeakness(result));
         box.appendChild(button);
+        if (DATA) {
+          const save = el("button", "lks-learning-submit", "保存到错题本");
+          save.type = "button";
+          save.addEventListener("click", () => this.savePracticeMistake(result, save));
+          box.appendChild(save);
+        }
+      }
+    }
+
+    async savePracticeMistake(result, button) {
+      const pending = this.state.pendingPractice;
+      if (!pending || !DATA) {
+        this.nodes.status.textContent = "缺少题目上下文，无法保存错题。";
+        return;
+      }
+      const question = pending.questions.map((item, index) => `${index + 1}. ${item.question}`).join("\n");
+      const answer = pending.answerInputs.map((input) => input.value.trim()).filter(Boolean).join("\n");
+      button.disabled = true;
+      const saved = await DATA.addMistake(
+        {
+          question,
+          userAnswer: answer,
+          topic: pending.topic,
+          subject: pending.subject,
+          errorType: "reasoning",
+          reason: (result.issues || []).join("；"),
+          source: "practice",
+        },
+        { confirm: true }
+      );
+      button.disabled = false;
+      if (saved.ok) {
+        this.state.learningData = saved.data;
+        this.nodes.status.textContent = "已保存到错题本，可在“错题”中查看。";
+        this.renderArchive();
+      } else {
+        this.nodes.status.textContent = saved.message || "保存错题失败。";
       }
     }
 
@@ -890,18 +997,202 @@
       list.appendChild(weakBlock);
     }
 
+    renderMistakes() {
+      const box = this.nodes.result;
+      box.hidden = false;
+      box.textContent = "";
+      if (!DATA) {
+        box.appendChild(el("p", "lks-learning-warning", "学习数据模块未加载，暂时无法使用错题本。"));
+        return;
+      }
+      const data = this.state.learningData || { mistakes: [], goals: [], records: [], reviews: [], mastery: [] };
+      box.appendChild(el("div", "lks-learning-result-head")).appendChild(el("strong", "", "错题本"));
+      const form = el("div", "lks-learning-mistake-form");
+      const question = el("textarea", "lks-learning-context");
+      question.rows = 2;
+      question.placeholder = "题目内容（必填）";
+      const topic = el("input", "lks-learning-search");
+      topic.placeholder = "知识点或章节";
+      const reason = el("input", "lks-learning-search");
+      reason.placeholder = "错误原因（可选）";
+      const error = el("select", "lks-learning-select");
+      Object.entries(DATA.ERROR_LABELS).forEach(([value, label]) => {
+        const option = el("option", "", label);
+        option.value = value;
+        error.appendChild(option);
+      });
+      const add = el("button", "lks-learning-submit", "确认保存错题");
+      add.type = "button";
+      add.addEventListener("click", async () => {
+        add.disabled = true;
+        const result = await DATA.addMistake(
+          {
+            question: question.value,
+            topic: topic.value,
+            reason: reason.value,
+            errorType: error.value,
+            subject: this.nodes.subject.value,
+            source: "manual",
+          },
+          { confirm: true }
+        );
+        add.disabled = false;
+        this.nodes.status.textContent = result.ok ? "错题已保存。" : result.message;
+        if (result.ok) {
+          this.state.learningData = result.data;
+          this.renderMistakes();
+        }
+      });
+      form.append(question, topic, reason, error, add);
+      box.appendChild(form);
+
+      const filters = el("div", "lks-learning-row");
+      const search = el("input", "lks-learning-search");
+      search.placeholder = "搜索错题…";
+      search.value = this.state.mistakeQuery;
+      search.addEventListener("input", () => {
+        this.state.mistakeQuery = search.value;
+        this.renderMistakeList();
+      });
+      const subject = el("select", "lks-learning-select");
+      [["all", "全部学科"], ...Object.entries(SUBJECTS)].forEach(([value, label]) => {
+        const option = el("option", "", label);
+        option.value = value;
+        if (value === this.state.mistakeSubject) option.selected = true;
+        subject.appendChild(option);
+      });
+      subject.addEventListener("change", () => {
+        this.state.mistakeSubject = subject.value;
+        this.renderMistakeList();
+      });
+      filters.append(search, subject);
+      box.appendChild(filters);
+      this.nodes.mistakeList = el("div", "lks-learning-mistake-list");
+      box.appendChild(this.nodes.mistakeList);
+      this.renderMistakeList();
+    }
+
+    renderMistakeList() {
+      const list = this.nodes.mistakeList;
+      if (!list || !DATA) return;
+      list.textContent = "";
+      const data = this.state.learningData || { mistakes: [] };
+      const items = DATA.filterMistakes(data, {
+        query: this.state.mistakeQuery,
+        subject: this.state.mistakeSubject,
+      });
+      if (items.length === 0) {
+        list.appendChild(el("p", "lks-learning-empty", "没有符合条件的错题。"));
+        return;
+      }
+      items.forEach((item) => {
+        const card = el("article", "lks-learning-note");
+        card.appendChild(el("strong", "", item.topic || item.question.slice(0, 60)));
+        card.appendChild(
+          el(
+            "small",
+            "",
+            `${SUBJECTS[item.subject]} · ${item.errorLabel} · ${DATA.MASTERY_LABELS[item.mastery] || item.mastery} · 复习 ${item.reviewCount} 次`
+          )
+        );
+        card.appendChild(el("p", "", item.question.slice(0, 220)));
+        if (item.reason) card.appendChild(el("p", "", `原因：${item.reason.slice(0, 160)}`));
+        const actions = el("div", "lks-learning-item-actions");
+        const master = el("button", "lks-learning-link", "标记已掌握");
+        master.type = "button";
+        master.addEventListener("click", async () => {
+          const result = await DATA.updateMistake(item.id, { mastery: "mastered" });
+          if (result.ok) {
+            this.state.learningData = result.data;
+            this.renderMistakes();
+            this.nodes.status.textContent = "已标记为掌握。";
+          } else {
+            this.nodes.status.textContent = result.message;
+          }
+        });
+        const remove = el("button", "lks-learning-link is-danger", "删除");
+        remove.type = "button";
+        remove.addEventListener("click", async () => {
+          const result = await DATA.deleteMistake(item.id);
+          if (result.ok) {
+            this.state.learningData = result.data;
+            this.renderMistakes();
+            this.nodes.status.textContent = "错题已删除。";
+          } else {
+            this.nodes.status.textContent = result.message;
+          }
+        });
+        if (item.mastery !== "mastered") actions.append(master);
+        actions.append(remove);
+        card.appendChild(actions);
+        list.appendChild(card);
+      });
+    }
+
+    renderReview() {
+      const box = this.nodes.result;
+      box.hidden = false;
+      box.textContent = "";
+      if (!DATA) {
+        box.appendChild(el("p", "lks-learning-warning", "学习数据模块未加载。"));
+        return;
+      }
+      const data = this.state.learningData || { mistakes: [] };
+      const due = DATA.dueMistakes(data);
+      box.appendChild(el("div", "lks-learning-result-head")).appendChild(el("strong", "", "今日复习"));
+      box.appendChild(
+        el(
+          "p",
+          "lks-learning-hint",
+          due.length ? "以下错题已到复习时间，请先独立作答，再记录真实反馈。" : "今天没有到期错题，可以去学习或错题本看看。"
+        )
+      );
+      due.forEach((item) => {
+        const card = el("article", "lks-learning-note");
+        card.appendChild(el("strong", "", item.topic || item.question.slice(0, 50)));
+        card.appendChild(el("p", "", item.question.slice(0, 220)));
+        const actions = el("div", "lks-learning-item-actions");
+        [
+          ["mastered", "完全掌握"],
+          ["basic", "基本掌握"],
+          ["again", "仍不熟悉"],
+          ["relearn", "重新讲解"],
+        ].forEach(([feedback, label]) => {
+          const button = el("button", "lks-learning-link", label);
+          button.type = "button";
+          button.addEventListener("click", async () => {
+            const result = await DATA.recordReview(item.id, feedback, item.subject, item.topic);
+            if (result.ok) {
+              this.state.learningData = result.data;
+              this.renderReview();
+              this.nodes.status.textContent = `已记录复习，下次 ${dayLabel(result.nextDueAt)}。`;
+            } else {
+              this.nodes.status.textContent = result.message;
+            }
+          });
+          actions.appendChild(button);
+        });
+        card.appendChild(actions);
+        box.appendChild(card);
+      });
+    }
+
     renderProgress() {
       const box = this.nodes.result;
       box.hidden = false;
       box.textContent = "";
       box.appendChild(el("div", "lks-learning-result-head")).appendChild(el("strong", "", "学习进度"));
       const stats = el("div", "lks-learning-stats");
+      const learningStats = DATA && this.state.learningData ? DATA.buildStats(this.state.learningData) : null;
       const entries = [
         ["学习会话", this.state.progress.sessions],
         ["练习题", this.state.progress.practice_total],
         ["答对", this.state.progress.practice_correct],
         ["知识卡片", this.state.notes.length],
         ["薄弱点", this.state.weaknesses.filter((item) => item.status !== "observing").length],
+        ["错题", learningStats ? learningStats.mistakes : 0],
+        ["待复习", learningStats ? learningStats.due : 0],
+        ["已掌握错题", learningStats ? learningStats.mastered : 0],
       ];
       entries.forEach(([label, value]) => {
         const item = el("div", "lks-learning-stat");
@@ -910,6 +1201,84 @@
         stats.appendChild(item);
       });
       box.appendChild(stats);
+      if (DATA && this.state.learningData) {
+        const data = this.state.learningData;
+        const goalBlock = el("div", "lks-learning-section");
+        goalBlock.appendChild(el("h4", "", "学习目标"));
+        if (!data.goals.length) {
+          goalBlock.appendChild(el("p", "lks-learning-empty", "还没有学习目标。"));
+        } else {
+          data.goals.slice(0, 6).forEach((goal) => {
+            const row = el("div", "lks-learning-weakness");
+            row.appendChild(el("strong", "", goal.title));
+            row.appendChild(el("small", "", `${SUBJECTS[goal.subject]} · ${goal.progress}% · ${goal.status === "done" ? "已完成" : "进行中"}`));
+            const actions = el("div", "lks-learning-item-actions");
+            const done = el("button", "lks-learning-link", "标记完成");
+            done.type = "button";
+            done.addEventListener("click", async () => {
+              const saved = await DATA.updateGoal(goal.id, { status: "done", progress: 100 });
+              if (saved.ok) {
+                this.state.learningData = saved.data;
+                this.renderProgress();
+              }
+            });
+            const remove = el("button", "lks-learning-link is-danger", "删除");
+            remove.type = "button";
+            remove.addEventListener("click", async () => {
+              const saved = await DATA.deleteGoal(goal.id);
+              if (saved.ok) {
+                this.state.learningData = saved.data;
+                this.renderProgress();
+              }
+            });
+            actions.append(done, remove);
+            row.appendChild(actions);
+            goalBlock.appendChild(row);
+          });
+        }
+        const addGoal = el("button", "lks-learning-secondary", "新建学习目标");
+        addGoal.type = "button";
+        addGoal.addEventListener("click", async () => {
+          const title = window.prompt("学习目标（例如：学完高数第三章）", "");
+          if (!title) return;
+          const saved = await DATA.addGoal({ title, subject: this.nodes.subject.value });
+          if (saved.ok) {
+            this.state.learningData = saved.data;
+            this.renderProgress();
+          } else {
+            this.nodes.status.textContent = saved.message;
+          }
+        });
+        goalBlock.appendChild(addGoal);
+        box.appendChild(goalBlock);
+
+        const focusBlock = el("div", "lks-learning-section");
+        focusBlock.appendChild(el("h4", "", "专注学习"));
+        const focusButton = el("button", "lks-learning-secondary", "用番茄钟学习 25 分钟");
+        focusButton.type = "button";
+        focusButton.addEventListener("click", () => {
+          document.dispatchEvent(new CustomEvent("lks-start-pomodoro", {
+            detail: { minutes: 25, label: "学习" },
+          }));
+          this.nodes.status.textContent = "已切换到番茄钟；可在番茄钟页暂停或重置。";
+        });
+        focusBlock.appendChild(focusButton);
+        focusBlock.appendChild(el("p", "lks-learning-hint", "复用现有番茄钟，不会自动记录学习时长。"));
+        box.appendChild(focusBlock);
+
+        const recordBlock = el("div", "lks-learning-section");
+        recordBlock.appendChild(el("h4", "", "最近学习记录"));
+        if (!data.records.length) {
+          recordBlock.appendChild(el("p", "lks-learning-empty", "还没有学习记录。"));
+        } else {
+          const list = el("ul", "lks-learning-list");
+          data.records.slice(0, 5).forEach((record) => {
+            list.appendChild(el("li", "", `${record.date} · ${SUBJECTS[record.subject]} · ${record.topic}`));
+          });
+          recordBlock.appendChild(list);
+        }
+        box.appendChild(recordBlock);
+      }
       this.nodes.status.textContent = "统计来自本地学习记录，不包含页面阅读时长。";
       this.renderArchive();
     }

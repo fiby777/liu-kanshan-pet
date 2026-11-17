@@ -1222,10 +1222,52 @@ export function createApp(options = {}) {
       res.on("close", onClientClose);
       timer = setTimeout(() => controller.abort(), LEARNING_LIMITS.deadlineMs);
 
+      let learningRoute = null;
+      try {
+        const savedRouting = modelRouting.get();
+        const requestedMode = normalizeRoutingMode(body.model_mode, savedRouting.mode || "default");
+        const mode = requestedMode || "default";
+        const manualId =
+          (typeof body.model_id === "string" ? body.model_id.trim().slice(0, 80) : "") ||
+          savedRouting.manualModelId ||
+          "";
+        const task = ["math", "linear_algebra", "circuit"].includes(request.subject)
+          ? "math"
+          : request.subject === "programming"
+            ? "coding"
+            : "knowledge";
+        learningRoute = selectModel({
+          task,
+          models: modelListForRouting(),
+          mode,
+          manualId,
+          defaultId: modelCenter.getDefaultId?.() || "glm",
+          estimatedTokens: (request.question || "").length + (request.context || "").length,
+          allowFallback: body.allow_model_fallback !== false && savedRouting.allowFallback !== false,
+        });
+      } catch (error) {
+        logger.warn?.("学习调度选择失败，使用默认学习模型链", { code: error?.code || "LEARNING_ROUTE_FAILED" });
+      }
+      if (learningRoute && learningRoute.ok !== true) learningRoute = null;
+      const selectedId = learningRoute?.modelId || "";
+      const useRoutedPrimary = selectedId && selectedId !== "glm";
+      const primary = useRoutedPrimary
+        ? async ({ messages, signal, maxTokens, timeoutMs }) => {
+            const response = await modelManager.chat({
+              messages,
+              signal,
+              maxTokens,
+              timeoutMs,
+              order: [selectedId],
+            });
+            return { text: response?.reply || response?.text || "", usage: response?.usage || null };
+          }
+        : undefined;
       const result = await learningGenerator({
         request,
         signal: controller.signal,
         logger,
+        ...(primary ? { primary, primaryLabel: selectedId } : {}),
       });
 
       res.json({
@@ -1237,14 +1279,24 @@ export function createApp(options = {}) {
         warnings: Array.isArray(result?.warnings) ? result.warnings : [],
         duration_ms: Number.isFinite(result?.duration_ms) ? result.duration_ms : null,
         usage: result?.usage || null,
+        model_info: learningRoute
+          ? {
+              mode: learningRoute.mode,
+              task: learningRoute.task,
+              task_label: learningRoute.taskLabel,
+              selected_model_id: learningRoute.modelId,
+              selected_model_label: learningRoute.model?.label || learningRoute.modelId,
+              reason: learningRoute.reason,
+              fallback_allowed: Boolean(learningRoute.fallbackAllowed),
+              fallback_used: false,
+              final_provider: result?.provider || "local",
+              warnings: Array.isArray(learningRoute.warnings) ? learningRoute.warnings : [],
+            }
+          : null,
         request_id:
           typeof body.request_id === "string" ? body.request_id.trim().slice(0, 64) : randomUUID(),
       });
     } catch (error) {
-      if (isAppError(error)) {
-        next(error);
-        return;
-      }
       if (controller?.signal.aborted) {
         logger.warn("学习请求已中止", { reason: timer ? "timeout" : "client" });
         if (!res.headersSent) {
@@ -1255,6 +1307,10 @@ export function createApp(options = {}) {
             message: "学习请求超时，请稍后再试。",
           });
         }
+        return;
+      }
+      if (isAppError(error)) {
+        next(error);
         return;
       }
       logger.warn("学习请求失败", { message: error?.message || "unknown" });

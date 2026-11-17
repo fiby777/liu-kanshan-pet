@@ -8,97 +8,97 @@
     {
       "name": "页面类型识别：问题/回答/专栏/想法/视频/未知",
       "status": "PASS",
-      "durationMs": 24491,
+      "durationMs": 23882,
       "detail": ""
     },
     {
       "name": "普通网页：不注入桌宠，不误处理非知乎页面",
       "status": "PASS",
-      "durationMs": 1301,
+      "durationMs": 1243,
       "detail": ""
     },
     {
       "name": "打开页面辅助不自动请求模型",
       "status": "PASS",
-      "durationMs": 4334,
+      "durationMs": 4150,
       "detail": ""
     },
     {
       "name": "专栏文章结构化提取：标题/作者/时间/结构",
       "status": "PASS",
-      "durationMs": 4317,
+      "durationMs": 3959,
       "detail": ""
     },
     {
       "name": "想法提取：正文/作者/话题，默认排除评论",
       "status": "PASS",
-      "durationMs": 6308,
+      "durationMs": 3913,
       "detail": ""
     },
     {
       "name": "视频无文字稿：只总结标题和简介并明确提示",
       "status": "PASS",
-      "durationMs": 4031,
+      "durationMs": 3912,
       "detail": ""
     },
     {
       "name": "视频有文字稿：优先提取文字稿",
       "status": "PASS",
-      "durationMs": 3952,
+      "durationMs": 3938,
       "detail": ""
     },
     {
       "name": "总结选中文字：只发送选中段落",
       "status": "PASS",
-      "durationMs": 5787,
+      "durationMs": 4533,
       "detail": ""
     },
     {
       "name": "选择页面区域：合并多个回答",
       "status": "PASS",
-      "durationMs": 4315,
+      "durationMs": 3994,
       "detail": ""
     },
     {
       "name": "用户主动选择的评论区域：只发送所选评论",
       "status": "PASS",
-      "durationMs": 4171,
+      "durationMs": 4009,
       "detail": ""
     },
     {
       "name": "多回答页面直接读取：总结问题描述并提示",
       "status": "PASS",
-      "durationMs": 3974,
+      "durationMs": 3930,
       "detail": ""
     },
     {
       "name": "访问受限页面：明确提示而不伪造正文",
       "status": "PASS",
-      "durationMs": 3719,
+      "durationMs": 3692,
       "detail": ""
     },
     {
       "name": "知乎直答降级：状态说明主模型不可用",
       "status": "PASS",
-      "durationMs": 3944,
+      "durationMs": 3938,
       "detail": ""
     },
     {
       "name": "本地预设降级：回退本地规则摘要",
       "status": "PASS",
-      "durationMs": 3937,
+      "durationMs": 3905,
       "detail": ""
     },
     {
       "name": "Agent Core 离线：使用本地摘要并区分原因",
       "status": "PASS",
-      "durationMs": 4167,
+      "durationMs": 3923,
       "detail": ""
     },
     {
       "name": "重复点击不会重复请求",
       "status": "PASS",
-      "durationMs": 3958,
+      "durationMs": 3933,
       "detail": ""
     }
   ],

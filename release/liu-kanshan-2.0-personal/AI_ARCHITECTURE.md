@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.26.0（阶段二十六「长期记忆、个性化与智能模型调度」；阶段二十五「提醒即时同步与交互可靠性」；阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
+> 版本：0.27.0（阶段二十七「AI 学习助手」；阶段二十六「长期记忆、个性化与智能模型调度」；阶段二十五「提醒即时同步与交互可靠性」；阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -667,6 +667,29 @@ Agent Runtime / 业务模块
 - **安全**：只监听 127.0.0.1；CORS/Host 白名单；`/models` 32KB、60 次/分钟；Base URL 拒绝私网/metadata；Key 不返回前端/日志；前端不存 Key。
 - **测试**：后端 373/373；浏览器 `stage23` 8/8；真实 GLM 连接测试/聊天 PASS；本地 OpenAI-Compatible 上游测试/默认/聊天 PASS；真实第三方 API NOT TESTED。
 - **未迁移**：summary/learning/intent 仍直接用 provider；聊天仍保留 fallback.js；无自动路由/能力探测。
+
+### 4.23 AI 学习助手（阶段二十七）
+
+阶段二十七在既有 `/learn`、模型调度、上下文和长期记忆之上增加学习数据与管理界面，不新建模型系统：
+
+```text
+js/learning.js（讲解/解题/错题/复习/进度）
+  → js/learning-data.js（chrome.storage.local）
+  → js/agent-api.js → background → POST /learn
+      → 学习任务分类（math/coding/knowledge）
+      → selectModel（默认仍走原 GLM→知乎→本地）
+      → learning-engine（结构化 JSON + 降级）
+      → {result, model_info, provider, warnings}
+```
+
+- **讲解/解题**：基础、深入、考试重点、例题、对比；分步辅导、提示、完整解答、答案检查。`comparison`、`steps`、`answer`、`method_summary` 都做归一化；模型格式错误时保留可读文本并降级。
+- **学习数据**：`learningMistakes/learningGoals/learningRecords/learningReviews/learningMastery`，上限 500/40/500/1000/300；异常数据回退空集，不清空原数据；添加去重、删除确认、失败不伪造成功。
+- **错题/复习**：错题含学科/章节/知识点/错误类型/答案/原因/掌握状态/复习次数；复习间隔 1/3/7/14/30/60 天；用户反馈更新掌握度与下次复习日期。
+- **学习进度**：只使用真实记录计算错题数、待复习数、已掌握数；目标由用户创建/修改/删除，不生成虚假完成率。
+- **联动**：计划可加入今日任务；学习页可启动现有番茄钟；长期记忆只保存用户确认的学习偏好，错题正文不写入。
+- **模型**：`/learn` 默认链不变；显式调度字段才复用 manual/default/auto；返回真实 `model_info`；模型失败仍可由知乎/本地提示兜底。
+- **验证**：后端 399/399；`stage27` 8/8；全浏览器回归见 `STAGE27_TEST_REPORT.md`。
+- **限制**：无 OCR/图片题目；掌握度是规则与用户反馈，不是标准化测评；`/learn` 未接上下文滚动摘要。
 
 ### 4.22 长期记忆、个性化与智能模型调度（阶段二十六）
 
