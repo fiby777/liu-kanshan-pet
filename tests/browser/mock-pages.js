@@ -333,6 +333,57 @@ function genericArticlePage() {
 </body></html>`;
 }
 
+function modernAnswerPage() {
+  const paragraphs = [
+    "大约在2002年，我开始自学C语言。那时没有系统的课程，只能抱着书逐行敲示例。",
+    "真正让我进步的不是看懂语法，而是把每个例子改一遍，再观察程序行为发生了什么变化。",
+    "后来我给自己定了一个规则：每天只解决一个具体的小问题，并写下一句话总结。",
+    "这个习惯保持了半年，回头再看，最早那些零散的知识点已经连成了一条线。",
+  ];
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>自学编程的经历 - 知乎</title></head><body>
+<header class="AppHeader"><nav>首页 会员 发现</nav></header>
+<div class="QuestionHeader"><h1 class="QuestionHeader-title">自学编程的经历</h1></div>
+<div class="QuestionRichText"><p>你有哪些自学编程的经历？</p></div>
+<div data-za-detail-view-path-module="AnswerItem" data-answer-id="2094742471548860161">
+  <div class="AuthorInfo"><span class="AuthorInfo-name">回答者</span></div>
+  <div class="NewAnswerBody">
+    ${paragraphs.map((text) => `<p>${text}</p>`).join("\n    ")}
+  </div>
+</div>
+<div class="Reward"><button>赞赏</button></div>
+<div class="Comments-container"><p>评论区的干扰文字不应该被当成回答正文。</p></div>
+<footer>知乎页脚</footer>
+</body></html>`;
+}
+
+function modernArticlePage() {
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>一篇新版专栏文章 - 知乎</title></head><body>
+<header class="AppHeader"><nav>首页 会员 发现</nav></header>
+<main role="main">
+  <article data-za-detail-view-path-module="ArticleItem">
+    <h1>一篇新版专栏文章</h1>
+    <div class="AuthorInfo"><span class="AuthorInfo-name">新版作者</span></div>
+    <div class="NewArticleBody">
+      <p>新版文章把正文放在新的容器里，但文字仍然直接展示在页面上。</p>
+      <p>读取器不应该依赖已经失效的旧类名，也不应该把推荐区或评论区混入正文。</p>
+      <h2>第一节</h2>
+      <p>这是第一节的正文，用来验证标题层级和段落提取仍然有效。</p>
+      <h2>第二节</h2>
+      <p>这是第二节的正文，包含一个列表和一段引用，结构关系应当保留。</p>
+      <ul><li>第一项</li><li>第二项</li></ul>
+      <blockquote>这是一段引用内容。</blockquote>
+    </div>
+  </article>
+</main>
+<div class="Reward"><button>赞赏</button></div>
+<aside>相关推荐</aside>
+<section class="comments"><p>评论区内容不应进入正文。</p></section>
+<footer>知乎页脚</footer>
+</body></html>`;
+}
+
 function restrictedPage() {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <title>受限文章 - 知乎</title></head><body>
@@ -363,6 +414,10 @@ const routes = {
   "/web/article": genericArticlePage(),
   "example.com/web/article": genericArticlePage(),
   "www.zhihu.com/web/article": genericArticlePage(),
+  "www.zhihu.com/question/2094390233919926767/answer/2094742471548860161": modernAnswerPage(),
+  "/question/2094390233919926767/answer/2094742471548860161": modernAnswerPage(),
+  "zhuanlan.zhihu.com/p/1989396900957406499": modernArticlePage(),
+  "/p/1989396900957406499": modernArticlePage(),
 };
 
 module.exports = {
