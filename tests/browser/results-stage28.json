@@ -1,0 +1,39 @@
+{
+  "results": [
+    {
+      "name": "通用网页可提取标题、正文与元数据",
+      "status": "PASS",
+      "durationMs": 5
+    },
+    {
+      "name": "正文排除导航、侧栏、评论和页脚",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "name": "标题层级与章节偏移可用于原文定位",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "name": "表格、列表和引用保留在正文中",
+      "status": "PASS",
+      "durationMs": 2
+    },
+    {
+      "name": "普通网页注入后可生成摘要、追问并保存资料",
+      "status": "PASS",
+      "durationMs": 4640
+    },
+    {
+      "name": "Mock /reading 返回结构化摘要与来源",
+      "status": "PASS",
+      "durationMs": 8
+    },
+    {
+      "name": "Mock /reading partial 明确标记未完整分析",
+      "status": "PASS",
+      "durationMs": 4
+    }
+  ]
+}

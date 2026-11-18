@@ -303,6 +303,36 @@ function multiAnswerPage() {
 </body></html>`;
 }
 
+function genericArticlePage() {
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>如何建立可持续的阅读系统</title>
+<meta name="author" content="长文作者">
+<meta property="article:published_time" content="2025-02-03T08:30:00+08:00">
+</head><body>
+<nav>首页 会员 发现</nav>
+<article>
+  <h1>如何建立可持续的阅读系统</h1>
+  <p>阅读系统不是收藏更多文章，而是让信息在需要时重新出现。</p>
+  <p>本文从输入、整理、回顾三个环节说明一套可执行的阅读方法。</p>
+  <h2>一、控制输入</h2>
+  <p>先明确阅读目的，再决定是否保存。每天只保留少量真正重要的材料。</p>
+  <ul><li>带着问题阅读</li><li>限制同时进行的主题</li></ul>
+  <h2>二、整理结构</h2>
+  <p>读完后用自己的话写出主题、关键论据和仍未解决的问题。</p>
+  <blockquote>整理的目标不是归档，而是下一次能够直接使用。</blockquote>
+  <table><thead><tr><th>环节</th><th>动作</th></tr></thead><tbody>
+    <tr><td>输入</td><td>筛选</td></tr><tr><td>整理</td><td>复述</td></tr>
+  </tbody></table>
+  <h2>三、定期回顾</h2>
+  <p>每周回顾一次本周留下的材料，删除已经失去价值的条目。</p>
+  <p>坚持四周后，再根据实际使用情况调整流程。</p>
+</article>
+<aside>相关推荐 广告</aside>
+<section class="comments"><p>评论区内容不应进入正文。</p></section>
+<footer>版权所有</footer>
+</body></html>`;
+}
+
 function restrictedPage() {
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <title>受限文章 - 知乎</title></head><body>
@@ -330,6 +360,9 @@ const routes = {
   "/zvideo/7002": videoPage({ transcript: true }),
   "/": homePage(),
   "/search": homePage(),
+  "/web/article": genericArticlePage(),
+  "example.com/web/article": genericArticlePage(),
+  "www.zhihu.com/web/article": genericArticlePage(),
 };
 
 module.exports = {
@@ -344,5 +377,6 @@ module.exports = {
   pinPage,
   videoPage,
   multiAnswerPage,
+  genericArticlePage,
   restrictedPage,
 };

@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.27.0）
+# 刘看山 2.0 · 系统架构（0.28.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -252,3 +252,12 @@ Agent Runtime / 业务模块
 - 知乎直答保持独立；阶段二十五提醒同步机制不变。
 
 详见 [STAGE26_ARCHITECTURE.md](../STAGE26_ARCHITECTURE.md)、[STAGE26_MEMORY_UPGRADE.md](../STAGE26_MEMORY_UPGRADE.md)、[STAGE26_PERSONALIZATION.md](../STAGE26_PERSONALIZATION.md)、[STAGE26_MODEL_SCHEDULING.md](../STAGE26_MODEL_SCHEDULING.md)。
+
+
+## 阶段二十八：网页理解与高质量摘要
+
+- 普通网页按需注入（activeTab/scripting），不申请全站 host 权限。
+- `js/web-content.js` 通用正文提取；知乎专用提取保持独立。
+- `POST /reading` + `reading-engine`：五模式摘要、深度分析、原文问答、学习资料；长文分段 partial。
+- 阅读资料库用户主动保存，URL + content hash 去重。
+- 自动化：后端 409/409；stage28 7/7；真实网页/真实模型 NOT TESTED。

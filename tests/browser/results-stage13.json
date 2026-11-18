@@ -1,40 +1,40 @@
 {
-  "at": "2026-11-17T13:43:28.411Z",
+  "at": "2026-11-17T17:02:06.936Z",
   "results": [
     {
       "name": "记忆中心：手动新增、编辑、删除、清空与刷新持久化",
       "status": "PASS",
-      "durationMs": 8682,
+      "durationMs": 8003,
       "detail": ""
     },
     {
       "name": "记忆候选：确认保存，拒绝不保存",
       "status": "PASS",
-      "durationMs": 4340,
+      "durationMs": 5090,
       "detail": ""
     },
     {
       "name": "记忆安全：敏感信息与“不要记住”不生成候选",
       "status": "PASS",
-      "durationMs": 4263,
+      "durationMs": 6222,
       "detail": ""
     },
     {
       "name": "记忆注入：相关记忆进入 /chat，关闭调用后不再注入",
       "status": "PASS",
-      "durationMs": 5084,
+      "durationMs": 5093,
       "detail": ""
     },
     {
       "name": "记忆开关：关闭自动记忆后不再生成候选",
       "status": "PASS",
-      "durationMs": 4395,
+      "durationMs": 4404,
       "detail": ""
     },
     {
       "name": "短期上下文：较长对话生成摘要，清空对话不删除长期记忆",
       "status": "PASS",
-      "durationMs": 6277,
+      "durationMs": 6212,
       "detail": ""
     }
   ],

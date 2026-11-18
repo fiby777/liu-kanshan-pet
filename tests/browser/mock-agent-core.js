@@ -30,6 +30,7 @@ function readBody(req) {
 async function startMockAgentCore(options = {}) {
   let mode = options.mode || "glm";
   let summaryMode = options.summaryMode || "glm";
+  let readingMode = options.readingMode || "ok";
   let memoryMode = options.memoryMode || "ok";
   let memoryResponse = options.memoryResponse || null;
   let chatResponse = options.chatResponse || null;
@@ -255,6 +256,69 @@ async function startMockAgentCore(options = {}) {
         ok(publicModel(model)); return;
       }
       return fail(404, "NOT_FOUND", "模型接口不存在。");
+    }
+
+    if (req.url === "/reading" && req.method === "POST") {
+      if (readingMode === "error") {
+        sendJson(500, { error: { code: "INTERNAL_ERROR", message: "网页理解服务异常（Mock）。" } });
+        return;
+      }
+      if (readingMode === "partial") {
+        sendJson(200, {
+          ok: true,
+          action: payload.action,
+          provider: "glm",
+          partial: true,
+          warnings: ["第 2 个分段分析失败，已保留其余内容。"],
+          one_sentence: "文章说明阅读系统要控制输入、整理结构并定期回顾。",
+          brief: "阅读系统应围绕输入、整理和回顾三个环节设计。",
+          standard: "文章提出可持续阅读系统需要控制输入、用结构化方式整理，并定期回顾。",
+          detailed: "文章从输入、整理、回顾三个环节说明阅读方法。",
+          sections: [{ title: "一、控制输入", summary: "先明确目的，再决定保存。", level: 2 }],
+          key_points: ["控制输入", "整理结构", "定期回顾"],
+          concepts: [{ term: "阅读系统", explanation: "让信息在需要时重新出现的流程。" }],
+          evidence: [{ claim: "整理的目标是下一次能直接使用", type: "观点" }],
+          data_points: [],
+          conclusion: "坚持回顾并调整流程，才能形成长期可用的阅读系统。",
+          structured: { further_questions: ["我的输入是否过量？"] },
+          citations: [{ section: "一、控制输入", excerpt: "先明确阅读目的，再决定是否保存。" }],
+          model_info: { mode: "auto", task: "knowledge", task_label: "知识理解", selected_model_label: "智谱 GLM", reason: "知识理解任务" },
+        });
+        return;
+      }
+      if (payload.action === "ask") {
+        sendJson(200, {
+          ok: true,
+          action: "ask",
+          provider: "glm",
+          answer: "文章强调先明确阅读目的，再决定是否保存。",
+          sources: [{ section: "一、控制输入", excerpt: "先明确阅读目的，再决定是否保存。" }],
+          warnings: [],
+          model_info: { mode: "default", task: "knowledge", task_label: "知识理解", selected_model_label: "智谱 GLM", reason: "当前文章" },
+        });
+        return;
+      }
+      sendJson(200, {
+        ok: true,
+        action: payload.action || "analyze",
+        provider: "glm",
+        partial: false,
+        warnings: [],
+        one_sentence: "文章说明阅读系统要控制输入、整理结构并定期回顾。",
+        brief: "阅读系统应围绕输入、整理和回顾三个环节设计。",
+        standard: "文章提出可持续阅读系统需要控制输入、用结构化方式整理，并定期回顾。",
+        detailed: "文章从输入、整理、回顾三个环节说明阅读方法。",
+        sections: [{ title: "一、控制输入", summary: "先明确目的，再决定保存。", level: 2 }],
+        key_points: ["控制输入", "整理结构", "定期回顾"],
+        concepts: [{ term: "阅读系统", explanation: "让信息在需要时重新出现的流程。" }],
+        evidence: [{ claim: "整理的目标是下一次能直接使用", type: "观点" }],
+        data_points: [],
+        conclusion: "坚持回顾并调整流程，才能形成长期可用的阅读系统。",
+        structured: { further_questions: ["我的输入是否过量？"] },
+        citations: [{ section: "一、控制输入", excerpt: "先明确阅读目的，再决定是否保存。" }],
+        model_info: { mode: "auto", task: "knowledge", task_label: "知识理解", selected_model_label: "智谱 GLM", reason: "知识理解任务" },
+      });
+      return;
     }
 
     if (req.url === "/summary" && req.method === "POST") {
@@ -702,6 +766,10 @@ async function startMockAgentCore(options = {}) {
     getSummaryMode: () => summaryMode,
     setSummaryMode(next) {
       summaryMode = next;
+    },
+    getReadingMode: () => readingMode,
+    setReadingMode(next) {
+      readingMode = next;
     },
     getMemoryMode: () => memoryMode,
     setMemoryMode(next) {

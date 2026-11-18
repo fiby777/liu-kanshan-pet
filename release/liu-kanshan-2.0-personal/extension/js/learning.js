@@ -591,6 +591,7 @@
             box.appendChild(table);
           }
           this.appendListSection(box, "关键点", result.key_points);
+          if (result.example) box.appendChild(this.section("例子", result.example));
           this.appendListSection(
             box,
             "解题步骤",
@@ -598,7 +599,6 @@
           );
           if (result.answer) box.appendChild(this.section("答案", result.answer));
           if (result.method_summary) box.appendChild(this.section("方法总结", result.method_summary));
-          if (result.example) box.appendChild(this.section("例子", result.example));
           this.appendListSection(box, "易错点", result.pitfalls);
           if (result.summary) box.appendChild(this.section("小结", result.summary));
           break;

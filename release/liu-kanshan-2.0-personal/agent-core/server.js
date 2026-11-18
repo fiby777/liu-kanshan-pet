@@ -62,6 +62,7 @@ import { createModelCenter } from "./model-center.js";
 import { createModelRoutingStore } from "./model-routing-store.js";
 import { buildPersonalization } from "./personalization.js";
 import { classifyTask, selectModel } from "./model-router.js";
+import { createReadingEngine } from "./reading-engine.js";
 import { createContextManager } from "./context/context-manager.js";
 import { sanitizeConversationId } from "./context/context-store.js";
 import { estimateTextTokens } from "./context/context-budget.js";
@@ -314,6 +315,7 @@ export function createApp(options = {}) {
   const modelCenter = options.modelCenter || createModelCenter({ modelManager, logger });
   if (typeof modelCenter?.init === "function") modelCenter.init();
   const modelRouting = options.modelRouting || createModelRoutingStore({ logger });
+  const readingEngine = options.readingEngine || createReadingEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const contextManager =
     options.contextManager !== undefined
       ? options.contextManager
@@ -591,6 +593,16 @@ export function createApp(options = {}) {
     "/summary",
     express.json({
       limit: SUMMARY.bodyLimitBytes,
+      strict: true,
+      type: "application/json",
+    }),
+  );
+
+  // 3a-1) 网页阅读理解需要 6 万字符正文，单独放宽。
+  app.use(
+    "/reading",
+    express.json({
+      limit: 256 * 1024,
       strict: true,
       type: "application/json",
     }),
@@ -894,6 +906,81 @@ export function createApp(options = {}) {
         });
       }
       next(error);
+    }
+  });
+
+
+  // 阶段二十八：通用网页阅读。与 /summary、/chat 独立，复用同一模型调度。
+  app.post("/reading", async (req, res, next) => {
+    let controller = null;
+    let timer = null;
+    try {
+      if (!req.is("application/json")) {
+        throw new AppError("Content-Type 必须是 application/json", ERROR_CODES.INVALID_REQUEST);
+      }
+      const body = req.body;
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        throw new AppError("请求体必须是 JSON 对象", ERROR_CODES.INVALID_REQUEST);
+      }
+      const content = typeof body.content === "string" ? body.content : "";
+      if (!content.trim()) {
+        throw new AppError("正文为空，无法分析", ERROR_CODES.INVALID_REQUEST, { status: 422 });
+      }
+      if (Array.from(content).length > 60000) {
+        throw new AppError("正文超过 60000 字符上限", ERROR_CODES.INVALID_REQUEST, { status: 413 });
+      }
+      const action = ["analyze", "ask", "study"].includes(body.action) ? body.action : "analyze";
+      if (action === "ask" && !String(body.question || "").trim()) {
+        throw new AppError("文章问答需要 question", ERROR_CODES.INVALID_REQUEST);
+      }
+      const requestId = typeof body.request_id === "string" && body.request_id.trim()
+        ? body.request_id.trim().slice(0, 64)
+        : randomUUID();
+      const sections = Array.isArray(body.sections)
+        ? body.sections.slice(0, 60).map((item) => ({
+            title: String(item?.title || "").slice(0, 160),
+            level: Number.isInteger(item?.level) ? Math.min(6, Math.max(1, item.level)) : 1,
+            char_start: Number.isInteger(item?.char_start) ? Math.max(0, item.char_start) : 0,
+            char_end: Number.isInteger(item?.char_end) ? Math.max(0, item.char_end) : 0,
+          }))
+        : [];
+      controller = new AbortController();
+      res.on("close", () => { if (!res.writableEnded) controller.abort(); });
+      timer = setTimeout(() => controller.abort(), 180000);
+      const common = {
+        title: String(body.title || "").slice(0, 240),
+        url: String(body.url || "").slice(0, 2000),
+        site: String(body.site || "").slice(0, 160),
+        author: String(body.author || "").slice(0, 120),
+        publish_time: String(body.publish_time || "").slice(0, 80),
+        content,
+        content_hash: String(body.content_hash || "").slice(0, 40),
+        sections,
+        signal: controller.signal,
+        model_mode: body.model_mode,
+        model_id: body.model_id,
+        allow_model_fallback: body.allow_model_fallback !== false,
+      };
+      let result;
+      if (action === "ask") {
+        result = await readingEngine.ask(Object.assign({}, common, {
+          question: String(body.question || "").slice(0, 2000),
+          history: Array.isArray(body.history) ? body.history.slice(-6) : [],
+        }));
+      } else if (action === "study") {
+        result = await readingEngine.study(Object.assign({}, common, {
+          study_kind: String(body.study_kind || "notes").slice(0, 30),
+        }));
+      } else {
+        result = await readingEngine.analyze(Object.assign({}, common, {
+          mode: String(body.mode || "standard").slice(0, 30),
+        }));
+      }
+      res.json(Object.assign({}, result, { request_id: requestId, action }));
+    } catch (error) {
+      next(error);
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   });
 

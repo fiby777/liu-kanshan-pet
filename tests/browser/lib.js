@@ -157,6 +157,38 @@ async function launch(options = {}) {
   const cdp = new CDP(page.webSocketDebuggerUrl);
   await cdp.ready;
 
+  let workerCdp = null;
+  for (let attempt = 0; attempt < 15 && !workerCdp; attempt += 1) {
+    const current = await waitJson("http://127.0.0.1:" + port + "/json/list", 3000);
+    const candidates = current.filter(
+      (item) =>
+        item.type === "service_worker" &&
+        /\/background\.js$/.test(item.url || "") &&
+        item.webSocketDebuggerUrl
+    );
+    for (const candidate of candidates) {
+      let connection = null;
+      try {
+        connection = new CDP(candidate.webSocketDebuggerUrl);
+        await connection.ready;
+        await connection.send("Runtime.enable");
+        const manifestName = await connection.send("Runtime.evaluate", {
+          expression: "chrome.runtime.getManifest().name || ''",
+          returnByValue: true,
+        });
+        const name = manifestName.result && manifestName.result.value;
+        if (String(name || "").includes("刘看山")) {
+          workerCdp = connection;
+          break;
+        }
+        connection.close();
+      } catch (error) {
+        if (connection) connection.close();
+      }
+    }
+    if (!workerCdp) await sleep(250);
+  }
+
   const contexts = new Map();
   const consoleErrors = [];
   const consoleWarnings = [];
@@ -261,6 +293,7 @@ async function launch(options = {}) {
 
   const api = {
     cdp,
+    workerCdp,
     child,
     profile,
     port,
@@ -295,6 +328,23 @@ async function launch(options = {}) {
       if (result.exceptionDetails) {
         throw new Error(
           "页面执行异常: " +
+            (result.exceptionDetails.exception
+              ? result.exceptionDetails.exception.description
+              : result.exceptionDetails.text)
+        );
+      }
+      return result.result.value;
+    },
+    async evalWorker(expression) {
+      if (!workerCdp) throw new Error("后台 Service Worker 不可用");
+      const result = await workerCdp.send("Runtime.evaluate", {
+        expression,
+        returnByValue: true,
+        awaitPromise: true,
+      });
+      if (result.exceptionDetails) {
+        throw new Error(
+          "后台执行异常: " +
             (result.exceptionDetails.exception
               ? result.exceptionDetails.exception.description
               : result.exceptionDetails.text)
@@ -505,6 +555,7 @@ async function launch(options = {}) {
 
 async function close(api) {
   try {
+    if (api.workerCdp) api.workerCdp.close();
     api.cdp.close();
   } catch (error) {
     /* ignore */

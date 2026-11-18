@@ -693,6 +693,43 @@
     };
   }
 
+  async function reading(payload = {}) {
+    if (!payload || typeof payload !== "object") return makeError("INVALID_PARAMS", "阅读请求必须是对象。");
+    const content = typeof payload.content === "string" ? payload.content : "";
+    if (content.trim().length < 10) return makeError("INVALID_PARAMS", "没有可分析的正文。");
+    if (countChars(content) > 60000) return makeError("INVALID_PARAMS", "正文超过 60000 字符上限。");
+    const action = ["analyze", "ask", "study"].includes(payload.action) ? payload.action : "analyze";
+    if (action === "ask" && !String(payload.question || "").trim()) return makeError("INVALID_PARAMS", "请先输入问题。");
+    const requestId = createRequestId();
+    const result = await sendToBackground({
+      type: REQUEST_TYPE, requestId, action: "reading",
+      payload: {
+        title: String(payload.title || "").slice(0, 240),
+        url: String(payload.url || "").slice(0, 2000),
+        site: String(payload.site || "").slice(0, 160),
+        author: String(payload.author || "").slice(0, 120),
+        publish_time: String(payload.publish_time || "").slice(0, 80),
+        content,
+        content_type: String(payload.content_type || "article").slice(0, 40),
+        content_hash: String(payload.content_hash || "").slice(0, 40),
+        sections: Array.isArray(payload.sections) ? payload.sections.slice(0, 60) : [],
+        mode: String(payload.mode || "standard").slice(0, 30),
+        action,
+        question: String(payload.question || "").slice(0, 2000),
+        study_kind: String(payload.study_kind || "notes").slice(0, 30),
+        history: Array.isArray(payload.history) ? payload.history.slice(-6) : [],
+        model_mode: String(payload.model_mode || "").slice(0, 20),
+        model_id: String(payload.model_id || "").slice(0, 80),
+        allow_model_fallback: payload.allow_model_fallback !== false,
+      },
+    }, 185000);
+    if (result && result.ok === false) return normalizeResult(result, "网页分析服务暂时不可用，请稍后再试。", "READING_UNAVAILABLE");
+    if (!result || result.ok !== true || !result.data || typeof result.data !== "object") {
+      return makeError("READING_UNAVAILABLE", "网页分析服务返回不完整。");
+    }
+    return { ok: true, data: result.data };
+  }
+
   async function summary({
     title,
     content_type,
@@ -988,6 +1025,7 @@
     summary,
     analyzeMemory,
     learn,
+    reading,
     runAgent,
     getAgentTask,
     cancelAgentTask,

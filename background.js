@@ -32,6 +32,8 @@ const AGENT_MAX_GOAL_CHARS = 1200;
 const MODEL_LIST_TIMEOUT_MS = 15000;
 const MODEL_TEST_TIMEOUT_MS = 26000;
 const MODEL_MUTATE_TIMEOUT_MS = 15000;
+const READING_TIMEOUT_MS = 180000;
+const MAX_READING_CHARS = 60000;
 const LEARNING_ACTIONS = [
   "explain",
   "tutor",
@@ -1005,6 +1007,67 @@ async function handleSummary(requestId, payload) {
   return validateSummaryResponse(result.data);
 }
 
+
+async function handleReading(requestId, payload) {
+  if (!payload || typeof payload !== "object") return failure("INVALID_PARAMS", "缺少阅读请求内容。");
+  const content = typeof payload.content === "string" ? payload.content : "";
+  if (content.trim().length < 10) return failure("INVALID_PARAMS", "没有可分析的正文。");
+  if (countChars(content) > MAX_READING_CHARS) return failure("INVALID_PARAMS", "正文过长，请缩小分析范围。");
+  const sections = Array.isArray(payload.sections) ? payload.sections.slice(0, 60).map((item) => ({
+    title: String(item?.title || "").slice(0, 160),
+    level: Number.isInteger(item?.level) ? item.level : 1,
+    char_start: Number.isInteger(item?.char_start) ? item.char_start : 0,
+    char_end: Number.isInteger(item?.char_end) ? item.char_end : 0,
+  })) : [];
+  const body = {
+    title: String(payload.title || "").slice(0, 240),
+    url: String(payload.url || "").slice(0, 2000),
+    site: String(payload.site || "").slice(0, 120),
+    author: String(payload.author || "").slice(0, 120),
+    publish_time: String(payload.publish_time || "").slice(0, 80),
+    content,
+    content_type: String(payload.content_type || "article").slice(0, 40),
+    content_hash: String(payload.content_hash || "").slice(0, 40),
+    sections,
+    mode: String(payload.mode || "standard").slice(0, 30),
+    action: String(payload.action || "analyze").slice(0, 20),
+    question: String(payload.question || "").slice(0, 2000),
+    study_kind: String(payload.study_kind || "").slice(0, 30),
+    history: Array.isArray(payload.history) ? payload.history.slice(-6).map((item) => ({
+      role: item?.role === "assistant" ? "assistant" : "user",
+      content: String(item?.content || "").slice(0, 3000),
+    })) : [],
+    model_mode: String(payload.model_mode || "").slice(0, 20),
+    model_id: String(payload.model_id || "").slice(0, 80),
+    allow_model_fallback: payload.allow_model_fallback !== false,
+  };
+  const result = await requestAgentCore({ requestId, path: "/reading", method: "POST", timeoutMs: READING_TIMEOUT_MS, body });
+  if (!result.ok) return result;
+  const data = result.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) return failure("INVALID_RESPONSE", "阅读分析返回结构不合法。");
+  return { ok: true, data };
+}
+
+chrome.action.onClicked.addListener(async (tab) => {
+  if (!tab || !Number.isInteger(tab.id) || !/^https?:/i.test(tab.url || "")) return;
+  try {
+    const manifest = chrome.runtime.getManifest();
+    const script = manifest.content_scripts && manifest.content_scripts[0];
+    if (!script) return;
+    const already = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: () => Boolean(window.__lksPetInjected),
+    });
+    if (already && already[0] && already[0].result) return;
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: script.js });
+    if (Array.isArray(script.css) && script.css.length) {
+      await chrome.scripting.insertCSS({ target: { tabId: tab.id }, files: script.css });
+    }
+  } catch (error) {
+    console.warn("[刘看山] 当前页面无法注入桌宠：", error && error.message);
+  }
+});
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message !== "object" || typeof message.type !== "string") {
     return false;
@@ -1066,6 +1129,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.action === "learn") {
     handleLearn(requestId, message.payload).then(respond);
+    return true;
+  }
+
+  if (message.action === "reading") {
+    handleReading(requestId, message.payload).then(respond);
     return true;
   }
 

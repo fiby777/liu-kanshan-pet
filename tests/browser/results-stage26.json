@@ -1,35 +1,35 @@
 {
-  "testedAt": "2026-11-17T13:52:17.670Z",
+  "testedAt": "2026-11-17T17:08:50.574Z",
   "results": [
     {
       "name": "模型中心显示调度模式与三种模式",
       "status": "PASS",
-      "durationMs": 266
+      "durationMs": 311
     },
     {
       "name": "手动调度保存并在重开后保持",
       "status": "PASS",
-      "durationMs": 889
+      "durationMs": 877
     },
     {
       "name": "聊天显示实际调度信息且不伪造来源",
       "status": "PASS",
-      "durationMs": 708
+      "durationMs": 725
     },
     {
       "name": "记忆中心支持个性化开关与风格并持久化",
       "status": "PASS",
-      "durationMs": 360
+      "durationMs": 347
     },
     {
       "name": "添加记忆后可批量删除选中项",
       "status": "PASS",
-      "durationMs": 326
+      "durationMs": 327
     },
     {
       "name": "长期记忆可跨新会话检索并进入聊天",
       "status": "PASS",
-      "durationMs": 4118
+      "durationMs": 4123
     },
     {
       "name": "调度设置与记忆设置不进入普通聊天 payload 的敏感字段",
