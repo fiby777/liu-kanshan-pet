@@ -1,0 +1,57 @@
+/* 阶段二十九：数据与安全中心，复用面板覆盖层。 */
+#liu-kanshan-pet .lks-security {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--lks-panel, #fffdf8);
+  color: var(--lks-text, #2b2925);
+}
+#liu-kanshan-pet .lks-security[hidden] { display: none; }
+#liu-kanshan-pet .lks-security-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--lks-line, #eee8dd);
+}
+#liu-kanshan-pet .lks-security-header div { display: flex; flex-direction: column; gap: 3px; }
+#liu-kanshan-pet .lks-security-header strong { font-size: 15px; }
+#liu-kanshan-pet .lks-security-header span { color: var(--lks-muted, #8a8274); font-size: 10px; }
+#liu-kanshan-pet .lks-security-close {
+  width: 26px; height: 26px; border-radius: 50%; border: 0;
+  background: transparent; color: var(--lks-muted, #8a8274); font-size: 18px; cursor: pointer;
+}
+#liu-kanshan-pet .lks-security-body {
+  flex: 1; overflow-y: auto; padding: 12px 14px 18px; display: flex; flex-direction: column; gap: 12px;
+  scrollbar-width: thin;
+}
+#liu-kanshan-pet .lks-security-summary { margin: 0; font-size: 11px; line-height: 1.6; color: var(--lks-text, #2b2925); }
+#liu-kanshan-pet .lks-security-state { min-height: 16px; margin: 0; font-size: 10.5px; color: var(--lks-muted, #8a8274); }
+#liu-kanshan-pet .lks-security-state[data-tone="error"] { color: #b04434; }
+#liu-kanshan-pet .lks-security-state[data-tone="success"] { color: #4b7b52; }
+#liu-kanshan-pet .lks-security-block {
+  border: 1px solid var(--lks-line, #eee8dd); border-radius: 10px; padding: 10px 11px;
+  background: var(--lks-surface, #fff);
+}
+#liu-kanshan-pet .lks-security-block h3 { margin: 0 0 6px; font-size: 11.5px; }
+#liu-kanshan-pet .lks-security-hint { margin: 0 0 8px; color: var(--lks-muted, #8a8274); font-size: 10px; line-height: 1.5; }
+#liu-kanshan-pet .lks-security-form { display: flex; gap: 6px; }
+#liu-kanshan-pet .lks-security-form input {
+  flex: 1; min-width: 0; border: 1px solid var(--lks-line, #eee8dd); border-radius: 8px;
+  padding: 7px 8px; font-size: 11px; background: #fff; color: inherit;
+}
+#liu-kanshan-pet .lks-security-data { display: flex; flex-direction: column; gap: 5px; }
+#liu-kanshan-pet .lks-security-data-row { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; }
+#liu-kanshan-pet .lks-security-muted { color: var(--lks-muted, #8a8274); }
+#liu-kanshan-pet .lks-security-backups { display: flex; flex-direction: column; gap: 7px; }
+#liu-kanshan-pet .lks-security-backup {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 8px; border-radius: 8px; background: var(--lks-surface-alt, #faf7f1);
+}
+#liu-kanshan-pet .lks-security-backup-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#liu-kanshan-pet .lks-security-backup-info strong { font-size: 10.5px; }
+#liu-kanshan-pet .lks-security-backup-info span { font-size: 9.5px; color: var(--lks-muted, #8a8274); }
+#liu-kanshan-pet .lks-security-backup-actions { display: flex; gap: 4px; }
+#liu-kanshan-pet .lks-security-empty { margin: 0; font-size: 10.5px; color: var(--lks-muted, #8a8274); }

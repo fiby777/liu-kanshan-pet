@@ -17,6 +17,7 @@
 import "./env.js";
 
 import { randomUUID } from "node:crypto";
+import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import express from "express";
@@ -66,6 +67,9 @@ import { createReadingEngine } from "./reading-engine.js";
 import { createContextManager } from "./context/context-manager.js";
 import { sanitizeConversationId } from "./context/context-store.js";
 import { estimateTextTokens } from "./context/context-budget.js";
+import { createLocalAuth } from "./security/local-auth.js";
+import { createBackupManager } from "./security/backup-manager.js";
+import { redactSensitive } from "./security/redact.js";
 import { createAgentRuntime } from "./agent/runtime.js";
 import { createTaskStore } from "./agent/task-store.js";
 import { createToolRegistry } from "./agent/tools.js";
@@ -302,6 +306,8 @@ export function createApp(options = {}) {
     stats = createStatsRecorder({ persist: false }),
     deadlineMs = CHAT.deadlineMs,
     dedupeWindowMs = CHAT.dedupeWindowMs,
+    securityAuth = null,
+    backupManager = null,
   } = options;
 
   if (typeof generateReply !== "function") {
@@ -315,6 +321,7 @@ export function createApp(options = {}) {
   const modelCenter = options.modelCenter || createModelCenter({ modelManager, logger });
   if (typeof modelCenter?.init === "function") modelCenter.init();
   const modelRouting = options.modelRouting || createModelRoutingStore({ logger });
+  const securityBackup = backupManager || createBackupManager({ logger, dataDir: path.resolve(process.cwd(), ".data") });
   const readingEngine = options.readingEngine || createReadingEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const contextManager =
     options.contextManager !== undefined
@@ -578,7 +585,7 @@ export function createApp(options = {}) {
     res.setHeader("Access-Control-Allow-Origin", normalized);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-LKS-Token");
     res.setHeader("Access-Control-Max-Age", "600");
 
     if (req.method === "OPTIONS") {
@@ -587,6 +594,9 @@ export function createApp(options = {}) {
     }
     next();
   });
+
+  // 2b) 本地配对 Token；CORS/Host 仍保留，Token 只负责本机客户端认证。
+  if (securityAuth) app.use(securityAuth.middleware);
 
   // 3a) 长文总结需要更大的请求体（最多 6 万字符）；仅 /summary 放宽。
   app.use(
@@ -643,6 +653,16 @@ export function createApp(options = {}) {
     "/agent",
     express.json({
       limit: 32 * 1024,
+      strict: true,
+      type: "application/json",
+    }),
+  );
+
+  // 3a-6) 备份携带浏览器快照，单独限制 8MB；恢复只接受密码和备份 ID。
+  app.use(
+    "/security",
+    express.json({
+      limit: 8 * 1024 * 1024,
       strict: true,
       type: "application/json",
     }),
@@ -1793,6 +1813,97 @@ export function createApp(options = {}) {
     }
   });
 
+  // 9) 数据与密钥安全。
+  app.post("/security/pair", (req, res) => {
+    if (!securityAuth) {
+      res.status(404).json({ success: false, error: { code: "SECURITY_DISABLED", message: "本地配对未启用" } });
+      return;
+    }
+    try {
+      const data = securityAuth.pair(req.headers.origin);
+      res.json({ success: true, data });
+    } catch (error) {
+      res.status(error?.status || 403).json({
+        success: false,
+        error: { code: error?.code || "PAIR_FAILED", message: error?.message || "配对失败", retryable: false },
+      });
+    }
+  });
+
+  app.get("/security/status", (_req, res) => {
+    try {
+      const models = modelCenter.listModels();
+      res.json({
+        success: true,
+        data: {
+          authEnabled: Boolean(securityAuth),
+          credentialStoreAvailable: modelCenter.isCredentialStoreAvailable(),
+          modelCount: models.length,
+          configuredKeyCount: models.filter((item) => item.apiKeyConfigured).length,
+          backups: securityBackup.listBackups().slice(0, 20),
+          dataDir: ".data",
+          backupFormatVersion: 1,
+        },
+      });
+    } catch (error) {
+      res.status(500).json({ success: false, error: { code: "SECURITY_STATUS_FAILED", message: "安全状态读取失败" } });
+    }
+  });
+
+  app.post("/security/backup", (req, res) => {
+    try {
+      const body = req.body || {};
+      const data = securityBackup.createBackup({
+        password: body.password,
+        browserData: body.browserData,
+        categories: body.categories,
+      });
+      res.status(201).json({ success: true, data });
+    } catch (error) {
+      res.status(error?.status || 500).json({
+        success: false,
+        error: { code: error?.code || "BACKUP_FAILED", message: error?.message || "备份失败", retryable: false },
+      });
+    }
+  });
+
+  app.get("/security/backups", (_req, res) => {
+    res.json({ success: true, data: securityBackup.listBackups() });
+  });
+
+  app.post("/security/backups/:id/inspect", (req, res) => {
+    try {
+      res.json({ success: true, data: securityBackup.inspectBackup(req.params.id, req.body?.password) });
+    } catch (error) {
+      res.status(error?.status || 400).json({
+        success: false,
+        error: { code: error?.code || "BACKUP_INSPECT_FAILED", message: error?.message || "备份检查失败" },
+      });
+    }
+  });
+
+  app.post("/security/backups/:id/restore", (req, res) => {
+    try {
+      res.json({ success: true, data: securityBackup.restoreBackup(req.params.id, req.body?.password) });
+    } catch (error) {
+      res.status(error?.status || 400).json({
+        success: false,
+        error: { code: error?.code || "BACKUP_RESTORE_FAILED", message: error?.message || "恢复失败" },
+      });
+    }
+  });
+
+  app.delete("/security/backups/:id", (req, res) => {
+    try {
+      res.json({ success: true, data: securityBackup.deleteBackup(req.params.id) });
+    } catch (error) {
+      res.status(error?.status || 400).json({
+        success: false,
+        error: { code: error?.code || "BACKUP_DELETE_FAILED", message: error?.message || "删除备份失败" },
+      });
+    }
+  });
+
   // 8) 未知路由。
   app.use((req, res) => {
     sendError(res, 404, ERROR_CODES.INVALID_REQUEST, "接口不存在");
@@ -1902,7 +2013,12 @@ export function startServer(options = {}) {
     logger = createLogger(),
     statsPath = defaultStatsPath(),
     stats = createStatsRecorder({ filePath: statsPath, logger }),
-    app = createApp({ logger, stats }),
+    securityAuth = createLocalAuth({
+      dataDir: path.resolve(process.cwd(), ".data"),
+      logger,
+      allowedExtensionIds: ALLOWED_EXTENSION_IDS,
+    }),
+    app = createApp({ logger, stats, securityAuth }),
   } = options;
 
   validateStartupConfig({ port, logger });

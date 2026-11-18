@@ -46,6 +46,8 @@ async function startMockAgentCore(options = {}) {
   let modelSeq = 0;
   let modelCredentialAvailable = true;
   let modelRouting = { mode: "default", manualModelId: "", allowFallback: true };
+  const securityBackups = [];
+  let securitySeq = 0;
   const modelStore = [{
     id: "glm",
     label: "智谱 GLM",
@@ -137,11 +139,74 @@ async function startMockAgentCore(options = {}) {
       res.writeHead(204, {
         "Access-Control-Allow-Origin": req.headers.origin || "",
         "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Allow-Headers": "Content-Type, X-LKS-Token",
         Vary: "Origin",
       });
       res.end();
       return;
+    }
+
+    if (req.url === "/security/status" && req.method === "GET") {
+      sendJson(200, {
+        success: true,
+        data: {
+          authEnabled: true,
+          credentialStoreAvailable: true,
+          modelCount: modelStore.length,
+          configuredKeyCount: modelStore.filter((m) => m.apiKeyConfigured).length,
+          backups: securityBackups.map((b) => ({ id: b.id, createdAt: b.createdAt, sizeBytes: b.sizeBytes })),
+          dataDir: ".data",
+          backupFormatVersion: 1,
+        },
+      });
+      return;
+    }
+    if (req.url === "/security/backups" && req.method === "GET") {
+      sendJson(200, { success: true, data: securityBackups });
+      return;
+    }
+    if (req.url === "/security/backup" && req.method === "POST") {
+      if (!payload || typeof payload.password !== "string" || payload.password.length < 8) {
+        sendJson(400, { success: false, error: { code: "BACKUP_PASSWORD_TOO_SHORT", message: "备份密码至少 8 位。", retryable: false } });
+        return;
+      }
+      const item = {
+        id: "bak_mock_" + (++securitySeq),
+        createdAt: new Date().toISOString(),
+        sizeBytes: 2048,
+        serverFileCount: 2,
+        categories: payload.categories || [],
+        version: 1,
+      };
+      securityBackups.unshift(item);
+      sendJson(200, { success: true, data: item });
+      return;
+    }
+    const backupMatch = req.url.match(/^\/security\/backups\/([^/]+)(?:\/(inspect|restore))?$/);
+    if (backupMatch) {
+      const [, id, action] = backupMatch;
+      const item = securityBackups.find((b) => b.id === id);
+      if (!item) {
+        sendJson(404, { success: false, error: { code: "BACKUP_NOT_FOUND", message: "备份不存在。", retryable: false } });
+        return;
+      }
+      if (action === "inspect" && req.method === "POST") {
+        sendJson(200, { success: true, data: { ...item, encrypted: true, browserKeys: [] } });
+        return;
+      }
+      if (action === "restore" && req.method === "POST") {
+        if (!payload || typeof payload.password !== "string" || payload.password.length < 8) {
+          sendJson(400, { success: false, error: { code: "BACKUP_PASSWORD_REQUIRED", message: "需要备份密码。", retryable: false } });
+          return;
+        }
+        sendJson(200, { success: true, data: { restored: true, browserData: {} } });
+        return;
+      }
+      if (req.method === "DELETE") {
+        securityBackups.splice(securityBackups.indexOf(item), 1);
+        sendJson(200, { success: true, data: { id } });
+        return;
+      }
     }
 
     if (req.url === "/health" && req.method === "GET") {

@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.28.0）
+# 刘看山 2.0 · 系统架构（0.29.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -253,6 +253,14 @@ Agent Runtime / 业务模块
 
 详见 [STAGE26_ARCHITECTURE.md](../STAGE26_ARCHITECTURE.md)、[STAGE26_MEMORY_UPGRADE.md](../STAGE26_MEMORY_UPGRADE.md)、[STAGE26_PERSONALIZATION.md](../STAGE26_PERSONALIZATION.md)、[STAGE26_MODEL_SCHEDULING.md](../STAGE26_MODEL_SCHEDULING.md)。
 
+
+## 阶段二十九：本地数据与密钥安全
+
+- `agent-core/security/local-auth.js`：配对 Token、`X-LKS-Token` 中间件、扩展 Origin/ID 校验。
+- `agent-core/security/backup-manager.js`：`.lksbak` 加密备份、列表/检查/恢复/删除、路径校验与回滚。
+- `agent-core/security/redact.js`：日志敏感字段脱敏。
+- `js/security-center.js` + `css/security-center.css`：数据安全中心入口、状态、备份操作。
+- 安全边界：同机恶意软件/管理员、浏览器 storage 静态明文、`.env` 自动迁移不在本阶段保护/实现范围。
 
 ## 阶段二十八：网页理解与高质量摘要
 

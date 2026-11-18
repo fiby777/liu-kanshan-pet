@@ -994,6 +994,63 @@
     return modelRequest("models-routing-get", {}, MODEL_LIST_TIMEOUT_MS);
   }
 
+  const SECURITY_TIMEOUT_MS = 30000;
+  const BACKUP_TIMEOUT_MS = 180000;
+
+  async function securityRequest(action, payload, timeoutMs = SECURITY_TIMEOUT_MS) {
+    const requestId = createRequestId();
+    const result = await sendToBackground(
+      { type: REQUEST_TYPE, requestId, action, payload: payload || {} },
+      timeoutMs,
+    );
+    if (!result || result.ok === false) {
+      return makeError(
+        result?.error?.code || "SECURITY_UNAVAILABLE",
+        result?.error?.message || "安全服务请求失败。",
+      );
+    }
+    return { ok: true, data: result.data ?? null };
+  }
+
+  async function getSecurityStatus() {
+    return securityRequest("security-status", {});
+  }
+
+  async function listSecurityBackups() {
+    return securityRequest("security-backups", {});
+  }
+
+  async function createSecurityBackup(payload) {
+    const body = payload && typeof payload === "object" ? payload : {};
+    if (typeof body.password !== "string" || body.password.length < 8) {
+      return makeError("INVALID_PARAMS", "备份密码至少 8 位。");
+    }
+    return securityRequest(
+      "security-backup-create",
+      {
+        password: body.password,
+        browserData: body.browserData && typeof body.browserData === "object" ? body.browserData : {},
+        categories: Array.isArray(body.categories) ? body.categories.slice(0, 30).map(String) : [],
+      },
+      BACKUP_TIMEOUT_MS,
+    );
+  }
+
+  async function inspectSecurityBackup(id, password) {
+    if (typeof id !== "string" || !id) return makeError("INVALID_PARAMS", "备份 ID 不合法。");
+    return securityRequest("security-backup-inspect", { id, password: String(password || "") });
+  }
+
+  async function restoreSecurityBackup(id, password) {
+    if (typeof id !== "string" || !id) return makeError("INVALID_PARAMS", "备份 ID 不合法。");
+    return securityRequest("security-backup-restore", { id, password: String(password || "") }, BACKUP_TIMEOUT_MS);
+  }
+
+  async function deleteSecurityBackup(id) {
+    if (typeof id !== "string" || !id) return makeError("INVALID_PARAMS", "备份 ID 不合法。");
+    return securityRequest("security-backup-delete", { id });
+  }
+
   async function saveModelRouting(payload) {
     const body = payload && typeof payload === "object" ? payload : {};
     if (!["manual", "default", "auto"].includes(body.mode)) {
@@ -1039,6 +1096,12 @@
     setModelEnabled,
     getModelRouting,
     saveModelRouting,
+    getSecurityStatus,
+    listSecurityBackups,
+    createSecurityBackup,
+    inspectSecurityBackup,
+    restoreSecurityBackup,
+    deleteSecurityBackup,
     cancel: cancelRequest,
   };
 })();

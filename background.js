@@ -426,6 +426,36 @@ function safeCount(value) {
  * 请求 Agent Core。
  * 不在日志里输出 URL 参数、消息内容或错误堆栈。
  */
+const LOCAL_TOKEN_KEY = "agentCorePairToken";
+
+async function readLocalToken() {
+  try {
+    const stored = await chrome.storage.local.get(LOCAL_TOKEN_KEY);
+    const token = stored?.[LOCAL_TOKEN_KEY];
+    return typeof token === "string" && /^lks_[a-f0-9]{48,96}$/.test(token) ? token : "";
+  } catch {
+    return "";
+  }
+}
+
+async function pairAgentCore() {
+  try {
+    const response = await fetch(`${API_BASE}/security/pair`, {
+      method: "POST",
+      cache: "no-store",
+      credentials: "omit",
+      signal: AbortSignal.timeout(5000),
+    });
+    const json = await response.json().catch(() => null);
+    const token = json?.data?.token;
+    if (!response.ok || typeof token !== "string" || !/^lks_[a-f0-9]{48,96}$/.test(token)) return "";
+    await chrome.storage.local.set({ [LOCAL_TOKEN_KEY]: token });
+    return token;
+  } catch {
+    return "";
+  }
+}
+
 async function requestAgentCore({ requestId, path, method = "GET", body, timeoutMs }) {
   const controller = new AbortController();
   const entry = { controller, cancelled: false };
@@ -438,18 +468,29 @@ async function requestAgentCore({ requestId, path, method = "GET", body, timeout
   }, timeoutMs);
 
   try {
-    const init = {
-      method,
-      signal: controller.signal,
-      cache: "no-store",
-      credentials: "omit",
+    const makeInit = (token) => {
+      const init = {
+        method,
+        signal: controller.signal,
+        cache: "no-store",
+        credentials: "omit",
+      };
+      const headers = {};
+      if (body !== undefined) {
+        headers["Content-Type"] = "application/json";
+        init.body = JSON.stringify(body);
+      }
+      if (token) headers["X-LKS-Token"] = token;
+      if (Object.keys(headers).length) init.headers = headers;
+      return init;
     };
-    if (body !== undefined) {
-      init.headers = { "Content-Type": "application/json" };
-      init.body = JSON.stringify(body);
-    }
 
-    const response = await fetch(`${API_BASE}${path}`, init);
+    let token = await readLocalToken();
+    let response = await fetch(`${API_BASE}${path}`, makeInit(token));
+    if (response.status === 401 && path !== "/security/pair") {
+      token = await pairAgentCore();
+      if (token) response = await fetch(`${API_BASE}${path}`, makeInit(token));
+    }
     const raw = await response.text();
 
     let json = null;
@@ -600,6 +641,63 @@ async function handleModelRoutingSave(requestId, payload) {
   }
   const result = await requestAgentCore({
     requestId, path: "/models/routing", method: "PUT", timeoutMs: MODEL_MUTATE_TIMEOUT_MS, body,
+  });
+  return normalizeModelResponse(result);
+}
+
+const SECURITY_TIMEOUT_MS = 30000;
+const BACKUP_TIMEOUT_MS = 180000;
+
+async function handleSecurityStatus(requestId) {
+  const result = await requestAgentCore({ requestId, path: "/security/status", method: "GET", timeoutMs: SECURITY_TIMEOUT_MS });
+  return normalizeModelResponse(result);
+}
+
+async function handleSecurityBackupList(requestId) {
+  const result = await requestAgentCore({ requestId, path: "/security/backups", method: "GET", timeoutMs: SECURITY_TIMEOUT_MS });
+  return normalizeModelResponse(result);
+}
+
+async function handleSecurityBackupCreate(requestId, payload) {
+  const body = payload && typeof payload === "object" ? payload : {};
+  const result = await requestAgentCore({ requestId, path: "/security/backup", method: "POST", timeoutMs: BACKUP_TIMEOUT_MS, body });
+  return normalizeModelResponse(result);
+}
+
+async function handleSecurityBackupInspect(requestId, payload) {
+  const body = payload && typeof payload === "object" ? payload : {};
+  const id = encodeURIComponent(String(body.id || ""));
+  const result = await requestAgentCore({
+    requestId,
+    path: `/security/backups/${id}/inspect`,
+    method: "POST",
+    timeoutMs: SECURITY_TIMEOUT_MS,
+    body: { password: body.password },
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleSecurityBackupRestore(requestId, payload) {
+  const body = payload && typeof payload === "object" ? payload : {};
+  const id = encodeURIComponent(String(body.id || ""));
+  const result = await requestAgentCore({
+    requestId,
+    path: `/security/backups/${id}/restore`,
+    method: "POST",
+    timeoutMs: BACKUP_TIMEOUT_MS,
+    body: { password: body.password },
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleSecurityBackupDelete(requestId, payload) {
+  const body = payload && typeof payload === "object" ? payload : {};
+  const id = encodeURIComponent(String(body.id || ""));
+  const result = await requestAgentCore({
+    requestId,
+    path: `/security/backups/${id}`,
+    method: "DELETE",
+    timeoutMs: SECURITY_TIMEOUT_MS,
   });
   return normalizeModelResponse(result);
 }
@@ -1180,6 +1278,31 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message.action === "models-routing-save") {
     handleModelRoutingSave(requestId, message.payload).then(respond);
+    return true;
+  }
+
+  if (message.action === "security-status") {
+    handleSecurityStatus(requestId).then(respond);
+    return true;
+  }
+  if (message.action === "security-backups") {
+    handleSecurityBackupList(requestId).then(respond);
+    return true;
+  }
+  if (message.action === "security-backup-create") {
+    handleSecurityBackupCreate(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "security-backup-inspect") {
+    handleSecurityBackupInspect(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "security-backup-restore") {
+    handleSecurityBackupRestore(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "security-backup-delete") {
+    handleSecurityBackupDelete(requestId, message.payload).then(respond);
     return true;
   }
 

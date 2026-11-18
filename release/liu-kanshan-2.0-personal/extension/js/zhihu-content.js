@@ -66,12 +66,22 @@
       "[itemprop='articleBody']",
       "article .RichText.ztext",
       ".Post-Main .RichText.ztext",
+      "[data-za-detail-view-path-module='ArticleItem']",
+      "[data-za-module='ArticleItem']",
+      ".ArticleItem",
+      "main article",
+      "[role='main'] article",
+      "article",
+      "#root main",
+      "[role='main']",
+      "main",
     ],
     articleTitle: [
       ".Post-Title",
       ".Post-Header h1",
       "article h1",
       "h1[itemprop='headline']",
+      "main h1",
     ],
     questionTitle: [
       "h1.QuestionHeader-title",
@@ -90,8 +100,20 @@
       ".ContentItem.AnswerItem",
       "[data-za-module='AnswerItem']",
       "article.AnswerItem",
+      "[data-za-detail-view-path-module='AnswerItem']",
+      "[data-za-detail-view-path-module='Answer']",
+      "[data-za-detail-view-path-module='AnswerContent']",
+      "[data-zop*='\"answer\"']",
     ],
-    answerBody: [".RichText.ztext", ".RichText--withComment", ".RichText", ".RichText-content"],
+    answerBody: [
+      ".RichText.ztext",
+      ".RichText--withComment",
+      ".RichText",
+      ".RichText-content",
+      "[class*='RichText']",
+      "[itemprop='text']",
+      ".AnswerItem-content",
+    ],
     pinRoot: [
       ".Pin-content .RichText",
       ".PinItem .RichText",
@@ -186,6 +208,8 @@
     ".CommentList",
     ".CommentItem",
     ".RichText-comment",
+    "[class*='comment' i]",
+    "[id*='comment' i]",
     ".ContentItem-actions",
     ".ContentItem-meta",
     ".Question-sideColumn",
@@ -751,14 +775,90 @@
   /* ------------------------------------------------------------------ *
    * 问答页定位
    * ------------------------------------------------------------------ */
+  function blocksTextLength(element) {
+    if (!element) return 0;
+    const blocks = collectBlocks(element);
+    return normalizeInline(joinBlocks(blocks)).length;
+  }
+
+  function findRichBody(root) {
+    if (!root) return null;
+    const preferred = firstVisible(SELECTORS.answerBody, root);
+    if (preferred && blocksTextLength(preferred) >= MIN_CONTENT_CHARS.answer) return preferred;
+    let best = null;
+    let bestLength = 0;
+    const candidates = root.querySelectorAll("div, section, article, main, [class*='content'], [class*='Content']");
+    candidates.forEach((element) => {
+      if (!isVisible(element) || skippedWithin(element, root)) return;
+      const length = blocksTextLength(element);
+      if (length < MIN_CONTENT_CHARS.answer || length <= bestLength) return;
+      best = element;
+      bestLength = length;
+    });
+    if (best) return best;
+    return blocksTextLength(root) >= MIN_CONTENT_CHARS.answer ? root : null;
+  }
+
+  function isArticleUrl() {
+    return (
+      /(^|\.)zhuanlan\.zhihu\.com$/i.test(location.hostname) ||
+      /^\/p\/\d+/.test(location.pathname)
+    );
+  }
+
+  function findArticleRoot() {
+    const genericMain = new Set(["#root main", "[role='main']", "main"]);
+    const selectors = isArticleUrl()
+      ? SELECTORS.articleRoot
+      : SELECTORS.articleRoot.filter((selector) => !genericMain.has(selector));
+    const direct = firstVisible(selectors, document);
+    if (direct && blocksTextLength(direct) >= MIN_CONTENT_CHARS.article) return direct;
+    let best = null;
+    let bestScore = 0;
+    document.querySelectorAll(selectors.join(",")).forEach((element) => {
+      if (!isVisible(element)) return;
+      const blocks = collectBlocks(element);
+      const length = normalizeInline(joinBlocks(blocks)).length;
+      if (length < MIN_CONTENT_CHARS.article) return;
+      const headings = blocks.filter((block) => HEADING_TAGS.has((block.kind || "").toUpperCase())).length;
+      const score = length + headings * 120;
+      if (score > bestScore) {
+        best = element;
+        bestScore = score;
+      }
+    });
+    return best;
+  }
+
+  function findAnswerFallbackRoot() {
+    const id = urlAnswerId();
+    if (!id) return null;
+    const named = document.querySelector(
+      `[name='answer-${id}'], [data-answer-id='${id}'], [data-zop-answer-id='${id}']`
+    );
+    if (named && isVisible(named) && blocksTextLength(named) >= MIN_CONTENT_CHARS.answer) return named;
+    const candidates = Array.from(document.querySelectorAll(SELECTORS.answerRoot.join(",")))
+      .filter((element) => isVisible(element) && !skippedWithin(element, document.body))
+      .map((element) => ({ element, id: answerIdFromElement(element), length: blocksTextLength(element) }))
+      .filter((item) => item.length >= MIN_CONTENT_CHARS.answer);
+    const exact = candidates.find((item) => item.id === id);
+    if (exact) return exact.element;
+    if (candidates.length === 1) return candidates[0].element;
+    return null;
+  }
+
   function findAnswerRoots() {
     const roots = [];
     document.querySelectorAll(SELECTORS.answerRoot.join(",")).forEach((element) => {
-      if (!element.querySelector(".RichText")) return;
       if (!isVisible(element)) return;
+      if (blocksTextLength(element) < MIN_CONTENT_CHARS.answer) return;
       if (roots.some((root) => root.contains(element))) return;
       roots.push(element);
     });
+    if (!roots.length) {
+      const fallback = findAnswerFallbackRoot();
+      if (fallback) roots.push(fallback);
+    }
     return roots;
   }
 
@@ -808,13 +908,13 @@
     const named = document.querySelector(
       `[name='answer-${answerId}'], [data-answer-id='${answerId}'], [data-zop-answer-id='${answerId}']`
     );
-    if (named && named.querySelector(".RichText")) return named;
+    if (named && isVisible(named)) return named;
     return null;
   }
 
   function answerBody(root) {
     if (!root) return null;
-    return firstVisible(SELECTORS.answerBody, root);
+    return firstVisible(SELECTORS.answerBody, root) || findRichBody(root);
   }
 
   /* ------------------------------------------------------------------ *
@@ -914,7 +1014,7 @@
   }
 
   function extractArticle() {
-    const root = firstVisible(SELECTORS.articleRoot, document);
+    const root = findArticleRoot();
     if (!root) return { failure: "未能定位文章正文，请确认页面已经加载完成。" };
     const blocks = collectBlocks(root);
     if (!blocks.length) return { failure: "未能提取到文章正文，请确认页面已经加载完成。" };
@@ -1132,7 +1232,7 @@
     const path = location.pathname;
     const urlStrong =
       /(^|\.)zhuanlan\.zhihu\.com$/i.test(host) || (isZhihuHost(host) && /^\/p\/\d+/.test(path));
-    const root = firstVisible(SELECTORS.articleRoot, document);
+    const root = findArticleRoot();
     const rootLength = visibleTextLength(root);
     const titleNode = firstVisible(SELECTORS.articleTitle, document);
     const evidence = [];
@@ -1490,7 +1590,7 @@
   }
 
   function restrictedPageHint() {
-    const selectors = [".SignFlow", ".Reward", ".Payment"];
+    const selectors = [".SignFlow", ".Payment"];
     return selectors.some((selector) => {
       const node = document.querySelector(selector);
       return node && isVisible(node);

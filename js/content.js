@@ -1520,10 +1520,15 @@
     memoryBatchDelete.type = "button";
     memoryBatchDelete.id = "lks-memory-batch-delete";
     memoryBatchDelete.addEventListener("click", deleteSelectedMemories);
+    const memorySecurity = createElement("button", "lks-btn lks-btn--mini", "数据安全");
+    memorySecurity.type = "button";
+    memorySecurity.id = "lks-security-open";
+    memorySecurity.addEventListener("click", () => window.LiuKanshanSecurityCenter?.open());
     memoryTools.appendChild(memoryExport);
     memoryTools.appendChild(memoryImport);
     memoryTools.appendChild(memoryExpire);
     memoryTools.appendChild(memoryBatchDelete);
+    memoryTools.appendChild(memorySecurity);
     memoryTools.appendChild(memoryImportInput);
 
     const memoryUpdatesBox = createElement("div", "lks-memory-updates");
@@ -1577,6 +1582,7 @@
 
     host.appendChild(panel);
     window.LiuKanshanModelCenter?.mount(panel);
+    window.LiuKanshanSecurityCenter?.mount(panel);
     host.appendChild(petButton);
     host.appendChild(decoration);
     document.body.appendChild(host);
@@ -6589,6 +6595,7 @@
     function closePanel() {
       isOpen = false;
       window.LiuKanshanModelCenter?.close();
+      window.LiuKanshanSecurityCenter?.close();
       if (emotionController) {
         const anim = emotionController.getAnimation && emotionController.getAnimation();
         const current = anim && anim.getCurrent && anim.getCurrent();
