@@ -22,6 +22,10 @@
   const CHAT_CONTEXT_LIMIT = 16;
   const CHAT_TEXT_LIMIT = 8000;
   const CHAT_CONVERSATION_KEY = "chatConversationId";
+  const CHAT_MODE_KEY = "chatMode";
+  const AGENT_CONTEXT_KEY = "agentContext";
+  const AGENT_CONVERSATION_KEY = "agentConversationId";
+  const CHAT_MODES = ["chat", "agent"];
   const CHAT_CONVERSATION_PATTERN = /^[A-Za-z0-9_-]{8,80}$/;
   const CHAT_CONTEXT_TOTAL_LIMIT = 12000;
   const CHAT_KINDS = ["welcome", "chat", "feature", "error"];
@@ -234,6 +238,7 @@
       text,
       kind,
       at: Number.isFinite(item.at) ? item.at : null,
+      mode: CHAT_MODES.includes(item.mode) ? item.mode : "chat",
     };
 
     if (typeof item.provider === "string" && item.provider.trim()) {
@@ -241,6 +246,9 @@
     }
     if ([1, 2, 3].includes(item.fallbackLevel)) {
       entry.fallbackLevel = item.fallbackLevel;
+    }
+    if (item.modelInfo && typeof item.modelInfo === "object" && !Array.isArray(item.modelInfo)) {
+      entry.modelInfo = item.modelInfo;
     }
 
     return entry;
@@ -293,6 +301,10 @@
       : "";
   }
 
+  function normalizeChatMode(value) {
+    return CHAT_MODES.includes(value) ? value : "chat";
+  }
+
   function createChatConversationId() {
     const random =
       typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -303,11 +315,21 @@
 
   /** 读取聊天展示记录与模型上下文。两者用途不同，不能互相替代。 */
   async function loadChat() {
-    const raw = await storageGet(["chatDisplay", "chatContext", CHAT_CONVERSATION_KEY]);
+    const raw = await storageGet([
+      "chatDisplay",
+      "chatContext",
+      CHAT_CONVERSATION_KEY,
+      CHAT_MODE_KEY,
+      AGENT_CONTEXT_KEY,
+      AGENT_CONVERSATION_KEY,
+    ]);
     return {
       display: normalizeChatDisplay(raw.chatDisplay),
       context: normalizeChatContext(raw.chatContext),
       conversationId: normalizeChatConversationId(raw[CHAT_CONVERSATION_KEY]),
+      mode: normalizeChatMode(raw[CHAT_MODE_KEY]),
+      agentContext: normalizeChatContext(raw[AGENT_CONTEXT_KEY]),
+      agentConversationId: normalizeChatConversationId(raw[AGENT_CONVERSATION_KEY]),
     };
   }
 
@@ -315,10 +337,26 @@
     const display = normalizeChatDisplay(chat && chat.display);
     const context = normalizeChatContext(chat && chat.context);
     const conversationId = normalizeChatConversationId(chat && chat.conversationId);
-    const payload = { chatDisplay: display, chatContext: context };
+    const mode = normalizeChatMode(chat && chat.mode);
+    const agentContext = normalizeChatContext(chat && chat.agentContext);
+    const agentConversationId = normalizeChatConversationId(chat && chat.agentConversationId);
+    const payload = {
+      chatDisplay: display,
+      chatContext: context,
+      [CHAT_MODE_KEY]: mode,
+      [AGENT_CONTEXT_KEY]: agentContext,
+    };
     if (conversationId) payload[CHAT_CONVERSATION_KEY] = conversationId;
+    if (agentConversationId) payload[AGENT_CONVERSATION_KEY] = agentConversationId;
     await storageSet(payload);
-    return { display: clone(display), context: clone(context), conversationId };
+    return {
+      display: clone(display),
+      context: clone(context),
+      conversationId,
+      mode,
+      agentContext: clone(agentContext),
+      agentConversationId,
+    };
   }
 
   /**
@@ -328,12 +366,15 @@
    */
   async function clearChat() {
     const conversationId = createChatConversationId();
+    const agentConversationId = createChatConversationId();
     await storageSet({
       chatDisplay: [],
       chatContext: [],
       [CHAT_CONVERSATION_KEY]: conversationId,
+      [AGENT_CONTEXT_KEY]: [],
+      [AGENT_CONVERSATION_KEY]: agentConversationId,
     });
-    return { display: [], context: [], conversationId };
+    return { display: [], context: [], conversationId, agentContext: [], agentConversationId };
   }
 
 

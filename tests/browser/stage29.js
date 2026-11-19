@@ -59,6 +59,14 @@ async function openSecurity() {
     await api.storageClear();
 
     await test("安全中心展示真实后端状态且不回显密钥", async () => {
+      await api.storageSet({
+        chatDisplay: [{ role: "user", content: "你好" }],
+        chatSummary: "简短摘要",
+        chatConversationId: "conv_stage29_labels",
+        readingHistory: [{ title: "测试文章" }],
+        pomodoro: { remaining: 1500 },
+        learningRecords: [{ topic: "函数" }],
+      });
       await openSecurity();
       const summary = await api.evalPage(
         'document.getElementById("lks-security-summary")?.textContent || ""'
@@ -66,6 +74,13 @@ async function openSecurity() {
       assert(summary.includes("安全存储：可用"), "未显示安全存储状态");
       assert(summary.includes("模型 1 个"), "未显示模型数量");
       assert(!summary.includes("sk-") && !summary.includes("lks_"), "界面出现疑似密钥");
+      const dataText = await api.evalPage(
+        'document.getElementById("lks-security-data")?.innerText || ""'
+      );
+      for (const label of ["聊天摘要", "对话标识", "阅读历史", "番茄钟", "学习记录"]) {
+        assert(dataText.includes(label), "本地数据未显示中文标签：" + label);
+      }
+      assert(!dataText.includes("chatSummary"), "本地数据仍显示原始英文键");
       const requestText = JSON.stringify(mockAgent.requests.filter((r) => r.url === "/security/status"));
       assert(!requestText.includes("Authorization"), "安全状态请求不应带 Authorization");
     });

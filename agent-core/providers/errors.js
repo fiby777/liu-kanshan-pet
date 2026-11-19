@@ -43,6 +43,8 @@ export const ERROR_CODES = Object.freeze({
   RATE_LIMITED: "RATE_LIMITED",
   /** 阶段二十二：请求被调用方取消。 */
   CANCELLED: "CANCELLED",
+  /** 阶段三十：请求模式与入口不匹配。 */
+  MODE_MISMATCH: "MODE_MISMATCH",
 });
 
 /** 可以返回给客户端的固定安全文案（绝不含敏感信息）。 */
@@ -63,6 +65,7 @@ export const PUBLIC_MESSAGES = Object.freeze({
   MODEL_UNAVAILABLE: "当前没有可用的模型",
   RATE_LIMITED: "模型请求频率超限，请稍后再试",
   CANCELLED: "模型请求已取消",
+  MODE_MISMATCH: "消息模式与处理入口不匹配",
 });
 
 /** 看起来像密钥的字段名，写日志前必须剔除。 */

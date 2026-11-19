@@ -704,6 +704,14 @@ export function createApp(options = {}) {
         throw new AppError("请求体必须是 JSON 对象", ERROR_CODES.INVALID_REQUEST);
       }
 
+      const messageMode = normalizeMessageMode(body.mode, "chat");
+      if (messageMode !== "chat") {
+        throw new AppError("Agent 消息不能进入普通聊天入口", ERROR_CODES.MODE_MISMATCH, {
+          status: 409,
+          details: { mode: messageMode, endpoint: "chat" },
+        });
+      }
+
       const scene = validateScene(body.scene);
       // 第一道校验：消息数量、单条长度、总长度、role 白名单。
       const normalized = normalizeMessages(body.messages, limits);
@@ -855,6 +863,7 @@ export function createApp(options = {}) {
         ...raw,
         metadata: { request_id: raw?.metadata?.request_id ?? requestId },
       });
+      payload.mode = "chat";
       payload.model_info = {
         mode: routeResult.route.mode,
         task: routeResult.route.task,
@@ -1469,6 +1478,18 @@ export function createApp(options = {}) {
     };
   }
 
+  function normalizeMessageMode(raw, fallback) {
+    if (raw === undefined || raw === null || raw === "") return fallback;
+    if (typeof raw !== "string") {
+      throw new AppError("mode 必须是字符串", ERROR_CODES.INVALID_REQUEST);
+    }
+    const mode = raw.trim().toLowerCase();
+    if (mode !== "chat" && mode !== "agent") {
+      throw new AppError("mode 只允许 chat 或 agent", ERROR_CODES.INVALID_REQUEST);
+    }
+    return mode;
+  }
+
   function normalizeAgentContext(raw) {
     const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
     const tasks = Array.isArray(source.tasks)
@@ -1487,6 +1508,12 @@ export function createApp(options = {}) {
           content: String(memory?.content || "").slice(0, AGENT_LIMITS.maxMemoryChars),
         })).filter((memory) => memory.content)
       : [];
+    const history = Array.isArray(source.history)
+      ? source.history.slice(-8).map((item) => ({
+          role: item?.role === "assistant" ? "assistant" : "user",
+          content: String(item?.content || "").slice(0, 1200),
+        })).filter((item) => item.content)
+      : [];
     let page = null;
     if (source.page && typeof source.page === "object" && typeof source.page.content === "string" && source.page.content.trim()) {
       page = {
@@ -1496,7 +1523,7 @@ export function createApp(options = {}) {
         content: source.page.content.trim().slice(0, AGENT_LIMITS.maxPageChars),
       };
     }
-    return { tasks, memories, page };
+    return { tasks, memories, history, page };
   }
 
   // 8a) 阶段二十一：只读工具清单。
@@ -1739,6 +1766,13 @@ export function createApp(options = {}) {
       if (!body || typeof body !== "object" || Array.isArray(body)) {
         throw new AppError("请求体必须是 JSON 对象", ERROR_CODES.INVALID_REQUEST);
       }
+      const messageMode = normalizeMessageMode(body.mode, "agent");
+      if (messageMode !== "agent") {
+        throw new AppError("普通聊天消息不能进入 Agent 入口", ERROR_CODES.MODE_MISMATCH, {
+          status: 409,
+          details: { mode: messageMode, endpoint: "agent" },
+        });
+      }
       const goal = typeof body.goal === "string" ? body.goal.trim() : "";
       if (!goal) {
         throw new AppError("goal 不能为空", ERROR_CODES.INVALID_REQUEST);
@@ -1759,6 +1793,7 @@ export function createApp(options = {}) {
           responded = true;
           res.status(202).json({
             ok: true,
+            mode: "agent",
             task_id: task.id,
             task: publicAgentTask(task),
             request_id: randomUUID(),
@@ -1769,7 +1804,7 @@ export function createApp(options = {}) {
         .then((task) => {
           if (!responded) {
             responded = true;
-            res.json({ ok: true, task_id: task.id, task: publicAgentTask(task), request_id: randomUUID() });
+            res.json({ ok: true, mode: "agent", task_id: task.id, task: publicAgentTask(task), request_id: randomUUID() });
           }
         })
         .catch((error) => {

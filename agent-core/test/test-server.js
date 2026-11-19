@@ -952,11 +952,12 @@ test("POST /agent/run：立即返回任务快照，GET 可轮询，非法 goal 4
     const res = await fetch(`${base}/agent/run`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ goal: "搜索知乎 AI Agent" }),
+      body: JSON.stringify({ mode: "agent", goal: "搜索知乎 AI Agent" }),
     });
     assert.equal(res.status, 202);
     const json = await res.json();
     assert.equal(json.ok, true);
+    assert.equal(json.mode, "agent");
     assert.equal(json.task_id, "agent_test");
     assert.equal(json.task.status, "pending");
 
@@ -978,6 +979,33 @@ test("POST /agent/run：立即返回任务快照，GET 可轮询，非法 goal 4
     });
     assert.equal(empty.status, 400);
     assertErrorShape(await empty.json(), ERROR_CODES.INVALID_REQUEST);
+
+    const wrongMode = await fetch(`${base}/agent/run`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "chat", goal: "搜索知乎 AI Agent" }),
+    });
+    assert.equal(wrongMode.status, 409);
+    assertErrorShape(await wrongMode.json(), ERROR_CODES.MODE_MISMATCH);
+  });
+});
+
+test("POST /chat：只接受 chat 模式，默认安全走 chat", async () => {
+  await withApp({ generateReply: async (args) => defaultReply(args) }, async ({ base }) => {
+    const normal = await postJson(base, { ...VALID_BODY, mode: "chat" });
+    assert.equal(normal.status, 200);
+    assert.equal((await normal.json()).mode, "chat");
+
+    const legacy = await postJson(base, { ...VALID_BODY });
+    assert.equal(legacy.status, 200);
+
+    const agent = await postJson(base, { ...VALID_BODY, mode: "agent" });
+    assert.equal(agent.status, 409);
+    assertErrorShape(await agent.json(), ERROR_CODES.MODE_MISMATCH);
+
+    const invalid = await postJson(base, { ...VALID_BODY, mode: "unknown" });
+    assert.equal(invalid.status, 400);
+    assertErrorShape(await invalid.json(), ERROR_CODES.INVALID_REQUEST);
   });
 });
 

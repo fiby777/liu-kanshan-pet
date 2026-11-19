@@ -505,6 +505,7 @@
     if (messagesError) return makeError("INVALID_PARAMS", messagesError);
 
     const payload = {
+      mode: "chat",
       scene: scene.trim(),
       messages: messages.map((item) => ({
         role: item.role,
@@ -792,6 +793,12 @@
           content: String(memory?.content || "").slice(0, 220),
         })).filter((memory) => memory.content)
       : [];
+    const history = Array.isArray(source.history)
+      ? source.history.slice(-8).map((item) => ({
+          role: item?.role === "assistant" ? "assistant" : "user",
+          content: String(item?.content || "").slice(0, 1200),
+        })).filter((item) => item.content)
+      : [];
     let page = null;
     if (source.page && typeof source.page === "object" && typeof source.page.content === "string" && source.page.content.trim()) {
       page = {
@@ -801,7 +808,7 @@
         content: source.page.content.trim().slice(0, 6000),
       };
     }
-    return { tasks, memories, page };
+    return { tasks, memories, history, page };
   }
 
   function validateAgentTask(task) {
@@ -848,7 +855,7 @@
         type: REQUEST_TYPE,
         requestId,
         action: "agent-run",
-        payload: { goal: text, context: normalizeAgentContext(context) },
+        payload: { mode: "agent", goal: text, context: normalizeAgentContext(context) },
       },
       AGENT_START_TIMEOUT_MS,
     );

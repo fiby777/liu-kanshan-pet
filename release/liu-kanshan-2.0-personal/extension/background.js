@@ -211,6 +211,10 @@ function normalizeChatExtras(payload) {
   ) {
     extras.conversation_id = payload.conversation_id.trim();
   }
+  // 阶段三十：普通聊天只允许 chat；非法值交给后端按默认 chat 处理。
+  if (payload.mode === "chat" || payload.mode === "agent") {
+    extras.mode = payload.mode;
+  }
   // 阶段二十六：模型模式/手动模型/是否允许降级。非法值不阻断聊天，交后端按默认模式处理。
   if (["manual", "default", "auto"].includes(payload.model_mode)) {
     extras.model_mode = payload.model_mode;
@@ -954,6 +958,12 @@ function normalizeAgentContext(raw) {
         content: cleanAgentText(memory?.content, 220),
       })).filter((memory) => memory.content)
     : [];
+  const history = Array.isArray(context.history)
+    ? context.history.slice(-8).map((item) => ({
+        role: item?.role === "assistant" ? "assistant" : "user",
+        content: cleanAgentText(item?.content, 1200),
+      })).filter((item) => item.content)
+    : [];
   let page = null;
   if (context.page && typeof context.page === "object" && !Array.isArray(context.page)) {
     const content = cleanAgentText(context.page.content, 6000);
@@ -966,7 +976,7 @@ function normalizeAgentContext(raw) {
       };
     }
   }
-  return { tasks, memories, page };
+  return { tasks, memories, history, page };
 }
 
 function normalizeAgentTask(task) {
@@ -1012,6 +1022,7 @@ async function handleAgentRun(requestId, payload) {
     method: "POST",
     timeoutMs: AGENT_START_TIMEOUT_MS,
     body: {
+      mode: payload.mode === "chat" ? "chat" : "agent",
       goal: payload.goal.trim(),
       context: normalizeAgentContext(payload.context),
       request_id: requestId,

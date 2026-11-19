@@ -2,41 +2,41 @@
   {
     "name": "资源：九姿态图片完整、note_push 尺寸兼容",
     "status": "PASS",
-    "durationMs": 3134
+    "durationMs": 3092
   },
   {
     "name": "设置：待机开关/强度/频率持久化，呼吸幅度生效",
     "status": "PASS",
-    "durationMs": 3782
+    "durationMs": 3288
   },
   {
     "name": "调度：随机动作执行、动画类出现并在结束后清理",
     "status": "PASS",
-    "durationMs": 6554
+    "durationMs": 6653
   },
   {
     "name": "场景：专注时不调度，恢复后允许",
     "status": "PASS",
-    "durationMs": 1617
+    "durationMs": 1609
   },
   {
     "name": "点击：即时反馈、面板仍可打开、拖后点击不重复",
     "status": "PASS",
-    "durationMs": 4536
+    "durationMs": 4546
   },
   {
     "name": "开关：关闭随机动作后不调度，重新开启可恢复",
     "status": "PASS",
-    "durationMs": 5548
+    "durationMs": 5566
   },
   {
     "name": "降级：图片加载失败回退到待机图",
     "status": "PASS",
-    "durationMs": 3610
+    "durationMs": 3592
   },
   {
     "name": "回归：九姿态、九标签与聊天入口仍在",
     "status": "PASS",
-    "durationMs": 4901
+    "durationMs": 4951
   }
 ]

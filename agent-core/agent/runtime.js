@@ -280,10 +280,15 @@ function buildFinalPrompt(task, evaluation) {
 }
 
 function buildPlanMessages(classification, context) {
+  const history = Array.isArray(context?.history) ? context.history.slice(-8) : [];
   const contextSummary = {
     tasks: Array.isArray(context?.tasks) ? context.tasks.slice(0, 8).map((task) => task.text) : [],
     hasMemories: Array.isArray(context?.memories) && context.memories.length > 0,
     hasPage: Boolean(context?.page),
+    history: history.map((item) => ({
+      role: item.role === "assistant" ? "assistant" : "user",
+      content: String(item.content || "").slice(0, 600),
+    })),
   };
   return [
     { role: "system", content: SYSTEM_PLANNER },

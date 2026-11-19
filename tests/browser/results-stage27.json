@@ -1,45 +1,45 @@
 {
-  "generatedAt": "2026-11-17T17:09:03.327Z",
+  "generatedAt": "2026-11-18T15:54:10.418Z",
   "results": [
     {
       "name": "学习模式包含对比讲解与例题讲解",
       "status": "PASS",
-      "durationMs": 5
+      "durationMs": 7
     },
     {
       "name": "对比讲解渲染表格",
       "status": "PASS",
-      "durationMs": 346
+      "durationMs": 368
     },
     {
       "name": "错题添加后即时显示",
       "status": "PASS",
-      "durationMs": 260
+      "durationMs": 264
     },
     {
       "name": "错题刷新后仍存在",
       "status": "PASS",
-      "durationMs": 1991
+      "durationMs": 2597
     },
     {
       "name": "错题可标记掌握",
       "status": "PASS",
-      "durationMs": 24
+      "durationMs": 5
     },
     {
       "name": "学习目标、到期错题与复习记录可持久化",
       "status": "PASS",
-      "durationMs": 2002
+      "durationMs": 1999
     },
     {
       "name": "学习进度可启动现有番茄钟",
       "status": "PASS",
-      "durationMs": 1912
+      "durationMs": 1895
     },
     {
       "name": "学习记录在完成后写入本地",
       "status": "PASS",
-      "durationMs": 5
+      "durationMs": 14
     }
   ],
   "pass": 8,

@@ -90,6 +90,15 @@ async function fresh(pathname = "/question/1002", clear = true) {
   }
 }
 
+async function setMode(mode) {
+  await api.click(mode === "agent" ? "#lks-mode-agent" : "#lks-mode-chat");
+  await api.waitFor(
+    `document.querySelector("#lks-mode-${mode}")?.classList.contains("is-active") === true`,
+    2500
+  );
+  await sleep(80);
+}
+
 async function send(text) {
   const before = await api.evalPage(
     'document.querySelectorAll("#lks-view-chat .lks-msg--pet").length'
@@ -137,6 +146,7 @@ async function main() {
     await test("本地任务：创建、查询、修改与确认删除不调用模型", async () => {
       await fresh("/question/1002");
       await openTab("chat");
+      await setMode("agent");
       const before = mockAgent.requests.length;
       await send("帮我创建一个任务：复习高数");
       await waitReplyIncludes("已加入今日任务");
@@ -166,6 +176,7 @@ async function main() {
     await test("番茄钟：开始、暂停与状态查询走本地动作", async () => {
       await fresh("/question/1002");
       await openTab("chat");
+      await setMode("agent");
       const before = mockAgent.requests.length;
       await send("开始番茄钟");
       await waitReplyIncludes("番茄钟已开始");
@@ -182,6 +193,7 @@ async function main() {
     await test("知识纸条：随手记保存并出现在纸条页", async () => {
       await fresh("/question/1002");
       await openTab("chat");
+      await setMode("agent");
       const before = mockAgent.requests.length;
       await send("记一张纸条：今天学到的最小必要知识");
       await waitReplyIncludes("记下来了");
@@ -196,6 +208,7 @@ async function main() {
     await test("情绪签到：本地记录并更新情绪状态", async () => {
       await fresh("/question/1002");
       await openTab("chat");
+      await setMode("agent");
       await send("情绪签到：今天有点累");
       await waitReplyIncludes("已记录今天的情绪");
       await openTab("mood");
@@ -208,6 +221,7 @@ async function main() {
     await test("模糊与不支持请求：先澄清或明确拒绝，不误调用模型", async () => {
       await fresh("/question/1002");
       await openTab("chat");
+      await setMode("agent");
       const before = mockAgent.requests.length;
       await send("帮我处理一下");
       await waitReplyIncludes("不太确定你想做什么");
@@ -219,6 +233,7 @@ async function main() {
     await test("阅读意图：无文章上下文时提示先打开文章", async () => {
       await fresh("/question/1002");
       await openTab("chat");
+      await setMode("agent");
       const before = mockAgent.requests.length;
       await send("总结这篇文章");
       await waitReplyIncludes("先打开一篇知乎文章");
@@ -229,6 +244,7 @@ async function main() {
       await fresh("/p/9001");
       await readPage();
       await openTab("chat");
+      await setMode("chat");
       const before = mockAgent.requests.length;
       await send("作者的核心观点是什么");
       await waitReplyIncludes("Mock 模型回复");
@@ -244,6 +260,7 @@ async function main() {
     await test("知识问答：进入 Agent Core 并携带用户问题", async () => {
       await fresh("/question/1002");
       await openTab("chat");
+      await setMode("chat");
       const before = mockAgent.requests.length;
       await send("解释一下光合作用");
       await waitReplyIncludes("Mock 模型回复");

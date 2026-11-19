@@ -60,6 +60,15 @@ async function openChat() {
   await sleep(150);
 }
 
+async function setMode(mode) {
+  await api.click(mode === "agent" ? "#lks-mode-agent" : "#lks-mode-chat");
+  await api.waitFor(
+    `document.querySelector("#lks-mode-${mode}")?.classList.contains("is-active") === true`,
+    2500
+  );
+  await sleep(80);
+}
+
 async function send(text) {
   await api.setInput("#lks-view-chat .lks-chat-input", text);
   await api.submit("#lks-view-chat .lks-form");
@@ -90,6 +99,7 @@ async function run() {
     await test("Agent 启动：真实进度卡、工具步骤与完成回复", async () => {
       await fresh();
       await openChat();
+      await setMode("agent");
       const before = (await agentRequests()).length;
       await send("帮我搜索知乎上关于 AI Agent 的讨论并整理学习路线");
       await api.waitFor('!!document.getElementById("lks-agent-progress")', 4000);
@@ -123,6 +133,7 @@ async function run() {
       await fresh();
       mockAgent.setAgentMode("ok");
       await openChat();
+      await setMode("agent");
       await send("帮我搜索知乎上关于 AI Agent 的讨论并整理学习路线");
       await api.waitFor('!!document.getElementById("lks-agent-progress")', 4000);
       await api.waitFor(
@@ -142,6 +153,7 @@ async function run() {
       await fresh();
       mockAgent.setAgentMode("fail");
       await openChat();
+      await setMode("agent");
       await send("帮我搜索知乎上关于 Agent 的资料");
       await api.waitFor(
         'document.querySelector("#lks-agent-progress .lks-agent-badge")?.dataset.state === "failed"',
@@ -158,6 +170,7 @@ async function run() {
       await fresh();
       mockAgent.setAgentMode("error");
       await openChat();
+      await setMode("agent");
       await send("帮我研究一下 AI Agent 的最新进展");
       await api.waitFor(
         'document.querySelectorAll(".lks-msg--pet.lks-msg--error").length > 0',
@@ -174,6 +187,7 @@ async function run() {
       const chatBefore = mockAgent.requests.filter((item) => item.url === "/chat").length;
       const agentBefore = (await agentRequests()).length;
       await openChat();
+      await setMode("chat");
       await send("你好，今天怎么样？");
       await api.waitFor(
         'document.querySelectorAll(".lks-msg--pet .lks-source").length > 0',

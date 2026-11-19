@@ -327,6 +327,24 @@
 
     // 阶段八：清空对话（同时清空多轮上下文，不影响任务/番茄钟/情绪）
     // 采用「两次点击确认」而不是 window.confirm：面板内不弹原生对话框，也更容易测试。
+    // 阶段三十：显式双模式入口；模式只决定消息进入哪条执行链路，不改聊天记录。
+    const chatModeBar = createElement("div", "lks-chat-modes");
+    chatModeBar.setAttribute("role", "group");
+    chatModeBar.setAttribute("aria-label", "对话模式");
+    const chatModeChatButton = createElement("button", "lks-chat-mode", "普通聊天");
+    chatModeChatButton.type = "button";
+    chatModeChatButton.id = "lks-mode-chat";
+    chatModeChatButton.title = "只进行交流与模型问答，不执行本地功能";
+    const chatModeAgentButton = createElement("button", "lks-chat-mode", "Agent 模式");
+    chatModeAgentButton.type = "button";
+    chatModeAgentButton.id = "lks-mode-agent";
+    chatModeAgentButton.title = "调用工具执行任务，可修改今日任务等本地数据";
+    chatModeChatButton.addEventListener("click", () => setChatMode("chat"));
+    chatModeAgentButton.addEventListener("click", () => setChatMode("agent"));
+    chatModeBar.appendChild(chatModeChatButton);
+    chatModeBar.appendChild(chatModeAgentButton);
+    chatView.appendChild(chatModeBar);
+
     const chatToolbar = createElement("div", "lks-chat-toolbar");
     const clearButton = createElement("button", "lks-clear", "清空对话");
     clearButton.type = "button";
@@ -1655,6 +1673,9 @@
     let chatContext = [];
     let chatConversationId = "";
     let chatSummary = "";
+    let chatMode = "chat";
+    let agentContext = [];
+    let agentConversationId = "";
     let chatModelRouting = { mode: "default", manualModelId: "", allowFallback: true };
     let memoryMemories = [];
     let memoryCandidates = [];
@@ -2250,6 +2271,12 @@
         }
       }
 
+      if (entry.mode === "agent") {
+        const modeTag = createElement("span", "lks-mode-note", "Agent");
+        modeTag.title = "这条消息由 Agent 模式处理";
+        bubble.appendChild(modeTag);
+      }
+
       if (entry.provider) {
         const label = providerLabel(entry.provider, entry.fallbackLevel);
         const tag = createElement(
@@ -2300,11 +2327,42 @@
       return chatConversationId;
     }
 
+    function ensureAgentConversationId() {
+      if (!agentConversationId) {
+        agentConversationId = STORAGE_API.createChatConversationId();
+      }
+      return agentConversationId;
+    }
+
+    function renderChatMode() {
+      const isAgent = chatMode === "agent";
+      chatModeChatButton.classList.toggle("is-active", !isAgent);
+      chatModeAgentButton.classList.toggle("is-active", isAgent);
+      chatModeChatButton.setAttribute("aria-pressed", String(!isAgent));
+      chatModeAgentButton.setAttribute("aria-pressed", String(isAgent));
+      chatModeBar.dataset.mode = chatMode;
+    }
+
+    function setChatMode(mode, options) {
+      const next = mode === "agent" ? "agent" : mode === "chat" ? "chat" : "";
+      if (!next) return;
+      const changed = chatMode !== next;
+      chatMode = next;
+      renderChatMode();
+      if (changed) {
+        setChatStatus("idle", next === "agent" ? "Agent 模式：描述任务后会调用工具执行。" : "普通聊天：只交流，不执行本地操作。");
+      }
+      if (!options || options.persist !== false) persistChat();
+    }
+
     function persistChat() {
       STORAGE_API.saveChat({
         display: chatDisplay,
         context: chatContext,
         conversationId: ensureChatConversationId(),
+        mode: chatMode,
+        agentContext,
+        agentConversationId: ensureAgentConversationId(),
       }).catch((error) => {
         console.warn("[刘看山] 保存聊天记录失败：", error);
       });
@@ -2317,6 +2375,7 @@
           text: entry.text,
           kind: entry.kind || "chat",
           at: Date.now(),
+          mode: entry.mode === "agent" ? "agent" : "chat",
         },
         entry.provider ? { provider: entry.provider } : {},
         [1, 2, 3].includes(entry.fallbackLevel)
@@ -6481,6 +6540,9 @@
         chatDisplay = chat.display;
         chatContext = chat.context;
         chatConversationId = chat.conversationId || "";
+        chatMode = chat.mode === "agent" ? "agent" : "chat";
+        agentContext = Array.isArray(chat.agentContext) ? chat.agentContext : [];
+        agentConversationId = chat.agentConversationId || "";
         const summary = await STORAGE_API.loadChatSummary();
         chatSummary = summary || "";
         if (!chatSummary && chatDisplay.length > 12) {
@@ -6495,11 +6557,13 @@
         chatContext = [];
         chatSummary = "";
       }
-      if (!chatConversationId) {
+      if (!chatConversationId || !agentConversationId) {
         ensureChatConversationId();
+        ensureAgentConversationId();
         persistChat();
       }
 
+      renderChatMode();
       renderChatHistory();
       ensureWelcomeMessage();
       hasGreeted = true;
@@ -6685,6 +6749,9 @@
       chatContext = [];
       chatSummary = "";
       chatConversationId = STORAGE_API.createChatConversationId();
+      agentContext = [];
+      agentConversationId = STORAGE_API.createChatConversationId();
+      setChatMode("chat", { persist: false });
       memoryCandidates = [];
       memoryUpdates = [];
       memoryAnalyzed = [];
@@ -6702,6 +6769,8 @@
         })
         .then((chat) => {
           if (chat && chat.conversationId) chatConversationId = chat.conversationId;
+          if (chat && chat.agentConversationId) agentConversationId = chat.agentConversationId;
+          persistChat();
           ensureWelcomeMessage();
         });
 
@@ -6745,6 +6814,38 @@
       return /(研究|调研|搜索|搜一下|搜搜|查一下|查查|找一下|找找|搜集|收集|整理.{0,10}资料|多步|分步|全网|热榜|知乎上.{0,12}(讨论|观点|回答)|学习路线|最近.{0,10}(发展|动态|进展)|帮我了解|帮我梳理)/.test(compact);
     }
 
+    function isLocalActionIntent(intent) {
+      const id = String(intent && intent.intent ? intent.intent : "");
+      const category = String(intent && intent.category ? intent.category : "");
+      if (!category.startsWith("local_")) return false;
+      return !/(_query|_status)$/.test(id);
+    }
+
+    function looksLikeLocalAction(text) {
+      const compact = String(text || "").replace(/\s+/g, "");
+      // “怎么创建任务 / 能否开始番茄钟”属于功能咨询，不是执行请求。
+      if (/(怎么|如何|怎样|为什么|能不能|可不可以|可以吗|步骤|方法|入口)/.test(compact)) return false;
+      return (
+        /(创建|添加|新建|删除|删掉|修改|改成|完成|打勾).{0,8}(任务|待办)/.test(compact) ||
+        /(开始|启动|暂停|停止|结束|重置).{0,6}(番茄钟|计时|专注)/.test(compact) ||
+        /(情绪|心情).{0,4}(签到|记录)/.test(compact) ||
+        /(保存|记).{0,6}(知识)?纸条/.test(compact) ||
+        /(打开|关闭|修改|设置).{0,8}(设置|勿扰|模式)/.test(compact)
+      );
+    }
+
+    async function recognizeIntentForChat(text) {
+      const engine = window.LiuKanshanIntentEngine;
+      if (!engine || typeof engine.recognizeIntent !== "function") return null;
+      try {
+        if (typeof engine.ready === "function") await engine.ready();
+        return engine.recognizeIntent(text, buildIntentContext());
+      } catch (error) {
+        console.warn("[刘看山] 聊天意图识别失败：", error);
+        return null;
+      }
+    }
+
     function buildAgentContext(goal, intent) {
       const documentData = pageViewModel && pageViewModel.document ? pageViewModel.document : null;
       const pageContent = documentData
@@ -6753,6 +6854,10 @@
       return {
         tasks: taskState.items.slice(-20),
         memories: buildChatMemories(goal, intent),
+        history: agentContext.slice(-8).map((item) => ({
+          role: item.role === "assistant" ? "assistant" : "user",
+          content: String(item.content || "").slice(0, 1200),
+        })),
         page: documentData && pageContent
           ? {
               title: String(documentData.title || ""),
@@ -6909,6 +7014,7 @@
       try {
         start = await AGENT_API.runAgent({
           goal,
+          mode: "agent",
           context: buildAgentContext(goal, intent),
         });
       } catch (error) {
@@ -6924,6 +7030,7 @@
           role: "assistant",
           text: message,
           kind: "error",
+          mode: "agent",
           provider: errorProvider(start && start.error ? start.error.code : "AGENT_START_FAILED"),
         });
         if (activeAgentCard) {
@@ -6956,6 +7063,7 @@
               role: "assistant",
               text: (result && result.error && result.error.message) || "无法读取 Agent 任务状态。",
               kind: "error",
+              mode: "agent",
               provider: "error",
             });
             if (emotionController) emotionController.releaseBaseState("agent");
@@ -6987,17 +7095,17 @@
           role: "assistant",
           text: task.reply || "任务已完成，但没有生成总结。",
           kind: "chat",
+          mode: "agent",
           provider,
           fallbackLevel: task.fallback_level,
         });
-        chatContext = trimChatContext(
-          chatContext.concat([
+        agentContext = trimChatContext(
+          agentContext.concat([
             { role: "user", content: goal },
             { role: "assistant", content: task.reply || "" },
           ])
         );
         persistChat();
-        updateChatSummary();
         if (emotionController) {
           emotionController.releaseBaseState("agent");
           emotionController.handleLocalEvent("task_completed");
@@ -7008,6 +7116,7 @@
           role: "assistant",
           text: "已取消这个 Agent 任务。需要的话可以换一个目标再试。",
           kind: "feature",
+          mode: "agent",
           provider: "local",
         });
         if (emotionController) {
@@ -7022,6 +7131,7 @@
           role: "assistant",
           text: message,
           kind: "error",
+          mode: "agent",
           provider: "error",
         });
         if (emotionController) {
@@ -7065,7 +7175,8 @@
       form.setAttribute("aria-busy", "true");
       setChatStatus("sending", "正在发送…");
 
-      appendChatEntry({ role: "user", text, kind: "chat" }, { forceScroll: true });
+      const messageMode = chatMode === "agent" ? "agent" : "chat";
+      appendChatEntry({ role: "user", text, kind: "chat", mode: messageMode }, { forceScroll: true });
       input.value = "";
       autoResizeChatInput();
       emotionPose("thinking", {
@@ -7075,42 +7186,65 @@
       });
 
       let routedIntent = null;
-      // 先走本地意图路由：明确的本地功能直接执行，不调用模型。
-      try {
-        const routed = await getIntentRouter().route(text, buildIntentContext());
-        if (requestId !== chatRequestSeq) {
-          finishSending();
-          return;
-        }
-        if (routed && routed.handled) {
-          await delay(REPLY_DELAY_MS);
+
+      // Agent 模式有独立入口：不再根据关键词猜是否进入 Agent。
+      // 本地快捷动作是既有桌宠能力，只在 Agent 模式执行。
+      if (messageMode === "agent") {
+        try {
+          const routed = await getIntentRouter().route(text, buildIntentContext());
           if (requestId !== chatRequestSeq) {
             finishSending();
             return;
           }
-          appendChatEntry({
-            role: "assistant",
-            text: routed.reply,
-            kind: "feature",
-            provider: "local",
-          });
-          setChatStatus("success", "已回复");
-          applyReplyPetState(routed.petState || "happy_wave");
-          finishSending();
-          return;
+          if (routed && routed.handled) {
+            await delay(REPLY_DELAY_MS);
+            if (requestId !== chatRequestSeq) {
+              finishSending();
+              return;
+            }
+            appendChatEntry({
+              role: "assistant",
+              text: routed.reply,
+              kind: "feature",
+              mode: "agent",
+              provider: "local",
+            });
+            setChatStatus("success", "已回复");
+            applyReplyPetState(routed.petState || "happy_wave");
+            finishSending();
+            return;
+          }
+          routedIntent = routed && routed.intent ? routed.intent : null;
+        } catch (error) {
+          console.warn("[刘看山] Agent 本地快捷动作路由失败，继续执行 Agent：", error);
         }
-        routedIntent = routed && routed.intent ? routed.intent : null;
-      } catch (error) {
-        console.warn("[刘看山] 本地意图路由失败，回退到普通回复：", error);
-      }
-
-      // 明确的调研/搜索/多步目标优先进入 Agent，避免被本地“搜索/帮助”短回复截走。
-      if (shouldStartAgent(text, routedIntent)) {
         await runAgentGoal(text, requestId, routedIntent);
         return;
       }
 
-      // 本地功能查询（任务/番茄钟/纸条/情绪/帮助）保留本地回答，不发送给模型。
+      // 普通聊天：只做意图分类，绝不执行本地写操作，也不自动进入 Agent。
+      routedIntent = await recognizeIntentForChat(text);
+      const isHowToQuestion = /(怎么|如何|怎样|为什么|能不能|可不可以|可以吗|步骤|方法|入口)/.test(text);
+      if (!isHowToQuestion && (isLocalActionIntent(routedIntent) || looksLikeLocalAction(text))) {
+        await delay(REPLY_DELAY_MS);
+        if (requestId !== chatRequestSeq) {
+          finishSending();
+          return;
+        }
+        appendChatEntry({
+          role: "assistant",
+          text: "普通聊天模式只进行交流，不会修改今日任务、番茄钟或本地数据。需要实际执行的话，请切换到上方的「Agent 模式」，再把请求发给我。",
+          kind: "feature",
+          mode: "chat",
+          provider: "local",
+        });
+        setChatStatus("success", "已回复");
+        applyReplyPetState("observing");
+        finishSending();
+        return;
+      }
+
+      // 本地功能查询（任务/番茄钟/纸条/情绪/帮助）只读取当前状态，不产生修改。
       let featureReply = null;
       try {
         featureReply = REPLIES_API.getFeatureReply(text, buildReplyContext());
@@ -7128,6 +7262,7 @@
           role: "assistant",
           text: featureReply,
           kind: "feature",
+          mode: "chat",
           provider: "local",
         });
         setChatStatus("success", "已回复");
@@ -7146,6 +7281,7 @@
             : "";
         const memories = buildChatMemories(text, routedIntent);
         result = await AGENT_API.chat({
+          mode: "chat",
           scene: resolveChatScene(routedIntent),
           messages: buildAgentMessages(text, articleContext),
           memories,
@@ -7189,6 +7325,7 @@
           role: "assistant",
           text: message,
           kind: "error",
+          mode: "chat",
           provider: errorProvider(error.code),
         });
         extractMemoryForText(text, routedIntent);
@@ -7213,6 +7350,7 @@
         role: "assistant",
         text: data.reply,
         kind: "chat",
+        mode: "chat",
         provider: data.provider,
         fallbackLevel: data.fallback_level,
         modelInfo: data.model_info,

@@ -425,6 +425,38 @@
 }
 
 /* ---------- 对话 ---------- */
+#liu-kanshan-pet .lks-chat-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 8px 12px 0;
+  padding: 3px;
+  border: 1px solid var(--lks-line);
+  border-radius: var(--lks-radius-pill);
+  background: var(--lks-surface-2);
+}
+
+#liu-kanshan-pet .lks-chat-mode {
+  min-height: 28px;
+  border: 0;
+  border-radius: var(--lks-radius-pill);
+  background: transparent;
+  color: var(--lks-muted);
+  font-family: var(--lks-font);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-chat-mode:hover {
+  color: var(--lks-ink);
+}
+
+#liu-kanshan-pet .lks-chat-mode.is-active {
+  background: var(--lks-surface);
+  color: var(--lks-accent);
+  box-shadow: 0 1px 3px rgba(40, 32, 24, 0.08);
+}
+
 #liu-kanshan-pet .lks-chat-toolbar {
   display: flex;
   align-items: center;
@@ -544,6 +576,19 @@
 #liu-kanshan-pet .lks-source--error {
   color: var(--lks-danger);
   border-top-color: #efcfca;
+}
+
+#liu-kanshan-pet .lks-mode-note {
+  display: inline-block;
+  margin-top: 4px;
+  margin-right: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--lks-surface-2);
+  color: var(--lks-muted);
+  font-size: 9px;
+  line-height: 1.4;
+  cursor: help;
 }
 
 #liu-kanshan-pet .lks-model-note {

@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.29.0）
+# 刘看山 2.0 · 系统架构（0.30.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -253,6 +253,13 @@ Agent Runtime / 业务模块
 
 详见 [STAGE26_ARCHITECTURE.md](../STAGE26_ARCHITECTURE.md)、[STAGE26_MEMORY_UPGRADE.md](../STAGE26_MEMORY_UPGRADE.md)、[STAGE26_PERSONALIZATION.md](../STAGE26_PERSONALIZATION.md)、[STAGE26_MODEL_SCHEDULING.md](../STAGE26_MODEL_SCHEDULING.md)。
 
+
+## 阶段三十：对话系统双模式
+
+- 聊天顶部显式 `chatMode`：普通聊天 / Agent；`chatMode` 持久化，刷新恢复。
+- Chat 只走 `/chat`，不执行本地写操作；Agent 只走 `/agent/run`，历史独立。
+- 后端 `/chat` 默认 chat、拒绝 agent；`/agent/run` 默认 agent、拒绝 chat。
+- 自动化：后端 414/414；stage30 7/7；stage21 6/6。
 
 ## 阶段二十九：本地数据与密钥安全
 
