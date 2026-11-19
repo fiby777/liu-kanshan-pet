@@ -499,8 +499,6 @@
     defaultEl.appendChild(createElement("div", "lks-model-default-meta", (current.provider || "custom") + " · " + current.model));
     const row = createElement("div", "lks-model-default-row");
     row.appendChild(makeBadge(statusLabel(current.status), STATUS_CLASSES[current.status]));
-    row.appendChild(makeAction("测试连接", "test", current.id, { className: "is-primary" }));
-    row.appendChild(makeAction("编辑", "edit", current.id, { disabled: current.builtin }));
     defaultEl.appendChild(row);
   }
 
