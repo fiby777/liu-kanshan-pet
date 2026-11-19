@@ -3,22 +3,22 @@
     {
       "name": "聊天工具栏提供知识分析入口",
       "status": "PASS",
-      "durationMs": 78
+      "durationMs": 75
     },
     {
       "name": "单篇理解展示观点、证据与来源",
       "status": "PASS",
-      "durationMs": 2742
+      "durationMs": 2712
     },
     {
       "name": "多观点比较展示比较表、共识与争议",
       "status": "PASS",
-      "durationMs": 300
+      "durationMs": 379
     },
     {
       "name": "保存报告只存本地且不保存正文/Key",
       "status": "PASS",
-      "durationMs": 91
+      "durationMs": 78
     }
   ]
 }

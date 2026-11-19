@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.33.0（阶段三十三「知识理解与多观点分析」；阶段三十「对话双模式」；阶段二十九「本地数据与密钥安全」；阶段二十八「网页理解与高质量摘要」；阶段二十七「AI 学习助手」；阶段二十六「长期记忆、个性化与智能模型调度」；阶段二十五「提醒即时同步与交互可靠性」；阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
+> 版本：0.34.0（阶段三十三「知识理解与多观点分析」；阶段三十「对话双模式」；阶段二十九「本地数据与密钥安全」；阶段二十八「网页理解与高质量摘要」；阶段二十七「AI 学习助手」；阶段二十六「长期记忆、个性化与智能模型调度」；阶段二十五「提醒即时同步与交互可靠性」；阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -1170,7 +1170,7 @@ js/learning.js（讲解/解题/错题/复习/进度）
 - **前端**：安全中心只展示配置状态、数量和备份元数据，不展示 Key/密码。
 - **边界**：不宣称防御同机恶意软件/管理员；浏览器 storage 未全量静态加密；`.env` 迁移未自动化。
 
-### 4.24 网页理解与高质量摘要（阶段二十八）
+### 4.25 网页理解与高质量摘要（阶段二十八）
 
 - 普通网页通过 `activeTab` + `scripting` 按需注入，不申请全站 host 权限。
 - `js/web-content.js` 负责正文候选评分、清洗、章节/字符偏移与元数据；知乎仍走原有专用提取器。

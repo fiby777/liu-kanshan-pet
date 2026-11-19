@@ -412,6 +412,14 @@
     knowledgeButton.setAttribute("aria-label", "打开知识分析");
     knowledgeButton.addEventListener("click", () => window.LiuKanshanKnowledge?.open());
     chatToolbar.appendChild(knowledgeButton);
+
+    const researchButton = createElement("button", "lks-clear lks-research-open", "研究");
+    researchButton.type = "button";
+    researchButton.id = "lks-research-open";
+    researchButton.title = "自主研究：拆解问题、检索并生成带来源报告";
+    researchButton.setAttribute("aria-label", "打开自主研究");
+    researchButton.addEventListener("click", () => window.LiuKanshanResearch?.open());
+    chatToolbar.appendChild(researchButton);
     chatView.appendChild(chatToolbar);
 
     const messages = createElement("div", "lks-messages");
@@ -1619,6 +1627,7 @@
     window.LiuKanshanSecurityCenter?.mount(panel);
     window.LiuKanshanZhihuExplore?.mount(panel);
     window.LiuKanshanKnowledge?.mount(panel);
+    window.LiuKanshanResearch?.mount(panel);
     host.appendChild(petButton);
     host.appendChild(decoration);
     document.body.appendChild(host);
@@ -4766,12 +4775,21 @@
         );
         if (chapter.canAnalyze) {
           const action = createElement(
-            "button",
+            "span",
             "lks-btn lks-btn--ghost lks-btn--mini lks-chapter-action",
             "深入分析本章"
           );
-          action.type = "button";
+          action.setAttribute("role", "button");
+          action.setAttribute("tabindex", "0");
+          action.setAttribute("aria-label", "深入分析本章：" + chapter.title);
           action.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            activeChapterTitle = chapter.title;
+            analyzeChapter(chapter);
+          });
+          action.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
             event.preventDefault();
             event.stopPropagation();
             activeChapterTitle = chapter.title;

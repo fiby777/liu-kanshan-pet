@@ -33,6 +33,18 @@ function parseJson(raw) {
   return null;
 }
 
+function readableFallback(raw) {
+  const source = text(raw, 12000);
+  if (!source.startsWith("{")) return source;
+  for (const key of ["summary", "integrated_analysis", "main_point", "overview"]) {
+    const match = source.match(new RegExp(`"${key}"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"`));
+    if (match) {
+      try { return JSON.parse(`"${match[1]}"`); } catch (_) { return match[1]; }
+    }
+  }
+  return "模型返回了非完整 JSON，未能提取结构化结论。";
+}
+
 function normalizeContent(raw = {}, index = 0) {
   const content = text(raw.content || raw.text || raw.body, MAX_CONTENT_CHARS);
   const id = text(raw.contentId || raw.content_id || raw.id, 120) || `source_${index + 1}`;
@@ -127,19 +139,31 @@ function createKnowledgeEngine({
     };
   }
 
-  async function runJson({ task, messages, input, route, signal, maxTokens }) {
+  async function runJson({ task, messages, input, route, signal, maxTokens, fallback }) {
     const answer = await call([
       { role: "system", content: KNOWLEDGE_SYSTEM },
       { role: "user", content: messages.join("\n") },
     ], route, { signal, maxTokens });
     const parsed = parseJson(answer.text);
-    if (!parsed) {
+    if (!parsed && typeof fallback !== "function") {
       const error = new Error("模型没有返回可解析的知识分析 JSON");
       error.code = "INVALID_RESPONSE";
       throw error;
     }
     route.modelInfo.final_provider = answer.provider;
-    return { parsed, provider: answer.provider, latencyMs: answer.latencyMs };
+    if (!parsed) {
+      route.modelInfo.warnings = [
+        ...(Array.isArray(route.modelInfo.warnings) ? route.modelInfo.warnings : []),
+        "模型返回非结构化文本，已降级为纯文本摘要，未生成结构化观点。",
+      ];
+      return {
+        parsed: fallback(answer.text),
+        provider: answer.provider,
+        latencyMs: answer.latencyMs,
+        degraded: true,
+      };
+    }
+    return { parsed, provider: answer.provider, latencyMs: answer.latencyMs, degraded: false };
   }
 
   async function analyzeContent(raw = {}, options = {}) {
@@ -158,11 +182,16 @@ function createKnowledgeEngine({
     }
     const warnings = [];
     if (source.truncated) warnings.push(`正文超过 ${MAX_CONTENT_CHARS} 字，仅分析前 ${MAX_CONTENT_CHARS} 字`);
-    const { parsed } = await runJson({
+    const run = await runJson({
       task, route, input: options, signal: options.signal,
       messages: [singlePrompt(source)], maxTokens: 3600,
+      fallback: (rawText) => ({
+        summary: { topic: source.title, main_point: readableFallback(rawText).slice(0, 1200) },
+        sources: [sourceRef(source)],
+      }),
     });
-    const result = normalizeSingleAnalysis(parsed, {
+    if (run.degraded) warnings.push("模型返回非 JSON，已保留纯文本要点，未生成结构化观点。");
+    const result = normalizeSingleAnalysis(run.parsed, {
       partial: warnings.length > 0,
       warnings,
       modelInfo: route.modelInfo,
@@ -212,11 +241,17 @@ function createKnowledgeEngine({
     const warnings = sources.filter((source) => source.truncated).map((source) => `${source.title || source.contentId} 正文被截断到 ${MAX_CONTENT_CHARS} 字`);
     if (sources.length > MAX_SOURCES) warnings.push(`最多比较 ${MAX_SOURCES} 条内容`);
     const question = text(options.question || options.title, 500);
-    const { parsed } = await runJson({
+    const run = await runJson({
       task: "reasoning", route, input: options, signal: options.signal,
       messages: [comparePrompt(sources, question)], maxTokens: 4200,
+      fallback: (rawText) => ({
+        summary: readableFallback(rawText).slice(0, 4000),
+        integrated_analysis: readableFallback(rawText).slice(0, 5000),
+        sources: sources.map(sourceRef),
+      }),
     });
-    const report = normalizeReport(parsed, {
+    if (run.degraded) warnings.push("模型返回非 JSON，已保留纯文本分析，未生成结构化比较。");
+    const report = normalizeReport(run.parsed, {
       title: question || "知识分析报告",
       contentIds: sources.map((source) => source.contentId),
       contentCount: sources.length,

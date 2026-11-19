@@ -1158,6 +1158,47 @@ async function handleReading(requestId, payload) {
   return { ok: true, data };
 }
 
+
+const RESEARCH_TIMEOUT_MS = 30000;
+
+function unwrapResearchResult(result) {
+  if (!result || result.ok !== true) return result || failure("RESEARCH_UNAVAILABLE", "研究任务暂时不可用。");
+  const payload = result.data;
+  if (payload && payload.success === true) return { ok: true, data: payload.data };
+  if (payload && payload.success === false && payload.error) {
+    return failure(payload.error.code || "RESEARCH_ERROR", payload.error.message || "研究任务失败。");
+  }
+  return failure("RESEARCH_BAD_RESPONSE", "研究任务返回结构不合法。");
+}
+
+async function handleResearch(requestId, payload = {}, action) {
+  const taskId = String(payload.taskId || "").trim();
+  if (action !== "research-create" && action !== "research-list" && !taskId) {
+    return failure("INVALID_PARAMS", "缺少研究任务 ID。");
+  }
+  const routes = {
+    "research-create": { path: "/research/tasks", method: "POST", body: { query: String(payload.query || "").slice(0, 2000) } },
+    "research-list": { path: "/research/tasks", method: "GET" },
+    "research-get": { path: `/research/tasks/${encodeURIComponent(taskId)}`, method: "GET" },
+    "research-decompose": { path: `/research/tasks/${encodeURIComponent(taskId)}/decompose`, method: "POST", body: {} },
+    "research-plan": { path: `/research/tasks/${encodeURIComponent(taskId)}/plan`, method: "POST", body: { confirmationMode: payload.confirmationMode === "auto" ? "auto" : "confirm" } },
+    "research-start": { path: `/research/tasks/${encodeURIComponent(taskId)}/start`, method: "POST", body: {} },
+    "research-pause": { path: `/research/tasks/${encodeURIComponent(taskId)}/pause`, method: "POST", body: {} },
+    "research-resume": { path: `/research/tasks/${encodeURIComponent(taskId)}/resume`, method: "POST", body: {} },
+    "research-cancel": { path: `/research/tasks/${encodeURIComponent(taskId)}/cancel`, method: "POST", body: {} },
+  };
+  const route = routes[action];
+  if (!route) return failure("UNKNOWN_ACTION", "未知研究操作。");
+  const result = await requestAgentCore({
+    requestId,
+    path: route.path,
+    method: route.method,
+    body: route.body,
+    timeoutMs: RESEARCH_TIMEOUT_MS,
+  });
+  return unwrapResearchResult(result);
+}
+
 const ZHIHU_TIMEOUT_MS = 35000;
 
 function unwrapZhihuResult(result, fallbackMessage) {
@@ -1401,6 +1442,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message.action === "knowledge-evidence") {
     handleKnowledgeMulti(requestId, message.payload, "evidence").then(respond);
+    return true;
+  }
+  if (message.action === "research-create" || message.action === "research-list" || message.action === "research-get" || message.action === "research-decompose" || message.action === "research-plan" || message.action === "research-start" || message.action === "research-pause" || message.action === "research-resume" || message.action === "research-cancel") {
+    handleResearch(requestId, message.payload, message.action).then(respond);
     return true;
   }
   if (message.action === "agent-run") {

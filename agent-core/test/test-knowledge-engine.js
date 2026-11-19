@@ -112,12 +112,16 @@ test("报告生成保留 AI 综合分析并列出后续问题", async () => {
   assert.ok(result.further_questions.length);
 });
 
-test("模型返回非 JSON 时明确失败而不伪造报告", async () => {
-  const manager = { async complete() { return { text: "这不是 JSON", provider: "fake" }; } };
+test("模型返回非 JSON 时降级为纯文本且不伪造结构化观点", async () => {
+  const manager = { async complete() { return { text: "这不是 JSON，但保留了纯文本分析。", provider: "fake" }; } };
   const e = createKnowledgeEngine({
     modelManager: manager,
     modelCenter: { listModels: () => [{ id: "glm", enabled: true, status: "CONNECTED" }], getDefaultId: () => "glm" },
     routingStore: { get: () => ({ mode: "default" }) },
   });
-  await assert.rejects(() => e.analyzeContent({ content: "有效正文内容至少十个字符。" }), /JSON/);
+  const result = await e.analyzeContent({ content: "有效正文内容至少十个字符。" });
+  assert.equal(result.summary.main_point, "这不是 JSON，但保留了纯文本分析。");
+  assert.equal(result.partial, true);
+  assert.equal(result.viewpoints.length, 0);
+  assert.match(result.warnings.join(" "), /非 JSON/);
 });

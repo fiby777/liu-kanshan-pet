@@ -1,0 +1,46 @@
+#liu-kanshan-pet .lks-research {
+  position: absolute; inset: 0; z-index: 70; display: flex; flex-direction: column;
+  gap: 8px; padding: 13px; background: var(--lks-surface, #fffdf8); color: var(--lks-ink, #24211d);
+  overflow-y: auto;
+}
+#liu-kanshan-pet .lks-research[hidden] { display: none; }
+#liu-kanshan-pet .lks-research-head { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; }
+#liu-kanshan-pet .lks-research-head strong { font-size: 14px; }
+#liu-kanshan-pet .lks-research-close { border: 0; background: transparent; color: var(--lks-muted, #8c877f); font-size: 18px; line-height: 1; cursor: pointer; }
+#liu-kanshan-pet .lks-research-form { display: grid; gap: 6px; flex: 0 0 auto; }
+#liu-kanshan-pet .lks-research-goal {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 54px; max-height: 120px;
+  border: 1px solid var(--lks-line, #e4ddd3); border-radius: 10px; padding: 8px 9px;
+  font: inherit; font-size: 11px; line-height: 1.55; color: var(--lks-ink, #24211d); background: #fff;
+}
+#liu-kanshan-pet .lks-research-create, #liu-kanshan-pet .lks-research-action {
+  border: 1px solid var(--lks-line, #e4ddd3); border-radius: 8px; padding: 6px 9px;
+  font: inherit; font-size: 10.5px; cursor: pointer; background: #fff; color: var(--lks-ink-soft, #5f5a53);
+}
+#liu-kanshan-pet .lks-research-create { background: var(--lks-accent, #2f6bff); border-color: transparent; color: #fff; }
+#liu-kanshan-pet .lks-research-history { display: flex; gap: 5px; overflow-x: auto; flex: 0 0 auto; padding-bottom: 1px; }
+#liu-kanshan-pet .lks-research-history-item { border: 1px solid var(--lks-line, #e4ddd3); border-radius: 999px; background: transparent; color: var(--lks-muted, #8c877f); font-size: 9px; padding: 3px 7px; white-space: nowrap; cursor: pointer; }
+#liu-kanshan-pet .lks-research-status { margin: 0; min-height: 14px; color: var(--lks-muted, #8c877f); font-size: 9.5px; line-height: 1.5; }
+#liu-kanshan-pet .lks-research-status[data-tone="warn"] { color: #b5442f; }
+#liu-kanshan-pet .lks-research-body { display: grid; gap: 8px; }
+#liu-kanshan-pet .lks-research-card, #liu-kanshan-pet .lks-research-section {
+  border: 1px solid var(--lks-line, #e4ddd3); border-radius: 11px; padding: 9px 10px; background: #fff;
+}
+#liu-kanshan-pet .lks-research-kicker { color: var(--lks-accent, #2f6bff); font-size: 9px; margin-bottom: 3px; }
+#liu-kanshan-pet .lks-research-card h3 { margin: 0 0 3px; font-size: 13px; line-height: 1.4; }
+#liu-kanshan-pet .lks-research-section h4 { margin: 0 0 5px; font-size: 11px; }
+#liu-kanshan-pet .lks-research-section h5 { margin: 7px 0 3px; font-size: 10px; color: var(--lks-muted, #8c877f); }
+#liu-kanshan-pet .lks-research-muted { margin: 0; color: var(--lks-muted, #8c877f); font-size: 9.5px; line-height: 1.5; }
+#liu-kanshan-pet .lks-research-warning { margin: 4px 0 0; color: #a86413; font-size: 9.5px; line-height: 1.5; }
+#liu-kanshan-pet .lks-research-progress { height: 5px; border-radius: 999px; background: #f0ebe3; margin: 7px 0 4px; overflow: hidden; }
+#liu-kanshan-pet .lks-research-progress-fill { height: 100%; background: var(--lks-accent, #2f6bff); transition: width .2s ease; }
+#liu-kanshan-pet .lks-research-actions { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+#liu-kanshan-pet .lks-research-action.is-primary { background: var(--lks-accent, #2f6bff); border-color: transparent; color: #fff; }
+#liu-kanshan-pet .lks-research-action.is-danger { color: #b5442f; border-color: #eed6ce; }
+#liu-kanshan-pet .lks-research-steps, #liu-kanshan-pet .lks-research-list { margin: 0; padding-left: 17px; display: grid; gap: 4px; font-size: 9.5px; line-height: 1.5; }
+#liu-kanshan-pet .lks-research-step[data-status="failed"] { color: #b5442f; }
+#liu-kanshan-pet .lks-research-step[data-status="completed"] { color: var(--lks-muted, #8c877f); }
+#liu-kanshan-pet .lks-research-step span { display: block; color: var(--lks-muted, #8c877f); font-size: 8.5px; }
+#liu-kanshan-pet .lks-research-source { display: block; color: var(--lks-accent, #2f6bff); text-decoration: none; font-size: 9.5px; line-height: 1.5; margin: 2px 0; }
+#liu-kanshan-pet .lks-research-source { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#liu-kanshan-pet .lks-research-source-badge { flex: 0 0 auto; border: 1px solid var(--lks-line, #e4ddd3); border-radius: 999px; padding: 1px 5px; font-size: 8.5px; color: var(--lks-muted, #8c877f); }

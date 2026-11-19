@@ -276,7 +276,11 @@ async function main() {
     const before = summaryRequests().length;
     await readPage();
     const full = summaryRequests().slice(-1)[0].body.content;
-    await api.click(".lks-kc-chapter .lks-chapter-action");
+    const rect = await api.evalPage(`(() => { const el = document.querySelector(".lks-kc-chapter .lks-chapter-action"); if (!el) return null; el.scrollIntoView({ block: "center" }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    assert(rect, "章节分析入口不存在");
+    await api.mouseMove(rect.x, rect.y);
+    await api.mouseDown(rect.x, rect.y);
+    await api.mouseUp(rect.x, rect.y);
     await api.waitFor('document.querySelector(".lks-chapter-deep")?.textContent.includes("本章深入分析")', 12000);
     const requests = summaryRequests();
     eq(requests.length, before + 2, "主总结 + 本章分析应有两次 /summary");

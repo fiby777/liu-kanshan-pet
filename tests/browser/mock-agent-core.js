@@ -47,6 +47,9 @@ async function startMockAgentCore(options = {}) {
   let modelSeq = 0;
   let modelCredentialAvailable = true;
   let modelRouting = { mode: "default", manualModelId: "", allowFallback: true };
+  const researchTasks = new Map();
+  let researchSeq = 0;
+  let researchMode = options.researchMode || "ok";
   const securityBackups = [];
   let securitySeq = 0;
   const modelStore = [{
@@ -212,6 +215,82 @@ async function startMockAgentCore(options = {}) {
 
     if (req.url === "/health" && req.method === "GET") {
       sendJson(200, { ok: true });
+      return;
+    }
+
+
+    function researchTaskPayload(task) {
+      return {
+        ...task,
+        progress: task.status === "completed"
+          ? { phase: "completed", percent: 100, currentStep: "", message: "研究完成", updatedAt: new Date().toISOString() }
+          : { phase: task.status, percent: task.status === "waiting_confirmation" ? 5 : 35, currentStep: "", message: "测试研究任务", updatedAt: new Date().toISOString() },
+      };
+    }
+    const researchMatch = req.url.match(/^\/research\/tasks(?:\/([A-Za-z0-9_-]+))?(?:\/([a-z]+))?$/);
+    if (researchMatch) {
+      const id = researchMatch[1] || "";
+      const action = researchMatch[2] || "";
+      if (researchMode === "error") {
+        sendJson(503, { success: false, error: { code: "RESEARCH_UNAVAILABLE", message: "研究服务暂时不可用" } });
+        return;
+      }
+      if (req.method === "POST" && !id && !action) {
+        researchSeq += 1;
+        const task = {
+          taskId: "research_mock" + researchSeq,
+          title: String(payload?.query || "测试研究").slice(0, 100),
+          topic: String(payload?.query || "测试研究"),
+          status: "created",
+          subQuestions: [{ id: "q1", question: "测试子问题" }],
+          directions: [],
+          explorationPlan: [],
+          sources: [],
+          warnings: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        researchTasks.set(task.taskId, task);
+        sendJson(201, { success: true, data: { task: researchTaskPayload(task) } });
+        return;
+      }
+      if (req.method === "GET" && !id) {
+        sendJson(200, { success: true, data: { tasks: Array.from(researchTasks.values()).map((task) => ({ taskId: task.taskId, title: task.title, status: task.status })), total: researchTasks.size } });
+        return;
+      }
+      const task = researchTasks.get(id);
+      if (!task) {
+        sendJson(404, { success: false, error: { code: "RESEARCH_TASK_NOT_FOUND", message: "研究任务不存在" } });
+        return;
+      }
+      if (req.method === "POST" && action === "decompose") {
+        task.status = "understanding";
+        task.subQuestions = [
+          { id: "q1", question: "技术路线是什么？", directionId: "d1" },
+          { id: "q2", question: "主要争议是什么？", directionId: "d2" },
+        ];
+        task.directions = [{ directionId: "d1", title: "技术路线" }, { directionId: "d2", title: "争议" }];
+      }
+      if (req.method === "POST" && action === "plan") {
+        task.status = "waiting_confirmation";
+        task.explorationPlan = [
+          { stepId: "s1", stepType: "search", relatedSubQuestion: "q1", objective: "检索技术路线", selectedTool: "zhihu_search", status: "pending" },
+          { stepId: "s2", stepType: "analysis", relatedSubQuestion: "q1", objective: "分析技术路线", selectedTool: "knowledge_analyze_content", status: "pending" },
+          { stepId: "s3", stepType: "report", objective: "生成报告", selectedTool: "knowledge_generate_report", status: "pending" },
+        ];
+      }
+      if (req.method === "POST" && action === "start") {
+        task.status = "completed";
+        task.explorationPlan = (task.explorationPlan || []).map((step) => ({ ...step, status: "completed" }));
+        task.sources = [{ id: "src1", title: "测试来源", url: "https://www.zhihu.com/question/1/answer/1", contentType: "answer", sourceMethod: "official_api", snippet: "测试摘要" }];
+        task.evaluation = { score: 82, coverage: 80, sourceCount: 1, gaps: ["来源数量偏少"] };
+        task.report = { overview: "测试研究报告摘要。", key_points: ["关键结论"], conclusion: "测试结论", partial: false };
+      }
+      if (req.method === "POST" && action === "pause") task.status = "paused";
+      if (req.method === "POST" && action === "resume") task.status = "searching";
+      if (req.method === "POST" && action === "cancel") task.status = "cancelled";
+      task.updatedAt = new Date().toISOString();
+      sendJson(200, { success: true, data: { task: researchTaskPayload(task) } });
       return;
     }
 
@@ -931,6 +1010,8 @@ async function startMockAgentCore(options = {}) {
     setReadingMode(next) {
       readingMode = next;
     },
+    getResearchMode: () => researchMode,
+    setResearchMode(next) { researchMode = next; },
     getMemoryMode: () => memoryMode,
     setMemoryMode(next) {
       memoryMode = next;

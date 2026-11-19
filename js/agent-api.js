@@ -1190,6 +1190,34 @@
   const knowledgeReport = (payload = {}) => knowledgeRequest("knowledge-report", payload);
   const knowledgeEvidence = (payload = {}) => knowledgeRequest("knowledge-evidence", payload);
 
+
+  function researchRequest(action, payload = {}, timeoutMs = 30000) {
+    return (async () => {
+      const requestId = createRequestId();
+      const result = await sendToBackground({
+        type: REQUEST_TYPE,
+        requestId,
+        action,
+        payload: {
+          query: String(payload.query || "").slice(0, 2000),
+          taskId: String(payload.taskId || "").slice(0, 80),
+          confirmationMode: payload.confirmationMode === "auto" ? "auto" : "confirm",
+        },
+      }, timeoutMs);
+      if (result && result.ok === false) return normalizeResult(result, "研究任务暂时不可用。", "RESEARCH_UNAVAILABLE");
+      return { ok: true, data: result?.data };
+    })();
+  }
+  const createResearch = (payload = {}) => researchRequest("research-create", payload);
+  const listResearch = (payload = {}) => researchRequest("research-list", payload);
+  const getResearch = (payload = {}) => researchRequest("research-get", payload);
+  const decomposeResearch = (payload = {}) => researchRequest("research-decompose", payload);
+  const planResearch = (payload = {}) => researchRequest("research-plan", payload);
+  const startResearch = (payload = {}) => researchRequest("research-start", payload);
+  const pauseResearch = (payload = {}) => researchRequest("research-pause", payload);
+  const resumeResearch = (payload = {}) => researchRequest("research-resume", payload);
+  const cancelResearch = (payload = {}) => researchRequest("research-cancel", payload);
+
   window.LiuKanshanAgent = {
     PAGE_CHAT_TIMEOUT_MS,
     PAGE_SUMMARY_TIMEOUT_MS,
@@ -1212,6 +1240,15 @@
     knowledgeCompare,
     knowledgeReport,
     knowledgeEvidence,
+    createResearch,
+    listResearch,
+    getResearch,
+    decomposeResearch,
+    planResearch,
+    startResearch,
+    pauseResearch,
+    resumeResearch,
+    cancelResearch,
     runAgent,
     getAgentTask,
     cancelAgentTask,

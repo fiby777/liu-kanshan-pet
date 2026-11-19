@@ -65,6 +65,9 @@ import { buildPersonalization } from "./personalization.js";
 import { classifyTask, selectModel } from "./model-router.js";
 import { createReadingEngine } from "./reading-engine.js";
 import { createKnowledgeEngine } from "./knowledge/engine.js";
+import { createResearchTaskStore } from "./research/task-store.js";
+import { createResearchService } from "./research/service.js";
+import { isResearchError } from "./research/errors.js";
 import { createContextManager } from "./context/context-manager.js";
 import { sanitizeConversationId } from "./context/context-store.js";
 import { estimateTextTokens } from "./context/context-budget.js";
@@ -310,6 +313,7 @@ export function createApp(options = {}) {
     dedupeWindowMs = CHAT.dedupeWindowMs,
     securityAuth = null,
     backupManager = null,
+    researchService = null,
   } = options;
 
   if (typeof generateReply !== "function") {
@@ -327,6 +331,17 @@ export function createApp(options = {}) {
   const readingEngine = options.readingEngine || createReadingEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const knowledgeEngine = options.knowledgeEngine || createKnowledgeEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const zhihuService = options.zhihuService || createZhihuService({ logger });
+  const toolRegistry = options.toolRegistry || createToolRegistry({ logger, zhihuService, knowledgeEngine });
+  const research = researchService || createResearchService({
+    store: createResearchTaskStore({ dir: path.resolve(process.cwd(), ".data", "research-tasks"), logger }),
+    tools: toolRegistry,
+    logger,
+  });
+  if (typeof research.init === "function") {
+    Promise.resolve(research.init()).catch((error) => {
+      logger.warn?.("研究任务存储初始化失败", { code: error?.code || "RESEARCH_INIT_FAILED" });
+    });
+  }
   const contextManager =
     options.contextManager !== undefined
       ? options.contextManager
@@ -482,7 +497,7 @@ export function createApp(options = {}) {
   }
   const agent = agentRuntime || createAgentRuntime({
     complete: createAgentCompleter({ modelManager, logger }),
-    toolRegistry: createToolRegistry({ logger, zhihuService, knowledgeEngine }),
+    toolRegistry,
     store: createTaskStore(),
     logger,
   });
@@ -1760,6 +1775,107 @@ export function createApp(options = {}) {
       knowledgeFailure(res, error);
     }
   }
+
+  function researchFailure(res, error) {
+    const status = isResearchError(error) ? (error.status || 400) : 500;
+    const code = isResearchError(error) ? (error.code || "RESEARCH_ERROR") : "INTERNAL_ERROR";
+    const message = isResearchError(error) ? error.message : "研究服务暂时不可用";
+    const payload = { success: false, error: { code, message } };
+    if (isResearchError(error) && error.details) payload.error.details = error.details;
+    res.set("Cache-Control", "no-store");
+    return res.status(status).json(payload);
+  }
+
+  app.post("/research/tasks", async (req, res) => {
+    try {
+      const task = await research.create(req.body && typeof req.body === "object" ? req.body : {});
+      res.set("Cache-Control", "no-store");
+      return res.status(201).json({ success: true, data: { task } });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
+
+  app.get("/research/tasks", async (_req, res) => {
+    try {
+      const tasks = await research.list();
+      res.set("Cache-Control", "no-store");
+      return res.json({ success: true, data: { tasks, total: tasks.length } });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
+
+  app.get("/research/tasks/:id", async (req, res) => {
+    try {
+      const task = await research.get(req.params.id);
+      res.set("Cache-Control", "no-store");
+      return res.json({ success: true, data: { task } });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
+
+  app.post("/research/tasks/:id/decompose", async (req, res) => {
+    try {
+      const task = await research.decompose(req.params.id);
+      res.set("Cache-Control", "no-store");
+      return res.json({ success: true, data: { task } });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
+
+  app.post("/research/tasks/:id/plan", async (req, res) => {
+    try {
+      const confirmationMode = req.body && req.body.confirmationMode;
+      const task = await research.plan(req.params.id, { confirmationMode });
+      res.set("Cache-Control", "no-store");
+      return res.json({ success: true, data: { task } });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
+
+  app.post("/research/tasks/:id/start", async (req, res) => {
+    try {
+      const task = await research.start(req.params.id);
+      res.set("Cache-Control", "no-store");
+      return res.status(202).json({ success: true, data: { task } });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
+
+  app.post("/research/tasks/:id/pause", async (req, res) => {
+    try {
+      const task = await research.pause(req.params.id);
+      res.set("Cache-Control", "no-store");
+      return res.json({ success: true, data: { task } });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
+
+  app.post("/research/tasks/:id/resume", async (req, res) => {
+    try {
+      const task = await research.resume(req.params.id);
+      res.set("Cache-Control", "no-store");
+      return res.status(202).json({ success: true, data: { task } });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
+
+  app.post("/research/tasks/:id/cancel", async (req, res) => {
+    try {
+      const task = await research.cancel(req.params.id);
+      res.set("Cache-Control", "no-store");
+      return res.json({ success: true, data: { task } });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
 
   app.post("/knowledge/compare", (req, res) => knowledgeMulti(req, res, "compare"));
   app.post("/knowledge/report", (req, res) => knowledgeMulti(req, res, "report"));

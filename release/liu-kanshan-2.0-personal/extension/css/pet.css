@@ -1615,10 +1615,14 @@
 }
 
 #liu-kanshan-pet .lks-chapter-action {
+  display: inline-flex;
+  align-items: center;
   flex: 0 0 auto;
   height: 22px;
   padding: 0 6px;
   font-size: 9px;
+  cursor: pointer;
+  user-select: none;
 }
 
 #liu-kanshan-pet .lks-kc-chapter-summary {
