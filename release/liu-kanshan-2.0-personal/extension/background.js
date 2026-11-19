@@ -26,6 +26,7 @@ const MAX_MEMORY_ANALYZE_TEXT = 1000;
 const MEMORY_ANALYZE_CATEGORIES = ["preference", "learning", "project", "interaction", "task"];
 const HEALTH_TIMEOUT_MS = 5000;
 const LEARNING_TIMEOUT_MS = 65000;
+const KNOWLEDGE_TIMEOUT_MS = 130000;
 const AGENT_START_TIMEOUT_MS = 15000;
 const AGENT_STATUS_TIMEOUT_MS = 10000;
 const AGENT_MAX_GOAL_CHARS = 1200;
@@ -1173,6 +1174,44 @@ function unwrapZhihuResult(result, fallbackMessage) {
   return failure("ZHIHU_BAD_RESPONSE", "知乎能力返回结构不合法。");
 }
 
+async function handleKnowledgeAnalyze(requestId, payload = {}) {
+  const content = String(payload.content || "").trim();
+  if (!content) return failure("INVALID_PARAMS", "缺少分析正文。");
+  const result = await requestAgentCore({
+    requestId, path: "/knowledge/analyze", method: "POST", timeoutMs: KNOWLEDGE_TIMEOUT_MS,
+    body: {
+      content: content.slice(0, 20000),
+      content_id: String(payload.content_id || "").slice(0, 120),
+      title: String(payload.title || "").slice(0, 240),
+      author: String(payload.author || "").slice(0, 120),
+      url: String(payload.url || "").slice(0, 2000),
+      content_type: String(payload.content_type || "generic_text").slice(0, 40),
+      sections: Array.isArray(payload.sections) ? payload.sections.slice(0, 40) : [],
+      model_mode: payload.model_mode,
+      model_id: payload.model_id,
+    },
+  });
+  if (result && result.ok === true && result.data && result.data.success === true) return { ok: true, data: result.data.data };
+  return failure(result?.data?.error?.code || "KNOWLEDGE_UNAVAILABLE", result?.data?.error?.message || result?.error?.message || "知识分析暂时不可用。");
+}
+
+async function handleKnowledgeMulti(requestId, payload = {}, mode) {
+  const urls = Array.isArray(payload.urls) ? payload.urls.slice(0, 5) : [];
+  const sources = Array.isArray(payload.sources) ? payload.sources.slice(0, 5) : [];
+  if (!urls.length && !sources.length) return failure("INVALID_PARAMS", "请选择需要分析的内容。");
+  const result = await requestAgentCore({
+    requestId, path: `/knowledge/${mode}`, method: "POST", timeoutMs: KNOWLEDGE_TIMEOUT_MS,
+    body: {
+      urls, sources,
+      title: String(payload.title || "").slice(0, 240),
+      question: String(payload.question || "").slice(0, 500),
+      model_mode: payload.model_mode, model_id: payload.model_id,
+    },
+  });
+  if (result && result.ok === true && result.data && result.data.success === true) return { ok: true, data: result.data.data };
+  return failure(result?.data?.error?.code || "KNOWLEDGE_UNAVAILABLE", result?.data?.error?.message || result?.error?.message || "知识比较暂时不可用。");
+}
+
 async function handleZhihuSearch(requestId, payload = {}) {
   const q = String(payload.query || "").trim();
   if (!q) return failure("INVALID_PARAMS", "请输入知乎搜索关键词。");
@@ -1346,6 +1385,22 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message.action === "zhihu-cache") {
     handleZhihuCache(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "knowledge-analyze") {
+    handleKnowledgeAnalyze(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "knowledge-compare") {
+    handleKnowledgeMulti(requestId, message.payload, "compare").then(respond);
+    return true;
+  }
+  if (message.action === "knowledge-report") {
+    handleKnowledgeMulti(requestId, message.payload, "report").then(respond);
+    return true;
+  }
+  if (message.action === "knowledge-evidence") {
+    handleKnowledgeMulti(requestId, message.payload, "evidence").then(respond);
     return true;
   }
   if (message.action === "agent-run") {

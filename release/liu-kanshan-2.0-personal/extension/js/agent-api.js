@@ -1148,6 +1148,48 @@
     return { ok: true, data: result?.data };
   }
 
+  async function knowledgeAnalyze(payload = {}) {
+    const requestId = createRequestId();
+    const result = await sendToBackground({
+      type: REQUEST_TYPE, requestId, action: "knowledge-analyze",
+      payload: {
+        content: String(payload.content || "").slice(0, 20000),
+        content_id: String(payload.contentId || payload.content_id || "").slice(0, 120),
+        title: String(payload.title || "").slice(0, 240),
+        author: String(payload.author || "").slice(0, 120),
+        url: String(payload.url || "").slice(0, 2000),
+        content_type: String(payload.contentType || payload.content_type || "generic_text").slice(0, 40),
+        sections: Array.isArray(payload.sections) ? payload.sections.slice(0, 40) : [],
+        model_mode: payload.modelMode || payload.model_mode,
+        model_id: payload.modelId || payload.model_id,
+      },
+    }, 125000);
+    if (result && result.ok === false) return normalizeResult(result, "知识分析暂时不可用。", "KNOWLEDGE_UNAVAILABLE");
+    return { ok: true, data: result?.data };
+  }
+
+  function knowledgeRequest(action, payload = {}, timeoutMs = 125000) {
+    return (async () => {
+      const requestId = createRequestId();
+      const result = await sendToBackground({
+        type: REQUEST_TYPE, requestId, action,
+        payload: {
+          urls: Array.isArray(payload.urls) ? payload.urls.slice(0, 5).map((url) => String(url).slice(0, 2000)) : [],
+          sources: Array.isArray(payload.sources) ? payload.sources.slice(0, 5) : [],
+          title: String(payload.title || "").slice(0, 240),
+          question: String(payload.question || "").slice(0, 500),
+          model_mode: payload.modelMode || payload.model_mode,
+          model_id: payload.modelId || payload.model_id,
+        },
+      }, timeoutMs);
+      if (result && result.ok === false) return normalizeResult(result, "知识分析暂时不可用。", "KNOWLEDGE_UNAVAILABLE");
+      return { ok: true, data: result?.data };
+    })();
+  }
+  const knowledgeCompare = (payload = {}) => knowledgeRequest("knowledge-compare", payload);
+  const knowledgeReport = (payload = {}) => knowledgeRequest("knowledge-report", payload);
+  const knowledgeEvidence = (payload = {}) => knowledgeRequest("knowledge-evidence", payload);
+
   window.LiuKanshanAgent = {
     PAGE_CHAT_TIMEOUT_MS,
     PAGE_SUMMARY_TIMEOUT_MS,
@@ -1166,6 +1208,10 @@
     zhihuResolve,
     zhihuContent,
     cacheZhihuPage,
+    knowledgeAnalyze,
+    knowledgeCompare,
+    knowledgeReport,
+    knowledgeEvidence,
     runAgent,
     getAgentTask,
     cancelAgentTask,

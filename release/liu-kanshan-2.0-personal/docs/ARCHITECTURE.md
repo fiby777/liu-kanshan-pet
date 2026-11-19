@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.32.0）
+# 刘看山 2.0 · 系统架构（0.33.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -291,3 +291,7 @@ Agent Runtime / 业务模块
 - HTTP：`/zhihu/search|hot|resolve|content|cache`。
 - 前端：发现知乎覆盖层；来源方法、原文链接与摘要边界。
 - 安全：CLI 认证仅后端；不读取 Cookie；不批量抓取；不伪造全文。
+
+## 阶段三十三：知识理解与多观点分析
+
+知识分析只消费阶段三十二的 `ZhihuContent`，不直接依赖 DOM。`agent-core/knowledge` 负责 Schema、Prompt、单篇/多篇分析与来源补全；`/knowledge/*` 和 4 个只读工具接入现有 Agent Core。前端使用 `js/knowledge.js` 展示观点、比较表、共识、争议、证据状态和来源；报告存 `knowledgeReports`（≤50）。

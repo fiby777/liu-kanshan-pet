@@ -256,6 +256,57 @@ async function startMockAgentCore(options = {}) {
       }));
       return;
     }
+    if (req.url === "/knowledge/analyze" && req.method === "POST") {
+      if (!payload || !String(payload.content || "").trim()) {
+        sendJson(400, { success: false, error: { code: "INVALID_CONTENT", message: "正文为空" } });
+        return;
+      }
+      sendJson(200, {
+        success: true,
+        data: {
+          version: 1, kind: "single",
+          summary: { topic: "阅读系统的三个环节", main_point: "输入、整理、回顾构成闭环", value: "可执行", conclusion: "先控制输入" },
+          structure: { sections: [{ title: "控制输入", summary: "限制数量", argument_sequence: ["问题", "结论"] }], argument_order: "问题→方法", conclusion: "回顾" },
+          viewpoints: [{ viewpointId: "vp1", content: "阅读系统需要定期回顾", explanation: "回顾让知识重新出现", author: "长文作者", sourceContentId: "article-1", sourceUrl: "https://zhuanlan.zhihu.com/p/1989396900957406499", viewpointType: "opinion", supportingArguments: ["每周回顾"], originalEvidence: [{ excerpt: "每周回顾一次", paragraphIndex: 2, located: true }], limitations: [], confidence: "medium", source: { excerpt: "每周回顾一次", paragraphIndex: 2, located: true } }],
+          concepts: [{ term: "回顾", meaning: "定期重看", relation: "阅读闭环" }],
+          questions: ["如何衡量回顾效果？"],
+          classifications: [{ claim: "每周回顾一次", type: "advice", status: "author_experience", excerpt: "每周回顾一次", note: "" }],
+          sources: [{ sourceContentId: "article-1", sourceUrl: "https://zhuanlan.zhihu.com/p/1989396900957406499", title: "如何建立可持续的阅读系统", author: "长文作者", excerpt: "每周回顾一次", located: true }],
+          partial: false, warnings: [], model_info: { final_provider: "glm" },
+        },
+      });
+      return;
+    }
+    if (req.url === "/knowledge/compare" && req.method === "POST") {
+      sendJson(200, {
+        success: true,
+        data: {
+          version: 1, kind: "compare",
+          summary: "两个回答都强调练习，但适用条件不同。",
+          viewpoints: [
+            { viewpointId: "a", content: "方法 A 更有效", author: "甲", sourceContentId: "a1", viewpointType: "opinion", source: { excerpt: "A", located: true } },
+            { viewpointId: "b", content: "方法 B 在长文更优", author: "乙", sourceContentId: "a2", viewpointType: "opinion", source: { excerpt: "B", located: true } },
+          ],
+          comparison: { dimensions: ["核心观点", "适用条件"], rows: [
+            { dimension: "核心观点", values: [{ sourceContentId: "a1", value: "A 更有效", status: "provided" }, { sourceContentId: "a2", value: "B 有条件更优", status: "provided" }] },
+            { dimension: "适用条件", values: [{ sourceContentId: "a1", value: "未提供", status: "not_provided" }, { sourceContentId: "a2", value: "长文", status: "provided" }] },
+          ] },
+          consensus: [{ statement: "都需要练习", type: "partial", sources: [{ sourceContentId: "a1" }] }],
+          disagreements: [{ issue: "哪种更有效", positionA: { claim: "A 更有效" }, positionB: { claim: "B 更优" }, disagreementType: "condition", keyDifferences: ["适用条件"], unresolvedQuestions: [] }],
+          evidence: [{ claim: "A 更有效", type: "experience", status: "author_experience", excerpt: "作者经验", sources: [] }],
+          uncertainties: ["缺少独立研究"],
+          integrated_analysis: "AI 综合分析：按任务选择。",
+          further_questions: ["如何设计对比实验？"],
+          sources: [
+            { sourceContentId: "a1", sourceUrl: "https://www.zhihu.com/question/1/answer/a1", title: "回答 A", author: "甲" },
+            { sourceContentId: "a2", sourceUrl: "https://www.zhihu.com/question/1/answer/a2", title: "回答 B", author: "乙" },
+          ],
+          partial: false, model_info: { final_provider: "glm" },
+        },
+      });
+      return;
+    }
+
     if (req.url === "/models/routing" && req.method === "GET") {
       sendJson(200, {
         success: true,

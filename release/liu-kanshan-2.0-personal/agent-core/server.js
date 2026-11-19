@@ -64,6 +64,7 @@ import { createModelRoutingStore } from "./model-routing-store.js";
 import { buildPersonalization } from "./personalization.js";
 import { classifyTask, selectModel } from "./model-router.js";
 import { createReadingEngine } from "./reading-engine.js";
+import { createKnowledgeEngine } from "./knowledge/engine.js";
 import { createContextManager } from "./context/context-manager.js";
 import { sanitizeConversationId } from "./context/context-store.js";
 import { estimateTextTokens } from "./context/context-budget.js";
@@ -324,6 +325,7 @@ export function createApp(options = {}) {
   const modelRouting = options.modelRouting || createModelRoutingStore({ logger });
   const securityBackup = backupManager || createBackupManager({ logger, dataDir: path.resolve(process.cwd(), ".data") });
   const readingEngine = options.readingEngine || createReadingEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
+  const knowledgeEngine = options.knowledgeEngine || createKnowledgeEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const zhihuService = options.zhihuService || createZhihuService({ logger });
   const contextManager =
     options.contextManager !== undefined
@@ -480,7 +482,7 @@ export function createApp(options = {}) {
   }
   const agent = agentRuntime || createAgentRuntime({
     complete: createAgentCompleter({ modelManager, logger }),
-    toolRegistry: createToolRegistry({ logger, zhihuService }),
+    toolRegistry: createToolRegistry({ logger, zhihuService, knowledgeEngine }),
     store: createTaskStore(),
     logger,
   });
@@ -675,6 +677,12 @@ export function createApp(options = {}) {
   app.use(
     "/zhihu",
     express.json({ limit: 2 * 1024 * 1024, strict: true, type: "application/json" }),
+  );
+
+  // 3a-8) 知识分析允许多条正文，单独限制 512KB。
+  app.use(
+    "/knowledge",
+    express.json({ limit: 512 * 1024, strict: true, type: "application/json" }),
   );
 
   // 3b) 其余接口仍受 64KB 限制。
@@ -1673,6 +1681,89 @@ export function createApp(options = {}) {
       zhihuFailure(res, error);
     }
   });
+
+  function knowledgeFailure(res, error) {
+    const code = typeof error?.code === "string" ? error.code : "KNOWLEDGE_FAILED";
+    const status = code === "INVALID_CONTENT" || code === "INVALID_REQUEST"
+      ? 400
+      : code === "ZHIHU_CONTENT_REQUIRES_PAGE"
+        ? 409
+      : code === "INVALID_RESPONSE"
+        ? 502
+        : code === "MODEL_UNAVAILABLE"
+          ? 503
+          : 502;
+    return res.status(status).json({
+      success: false,
+      error: { code, message: String(error?.message || "知识分析失败").slice(0, 240), retryable: code === "MODEL_UNAVAILABLE" },
+    });
+  }
+
+  function knowledgeOk(res, data, status = 200) {
+    res.set("Cache-Control", "no-store");
+    return res.status(status).json({ success: true, data });
+  }
+
+  app.post("/knowledge/analyze", async (req, res) => {
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const content = typeof body.content === "string" ? body.content : "";
+      if (!content.trim()) throw Object.assign(new Error("正文为空，无法分析"), { code: "INVALID_CONTENT" });
+      if (Array.from(content).length > 20000) throw Object.assign(new Error("正文超过 20000 字符上限"), { code: "INVALID_CONTENT" });
+      knowledgeOk(res, await knowledgeEngine.analyzeContent({
+        contentId: String(body.content_id || body.contentId || "").slice(0, 120),
+        contentType: String(body.content_type || body.contentType || "generic_text").slice(0, 40),
+        title: String(body.title || "").slice(0, 240),
+        author: String(body.author || "").slice(0, 120),
+        url: String(body.url || "").slice(0, 2000),
+        content,
+        sections: Array.isArray(body.sections) ? body.sections.slice(0, 40) : [],
+        sourceMethod: String(body.source_method || body.sourceMethod || "user_provided").slice(0, 30),
+      }, { model_mode: body.model_mode, model_id: body.model_id, allow_model_fallback: body.allow_model_fallback }));
+    } catch (error) {
+      knowledgeFailure(res, error);
+    }
+  });
+
+  async function knowledgeMulti(req, res, mode) {
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      let sources = Array.isArray(body.sources) ? body.sources.slice(0, 5) : [];
+      const urls = Array.isArray(body.urls) ? body.urls.slice(0, 5) : [];
+      if (!sources.length && urls.length) {
+        for (const url of urls) {
+          try {
+            sources.push(await zhihuService.getContent({ url }));
+          } catch (error) {
+            if (error?.code === "ZHIHU_CONTENT_REQUIRES_PAGE") {
+              throw Object.assign(new Error("需要先在浏览器打开并读取该知乎页面，不能仅凭链接获取全文"), { code: "ZHIHU_CONTENT_REQUIRES_PAGE" });
+            }
+            throw error;
+          }
+        }
+      }
+      if (!sources.length) throw Object.assign(new Error("没有可分析的内容"), { code: "INVALID_CONTENT" });
+      if (sources.some((item) => !item || typeof item.content !== "string" || !item.content.trim())) {
+        throw Object.assign(new Error("每条内容都需要正文"), { code: "INVALID_CONTENT" });
+      }
+      const options = {
+        title: String(body.title || "").slice(0, 240),
+        question: String(body.question || body.title || "").slice(0, 500),
+        model_mode: body.model_mode,
+        model_id: body.model_id,
+        allow_model_fallback: body.allow_model_fallback,
+      };
+      const engine = mode === "evidence" ? knowledgeEngine.analyzeEvidence
+        : mode === "report" ? knowledgeEngine.generateReport : knowledgeEngine.compareContents;
+      knowledgeOk(res, await engine.call(knowledgeEngine, sources, options));
+    } catch (error) {
+      knowledgeFailure(res, error);
+    }
+  }
+
+  app.post("/knowledge/compare", (req, res) => knowledgeMulti(req, res, "compare"));
+  app.post("/knowledge/report", (req, res) => knowledgeMulti(req, res, "report"));
+  app.post("/knowledge/evidence", (req, res) => knowledgeMulti(req, res, "evidence"));
 
   app.get("/models", (req, res) => {
     try {

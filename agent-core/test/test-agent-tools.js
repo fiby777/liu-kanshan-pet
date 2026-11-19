@@ -23,6 +23,10 @@ test("工具注册表：白名单、别名与只读权限", () => {
     "tasks_list",
     "memory_search",
     "page_context",
+    "knowledge_analyze_content",
+    "knowledge_compare_answers",
+    "knowledge_generate_report",
+    "knowledge_analyze_evidence",
   ]);
   assert.equal(normalizeToolName("zhihu.search"), "zhihu_search");
   assert.equal(normalizeToolName("hot"), "zhihu_hot");

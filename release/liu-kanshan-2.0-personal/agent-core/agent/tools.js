@@ -80,6 +80,34 @@ const TOOL_DEFS = Object.freeze([
     args: {},
     timeoutMs: 5000,
   },
+  {
+    name: "knowledge_analyze_content",
+    description: "对已缓存的知乎回答或专栏文章做单篇深度理解；不获取未缓存全文。",
+    permission: "read",
+    args: { url: "string" },
+    timeoutMs: 95000,
+  },
+  {
+    name: "knowledge_compare_answers",
+    description: "比较同一问题下多个已缓存回答的观点、论据、共识与争议。",
+    permission: "read",
+    args: { urls: "array" },
+    timeoutMs: 95000,
+  },
+  {
+    name: "knowledge_generate_report",
+    description: "对多个已缓存回答生成带来源的知识分析报告。",
+    permission: "read",
+    args: { urls: "array" },
+    timeoutMs: 95000,
+  },
+  {
+    name: "knowledge_analyze_evidence",
+    description: "分类已缓存内容中的事实、观点、经验、推测并标注证据状态。",
+    permission: "read",
+    args: { urls: "array" },
+    timeoutMs: 95000,
+  },
 ]);
 
 const TOOL_ALIASES = new Map([
@@ -100,6 +128,14 @@ const TOOL_ALIASES = new Map([
   ["memory.search", "memory_search"],
   ["page.context", "page_context"],
   ["current_page", "page_context"],
+  ["zhihu_analyze_single_content", "knowledge_analyze_content"],
+  ["knowledge.analyze_content", "knowledge_analyze_content"],
+  ["zhihu_compare_answers", "knowledge_compare_answers"],
+  ["knowledge.compare_answers", "knowledge_compare_answers"],
+  ["zhihu_generate_research_report", "knowledge_generate_report"],
+  ["knowledge.generate_report", "knowledge_generate_report"],
+  ["zhihu_analyze_evidence", "knowledge_analyze_evidence"],
+  ["knowledge.analyze_evidence", "knowledge_analyze_evidence"],
 ]);
 
 export class ToolError extends Error {
@@ -168,6 +204,14 @@ function normalizeArgs(toolName, args) {
   }
   if (toolName === "memory_search") {
     return { query: assertString(source.query, "query", { min: 0, max: 120 }) };
+  }
+  if (toolName === "knowledge_analyze_content") {
+    return { url: assertString(source.url, "url", { max: 500 }) };
+  }
+  if (toolName === "knowledge_compare_answers" || toolName === "knowledge_generate_report" || toolName === "knowledge_analyze_evidence") {
+    const urls = Array.isArray(source.urls) ? source.urls : [];
+    if (urls.length < 2 || urls.length > 5) throw new ToolError("INVALID_ARGS", "urls 必须是 2-5 条已缓存知乎链接");
+    return { urls: urls.map((url) => assertString(url, "urls", { max: 500 })) };
   }
   return {};
 }
@@ -279,6 +323,7 @@ export function createToolRegistry(options = {}) {
     logger,
     cacheFile: options.cacheFile,
   });
+  const knowledgeEngine = options.knowledgeEngine || null;
 
   async function invokeZhihu(toolName, args, { signal } = {}) {
     if (toolName === "zhihu_global_search") {
@@ -314,6 +359,38 @@ export function createToolRegistry(options = {}) {
     }
     const result = await zhihuService.getContent({ url: args.url });
     return { kind: "content", items: [result], total: 1 };
+  }
+
+  async function resolveCachedSources(urls) {
+    if (!zhihuService || typeof zhihuService.getContent !== "function") {
+      throw new ToolError("TOOL_UNAVAILABLE", "知识分析服务尚未配置");
+    }
+    const contents = [];
+    for (const url of urls) {
+      try {
+        contents.push(await zhihuService.getContent({ url }));
+      } catch (error) {
+        if (error?.code === "ZHIHU_CONTENT_REQUIRES_PAGE") {
+          throw new ToolError("TOOL_CONTENT_NOT_CACHED", "需要先在浏览器打开并读取该知乎页面，不能仅凭链接获取全文");
+        }
+        throw error;
+      }
+    }
+    return contents;
+  }
+
+  async function invokeKnowledge(toolName, args, context) {
+    if (!knowledgeEngine) throw new ToolError("TOOL_UNAVAILABLE", "知识分析服务尚未配置");
+    const currentPage = context?.page && typeof context.page === "object" ? context.page : null;
+    if (toolName === "knowledge_analyze_content") {
+      const sources = await resolveCachedSources([args.url]);
+      return { kind: "knowledge", items: [await knowledgeEngine.analyzeContent(sources[0])], total: 1 };
+    }
+    const contents = await resolveCachedSources(args.urls);
+    const engine = toolName === "knowledge_compare_answers" ? knowledgeEngine.compareContents
+      : toolName === "knowledge_generate_report" ? knowledgeEngine.generateReport : knowledgeEngine.analyzeEvidence;
+    const result = await engine.call(knowledgeEngine, contents, { title: currentPage?.title || "" });
+    return { kind: "knowledge", items: [result], total: contents.length };
   }
 
   function invokeLocal(toolName, args, context) {
@@ -384,9 +461,11 @@ export function createToolRegistry(options = {}) {
       };
     }
     try {
-      const data = name.startsWith("zhihu_")
-        ? await invokeZhihu(name, args, { signal })
-        : invokeLocal(name, args, context);
+      const data = name.startsWith("knowledge_")
+        ? await invokeKnowledge(name, args, context)
+        : name.startsWith("zhihu_")
+          ? await invokeZhihu(name, args, { signal })
+          : invokeLocal(name, args, context);
       const summary = data.kind === "search"
         ? `返回 ${data.items.length} 条结果`
         : data.kind === "hot"
@@ -397,7 +476,9 @@ export function createToolRegistry(options = {}) {
               ? `读取 ${data.items.length} 个任务`
               : data.kind === "memories"
                 ? `读取 ${data.items.length} 条记忆`
-                : "读取当前页面";
+                : data.kind === "knowledge"
+                  ? `生成知识分析 ${data.items.length} 条`
+                  : "读取当前页面";
       if (logger?.warn && data.items.length === 0) logger.warn("工具返回空结果", { tool: name });
       return {
         ok: true,

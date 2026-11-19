@@ -404,6 +404,14 @@
     discoverButton.setAttribute("aria-label", "打开知乎发现");
     discoverButton.addEventListener("click", () => window.LiuKanshanZhihuExplore?.open());
     chatToolbar.appendChild(discoverButton);
+
+    const knowledgeButton = createElement("button", "lks-clear lks-knowledge-open", "知识");
+    knowledgeButton.type = "button";
+    knowledgeButton.id = "lks-knowledge-open";
+    knowledgeButton.title = "深度理解知乎内容、比较多个观点";
+    knowledgeButton.setAttribute("aria-label", "打开知识分析");
+    knowledgeButton.addEventListener("click", () => window.LiuKanshanKnowledge?.open());
+    chatToolbar.appendChild(knowledgeButton);
     chatView.appendChild(chatToolbar);
 
     const messages = createElement("div", "lks-messages");
@@ -1610,6 +1618,7 @@
     window.LiuKanshanModelCenter?.mount(panel);
     window.LiuKanshanSecurityCenter?.mount(panel);
     window.LiuKanshanZhihuExplore?.mount(panel);
+    window.LiuKanshanKnowledge?.mount(panel);
     host.appendChild(petButton);
     host.appendChild(decoration);
     document.body.appendChild(host);
@@ -6683,6 +6692,7 @@
       window.LiuKanshanModelCenter?.close();
       window.LiuKanshanSecurityCenter?.close();
       window.LiuKanshanZhihuExplore?.close();
+      window.LiuKanshanKnowledge?.close();
       if (emotionController) {
         const anim = emotionController.getAnimation && emotionController.getAnimation();
         const current = anim && anim.getCurrent && anim.getCurrent();
