@@ -14,6 +14,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { AGENT_LIMITS, AGENT_TOOLS } from "./config.js";
+import { createZhihuService } from "../zhihu/service.js";
 
 const TOOL_DEFS = Object.freeze([
   {
@@ -36,6 +37,27 @@ const TOOL_DEFS = Object.freeze([
     permission: "read",
     args: { limit: "number" },
     timeoutMs: AGENT_LIMITS.maxToolTimeoutMs,
+  },
+  {
+    name: "zhihu_get_question",
+    description: "读取知乎问题下的回答摘要列表；开放能力不返回回答全文。",
+    permission: "read",
+    args: { url: "string", limit: "number", offset: "number" },
+    timeoutMs: AGENT_LIMITS.maxToolTimeoutMs,
+  },
+  {
+    name: "zhihu_get_answer",
+    description: "返回已缓存的目标回答正文；未缓存时提示用户打开页面读取，不伪造全文。",
+    permission: "read",
+    args: { url: "string" },
+    timeoutMs: 8000,
+  },
+  {
+    name: "zhihu_get_article",
+    description: "返回已缓存的目标专栏正文；未缓存时提示用户打开页面读取，不伪造全文。",
+    permission: "read",
+    args: { url: "string" },
+    timeoutMs: 8000,
   },
   {
     name: "tasks_list",
@@ -67,7 +89,13 @@ const TOOL_ALIASES = new Map([
   ["zhihu.global_search", "zhihu_global_search"],
   ["search_global", "zhihu_global_search"],
   ["zhihu.hot", "zhihu_hot"],
+  ["zhihu.get_hot_list", "zhihu_hot"],
+  ["zhihu_get_hot_list", "zhihu_hot"],
   ["hot", "zhihu_hot"],
+  ["zhihu.question", "zhihu_get_question"],
+  ["zhihu.answer", "zhihu_get_answer"],
+  ["zhihu.article", "zhihu_get_article"],
+  ["zhihu_get_current_page", "page_context"],
   ["tasks.list", "tasks_list"],
   ["memory.search", "memory_search"],
   ["page.context", "page_context"],
@@ -124,6 +152,16 @@ function normalizeArgs(toolName, args) {
       query: assertString(source.query, "query", { max: 200 }),
       count: assertInteger(source.count, "count", { min: 1, max: 8, fallback: 5 }),
     };
+  }
+  if (toolName === "zhihu_get_question") {
+    return {
+      url: assertString(source.url, "url", { max: 500 }),
+      limit: assertInteger(source.limit, "limit", { min: 1, max: 10, fallback: 5 }),
+      offset: assertInteger(source.offset, "offset", { min: 0, max: 100, fallback: 0 }),
+    };
+  }
+  if (toolName === "zhihu_get_answer" || toolName === "zhihu_get_article") {
+    return { url: assertString(source.url, "url", { max: 500 }) };
   }
   if (toolName === "zhihu_hot") {
     return { limit: assertInteger(source.limit, "limit", { min: 1, max: 20, fallback: 10 }) };
@@ -235,31 +273,47 @@ export function createToolRegistry(options = {}) {
   const execFileImpl = options.execFileImpl || execFile;
   const logger = options.logger || null;
   const registry = new Map(TOOL_DEFS.map((tool) => [tool.name, tool]));
+  const zhihuService = options.zhihuService || createZhihuService({
+    binaryPath,
+    execFileImpl,
+    logger,
+    cacheFile: options.cacheFile,
+  });
 
   async function invokeZhihu(toolName, args, { signal } = {}) {
-    if (!existsSync(binaryPath)) {
-      throw new ToolError("TOOL_UNAVAILABLE", "本机没有找到知乎 CLI，请安装并完成认证");
+    if (toolName === "zhihu_global_search") {
+      if (!existsSync(binaryPath)) {
+        throw new ToolError("TOOL_UNAVAILABLE", "本机没有找到知乎 CLI，请安装并完成认证");
+      }
+      const json = await execFileJson(
+        binaryPath,
+        ["search", "global", "--query", args.query, "--count", String(args.count)],
+        { signal, timeoutMs: registry.get(toolName).timeoutMs, execFileImpl }
+      );
+      const items = mapSearchItems(json?.Data?.Items || json?.Data || []);
+      return { kind: "search", items, total: items.length, searchHashId: normalizeText(json?.Data?.SearchHashId, 80) };
     }
-    let command;
     if (toolName === "zhihu_search") {
-      command = ["search", "zhihu", "--query", args.query, "--count", String(args.count)];
-    } else if (toolName === "zhihu_global_search") {
-      command = ["search", "global", "--query", args.query, "--count", String(args.count)];
-    } else {
-      command = ["hot", "--limit", String(args.limit)];
+      const result = await zhihuService.search({ query: args.query, count: args.count, signal });
+      return { kind: "search", items: result.items, total: result.items.length, searchHashId: result.searchHashId };
     }
-    const json = await execFileJson(binaryPath, command, {
-      signal,
-      timeoutMs: registry.get(toolName).timeoutMs,
-      execFileImpl,
-    });
-    const items = mapSearchItems(json?.Data?.Items || json?.Data || []);
-    return {
-      kind: "search",
-      items,
-      total: items.length,
-      searchHashId: normalizeText(json?.Data?.SearchHashId, 80),
-    };
+    if (toolName === "zhihu_hot") {
+      const result = await zhihuService.hot({ limit: args.limit, signal });
+      return { kind: "hot", items: result.items, total: result.items.length };
+    }
+    if (toolName === "zhihu_get_question") {
+      const result = await zhihuService.getQuestion({ url: args.url, limit: args.limit, offset: args.offset, signal });
+      return {
+        kind: "content",
+        items: [
+          { ...result.question, content: "", note: result.question.note },
+          ...result.answers,
+        ],
+        total: result.total,
+      };
+    }
+    const result = await zhihuService.getContent({ url: args.url });
+    return { kind: "content", items: [result], total: 1 };
   }
 
   function invokeLocal(toolName, args, context) {
@@ -335,11 +389,15 @@ export function createToolRegistry(options = {}) {
         : invokeLocal(name, args, context);
       const summary = data.kind === "search"
         ? `返回 ${data.items.length} 条结果`
-        : data.kind === "tasks"
-          ? `读取 ${data.items.length} 个任务`
-          : data.kind === "memories"
-            ? `读取 ${data.items.length} 条记忆`
-            : "读取当前页面";
+        : data.kind === "hot"
+          ? `返回 ${data.items.length} 条热榜`
+          : data.kind === "content"
+            ? `读取 ${data.items.length} 条内容`
+            : data.kind === "tasks"
+              ? `读取 ${data.items.length} 个任务`
+              : data.kind === "memories"
+                ? `读取 ${data.items.length} 条记忆`
+                : "读取当前页面";
       if (logger?.warn && data.items.length === 0) logger.warn("工具返回空结果", { tool: name });
       return {
         ok: true,
@@ -352,7 +410,16 @@ export function createToolRegistry(options = {}) {
     } catch (error) {
       const toolError = error instanceof ToolError
         ? error
-        : new ToolError("TOOL_FAILED", "工具执行失败");
+        : new ToolError(
+          error?.code === "ZHIHU_AUTH_REQUIRED"
+            ? "TOOL_AUTH_REQUIRED"
+            : error?.code === "ZHIHU_TIMEOUT"
+              ? "TOOL_TIMEOUT"
+              : typeof error?.code === "string" && error.code.startsWith("ZHIHU_")
+                ? error.code
+                : "TOOL_FAILED",
+          error?.message || "工具执行失败"
+        );
       return {
         ok: false,
         tool: name,

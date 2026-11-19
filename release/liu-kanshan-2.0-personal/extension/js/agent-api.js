@@ -1077,6 +1077,77 @@
     );
   }
 
+  async function zhihuSearch(payload = {}) {
+    const requestId = createRequestId();
+    const result = await sendToBackground({
+      type: REQUEST_TYPE,
+      requestId,
+      action: "zhihu-search",
+      payload: {
+        query: String(payload.query || "").slice(0, 200),
+        count: Math.max(1, Math.min(8, Number(payload.count) || 5)),
+      },
+    }, 40000);
+    if (result && result.ok === false) return normalizeResult(result, "知乎搜索暂时不可用。", "ZHIHU_UNAVAILABLE");
+    return { ok: true, data: result?.data };
+  }
+
+  async function zhihuHot(payload = {}) {
+    const requestId = createRequestId();
+    const result = await sendToBackground({
+      type: REQUEST_TYPE,
+      requestId,
+      action: "zhihu-hot",
+      payload: { limit: Math.max(1, Math.min(20, Number(payload.limit) || 10)) },
+    }, 40000);
+    if (result && result.ok === false) return normalizeResult(result, "知乎热榜暂时不可用。", "ZHIHU_UNAVAILABLE");
+    return { ok: true, data: result?.data };
+  }
+
+  async function zhihuResolve(payload = {}) {
+    const requestId = createRequestId();
+    const result = await sendToBackground({
+      type: REQUEST_TYPE,
+      requestId,
+      action: "zhihu-resolve",
+      payload: { url: String(payload.url || "").slice(0, 2000) },
+    }, 15000);
+    if (result && result.ok === false) return normalizeResult(result, "无法解析知乎链接。", "ZHIHU_UNAVAILABLE");
+    return { ok: true, data: result?.data };
+  }
+
+  async function zhihuContent(payload = {}) {
+    const requestId = createRequestId();
+    const result = await sendToBackground({
+      type: REQUEST_TYPE,
+      requestId,
+      action: "zhihu-content",
+      payload: { url: String(payload.url || "").slice(0, 2000) },
+    }, 20000);
+    if (result && result.ok === false) return normalizeResult(result, "知乎内容暂时不可用。", "ZHIHU_UNAVAILABLE");
+    return { ok: true, data: result?.data };
+  }
+
+  async function cacheZhihuPage(payload = {}) {
+    const requestId = createRequestId();
+    const result = await sendToBackground({
+      type: REQUEST_TYPE,
+      requestId,
+      action: "zhihu-cache",
+      payload: {
+        url: String(payload.url || "").slice(0, 2000),
+        title: String(payload.title || "").slice(0, 240),
+        author: String(payload.author || "").slice(0, 120),
+        content: String(payload.content || "").slice(0, 200000),
+        content_type: String(payload.content_type || "unknown").slice(0, 40),
+        selected_text: Boolean(payload.selected_text),
+        sections: Array.isArray(payload.sections) ? payload.sections.slice(0, 60) : [],
+      },
+    }, 20000);
+    if (result && result.ok === false) return normalizeResult(result, "页面内容缓存失败。", "ZHIHU_UNAVAILABLE");
+    return { ok: true, data: result?.data };
+  }
+
   window.LiuKanshanAgent = {
     PAGE_CHAT_TIMEOUT_MS,
     PAGE_SUMMARY_TIMEOUT_MS,
@@ -1090,6 +1161,11 @@
     analyzeMemory,
     learn,
     reading,
+    zhihuSearch,
+    zhihuHot,
+    zhihuResolve,
+    zhihuContent,
+    cacheZhihuPage,
     runAgent,
     getAgentTask,
     cancelAgentTask,

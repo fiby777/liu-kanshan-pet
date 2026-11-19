@@ -1157,6 +1157,88 @@ async function handleReading(requestId, payload) {
   return { ok: true, data };
 }
 
+const ZHIHU_TIMEOUT_MS = 35000;
+
+function unwrapZhihuResult(result, fallbackMessage) {
+  if (!result || result.ok !== true) {
+    return result || failure("ZHIHU_UNAVAILABLE", fallbackMessage || "知乎能力暂时不可用。");
+  }
+  const payload = result.data;
+  if (payload && payload.success === true && payload.data && typeof payload.data === "object") {
+    return { ok: true, data: payload.data };
+  }
+  if (payload && payload.success === false && payload.error) {
+    return failure(payload.error.code || "ZHIHU_ERROR", payload.error.message || "知乎能力调用失败。");
+  }
+  return failure("ZHIHU_BAD_RESPONSE", "知乎能力返回结构不合法。");
+}
+
+async function handleZhihuSearch(requestId, payload = {}) {
+  const q = String(payload.query || "").trim();
+  if (!q) return failure("INVALID_PARAMS", "请输入知乎搜索关键词。");
+  const count = Math.max(1, Math.min(8, Number(payload.count) || 5));
+  const result = await requestAgentCore({
+    requestId,
+    path: `/zhihu/search?q=${encodeURIComponent(q.slice(0, 200))}&count=${count}`,
+    timeoutMs: ZHIHU_TIMEOUT_MS,
+  });
+  return unwrapZhihuResult(result, "知乎搜索暂时不可用。");
+}
+
+async function handleZhihuHot(requestId, payload = {}) {
+  const limit = Math.max(1, Math.min(20, Number(payload.limit) || 10));
+  const result = await requestAgentCore({
+    requestId,
+    path: `/zhihu/hot?limit=${limit}`,
+    timeoutMs: ZHIHU_TIMEOUT_MS,
+  });
+  return unwrapZhihuResult(result, "知乎热榜暂时不可用。");
+}
+
+async function handleZhihuResolve(requestId, payload = {}) {
+  const url = String(payload.url || "").trim();
+  if (!url) return failure("INVALID_PARAMS", "缺少知乎链接。");
+  const result = await requestAgentCore({
+    requestId,
+    path: `/zhihu/resolve?url=${encodeURIComponent(url.slice(0, 2000))}`,
+    timeoutMs: 10000,
+  });
+  return unwrapZhihuResult(result, "无法解析知乎链接。");
+}
+
+async function handleZhihuContent(requestId, payload = {}) {
+  const url = String(payload.url || "").trim();
+  if (!url) return failure("INVALID_PARAMS", "缺少知乎链接。");
+  const result = await requestAgentCore({
+    requestId,
+    path: `/zhihu/content?url=${encodeURIComponent(url.slice(0, 2000))}`,
+    timeoutMs: 15000,
+  });
+  return unwrapZhihuResult(result, "知乎内容暂时不可用。");
+}
+
+async function handleZhihuCache(requestId, payload = {}) {
+  if (!payload || typeof payload !== "object" || !payload.url || !payload.content) {
+    return failure("INVALID_PARAMS", "缺少页面 URL 或正文。");
+  }
+  const result = await requestAgentCore({
+    requestId,
+    path: "/zhihu/cache",
+    method: "POST",
+    timeoutMs: 15000,
+    body: {
+      url: String(payload.url).slice(0, 2000),
+      title: String(payload.title || "").slice(0, 240),
+      author: String(payload.author || "").slice(0, 120),
+      content: String(payload.content).slice(0, 200000),
+      content_type: String(payload.content_type || payload.contentType || "unknown").slice(0, 40),
+      selected_text: Boolean(payload.selected_text),
+      sections: Array.isArray(payload.sections) ? payload.sections.slice(0, 60) : [],
+    },
+  });
+  return unwrapZhihuResult(result, "页面内容缓存失败。");
+}
+
 chrome.action.onClicked.addListener(async (tab) => {
   if (!tab || !Number.isInteger(tab.id) || !/^https?:/i.test(tab.url || "")) return;
   try {
@@ -1246,6 +1328,26 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.action === "zhihu-search") {
+    handleZhihuSearch(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "zhihu-hot") {
+    handleZhihuHot(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "zhihu-resolve") {
+    handleZhihuResolve(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "zhihu-content") {
+    handleZhihuContent(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "zhihu-cache") {
+    handleZhihuCache(requestId, message.payload).then(respond);
+    return true;
+  }
   if (message.action === "agent-run") {
     handleAgentRun(requestId, message.payload).then(respond);
     return true;

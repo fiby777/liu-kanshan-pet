@@ -73,6 +73,7 @@ import { redactSensitive } from "./security/redact.js";
 import { createAgentRuntime } from "./agent/runtime.js";
 import { createTaskStore } from "./agent/task-store.js";
 import { createToolRegistry } from "./agent/tools.js";
+import { createZhihuService, ZhihuError } from "./zhihu/service.js";
 import { MEMORY_CATEGORIES } from "./memory.js";
 import {
   analyzeSemanticMemory,
@@ -323,6 +324,7 @@ export function createApp(options = {}) {
   const modelRouting = options.modelRouting || createModelRoutingStore({ logger });
   const securityBackup = backupManager || createBackupManager({ logger, dataDir: path.resolve(process.cwd(), ".data") });
   const readingEngine = options.readingEngine || createReadingEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
+  const zhihuService = options.zhihuService || createZhihuService({ logger });
   const contextManager =
     options.contextManager !== undefined
       ? options.contextManager
@@ -478,7 +480,7 @@ export function createApp(options = {}) {
   }
   const agent = agentRuntime || createAgentRuntime({
     complete: createAgentCompleter({ modelManager, logger }),
-    toolRegistry: createToolRegistry({ logger }),
+    toolRegistry: createToolRegistry({ logger, zhihuService }),
     store: createTaskStore(),
     logger,
   });
@@ -667,6 +669,12 @@ export function createApp(options = {}) {
       strict: true,
       type: "application/json",
     }),
+  );
+
+  // 3a-7) 知乎页面缓存只接受已提取的正文与元数据。
+  app.use(
+    "/zhihu",
+    express.json({ limit: 2 * 1024 * 1024, strict: true, type: "application/json" }),
   );
 
   // 3b) 其余接口仍受 64KB 限制。
@@ -1580,6 +1588,91 @@ export function createApp(options = {}) {
     }
     return next();
   }
+
+  function zhihuFailure(res, error) {
+    const code = String(error?.code || "ZHIHU_ERROR");
+    const status = ["INVALID_URL", "NOT_ZHIHU_URL", "UNSUPPORTED_ZHIHU_URL", "ZHIHU_INVALID_QUERY", "ZHIHU_INVALID_URL", "ZHIHU_EMPTY_CONTENT"].includes(code)
+      ? 400
+      : code === "ZHIHU_AUTH_REQUIRED"
+        ? 401
+        : code === "ZHIHU_RATE_LIMITED"
+          ? 429
+          : code === "ZHIHU_TIMEOUT"
+            ? 504
+            : code === "ZHIHU_CLI_UNAVAILABLE"
+              ? 503
+              : code === "ZHIHU_CONTENT_REQUIRES_PAGE" || code === "ZHIHU_TARGET_ID_MISMATCH"
+                ? 409
+                : 502;
+    return res.status(status).json({
+      success: false,
+      error: { code, message: String(error?.message || "知乎能力暂时不可用").slice(0, 240), retryable: ["ZHIHU_TIMEOUT", "ZHIHU_RATE_LIMITED", "ZHIHU_CLI_UNAVAILABLE"].includes(code) },
+    });
+  }
+
+  function zhihuOk(res, data, status = 200) {
+    res.set("Cache-Control", "no-store");
+    return res.status(status).json({ success: true, data });
+  }
+
+  app.get("/zhihu/search", async (req, res) => {
+    try {
+      const data = await zhihuService.search({
+        query: req.query.q,
+        count: Number(req.query.count) || 5,
+        scope: req.query.scope || "zhihu",
+        signal: AbortSignal.timeout(30000),
+      });
+      zhihuOk(res, data);
+    } catch (error) {
+      zhihuFailure(res, error);
+    }
+  });
+
+  app.get("/zhihu/hot", async (req, res) => {
+    try {
+      const data = await zhihuService.hot({ limit: Number(req.query.limit) || 10, signal: AbortSignal.timeout(30000) });
+      zhihuOk(res, data);
+    } catch (error) {
+      zhihuFailure(res, error);
+    }
+  });
+
+  app.get("/zhihu/resolve", (req, res) => {
+    try {
+      zhihuOk(res, zhihuService.resolve({ url: req.query.url }));
+    } catch (error) {
+      zhihuFailure(res, error);
+    }
+  });
+
+  app.get("/zhihu/content", async (req, res) => {
+    try {
+      zhihuOk(res, await zhihuService.getContent({ url: req.query.url }));
+    } catch (error) {
+      zhihuFailure(res, error);
+    }
+  });
+
+  app.get("/zhihu/cache", async (req, res) => {
+    try {
+      zhihuOk(res, { items: await zhihuService.listCached(Number(req.query.limit) || 20) });
+    } catch (error) {
+      zhihuFailure(res, error);
+    }
+  });
+
+  app.post("/zhihu/cache", async (req, res) => {
+    try {
+      const page = req.body && typeof req.body === "object" ? req.body : {};
+      if (!page.url || !page.content) {
+        throw new ZhihuError("ZHIHU_EMPTY_CONTENT", "页面 URL 与正文不能为空");
+      }
+      zhihuOk(res, await zhihuService.cachePage(page), 201);
+    } catch (error) {
+      zhihuFailure(res, error);
+    }
+  });
 
   app.get("/models", (req, res) => {
     try {

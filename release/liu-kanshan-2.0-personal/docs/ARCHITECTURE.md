@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.31.0）
+# 刘看山 2.0 · 系统架构（0.32.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -283,3 +283,11 @@ Agent Runtime / 业务模块
 - `POST /reading` + `reading-engine`：五模式摘要、深度分析、原文问答、学习资料；长文分段 partial。
 - 阅读资料库用户主动保存，URL + content hash 去重。
 - 自动化：后端 409/409；stage28 7/7；真实网页/真实模型 NOT TESTED。
+
+## 阶段三十二：知乎生态接入
+
+- `agent-core/zhihu/`：url/content/cli/store/service。
+- Agent 工具：zhihu_search、zhihu_get_hot_list、zhihu_get_question、zhihu_get_answer、zhihu_get_article、zhihu_global_search。
+- HTTP：`/zhihu/search|hot|resolve|content|cache`。
+- 前端：发现知乎覆盖层；来源方法、原文链接与摘要边界。
+- 安全：CLI 认证仅后端；不读取 Cookie；不批量抓取；不伪造全文。

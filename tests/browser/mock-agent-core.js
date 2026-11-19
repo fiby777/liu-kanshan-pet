@@ -31,6 +31,7 @@ async function startMockAgentCore(options = {}) {
   let mode = options.mode || "glm";
   let summaryMode = options.summaryMode || "glm";
   let readingMode = options.readingMode || "ok";
+  let zhihuMode = options.zhihuMode || "ok";
   let memoryMode = options.memoryMode || "ok";
   let memoryResponse = options.memoryResponse || null;
   let chatResponse = options.chatResponse || null;
@@ -214,6 +215,47 @@ async function startMockAgentCore(options = {}) {
       return;
     }
 
+    if (req.url.startsWith("/zhihu/search") && req.method === "GET") {
+      const requestUrl = new URL(req.url, "http://127.0.0.1");
+      const query = String(requestUrl.searchParams.get("q") || "");
+      if (zhihuMode === "error") {
+        res.writeHead(401, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ success: false, error: { code: "ZHIHU_AUTH_REQUIRED", message: "知乎开放能力未授权" } }));
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({
+        success: true,
+        data: {
+          query,
+          items: [
+            { contentType: "answer", contentId: "2094742471548860161", title: "如何看待 AI Agent 的发展？", summary: "讨论 Agent 的工具调用与边界。", author: "小林", url: "https://www.zhihu.com/question/2094390233919926767/answer/2094742471548860161", sourceMethod: "official_api" },
+            { contentType: "article", contentId: "1989396900957406499", title: "构建可持续的阅读系统", summary: "从输入、整理、回顾三个环节建立阅读方法。", author: "长文作者", url: "https://zhuanlan.zhihu.com/p/1989396900957406499", sourceMethod: "official_api" },
+          ],
+          total: 2,
+        },
+      }));
+      return;
+    }
+    if (req.url.startsWith("/zhihu/hot") && req.method === "GET") {
+      if (zhihuMode === "error") {
+        res.writeHead(401, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ success: false, error: { code: "ZHIHU_AUTH_REQUIRED", message: "知乎开放能力未授权" } }));
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({
+        success: true,
+        data: {
+          items: [
+            { rank: 1, contentType: "question", title: "AI 会如何改变知识工作？", summary: "热榜摘要一", url: "https://www.zhihu.com/question/1001" },
+            { rank: 2, contentType: "question", title: "怎样建立自己的阅读系统？", summary: "热榜摘要二", url: "https://www.zhihu.com/question/1002" },
+          ],
+          total: 2,
+        },
+      }));
+      return;
+    }
     if (req.url === "/models/routing" && req.method === "GET") {
       sendJson(200, {
         success: true,
@@ -832,6 +874,8 @@ async function startMockAgentCore(options = {}) {
     setSummaryMode(next) {
       summaryMode = next;
     },
+    getZhihuMode: () => zhihuMode,
+    setZhihuMode: (next) => { zhihuMode = next; },
     getReadingMode: () => readingMode,
     setReadingMode(next) {
       readingMode = next;

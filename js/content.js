@@ -396,6 +396,14 @@
       window.LiuKanshanModelCenter?.open();
     });
     chatToolbar.appendChild(modelButton);
+
+    const discoverButton = createElement("button", "lks-clear lks-zhihu-open", "发现");
+    discoverButton.type = "button";
+    discoverButton.id = "lks-zhihu-open";
+    discoverButton.title = "搜索知乎内容、查看热榜";
+    discoverButton.setAttribute("aria-label", "打开知乎发现");
+    discoverButton.addEventListener("click", () => window.LiuKanshanZhihuExplore?.open());
+    chatToolbar.appendChild(discoverButton);
     chatView.appendChild(chatToolbar);
 
     const messages = createElement("div", "lks-messages");
@@ -1601,6 +1609,7 @@
     host.appendChild(panel);
     window.LiuKanshanModelCenter?.mount(panel);
     window.LiuKanshanSecurityCenter?.mount(panel);
+    window.LiuKanshanZhihuExplore?.mount(panel);
     host.appendChild(petButton);
     host.appendChild(decoration);
     document.body.appendChild(host);
@@ -5298,6 +5307,19 @@
       recordReadingHistory(summary).catch((error) => {
         console.warn("[刘看山] 记录阅读历史失败：", error);
       });
+      if (IS_ZHIHU_PAGE && extract.content) {
+        AGENT_API.cacheZhihuPage({
+          url: extract.url || pageReadUrl,
+          title: extract.title,
+          author: extract.author,
+          content: extract.content,
+          content_type: extract.content_type,
+          selected_text: Boolean(extract.selected_text),
+          sections: extract.sections,
+        }).catch((error) => {
+          console.warn("[刘看山] 知乎内容缓存失败：", error?.error?.code || error?.message || "UNKNOWN");
+        });
+      }
 
       if (usedAi) {
         const prefix = extract.truncated
@@ -6660,6 +6682,7 @@
       isOpen = false;
       window.LiuKanshanModelCenter?.close();
       window.LiuKanshanSecurityCenter?.close();
+      window.LiuKanshanZhihuExplore?.close();
       if (emotionController) {
         const anim = emotionController.getAnimation && emotionController.getAnimation();
         const current = anim && anim.getCurrent && anim.getCurrent();
@@ -7416,6 +7439,16 @@
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       sendMessage();
+    });
+
+    window.addEventListener("lks-zhihu-analyze", (event) => {
+      const detail = event.detail || {};
+      switchTab("chat");
+      setChatMode("chat", { persist: true });
+      const prompt = `请基于这条知乎摘要帮我分析，并说明哪些是摘要、哪些还需要打开原文核实：\n《${String(detail.title || "知乎内容").slice(0, 120)}》\n${String(detail.summary || "").slice(0, 1600)}${detail.url ? `\n${detail.url}` : ""}`;
+      input.value = prompt;
+      input.focus();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
     });
 
     input.addEventListener("keydown", (event) => {
