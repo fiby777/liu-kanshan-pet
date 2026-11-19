@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.30.0）
+# 刘看山 2.0 · 系统架构（0.31.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -253,6 +253,13 @@ Agent Runtime / 业务模块
 
 详见 [STAGE26_ARCHITECTURE.md](../STAGE26_ARCHITECTURE.md)、[STAGE26_MEMORY_UPGRADE.md](../STAGE26_MEMORY_UPGRADE.md)、[STAGE26_PERSONALIZATION.md](../STAGE26_PERSONALIZATION.md)、[STAGE26_MODEL_SCHEDULING.md](../STAGE26_MODEL_SCHEDULING.md)。
 
+
+## 阶段三十一：统一 Persona 系统
+
+- 配置：`agent-core/persona-config.json` v1.0.0；`persona.js` 加载/校验/冻结/fallback。
+- 注入：所有模型经 `prompt-builder.js`；Chat 与 Agent 使用同一人格、不同模式规则。
+- 记忆：人格配置不写用户记忆；用户记忆与 Chat/Agent 会话隔离。
+- 限制：结构化任务未拼完整 Persona；真实第三方模型未测。
 
 ## 阶段三十：对话系统双模式
 

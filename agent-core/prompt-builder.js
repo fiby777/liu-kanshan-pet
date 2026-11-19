@@ -16,8 +16,8 @@
  */
 
 import {
+  buildPersonaBlock,
   getBaseRules,
-  getPersonaPrompt,
   getSceneStyle,
   getResponseLength,
 } from "./persona.js";
@@ -157,7 +157,7 @@ function buildPersonalizationBlock(value) {
 /**
  * 构建完整 system 提示词。
  *
- * @param {{scene?:string, intent?:object|null, context?:object|null, memories?:Array<object>, personalization?:object|string|null}} [options]
+ * @param {{scene?:string, mode?:string, intent?:object|null, context?:object|null, memories?:Array<object>, personalization?:object|string|null}} [options]
  * @returns {string}
  */
 export function buildSystemPrompt(options = {}) {
@@ -175,7 +175,7 @@ export function buildSystemPrompt(options = {}) {
   const activeTask = context && typeof context.active_task === "string" ? context.active_task : "";
   const blocks = [
     getBaseRules(),
-    "【人格与表达】\n" + getPersonaPrompt(),
+    buildPersonaBlock({ mode: options.mode, capabilities: options.capabilities }),
     `【场景要求】\n${sceneStyle}\n${scenePrompt}`,
     `【长度】本场景 reply 尽量不超过 ${maxLength} 个汉字；宁短勿长。`,
     "【情绪与动作】emotion 是可选建议，不是事实判断：type 只能是 neutral、curious、happy、thinking、focused、concerned、tired、resting、encouraging、confused；" +
@@ -235,20 +235,22 @@ export function normalizeAssistantHistory(content) {
 /**
  * 组装 Provider 需要的 messages：system 永远在第一条。
  *
- * @param {{scene?:string, messages?:Array<{role:string,content:string}>, intent?:object|null, context?:object|null, memories?:Array<object>, personalization?:object|string|null}} input
+ * @param {{scene?:string, mode?:string, messages?:Array<{role:string,content:string}>, intent?:object|null, context?:object|null, memories?:Array<object>, personalization?:object|string|null, capabilities?:object|string|null}} input
  * @returns {Array<{role:string, content:string}>}
  */
 export function buildPromptMessages({
   scene,
+  mode = "chat",
   messages,
   intent = null,
   context = null,
   memories = [],
   personalization = null,
+  capabilities = null,
 } = {}) {
   const list = Array.isArray(messages) ? messages : [];
   return [
-    { role: "system", content: buildSystemPrompt({ scene, intent, context, memories, personalization }) },
+    { role: "system", content: buildSystemPrompt({ scene, mode, intent, context, memories, personalization, capabilities }) },
     ...list.map((item) => ({
       role: item.role,
       content:

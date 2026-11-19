@@ -214,6 +214,13 @@
     return SUPPRESS_RE.test(normalizeSpaces(text));
   }
 
+  // 人格元信息不是用户记忆：即使说“记住”，也不能把角色设定写进长期记忆。
+  const PERSONA_META_RE = /(?:你|刘看山).{0,12}(?:身份|角色|人格|名字|是谁|叫什么|能力|设定|系统提示|桌面宠物|虚拟助手|通用助手|客服机器人|刘看山)/;
+
+  function isPersonaMeta(text) {
+    return PERSONA_META_RE.test(normalizeSpaces(text));
+  }
+
   function bigrams(text) {
     const chars = Array.from(normalizeSpaces(text).replace(/[^\p{L}\p{N}]/gu, ""));
     const set = new Set();
@@ -284,6 +291,9 @@
     const sensitive = detectSensitive(raw);
     if (sensitive.sensitive) {
       return { candidate: null, reason: `sensitive:${sensitive.reasons.join(",")}`, sensitive: true, suppressed: false };
+    }
+    if (isPersonaMeta(raw)) {
+      return { candidate: null, reason: "persona_meta", sensitive: false, suppressed: false };
     }
 
     const explicit = EXPLICIT_RE.test(raw);
@@ -557,6 +567,7 @@
     normalizeSettings,
     detectSensitive,
     shouldSuppress,
+    isPersonaMeta,
     extractCandidate,
     isDuplicate,
     similarity,

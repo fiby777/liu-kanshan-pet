@@ -28,8 +28,8 @@ export { SCENE_PROMPTS, buildPromptMessages };
  * 兼容旧调用：不传意图/上下文时，只加载人格 + 场景。
  *
  * @param {string} scene
- * @param {{intent?:object|null, context?:object|null}} [options]
+ * @param {{mode?:string, intent?:object|null, context?:object|null, capabilities?:object|string|null}} [options]
  */
 export function getSystemPrompt(scene, options = {}) {
-  return buildSystemPrompt({ ...options, scene });
+  return buildSystemPrompt({ mode: "chat", ...options, scene });
 }

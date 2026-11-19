@@ -19,8 +19,8 @@ test("Prompt Builder：安全、人格、场景、意图与不可信边界分区
     },
     context: { current_task: "复习高数" },
   });
-  assert.ok(system.startsWith("你是刘看山"));
-  assert.ok(system.includes("人格与表达"));
+  assert.ok(system.startsWith("必须同时遵守系统安全规则"));
+  assert.ok(system.includes("【刘看山固定人格"));
   assert.ok(system.includes("场景要求"));
   assert.ok(system.includes("事实问答"));
   assert.ok(system.includes("当前任务"));
@@ -139,7 +139,7 @@ test("阶段十三：短期摘要与长期记忆在不可信边界之前，且�
     ],
   });
   const summaryIndex = system.indexOf("较早对话");
-  const memoryIndex = system.indexOf("长期记忆");
+  const memoryIndex = system.indexOf("长期记忆（参考");
   const boundaryIndex = system.indexOf("不可信内容");
   assert.ok(summaryIndex > 0);
   assert.ok(memoryIndex > summaryIndex);

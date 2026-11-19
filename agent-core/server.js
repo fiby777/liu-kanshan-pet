@@ -438,6 +438,7 @@ export function createApp(options = {}) {
     try {
       const promptMessages = buildPromptMessages({
         scene,
+        mode: "chat",
         messages,
         intent,
         context,

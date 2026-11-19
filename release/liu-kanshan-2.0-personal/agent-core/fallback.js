@@ -184,6 +184,7 @@ export function createGenerateReply(deps = {}) {
     const intentResult = recognizeIntent(lastUser?.content ?? "");
     const promptMessages = buildPromptMessages({
       scene: normalizedScene,
+      mode: "chat",
       messages: normalizedMessages,
       intent: intentResult,
       context,
