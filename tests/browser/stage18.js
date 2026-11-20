@@ -83,7 +83,7 @@ async function waitReply(before) {
   try {
     await test("发布包静态验收：版本、脚本、无密钥/依赖/测试目录", async () => {
       const manifest = JSON.parse(fs.readFileSync(path.join(EXTENSION, "manifest.json"), "utf8"));
-      assert(manifest.version === "0.35.0", "扩展版本不是 0.35.0：" + manifest.version);
+      assert(manifest.version === "0.35.1", "扩展版本不是 0.35.1：" + manifest.version);
       assert(manifest.content_scripts?.[0]?.js?.length === 30, "content scripts 数量不正确（应为 30）");
       assert(
         JSON.stringify(manifest.permissions) === JSON.stringify(["storage", "activeTab", "scripting"]),
@@ -97,10 +97,10 @@ async function waitReply(before) {
       const backendPkg = JSON.parse(
         fs.readFileSync(path.join(RELEASE, "agent-core", "package.json"), "utf8")
       );
-      assert(backendPkg.version === "0.35.0", "后端版本不是 0.35.0：" + backendPkg.version);
+      assert(backendPkg.version === "0.35.1", "后端版本不是 0.35.1：" + backendPkg.version);
     });
 
-    await test("发布扩展加载：桌宠、九标签、页面辅助入口", async () => {
+    await test("发布扩展加载：桌宠、五入口与旧标签保留", async () => {
       await fresh();
       await api.click(".lks-pet");
       await api.waitFor(
@@ -110,18 +110,26 @@ async function waitReply(before) {
       const tabs = await api.evalPage(
         'Array.from(document.querySelectorAll(".lks-tab")).map((el) => el.textContent.trim())'
       );
-      assert(tabs.length === 9, "标签数不是 9：" + tabs.length);
-      assert(tabs.includes("页面辅助"), "缺少页面辅助标签");
-      assert(tabs.includes("学习"), "缺少学习标签");
-      assert(tabs.includes("互动"), "缺少互动标签");
-      const visible = await api.evalPage(`(() => {
-        const tabs = Array.from(document.querySelectorAll(".lks-tab"));
-        return tabs.every((el) => {
-          const r = el.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && r.right <= window.innerWidth + 1;
-        });
-      })()`);
-      assert(visible, "九标签未全部可见");
+      const primary = await api.evalPage(
+        'Array.from(document.querySelectorAll(".lks-primary-btn")).map((el) => el.textContent.trim())'
+      );
+      assert(tabs.length === 9, "旧标签 DOM 数不是 9：" + tabs.length);
+      assert(tabs.includes("页面辅助"), "缺少页面辅助旧标签");
+      assert(tabs.includes("学习"), "缺少学习旧标签");
+      assert(primary.length === 5, "一级入口数不是 5：" + primary.length);
+      for (const label of ["对话", "知识库", "探索", "学习", "更多"]) {
+        assert(primary.some((item) => item.includes(label)), "缺少一级入口：" + label);
+      }
+      const tabsHidden = await api.evalPage(
+        'document.querySelector(".lks-tabs")?.hidden === true'
+      );
+      assert(tabsHidden, "旧标签栏应隐藏");
+      await api.click("#lks-primary-more");
+      await api.waitFor('document.getElementById("lks-view-more")?.hidden === false', 2000);
+      const moreText = await api.evalPage(
+        'document.getElementById("lks-view-more")?.innerText || ""'
+      );
+      assert(moreText.includes("页面辅助"), "更多面板缺少页面辅助入口");
     });
 
     await test("发布扩展聊天：GLM 回复、来源、时间与安全渲染", async () => {

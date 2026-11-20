@@ -2,16 +2,16 @@
   {
     "name": "安全中心展示真实后端状态且不回显密钥",
     "status": "PASS",
-    "durationMs": 1052
+    "durationMs": 399
   },
   {
     "name": "创建加密备份后列表即时出现且不显示密码",
     "status": "PASS",
-    "durationMs": 517
+    "durationMs": 513
   },
   {
     "name": "备份条目提供恢复与删除操作",
     "status": "PASS",
-    "durationMs": 4
+    "durationMs": 2
   }
 ]

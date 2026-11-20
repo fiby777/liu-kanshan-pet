@@ -1,39 +1,39 @@
 {
   "results": [
     {
-      "name": "设计系统：变量、面板、9 标签与 3×3 网格",
+      "name": "设计系统：变量、面板、五入口与旧标签隐藏",
       "status": "PASS",
-      "durationMs": 3589
+      "durationMs": 4025
     },
     {
       "name": "聊天：气泡宽度、时间、Markdown 与输入区",
       "status": "PASS",
-      "durationMs": 3259
+      "durationMs": 3258
     },
     {
       "name": "任务与番茄钟：布局、控件与计时展示",
       "status": "PASS",
-      "durationMs": 1403
+      "durationMs": 1488
     },
     {
       "name": "阅读/学习/设置：面板与设置控件可用",
       "status": "PASS",
-      "durationMs": 1938
+      "durationMs": 2008
     },
     {
       "name": "记忆中心：文字对比度与边界",
       "status": "PASS",
-      "durationMs": 459
+      "durationMs": 418
     },
     {
       "name": "响应式：360×640 下不溢出且输入可用",
       "status": "PASS",
-      "durationMs": 3803
+      "durationMs": 3832
     },
     {
       "name": "阶段十九兼容：九姿态图片、待机与点击反馈",
       "status": "PASS",
-      "durationMs": 4654
+      "durationMs": 4660
     }
   ]
 }

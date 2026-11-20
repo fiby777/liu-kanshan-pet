@@ -68,7 +68,7 @@ async function tab(id) {
   mock = await startMockAgentCore({ mode: "glm", routes });
   api = await launch();
   try {
-    await test("设计系统：变量、面板、9 标签与 3×3 网格", async () => {
+    await test("设计系统：变量、面板、五入口与旧标签隐藏", async () => {
       await fresh();
       const token = await api.evalPage(
         'getComputedStyle(document.getElementById("liu-kanshan-pet")).getPropertyValue("--lks-bg").trim()'
@@ -79,19 +79,24 @@ async function tab(id) {
         const panel = document.querySelector(".lks-panel");
         const style = getComputedStyle(panel);
         const tabs = document.querySelector(".lks-tabs");
+        const nav = document.querySelector(".lks-primary-nav");
         return JSON.stringify({
           width: panel.getBoundingClientRect().width,
           radius: style.borderRadius,
           overflowX: panel.scrollWidth > panel.clientWidth + 1,
           tabs: document.querySelectorAll(".lks-tab").length,
-          cols: getComputedStyle(tabs).gridTemplateColumns.split(" ").length,
-          tabsOverflow: tabs.scrollWidth > tabs.clientWidth + 1,
+          tabsHidden: tabs.hidden,
+          primary: document.querySelectorAll(".lks-primary-btn").length,
+          navCols: getComputedStyle(nav).gridTemplateColumns.split(" ").length,
+          navOverflow: nav.scrollWidth > nav.clientWidth + 1,
           avatar: getComputedStyle(document.querySelector(".lks-header"), "::before").content,
         });
       })()`));
-      assert(m.tabs === 9, "标签数量应为 9，实际 " + m.tabs);
-      assert(m.cols === 3, "标签应为 3 列，实际 " + m.cols);
-      assert(!m.tabsOverflow, "标签不应横向溢出");
+      assert(m.tabs === 9, "旧标签 DOM 应保留 9 个，实际 " + m.tabs);
+      assert(m.tabsHidden, "旧标签栏应隐藏");
+      assert(m.primary === 5, "一级入口应为 5 个，实际 " + m.primary);
+      assert(m.navCols === 5, "一级入口应为 5 列，实际 " + m.navCols);
+      assert(!m.navOverflow, "一级入口不应横向溢出");
       assert(m.radius === "20px", "面板圆角应为 20px，实际 " + m.radius);
       assert(m.width >= 330 && m.width <= 350, "面板宽度应约 344px，实际 " + m.width);
       assert(!m.overflowX, "面板不应横向溢出");
@@ -216,7 +221,7 @@ async function tab(id) {
       await openPanel();
       const m = JSON.parse(await api.evalPage(`(() => {
         const panel = document.querySelector(".lks-panel").getBoundingClientRect();
-        const tabs = document.querySelector(".lks-tabs");
+        const nav = document.querySelector(".lks-primary-nav");
         const input = document.querySelector(".lks-chat-input")?.getBoundingClientRect();
         return JSON.stringify({
           left: panel.left,
@@ -225,14 +230,14 @@ async function tab(id) {
           bottom: panel.bottom,
           winW: innerWidth,
           winH: innerHeight,
-          tabsOverflow: tabs.scrollWidth > tabs.clientWidth + 1,
+          navOverflow: nav.scrollWidth > nav.clientWidth + 1,
           inputVisible: !!input && input.bottom <= innerHeight,
           viewOverflow: document.body.scrollWidth > innerWidth + 1,
         });
       })()`));
       assert(m.left >= 0 && m.right <= m.winW, "面板横向越界");
       assert(m.top >= 0 && m.bottom <= m.winH, "面板纵向越界");
-      assert(!m.tabsOverflow && !m.viewOverflow, "小屏不应横向溢出");
+      assert(!m.navOverflow && !m.viewOverflow, "小屏不应横向溢出");
       assert(m.inputVisible, "小屏输入框应可见");
       await api.screenshot("tests/browser/shots/20-small.png");
       await api.cdp.send("Emulation.clearDeviceMetricsOverride");

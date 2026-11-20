@@ -143,18 +143,20 @@ async function main() {
   for (const [key, value] of Object.entries(routes)) api.setRoute(key, value);
 
   try {
-    await test("设置入口：9 个标签、六类开关、风格/频率/勿扰与统计", async () => {
+    await test("设置入口：五入口、旧标签保留、六类开关、风格/频率/勿扰与统计", async () => {
       await fresh();
       await openTab("proactive");
       const layout = await api.evalPage(`(() => {
         const tabs = document.querySelector(".lks-tabs");
         const all = [...document.querySelectorAll(".lks-tab")];
-        const page = document.getElementById("lks-tab-page");
+        const nav = document.querySelector(".lks-primary-nav");
         return {
           count: all.length,
           labels: all.map((item) => item.textContent.trim()),
-          tabOverflow: tabs.scrollWidth - tabs.clientWidth,
-          pageVisible: page ? page.getBoundingClientRect().width > 0 : false,
+          tabsHidden: tabs.hidden,
+          primaryCount: document.querySelectorAll(".lks-primary-btn").length,
+          navOverflow: nav.scrollWidth - nav.clientWidth,
+          pageInMore: !!document.querySelector("#lks-more-page"),
           types: document.querySelectorAll("#lks-proactive-type-study,#lks-proactive-type-pomodoro,#lks-proactive-type-task,#lks-proactive-type-completion,#lks-proactive-type-greeting,#lks-proactive-type-idle").length,
           styles: document.querySelectorAll("#lks-proactive-style option").length,
           frequencies: document.querySelectorAll("#lks-proactive-frequency option").length,
@@ -164,9 +166,11 @@ async function main() {
           hasReminder: !!document.getElementById("lks-proactive-reminder-at") && !!document.getElementById("lks-proactive-reminder-add"),
         };
       })()`);
-      assert(layout.count === 9, "应为 9 个标签，实际 " + layout.count);
-      assert(layout.pageVisible, "页面辅助标签必须仍在视口内");
-      assert(layout.tabOverflow <= 1, "9 个标签不应横向溢出，实际 " + layout.tabOverflow);
+      assert(layout.count === 9, "旧标签 DOM 应保留 9 个，实际 " + layout.count);
+      assert(layout.tabsHidden, "旧标签栏应隐藏");
+      assert(layout.primaryCount === 5, "一级入口应为 5 个，实际 " + layout.primaryCount);
+      assert(layout.navOverflow <= 1, "一级入口不应横向溢出，实际 " + layout.navOverflow);
+      assert(layout.pageInMore, "页面辅助应可从更多面板进入");
       assert(layout.types === 6, "六类提醒开关不完整，实际 " + layout.types);
       assert(layout.styles === 5, "五种互动风格不完整，实际 " + layout.styles);
       assert(layout.frequencies === 3, "频率选项不完整，实际 " + layout.frequencies);

@@ -1,0 +1,439 @@
+/**
+ * 阶段三十六：桌宠界面信息架构。
+ * 只负责一级入口、学习导航和三个整合视图的布局，不改动业务面板。
+ */
+
+#liu-kanshan-pet .lks-primary-nav {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  padding: 7px 12px 6px;
+  border-bottom: 1px solid var(--lks-line);
+  background: var(--lks-surface, #fffdf9);
+}
+
+#liu-kanshan-pet .lks-primary-btn {
+  display: flex;
+  min-width: 0;
+  min-height: 46px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--lks-muted, #6b6258);
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+#liu-kanshan-pet .lks-primary-btn:hover {
+  background: var(--lks-surface-soft, #f7f3ec);
+  color: var(--lks-ink, #29241f);
+}
+
+#liu-kanshan-pet .lks-primary-btn.is-active {
+  background: var(--lks-accent-soft, #eef4ff);
+  color: var(--lks-accent, #1772f6);
+}
+
+#liu-kanshan-pet .lks-primary-btn:focus-visible,
+#liu-kanshan-pet .lks-study-nav-btn:focus-visible,
+#liu-kanshan-pet .lks-study-action:focus-visible,
+#liu-kanshan-pet .lks-explore-card:focus-visible,
+#liu-kanshan-pet .lks-more-item:focus-visible {
+  outline: 2px solid rgba(23, 114, 246, 0.4);
+  outline-offset: 1px;
+}
+
+#liu-kanshan-pet .lks-primary-icon {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--lks-surface-soft, #f7f3ec);
+  color: currentColor;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+#liu-kanshan-pet .lks-primary-btn.is-active .lks-primary-icon {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(38, 32, 25, 0.08);
+}
+
+#liu-kanshan-pet .lks-primary-label {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#liu-kanshan-pet .lks-study-nav {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 3px;
+  padding: 0 12px 7px;
+  border-bottom: 1px solid var(--lks-line);
+  background: var(--lks-surface, #fffdf9);
+  overflow-x: auto;
+}
+
+#liu-kanshan-pet .lks-study-nav[hidden],
+#liu-kanshan-pet .lks-tabs[hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet .lks-study-nav-btn {
+  flex: 1 0 0;
+  min-width: 44px;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--lks-muted, #6b6258);
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-study-nav-btn:hover {
+  background: var(--lks-surface-soft, #f7f3ec);
+  color: var(--lks-ink, #29241f);
+}
+
+#liu-kanshan-pet .lks-study-nav-btn.is-active {
+  background: var(--lks-accent-soft, #eef4ff);
+  color: var(--lks-accent, #1772f6);
+  font-weight: 600;
+}
+
+#liu-kanshan-pet .lks-view--study,
+#liu-kanshan-pet .lks-view--explore,
+#liu-kanshan-pet .lks-view--more {
+  gap: 12px;
+  padding: 12px 14px 18px;
+  overflow-y: auto;
+  align-content: start;
+}
+
+#liu-kanshan-pet .lks-study-hero,
+#liu-kanshan-pet .lks-explore-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--lks-line);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fdfaf3 0%, #f3f7ff 100%);
+}
+
+#liu-kanshan-pet .lks-explore-hero {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+#liu-kanshan-pet .lks-study-hero-text {
+  min-width: 0;
+}
+
+#liu-kanshan-pet .lks-study-title {
+  margin: 0;
+  color: var(--lks-ink, #29241f);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+#liu-kanshan-pet .lks-study-subtitle {
+  margin: 4px 0 0;
+  color: var(--lks-muted, #6b6258);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+#liu-kanshan-pet .lks-study-hero .lks-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 10.5px;
+}
+
+#liu-kanshan-pet .lks-study-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#liu-kanshan-pet .lks-study-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 8px;
+  border: 1px solid var(--lks-line);
+  border-radius: 10px;
+  background: var(--lks-surface, #fffdf9);
+}
+
+#liu-kanshan-pet .lks-study-stat-label {
+  overflow: hidden;
+  color: var(--lks-muted, #6b6258);
+  font-size: 9.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#liu-kanshan-pet .lks-study-stat-value {
+  color: var(--lks-ink, #29241f);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+#liu-kanshan-pet .lks-study-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#liu-kanshan-pet .lks-study-action {
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid var(--lks-line);
+  border-radius: 9px;
+  background: var(--lks-surface, #fffdf9);
+  color: var(--lks-ink, #29241f);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-study-action:hover {
+  border-color: var(--lks-line-strong, #d8cdbc);
+  background: var(--lks-surface-soft, #f7f3ec);
+}
+
+#liu-kanshan-pet .lks-study-section,
+#liu-kanshan-pet .lks-more-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#liu-kanshan-pet .lks-study-section h4,
+#liu-kanshan-pet .lks-more-title {
+  margin: 2px 0 0;
+  color: var(--lks-muted, #6b6258);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+#liu-kanshan-pet .lks-study-task-list,
+#liu-kanshan-pet .lks-study-record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#liu-kanshan-pet .lks-study-task {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid var(--lks-line);
+  border-radius: 8px;
+  background: var(--lks-surface, #fffdf9);
+  color: var(--lks-ink, #29241f);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-study-task:hover {
+  background: var(--lks-surface-soft, #f7f3ec);
+}
+
+#liu-kanshan-pet .lks-study-check {
+  color: var(--lks-line-strong, #b9ab99);
+  font-size: 12px;
+}
+
+#liu-kanshan-pet .lks-study-task-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#liu-kanshan-pet .lks-study-task-go {
+  color: var(--lks-accent, #1772f6);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+#liu-kanshan-pet .lks-study-record {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--lks-line);
+}
+
+#liu-kanshan-pet .lks-study-record:last-child {
+  border-bottom: 0;
+}
+
+#liu-kanshan-pet .lks-study-record-topic {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--lks-ink, #29241f);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#liu-kanshan-pet .lks-study-record-meta {
+  flex: 0 0 auto;
+  color: var(--lks-muted, #6b6258);
+  font-size: 9.5px;
+}
+
+#liu-kanshan-pet .lks-study-empty {
+  margin: 0;
+  padding: 8px 2px;
+  color: var(--lks-muted, #6b6258);
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+#liu-kanshan-pet .lks-explore-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#liu-kanshan-pet .lks-explore-card {
+  display: flex;
+  min-height: 96px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 10px;
+  border: 1px solid var(--lks-line);
+  border-radius: 11px;
+  background: var(--lks-surface, #fffdf9);
+  color: var(--lks-ink, #29241f);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-explore-card:hover {
+  border-color: var(--lks-accent, #1772f6);
+  background: var(--lks-accent-soft, #eef4ff);
+}
+
+#liu-kanshan-pet .lks-explore-title {
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+#liu-kanshan-pet .lks-explore-desc {
+  color: var(--lks-muted, #6b6258);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+#liu-kanshan-pet .lks-more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#liu-kanshan-pet .lks-more-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 9px;
+  border: 1px solid var(--lks-line);
+  border-radius: 9px;
+  background: var(--lks-surface, #fffdf9);
+  color: var(--lks-ink, #29241f);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-more-item:hover {
+  border-color: var(--lks-line-strong, #d8cdbc);
+  background: var(--lks-surface-soft, #f7f3ec);
+}
+
+#liu-kanshan-pet .lks-more-item-text {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#liu-kanshan-pet .lks-more-item-text strong {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+#liu-kanshan-pet .lks-more-item-text span {
+  overflow: hidden;
+  color: var(--lks-muted, #6b6258);
+  font-size: 9.5px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#liu-kanshan-pet .lks-more-arrow {
+  flex: 0 0 auto;
+  color: var(--lks-line-strong, #b9ab99);
+  font-size: 16px;
+  line-height: 1;
+}
+
+@media (max-width: 360px) {
+  #liu-kanshan-pet .lks-primary-nav {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  #liu-kanshan-pet .lks-view--study,
+  #liu-kanshan-pet .lks-view--explore,
+  #liu-kanshan-pet .lks-view--more {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}

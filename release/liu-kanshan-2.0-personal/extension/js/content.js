@@ -237,14 +237,93 @@
     const subtitle = createElement("div", "lks-subtitle", "AI 桌宠 · 待机");
     titleWrap.appendChild(subtitle);
 
+    const headerActions = createElement("div", "lks-header-actions");
+    headerActions.style.display = "flex";
+    headerActions.style.alignItems = "center";
+    headerActions.style.gap = "8px";
+
     const closeButton = createElement("button", "lks-close", "×");
     closeButton.type = "button";
     closeButton.setAttribute("aria-label", "关闭对话面板");
+    headerActions.appendChild(closeButton);
     header.appendChild(titleWrap);
-    header.appendChild(closeButton);
+    header.appendChild(headerActions);
 
-    // 顶部功能标签
+    // 阶段三十六 UI 专项：五个一级入口，旧标签保留为内部路由。
+    const primaryNav = createElement("nav", "lks-primary-nav");
+    primaryNav.setAttribute("aria-label", "主要功能");
+    const primaryButtons = {};
+
+    function createPrimaryButton(id, icon, label) {
+      const button = createElement("button", "lks-primary-btn");
+      button.type = "button";
+      button.id = "lks-primary-" + id;
+      button.dataset.primary = id;
+      const iconNode = createElement("span", "lks-primary-icon", icon);
+      iconNode.setAttribute("aria-hidden", "true");
+      button.appendChild(iconNode);
+      button.appendChild(createElement("span", "lks-primary-label", label));
+      primaryButtons[id] = button;
+      primaryNav.appendChild(button);
+      return button;
+    }
+
+    createPrimaryButton("chat", "聊", "对话").addEventListener("click", () => switchTab("chat"));
+
+    // 知识库是覆盖层，不占用视图；沿用阶段三十五的入口 ID。
+    const knowledgeSpaceButton = createElement(
+      "button",
+      "lks-primary-btn lks-knowledge-space-open"
+    );
+    knowledgeSpaceButton.type = "button";
+    knowledgeSpaceButton.id = "lks-knowledge-space-open";
+    knowledgeSpaceButton.dataset.primary = "knowledge";
+    knowledgeSpaceButton.title = "打开个人知识空间：收藏、专题、标签、图谱与搜索";
+    knowledgeSpaceButton.setAttribute("aria-label", "打开个人知识空间");
+    const knowledgeIcon = createElement("span", "lks-primary-icon", "库");
+    knowledgeIcon.setAttribute("aria-hidden", "true");
+    knowledgeSpaceButton.appendChild(knowledgeIcon);
+    knowledgeSpaceButton.appendChild(createElement("span", "lks-primary-label", "知识库"));
+    knowledgeSpaceButton.addEventListener("click", () => {
+      window.LiuKanshanKnowledgeSpace?.open?.();
+    });
+    primaryButtons.knowledge = knowledgeSpaceButton;
+    primaryNav.appendChild(knowledgeSpaceButton);
+
+    createPrimaryButton("explore", "探", "探索").addEventListener("click", () => switchTab("explore"));
+    createPrimaryButton("study", "学", "学习").addEventListener("click", () => switchTab("study"));
+    createPrimaryButton("more", "⋯", "更多").addEventListener("click", () => switchTab("more"));
+
+    const studyNav = createElement("div", "lks-study-nav");
+    studyNav.setAttribute("aria-label", "学习导航");
+    const studyNavButtons = {};
+    const STUDY_NAV = [
+      { id: "study", label: "概览" },
+      { id: "tasks", label: "任务" },
+      { id: "pomodoro", label: "专注" },
+      { id: "learning", label: "学习" },
+      { id: "review", label: "复习" },
+    ];
+    STUDY_NAV.forEach((item) => {
+      const button = createElement("button", "lks-study-nav-btn", item.label);
+      button.type = "button";
+      button.dataset.studyNav = item.id;
+      button.addEventListener("click", () => {
+        if (item.id === "review") {
+          openLearningMode("review");
+          return;
+        }
+        switchTab(item.id);
+      });
+      studyNavButtons[item.id] = button;
+      studyNav.appendChild(button);
+    });
+    studyNav.hidden = true;
+
+    // 顶部旧功能标签：保留 DOM 与事件，供内部路由和既有测试使用；默认隐藏。
     const tabs = createElement("div", "lks-tabs");
+    tabs.hidden = true;
+    tabs.setAttribute("aria-hidden", "true");
     tabs.setAttribute("role", "tablist");
     tabs.setAttribute("aria-label", "刘看山功能");
 
@@ -419,6 +498,10 @@
     researchButton.title = "自主研究：拆解问题、检索并生成带来源报告";
     researchButton.setAttribute("aria-label", "打开自主研究");
     researchButton.addEventListener("click", () => window.LiuKanshanResearch?.open());
+    // 这些入口移到“探索”页；元素保留以兼容既有测试和内部调用。
+    discoverButton.hidden = true;
+    knowledgeButton.hidden = true;
+    researchButton.hidden = true;
     chatToolbar.appendChild(researchButton);
     chatView.appendChild(chatToolbar);
 
@@ -1393,7 +1476,189 @@
     pageView.appendChild(readingChat);
     pageView.appendChild(readingHistory);
 
+    // 阶段三十六：今日学习概览。数字来自任务、学习数据与番茄钟真实状态。
+    const studyView = createElement("div", "lks-view lks-view--study");
+    studyView.id = "lks-view-study";
+    studyView.hidden = true;
+    studyView.setAttribute("role", "tabpanel");
+    studyView.setAttribute("aria-label", "今日学习概览");
+    const studyHero = createElement("section", "lks-study-hero");
+    const studyHeroText = createElement("div", "lks-study-hero-text");
+    studyHeroText.appendChild(createElement("h3", "lks-study-title", "今日学习"));
+    studyHeroText.appendChild(
+      createElement(
+        "p",
+        "lks-study-subtitle",
+        "任务、专注和复习都在这里；状态来自本地真实数据。"
+      )
+    );
+    const studyStart = createElement("button", "lks-btn lks-btn--primary", "开始专注");
+    studyStart.type = "button";
+    studyStart.id = "lks-study-start";
+    studyStart.addEventListener("click", () => {
+      const snapshot = pomodoro.getSnapshot();
+      if (snapshot.status === "idle") {
+        pomodoro.start();
+      }
+      switchTab("pomodoro");
+      renderPomodoro(pomodoro.getSnapshot());
+    });
+    studyHero.appendChild(studyHeroText);
+    studyHero.appendChild(studyStart);
+    studyView.appendChild(studyHero);
+
+    const studyStats = createElement("div", "lks-study-stats");
+    function createStudyStat(label, valueId) {
+      const card = createElement("div", "lks-study-stat");
+      card.appendChild(createElement("span", "lks-study-stat-label", label));
+      const value = createElement("strong", "lks-study-stat-value", "—");
+      value.id = valueId;
+      card.appendChild(value);
+      studyStats.appendChild(card);
+      return value;
+    }
+    const studyTasksValue = createStudyStat("待完成任务", "lks-study-tasks-value");
+    const studyReviewValue = createStudyStat("待复习", "lks-study-review-value");
+    const studyFocusValue = createStudyStat("今日专注", "lks-study-focus-value");
+    studyView.appendChild(studyStats);
+
+    const studyActions = createElement("div", "lks-study-actions");
+    [
+      { label: "今日任务", tab: "tasks" },
+      { label: "番茄钟", tab: "pomodoro" },
+      { label: "学习中心", tab: "learning" },
+      { label: "复习", mode: "review" },
+    ].forEach((action) => {
+      const button = createElement("button", "lks-study-action", action.label);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        if (action.mode) {
+          openLearningMode(action.mode);
+        } else {
+          switchTab(action.tab);
+        }
+      });
+      studyActions.appendChild(button);
+    });
+    studyView.appendChild(studyActions);
+
+    const studyTasksSection = createElement("section", "lks-study-section");
+    studyTasksSection.appendChild(createElement("h4", "", "接下来"));
+    const studyTaskList = createElement("div", "lks-study-task-list");
+    studyTaskList.id = "lks-study-task-list";
+    studyTasksSection.appendChild(studyTaskList);
+    studyView.appendChild(studyTasksSection);
+
+    const studyRecordsSection = createElement("section", "lks-study-section");
+    studyRecordsSection.appendChild(createElement("h4", "", "今日记录"));
+    const studyRecordList = createElement("div", "lks-study-record-list");
+    studyRecordList.id = "lks-study-record-list";
+    studyRecordsSection.appendChild(studyRecordList);
+    studyView.appendChild(studyRecordsSection);
+
+    // 阶段三十六：知识探索总入口，复用阶段三十二至三十四的既有覆盖层。
+    const exploreView = createElement("div", "lks-view lks-view--explore");
+    exploreView.id = "lks-view-explore";
+    exploreView.hidden = true;
+    exploreView.setAttribute("role", "tabpanel");
+    exploreView.setAttribute("aria-label", "知识探索");
+    const exploreHero = createElement("section", "lks-explore-hero");
+    exploreHero.appendChild(createElement("h3", "lks-study-title", "知识探索"));
+    exploreHero.appendChild(
+      createElement(
+        "p",
+        "lks-study-subtitle",
+        "先找材料，再理解观点，最后把值得留下的内容存进知识库。"
+      )
+    );
+    exploreView.appendChild(exploreHero);
+    const exploreGrid = createElement("div", "lks-explore-grid");
+    function createExploreCard(id, title, desc, onClick) {
+      const button = createElement("button", "lks-explore-card");
+      button.type = "button";
+      button.id = id;
+      button.appendChild(createElement("strong", "lks-explore-title", title));
+      button.appendChild(createElement("span", "lks-explore-desc", desc));
+      button.addEventListener("click", onClick);
+      exploreGrid.appendChild(button);
+    }
+    createExploreCard(
+      "lks-explore-zhihu",
+      "知乎搜索与热榜",
+      "搜索问题、回答和专栏，先拿到可核对的来源。",
+      () => window.LiuKanshanZhihuExplore?.open?.()
+    );
+    createExploreCard(
+      "lks-explore-knowledge",
+      "知识理解",
+      "分析当前页面或多篇材料，区分观点、证据和争议。",
+      () => window.LiuKanshanKnowledge?.open?.()
+    );
+    createExploreCard(
+      "lks-explore-research",
+      "自主研究",
+      "拆解问题、生成计划、检索并汇总结论与来源。",
+      () => window.LiuKanshanResearch?.open?.()
+    );
+    createExploreCard(
+      "lks-explore-kb",
+      "个人知识库",
+      "查看收藏、专题、标签、图谱和最近保存的内容。",
+      () => window.LiuKanshanKnowledgeSpace?.open?.()
+    );
+    exploreView.appendChild(exploreGrid);
+
+    // 阶段三十六：更多，收纳低频工具和设置，不删除功能。
+    const moreView = createElement("div", "lks-view lks-view--more");
+    moreView.id = "lks-view-more";
+    moreView.hidden = true;
+    moreView.setAttribute("role", "tabpanel");
+    moreView.setAttribute("aria-label", "更多功能");
+    const moreHero = createElement("section", "lks-explore-hero");
+    moreHero.appendChild(createElement("h3", "lks-study-title", "更多"));
+    moreHero.appendChild(
+      createElement(
+        "p",
+        "lks-study-subtitle",
+        "低频工具和设置集中在这里；所有原有能力仍然可用。"
+      )
+    );
+    moreView.appendChild(moreHero);
+    function createMoreGroup(title) {
+      const section = createElement("section", "lks-more-group");
+      section.appendChild(createElement("h4", "lks-more-title", title));
+      const list = createElement("div", "lks-more-list");
+      section.appendChild(list);
+      moreView.appendChild(section);
+      return list;
+    }
+    function createMoreItem(list, id, title, desc, onClick) {
+      const button = createElement("button", "lks-more-item");
+      button.type = "button";
+      button.id = id;
+      const text = createElement("span", "lks-more-item-text");
+      text.appendChild(createElement("strong", "", title));
+      text.appendChild(createElement("span", "", desc));
+      button.appendChild(text);
+      button.appendChild(createElement("span", "lks-more-arrow", "›"));
+      button.addEventListener("click", onClick);
+      list.appendChild(button);
+    }
+    const toolList = createMoreGroup("日常工具");
+    createMoreItem(toolList, "lks-more-note", "知识纸条", "阅读纸条与随手记", () => switchTab("note"));
+    createMoreItem(toolList, "lks-more-mood", "情绪签到", "记录今天的状态", () => switchTab("mood"));
+    createMoreItem(toolList, "lks-more-proactive", "提醒与互动", "主动提醒、勿扰与反馈", () => switchTab("proactive"));
+    createMoreItem(toolList, "lks-more-page", "页面辅助", "读取当前页面、选中文字或区域", () => switchTab("page"));
+    const configList = createMoreGroup("设置与管理");
+    createMoreItem(configList, "lks-more-memory", "记忆中心", "长期记忆、候选与个性化", () => openMemoryCenter());
+    createMoreItem(configList, "lks-more-model", "模型中心", "模型、路由与连接测试", () => window.LiuKanshanModelCenter?.open?.());
+    createMoreItem(configList, "lks-more-emotion", "动作与动画", "姿态、待机动作和情绪联动", () => switchTab("emotion"));
+    createMoreItem(configList, "lks-more-security", "数据与安全", "加密备份、恢复与本地数据", () => window.LiuKanshanSecurityCenter?.open?.());
+
     views.appendChild(chatView);
+    views.appendChild(studyView);
+    views.appendChild(exploreView);
+    views.appendChild(moreView);
     views.appendChild(tasksView);
     views.appendChild(pomoView);
     views.appendChild(noteView);
@@ -1404,6 +1669,8 @@
     views.appendChild(pageView);
 
     panel.appendChild(header);
+    panel.appendChild(primaryNav);
+    panel.appendChild(studyNav);
     panel.appendChild(tabs);
     panel.appendChild(views);
 
@@ -5812,6 +6079,128 @@
       }
     }
 
+    function studyGroupTab(tabId) {
+      return tabId === "study" || tabId === "tasks" || tabId === "pomodoro" || tabId === "learning";
+    }
+
+    function syncPrimaryNav(tabId) {
+      let active = "";
+      if (tabId === "chat") active = "chat";
+      else if (tabId === "explore") active = "explore";
+      else if (tabId === "more" || tabId === "note" || tabId === "mood" || tabId === "emotion" || tabId === "proactive" || tabId === "page") active = "more";
+      else if (studyGroupTab(tabId)) active = "study";
+      Object.entries(primaryButtons).forEach(([id, button]) => {
+        const isActive = id === active;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-current", isActive ? "page" : "false");
+      });
+      studyNav.hidden = !studyGroupTab(tabId);
+      Object.entries(studyNavButtons).forEach(([id, button]) => {
+        button.classList.toggle("is-active", id === tabId);
+      });
+    }
+
+    function openLearningMode(mode) {
+      switchTab("learning");
+      const button = learningView.querySelector('[data-mode="' + mode + '"]');
+      if (button) {
+        button.click();
+        Object.entries(studyNavButtons).forEach(([id, item]) => {
+          item.classList.toggle("is-active", id === (mode === "review" ? "review" : "learning"));
+        });
+      }
+    }
+
+    function renderStudyFocus(snapshot) {
+      if (!snapshot) return;
+      if (snapshot.status === "running") {
+        studyFocusValue.textContent = (snapshot.phase === "focus" ? "专注 " : "休息 ") + formatTime(snapshot.remaining);
+        studyStart.textContent = "查看专注";
+      } else if (snapshot.status === "paused") {
+        studyFocusValue.textContent = "已暂停";
+        studyStart.textContent = "查看专注";
+      } else {
+        studyFocusValue.textContent = "未开始";
+        studyStart.textContent = "开始专注";
+      }
+    }
+
+    function renderStudyHome() {
+      const pending = taskState.items.filter((item) => !item.done);
+      studyTasksValue.textContent = String(pending.length);
+
+      studyTaskList.textContent = "";
+      if (!pending.length) {
+        studyTaskList.appendChild(
+          createElement("p", "lks-study-empty", "今天还没有待完成任务，可以先去添加一件。")
+        );
+      } else {
+        pending.slice(0, 4).forEach((task) => {
+          const row = createElement("button", "lks-study-task");
+          row.type = "button";
+          row.appendChild(createElement("span", "lks-study-check", "○"));
+          row.appendChild(createElement("span", "lks-study-task-text", task.text));
+          row.appendChild(createElement("span", "lks-study-task-go", "去完成"));
+          row.addEventListener("click", () => switchTab("tasks"));
+          studyTaskList.appendChild(row);
+        });
+        if (pending.length > 4) {
+          studyTaskList.appendChild(
+            createElement("p", "lks-study-empty", "还有 " + (pending.length - 4) + " 项任务。")
+          );
+        }
+      }
+
+      renderStudyFocus(pomodoro.getSnapshot());
+
+      if (!window.LiuKanshanLearningData) {
+        studyReviewValue.textContent = "—";
+        studyRecordList.textContent = "";
+        return;
+      }
+      window.LiuKanshanLearningData.load()
+        .then((data) => {
+          if (currentTab !== "study") return;
+          const stats = window.LiuKanshanLearningData.buildStats(data);
+          studyReviewValue.textContent = String(stats.due || 0);
+          const today = STORAGE_API.getDateKey();
+          const records = (data.records || []).filter((record) => record.date === today);
+          const minutes = records.reduce((sum, record) => sum + (Number(record.minutes) || 0), 0);
+          studyRecordList.textContent = "";
+          if (!records.length) {
+            studyRecordList.appendChild(
+              createElement("p", "lks-study-empty", "今天还没有学习记录。")
+            );
+          } else {
+            if (minutes > 0) {
+              studyRecordList.appendChild(
+                createElement("p", "lks-study-empty", "今天累计 " + minutes + " 分钟。")
+              );
+            }
+            records.slice(0, 3).forEach((record) => {
+              const row = createElement("div", "lks-study-record");
+              row.appendChild(createElement("span", "lks-study-record-topic", record.topic));
+              row.appendChild(
+                createElement(
+                  "span",
+                  "lks-study-record-meta",
+                  (record.subject || "学习") + " · " + (record.minutes ? record.minutes + " 分钟" : record.action || "记录")
+                )
+              );
+              studyRecordList.appendChild(row);
+            });
+          }
+        })
+        .catch(() => {
+          if (currentTab !== "study") return;
+          studyReviewValue.textContent = "—";
+          studyRecordList.textContent = "";
+          studyRecordList.appendChild(
+            createElement("p", "lks-study-empty", "学习数据读取失败，可稍后重试。")
+          );
+        });
+    }
+
     function switchTab(tabId) {
       if (memoryCenterOpen) {
         memoryCenterOpen = false;
@@ -5838,13 +6227,16 @@
         button.classList.toggle("is-active", isActive);
         button.setAttribute("aria-selected", isActive ? "true" : "false");
         button.tabIndex = isActive ? 0 : -1;
-
-        const view = document.getElementById("lks-view-" + id);
-        if (view) {
-          view.hidden = !isActive;
-        }
       });
 
+      views.querySelectorAll(".lks-view").forEach((view) => {
+        view.hidden = view.id !== "lks-view-" + tabId;
+      });
+      syncPrimaryNav(tabId);
+
+      if (tabId === "study") {
+        renderStudyHome();
+      }
       if (tabId === "tasks") {
         renderTasks();
       }
@@ -6666,7 +7058,12 @@
 
     const pomodoro = POMODORO_API.createPomodoro({
       focusMinutes: 25,
-      onTick: renderPomodoro,
+      onTick: (snapshot) => {
+        renderPomodoro(snapshot);
+        if (currentTab === "study") {
+          renderStudyFocus(snapshot);
+        }
+      },
       onPhaseEnd: handlePomodoroPhaseEnd,
     });
 

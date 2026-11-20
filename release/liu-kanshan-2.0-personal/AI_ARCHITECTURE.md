@@ -1,8 +1,22 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.35.0（阶段三十五「个人知识库与知识图谱」；阶段三十四「自主知识探索 Agent」；阶段三十三「知识理解与多观点分析」；阶段三十「对话双模式」；阶段二十九「本地数据与密钥安全」；阶段二十八「网页理解与高质量摘要」；阶段二十七「AI 学习助手」；阶段二十六「长期记忆、个性化与智能模型调度」；阶段二十五「提醒即时同步与交互可靠性」；阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
+> 版本：0.35.1（阶段三十五 UI 整合与「个人知识库与知识图谱」；阶段三十四「自主知识探索 Agent」；阶段三十三「知识理解与多观点分析」；阶段三十「对话双模式」；阶段二十九「本地数据与密钥安全」；阶段二十八「网页理解与高质量摘要」；阶段二十七「AI 学习助手」；阶段二十六「长期记忆、个性化与智能模型调度」；阶段二十五「提醒即时同步与交互可靠性」；阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
+
+---
+
+## 0. 前端界面导航（阶段三十五 UI 整合）
+
+桌宠面板不再平铺九个标签，而是五个一级入口：**对话、知识库、探索、学习、更多**。它们只负责导航，所有 AI 调用仍由原有模块经 `background.js` 转发到 Agent Core：
+
+- **对话**：聊天 / Agent 双模式与输入区；工具栏只保留清空、记忆、模型。
+- **知识库**：调用 `window.LiuKanshanKnowledgeSpace.open()`，复用 `/kb/*`。
+- **探索**：四张卡分别打开知乎发现、知识分析、自主研究和知识库覆盖层，不复制业务逻辑。
+- **学习**：聚合今日任务、待复习、今日记录和番茄钟真实状态，再通过二级导航进入任务、专注、学习、复习。
+- **更多**：知识纸条、情绪签到、提醒互动、页面辅助、记忆、模型、动作动画、数据安全。
+- 旧九标签的 DOM/事件保留为内部路由与兼容测试，但默认隐藏；UI 层不改变 `/chat`、`/learn`、`/kb`、`/research` 契约、模型调度或工具权限。
+- 样式集中在 `css/navigation.css`，只使用现有设计 token；小屏 360×640 不横向溢出。
 
 ---
 

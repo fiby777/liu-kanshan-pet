@@ -7,21 +7,21 @@
   {
     "name": "保存知识资产后立即出现在列表并可查看详情",
     "status": "PASS",
-    "durationMs": 1367
+    "durationMs": 749
   },
   {
     "name": "知识检索与无结果状态",
     "status": "PASS",
-    "durationMs": 329
+    "durationMs": 322
   },
   {
     "name": "专题、标签与图谱关系可用",
     "status": "PASS",
-    "durationMs": 808
+    "durationMs": 907
   },
   {
     "name": "知识可编辑并加入专题与标签",
     "status": "PASS",
-    "durationMs": 607
+    "durationMs": 631
   }
 ]
