@@ -1,6 +1,6 @@
 {
   "name": "liu-kanshan-agent-core",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "private": true,
   "type": "module",
   "description": "刘看山 AI 桌宠的独立 Agent Core 后端（人格、意图识别、短期上下文、长期记忆与语义记忆更新、三级模型路由与长文总结）",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/test-parse.js test/test-providers.js test/test-router.js test/test-context.js test/test-quota.js test/test-fallback.js test/test-server.js test/test-response.js test/test-conversation.js test/test-intent.js test/test-persona.js test/test-memory.js test/test-stats.js test/test-summary.js test/test-intent-engine.js test/test-prompt-builder.js test/test-memory-semantic.js test/test-memory-update.js test/test-emotion-engine.js test/test-learning-engine.js test/test-agent-tools.js test/test-zhihu-service.js test/test-zhihu-server.js test/test-agent-runtime.js test/test-model-manager.js test/test-openai-compatible.js test/test-model-center.js test/test-context-manager.js test/test-context-server.js test/test-proactive-reminder.js test/test-stage26.js test/test-reading-engine.js test/test-security.js test/test-reading-server.js test/test-persona-memory.js test/test-stage31.js test/test-research-task.js test/test-research-decompose.js test/test-research-plan.js test/test-research-executor.js test/test-research-server.js && node --test test/test-knowledge-engine.js && node --test test/test-knowledge-server.js",
+    "test": "node --test test/test-parse.js test/test-providers.js test/test-router.js test/test-context.js test/test-quota.js test/test-fallback.js test/test-server.js test/test-response.js test/test-conversation.js test/test-intent.js test/test-persona.js test/test-memory.js test/test-stats.js test/test-summary.js test/test-intent-engine.js test/test-prompt-builder.js test/test-memory-semantic.js test/test-memory-update.js test/test-emotion-engine.js test/test-learning-engine.js test/test-agent-tools.js test/test-zhihu-service.js test/test-zhihu-server.js test/test-agent-runtime.js test/test-model-manager.js test/test-openai-compatible.js test/test-model-center.js test/test-context-manager.js test/test-context-server.js test/test-proactive-reminder.js test/test-stage26.js test/test-reading-engine.js test/test-security.js test/test-reading-server.js test/test-persona-memory.js test/test-stage31.js test/test-research-task.js test/test-research-decompose.js test/test-research-plan.js test/test-research-executor.js test/test-research-server.js && node --test test/test-knowledge-engine.js && node --test test/test-knowledge-server.js && node --test test/test-kb-service.js test/test-kb-server.js",
     "test:real": "node test/real-api-test.js"
   },
   "dependencies": {

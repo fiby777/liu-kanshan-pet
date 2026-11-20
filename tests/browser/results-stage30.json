@@ -4,37 +4,37 @@
     {
       "name": "模式栏默认普通聊天，切换后视觉与持久化正确",
       "status": "PASS",
-      "durationMs": 2100
+      "durationMs": 2166
     },
     {
       "name": "普通聊天请求桌宠操作时不修改数据、不启动 Agent",
       "status": "PASS",
-      "durationMs": 1074
+      "durationMs": 368
     },
     {
       "name": "普通聊天可讨论功能用法但不执行",
       "status": "PASS",
-      "durationMs": 542
+      "durationMs": 520
     },
     {
       "name": "普通聊天问候携带 mode=chat 并保持上下文",
       "status": "PASS",
-      "durationMs": 493
+      "durationMs": 465
     },
     {
       "name": "Agent 模式使用独立入口、上下文与任务状态",
       "status": "PASS",
-      "durationMs": 2340
+      "durationMs": 2279
     },
     {
       "name": "切换模式保留展示记录，快速切换不重复执行",
       "status": "PASS",
-      "durationMs": 1278
+      "durationMs": 1232
     },
     {
       "name": "旧版无 mode 的聊天记录可兼容读取",
       "status": "PASS",
-      "durationMs": 1542
+      "durationMs": 1505
     }
   ]
 }

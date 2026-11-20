@@ -1,4 +1,4 @@
-# 刘看山 2.0 · 系统架构（0.34.0）
+# 刘看山 2.0 · 系统架构（0.35.0）
 
 > 本文是面向使用者和验收者的总览。AI 细节见 [AI_ARCHITECTURE.md](../AI_ARCHITECTURE.md)；各子系统见记忆、情绪、动画、学习、主动交互、拖动等专题文档。
 
@@ -295,3 +295,11 @@ Agent Runtime / 业务模块
 ## 阶段三十三：知识理解与多观点分析
 
 知识分析只消费阶段三十二的 `ZhihuContent`，不直接依赖 DOM。`agent-core/knowledge` 负责 Schema、Prompt、单篇/多篇分析与来源补全；`/knowledge/*` 和 4 个只读工具接入现有 Agent Core。前端使用 `js/knowledge.js` 展示观点、比较表、共识、争议、证据状态和来源；报告存 `knowledgeReports`（≤50）。
+
+## 阶段三十五：个人知识库与知识图谱
+
+- `agent-core/kb/`：资产、专题、标签、关系、图谱、检索、研究沉淀、导入导出。
+- `.data/knowledge-base/state.json`；与长期记忆分离；软删除、来源去重、损坏隔离。
+- `/kb/*` 与 `POST /research/tasks/:id/deposit`；9 个 Agent KB 工具。
+- `js/knowledge-space.js`：知识空间入口、资产详情/编辑、专题/标签、SVG 图谱、搜索。
+- 限制：字符检索、本地单文件、图谱轻量视图。

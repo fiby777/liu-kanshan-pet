@@ -51,6 +51,7 @@ async function startMockAgentCore(options = {}) {
   let researchSeq = 0;
   let researchMode = options.researchMode || "ok";
   const securityBackups = [];
+  const kb = { assets: [], topics: [], tags: [], relations: [], seq: 0 };
   let securitySeq = 0;
   const modelStore = [{
     id: "glm",
@@ -238,7 +239,7 @@ async function startMockAgentCore(options = {}) {
       if (req.method === "POST" && !id && !action) {
         researchSeq += 1;
         const task = {
-          taskId: "research_mock" + researchSeq,
+          taskId: "research_mock" + String(++researchSeq).padStart(8, "0"),
           title: String(payload?.query || "测试研究").slice(0, 100),
           topic: String(payload?.query || "测试研究"),
           status: "created",
@@ -905,6 +906,104 @@ async function startMockAgentCore(options = {}) {
         sendJson(200, { ok: true, task: entry.task });
         return;
       }
+    }
+
+    const kbUrl = new URL(req.url, "http://127.0.0.1");
+    if (kbUrl.pathname === "/kb/stats" && req.method === "GET") {
+      sendJson(200, { success: true, data: { assets: kb.assets.filter((item) => !item.deletedAt).length, topics: kb.topics.length, tags: kb.tags.length, relations: kb.relations.length } });
+      return;
+    }
+    if (kbUrl.pathname === "/kb/assets" && req.method === "GET") {
+      sendJson(200, { success: true, data: { items: kb.assets.filter((item) => !item.deletedAt), total: kb.assets.filter((item) => !item.deletedAt).length } });
+      return;
+    }
+    if (kbUrl.pathname === "/kb/assets" && req.method === "POST") {
+      const input = payload && typeof payload === "object" ? payload : {};
+      if (!input.title) { sendJson(400, { success: false, error: { code: "KB_TITLE_REQUIRED", message: "标题不能为空" } }); return; }
+      const asset = { id: `kb_${++kb.seq}`, type: input.type || "manual", title: input.title, summary: input.summary || "", content: input.content || "", source: input.source || {}, tags: [], topicIds: [], note: input.note || "", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      kb.assets.push(asset);
+      sendJson(201, { success: true, data: { asset, duplicate: false } });
+      return;
+    }
+    const kbAssetMatch = kbUrl.pathname.match(/^\/kb\/assets\/([^/]+)$/);
+    if (kbAssetMatch && req.method === "GET") {
+      const asset = kb.assets.find((item) => item.id === kbAssetMatch[1] && !item.deletedAt);
+      if (!asset) { sendJson(404, { success: false, error: { code: "KB_ASSET_NOT_FOUND", message: "知识不存在" } }); return; }
+      sendJson(200, { success: true, data: { asset, relations: [], related: [] } });
+      return;
+    }
+    if (kbAssetMatch && req.method === "PUT") {
+      const asset = kb.assets.find((item) => item.id === kbAssetMatch[1] && !item.deletedAt);
+      if (!asset) { sendJson(404, { success: false, error: { code: "KB_ASSET_NOT_FOUND", message: "知识不存在" } }); return; }
+      Object.assign(asset, payload || {}, { id: asset.id, updatedAt: new Date().toISOString() });
+      sendJson(200, { success: true, data: { asset } });
+      return;
+    }
+    if (kbAssetMatch && req.method === "DELETE") {
+      const asset = kb.assets.find((item) => item.id === kbAssetMatch[1]);
+      if (!asset) { sendJson(404, { success: false, error: { code: "KB_ASSET_NOT_FOUND", message: "知识不存在" } }); return; }
+      asset.deletedAt = new Date().toISOString();
+      sendJson(200, { success: true, data: { deleted: true } });
+      return;
+    }
+    const kbAssignTopic = kbUrl.pathname.match(/^\/kb\/assets\/([^/]+)\/topics\/([^/]+)$/);
+    if (kbAssignTopic && req.method === "POST") {
+      const asset = kb.assets.find((item) => item.id === kbAssignTopic[1]);
+      if (!asset) { sendJson(404, { success: false, error: { code: "KB_ASSET_NOT_FOUND", message: "知识不存在" } }); return; }
+      asset.topicIds = Array.isArray(asset.topicIds) ? asset.topicIds : [];
+      if (!asset.topicIds.includes(kbAssignTopic[2])) asset.topicIds.push(kbAssignTopic[2]);
+      sendJson(200, { success: true, data: { asset } });
+      return;
+    }
+    const kbAssignTag = kbUrl.pathname.match(/^\/kb\/assets\/([^/]+)\/tags\/([^/]+)$/);
+    if (kbAssignTag && req.method === "POST") {
+      const asset = kb.assets.find((item) => item.id === kbAssignTag[1]);
+      if (!asset) { sendJson(404, { success: false, error: { code: "KB_ASSET_NOT_FOUND", message: "知识不存在" } }); return; }
+      asset.tags = Array.isArray(asset.tags) ? asset.tags : [];
+      if (!asset.tags.includes(kbAssignTag[2])) asset.tags.push(kbAssignTag[2]);
+      sendJson(200, { success: true, data: { asset } });
+      return;
+    }
+    if (kbUrl.pathname === "/kb/topics" && req.method === "GET") { sendJson(200, { success: true, data: { topics: kb.topics } }); return; }
+    if (kbUrl.pathname === "/kb/topics" && req.method === "POST") {
+      const topic = { id: `topic_${++kb.seq}`, name: payload?.name || "专题", description: payload?.description || "", assetCount: 0 };
+      kb.topics.push(topic);
+      sendJson(201, { success: true, data: { topic } });
+      return;
+    }
+    if (kbUrl.pathname === "/kb/tags" && req.method === "GET") { sendJson(200, { success: true, data: { tags: kb.tags } }); return; }
+    if (kbUrl.pathname === "/kb/tags" && req.method === "POST") {
+      const tag = { id: `tag_${++kb.seq}`, name: payload?.name || "标签", usageCount: 0 };
+      kb.tags.push(tag);
+      sendJson(201, { success: true, data: { tag } });
+      return;
+    }
+    if (kbUrl.pathname === "/kb/search" && req.method === "GET") {
+      const q = String(kbUrl.searchParams.get("q") || "").toLowerCase();
+      const items = kb.assets.filter((item) => !item.deletedAt && (!q || `${item.title} ${item.summary} ${item.content}`.toLowerCase().includes(q)));
+      sendJson(200, { success: true, data: { query: q, items, total: items.length } });
+      return;
+    }
+    if (kbUrl.pathname === "/kb/graph" && req.method === "GET") {
+      const nodes = kb.assets.filter((item) => !item.deletedAt).slice(0, 40).map((item) => ({ id: item.id, title: item.title, type: item.type }));
+      const edges = kb.relations.filter((rel) => nodes.some((node) => node.id === rel.fromId) && nodes.some((node) => node.id === rel.toId)).map((rel) => ({ id: rel.id, fromId: rel.fromId, toId: rel.toId, type: rel.type, description: rel.description || "" }));
+      sendJson(200, { success: true, data: { nodes, edges, truncated: false } });
+      return;
+    }
+    if (kbUrl.pathname === "/kb/relations" && req.method === "GET") { sendJson(200, { success: true, data: { relations: kb.relations } }); return; }
+    if (kbUrl.pathname === "/kb/relations" && req.method === "POST") {
+      const relation = { id: `rel_${++kb.seq}`, fromId: payload?.fromId || "", toId: payload?.toId || "", type: payload?.type || "related" };
+      kb.relations.push(relation);
+      sendJson(201, { success: true, data: { relation } });
+      return;
+    }
+
+    const kbDepositMatch = kbUrl.pathname.match(/^\/research\/tasks\/([^/]+)\/deposit$/);
+    if (kbDepositMatch && req.method === "POST") {
+      const asset = { id: `kb_${++kb.seq}`, type: "research_report", title: "测试研究沉淀", summary: "测试研究报告摘要。", content: "测试结论", source: { type: "research", taskId: kbDepositMatch[1] }, tags: [], topicIds: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      kb.assets.push(asset);
+      sendJson(201, { success: true, data: { asset, deposited: true } });
+      return;
     }
 
     if (req.url !== "/chat" || req.method !== "POST") {

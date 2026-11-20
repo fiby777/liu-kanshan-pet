@@ -1,0 +1,56 @@
+#liu-kanshan-pet .lks-kb-space { position:absolute; inset:0; z-index:72; display:flex; flex-direction:column; gap:8px; padding:12px; overflow:hidden; background:var(--lks-surface,#fffdf8); color:var(--lks-ink,#24211d); }
+#liu-kanshan-pet .lks-kb-space[hidden] { display:none; }
+#liu-kanshan-pet .lks-kb-head { display:flex; justify-content:space-between; align-items:center; flex:0 0 auto; }
+#liu-kanshan-pet .lks-kb-head strong { font-size:14px; }
+#liu-kanshan-pet .lks-kb-close { border:0; background:transparent; color:var(--lks-muted,#8c877f); font-size:18px; cursor:pointer; }
+#liu-kanshan-pet .lks-kb-tabs { display:flex; gap:4px; overflow-x:auto; flex:0 0 auto; }
+#liu-kanshan-pet .lks-kb-tab { border:1px solid var(--lks-line,#e4ddd3); border-radius:999px; background:transparent; color:var(--lks-muted,#8c877f); font:inherit; font-size:10px; padding:3px 8px; cursor:pointer; white-space:nowrap; }
+#liu-kanshan-pet .lks-kb-tab:hover { color:var(--lks-ink,#24211d); }
+#liu-kanshan-pet .lks-kb-status { margin:0; min-height:14px; font-size:9.5px; color:var(--lks-muted,#8c877f); flex:0 0 auto; }
+#liu-kanshan-pet .lks-kb-status[data-tone="warn"] { color:#b5442f; }
+#liu-kanshan-pet .lks-kb-content { flex:1 1 auto; overflow-y:auto; display:grid; gap:8px; align-content:start; padding-bottom:4px; }
+#liu-kanshan-pet .lks-kb-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+#liu-kanshan-pet .lks-kb-stat { border:1px solid var(--lks-line,#e4ddd3); border-radius:10px; padding:7px 5px; text-align:center; background:rgba(255,255,255,.55); }
+#liu-kanshan-pet .lks-kb-stat strong { display:block; font-size:16px; line-height:1.2; }
+#liu-kanshan-pet .lks-kb-stat span { font-size:9px; color:var(--lks-muted,#8c877f); }
+#liu-kanshan-pet .lks-kb-create { display:grid; gap:5px; border:1px solid var(--lks-line,#e4ddd3); border-radius:10px; padding:9px; }
+#liu-kanshan-pet .lks-kb-create h4, #liu-kanshan-pet .lks-kb-home h4 { margin:3px 0; font-size:11px; }
+#liu-kanshan-pet .lks-kb-input { width:100%; border:1px solid var(--lks-line,#e4ddd3); border-radius:7px; background:#fff; color:var(--lks-ink,#24211d); padding:5px 7px; font:inherit; font-size:10px; }
+#liu-kanshan-pet textarea.lks-kb-input { resize:vertical; min-height:48px; }
+#liu-kanshan-pet .lks-kb-primary, #liu-kanshan-pet .lks-kb-secondary, #liu-kanshan-pet .lks-kb-danger { border:1px solid var(--lks-line,#e4ddd3); border-radius:7px; padding:4px 8px; font:inherit; font-size:10px; cursor:pointer; }
+#liu-kanshan-pet .lks-kb-primary { border-color:transparent; background:var(--lks-accent,#2f6bff); color:#fff; }
+#liu-kanshan-pet .lks-kb-secondary { background:transparent; color:var(--lks-ink-soft,#5f5a53); }
+#liu-kanshan-pet .lks-kb-danger { color:#b5442f; background:transparent; }
+#liu-kanshan-pet .lks-kb-assets { display:grid; gap:7px; }
+#liu-kanshan-pet .lks-kb-search { display:flex; gap:5px; }
+#liu-kanshan-pet .lks-kb-search .lks-kb-input { flex:1; }
+#liu-kanshan-pet .lks-kb-asset { display:flex; gap:7px; width:100%; text-align:left; border:1px solid var(--lks-line,#e4ddd3); border-radius:9px; background:#fff; color:inherit; padding:8px; font:inherit; cursor:pointer; }
+#liu-kanshan-pet .lks-kb-asset:hover { border-color:var(--lks-accent,#2f6bff); }
+#liu-kanshan-pet .lks-kb-type { flex:0 0 auto; border:1px solid var(--lks-line,#e4ddd3); border-radius:999px; padding:1px 5px; font-size:9px; color:var(--lks-muted,#8c877f); height:fit-content; }
+#liu-kanshan-pet .lks-kb-asset-body { display:grid; gap:2px; min-width:0; }
+#liu-kanshan-pet .lks-kb-asset-body strong { font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#liu-kanshan-pet .lks-kb-asset-body small { font-size:9.5px; color:var(--lks-muted,#8c877f); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+#liu-kanshan-pet .lks-kb-row { display:flex; justify-content:space-between; align-items:center; gap:6px; border:1px solid var(--lks-line,#e4ddd3); border-radius:9px; padding:7px; }
+#liu-kanshan-pet .lks-kb-row-body { display:grid; gap:2px; min-width:0; }
+#liu-kanshan-pet .lks-kb-row-body strong { font-size:11px; }
+#liu-kanshan-pet .lks-kb-row-body small { font-size:9.5px; color:var(--lks-muted,#8c877f); }
+#liu-kanshan-pet .lks-kb-tags { display:flex; flex-wrap:wrap; gap:5px; align-content:start; }
+#liu-kanshan-pet .lks-kb-chip { border:1px solid var(--lks-line,#e4ddd3); border-radius:999px; padding:3px 7px; font-size:10px; color:var(--lks-ink-soft,#5f5a53); }
+#liu-kanshan-pet .lks-kb-detail { display:grid; gap:7px; }
+#liu-kanshan-pet .lks-kb-detail h3 { margin:0; font-size:14px; }
+#liu-kanshan-pet .lks-kb-detail h4 { margin:4px 0; font-size:11px; }
+#liu-kanshan-pet .lks-kb-back { justify-self:start; border:0; background:transparent; color:var(--lks-accent,#2f6bff); font:inherit; font-size:10px; cursor:pointer; padding:0; }
+#liu-kanshan-pet .lks-kb-summary { margin:0; font-size:11px; color:var(--lks-ink-soft,#5f5a53); }
+#liu-kanshan-pet .lks-kb-content-text { margin:0; white-space:pre-wrap; font-size:10.5px; line-height:1.6; }
+#liu-kanshan-pet .lks-kb-link { font-size:10px; color:var(--lks-accent,#2f6bff); }
+#liu-kanshan-pet .lks-kb-muted { margin:0; font-size:9.5px; color:var(--lks-muted,#8c877f); line-height:1.5; }
+#liu-kanshan-pet .lks-kb-map { width:100%; height:auto; border:1px solid var(--lks-line,#e4ddd3); border-radius:10px; background:rgba(255,255,255,.6); }
+#liu-kanshan-pet .lks-kb-edge { stroke:#d8d1c7; stroke-width:1; }
+#liu-kanshan-pet .lks-kb-node { fill:#2f6bff; stroke:#fff; stroke-width:1.5; cursor:pointer; }
+.lks-kb-node-label { fill: #5d5750; font-size: 8px; pointer-events: none; }
+.lks-kb-actions { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+.lks-kb-actions .lks-kb-input { flex: 1; min-width: 0; }
+.lks-kb-actions .lks-kb-primary, .lks-kb-actions .lks-kb-secondary, .lks-kb-actions .lks-kb-danger { flex: 0 0 auto; }
+.lks-kb-edit { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.lks-kb-relate { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--lks-border, #e5ded2); }
+.lks-kb-relate h4 { margin: 0; }

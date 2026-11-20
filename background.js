@@ -1215,6 +1215,19 @@ function unwrapZhihuResult(result, fallbackMessage) {
   return failure("ZHIHU_BAD_RESPONSE", "知乎能力返回结构不合法。");
 }
 
+async function handleKBRequest(requestId, payload = {}) {
+  const route = String(payload.path || "");
+  const method = String(payload.method || "GET").toUpperCase();
+  if (!/^\/(?:kb|research\/tasks\/[a-z0-9_-]+\/deposit)[a-z0-9/_?&=.%\[\]-]*$/i.test(route)) return failure("INVALID_PARAMS", "知识库请求路径不合法。");
+  if (!["GET", "POST", "PUT", "DELETE"].includes(method)) return failure("INVALID_PARAMS", "知识库请求方法不合法。");
+  const result = await requestAgentCore({
+    requestId, path: route, method, timeoutMs: 20000,
+    body: method === "GET" ? undefined : (payload.body && typeof payload.body === "object" ? payload.body : {}),
+  });
+  if (result && result.ok === true && result.data && result.data.success === true) return { ok: true, data: result.data.data };
+  return failure(result?.data?.error?.code || "KB_UNAVAILABLE", result?.data?.error?.message || result?.error?.message || "个人知识库暂时不可用。");
+}
+
 async function handleKnowledgeAnalyze(requestId, payload = {}) {
   const content = String(payload.content || "").trim();
   if (!content) return failure("INVALID_PARAMS", "缺少分析正文。");
@@ -1426,6 +1439,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message.action === "zhihu-cache") {
     handleZhihuCache(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "kb-request") {
+    handleKBRequest(requestId, message.payload).then(respond);
     return true;
   }
   if (message.action === "knowledge-analyze") {

@@ -1296,6 +1296,12 @@
       "保存资料"
     );
     pageSaveLibrary.type = "button";
+    const pageSaveKnowledge = createElement(
+      "button",
+      "lks-btn lks-btn--ghost",
+      "存入知识库"
+    );
+    pageSaveKnowledge.type = "button";
     const pageRegenerate = createElement(
       "button",
       "lks-btn lks-btn--ghost",
@@ -1317,6 +1323,7 @@
     pageCardActions.appendChild(pageCopy);
     pageCardActions.appendChild(pageSaveNote);
     pageCardActions.appendChild(pageSaveLibrary);
+    pageCardActions.appendChild(pageSaveKnowledge);
     pageCardActions.appendChild(pageRegenerate);
     pageCardActions.appendChild(pageReread);
     pageCardActions.appendChild(pageCloseAction);
@@ -1627,6 +1634,7 @@
     window.LiuKanshanSecurityCenter?.mount(panel);
     window.LiuKanshanZhihuExplore?.mount(panel);
     window.LiuKanshanKnowledge?.mount(panel);
+    window.LiuKanshanKnowledgeSpace?.mount(panel);
     window.LiuKanshanResearch?.mount(panel);
     host.appendChild(petButton);
     host.appendChild(decoration);
@@ -4095,6 +4103,44 @@
         readingNotes = readingNotes.filter((item) => item.id !== note.id);
         console.warn("[刘看山] 保存阅读纸条失败：", error);
         setPageStatus("保存知识纸条失败，请稍后重试。");
+      }
+    }
+
+    async function savePageToKnowledge() {
+      if (!pageViewModel || !pageViewIsCurrent() || !pageExtract) {
+        setPageStatus("请先完成一次阅读，再存入知识库。");
+        return;
+      }
+      const kb = window.LiuKanshanKnowledgeSpace;
+      if (!kb?.saveAsset) {
+        setPageStatus("知识库组件未加载，暂时无法保存。");
+        return;
+      }
+      const map = {
+        question: "zhihu_question", answer: "zhihu_answer", article: "zhihu_article",
+        web: "web_article", generic_text: "note", pin: "note", video: "note",
+      };
+      pageSaveKnowledge.disabled = true;
+      pageSaveKnowledge.textContent = "保存中…";
+      try {
+        const result = await kb.saveAsset({
+          type: map[pageExtract.content_type] || "web_article",
+          title: pageExtract.title || pageViewModel.title || document.title,
+          summary: String(pageViewModel.summary || "").slice(0, 1000),
+          content: String(pageExtract.content || "").slice(0, 60000),
+          source: {
+            type: "web", url: pageExtract.url || pageCardUrl || location.href,
+            title: pageExtract.title || document.title,
+            author: pageExtract.author || "",
+          },
+          tags: [], metadata: { collectedFrom: "reading" },
+        });
+        pageSaveKnowledge.textContent = result?.duplicate ? "已收藏" : "已存入";
+        setPageStatus(result?.duplicate ? "该来源已在知识库中，已保留原备注。" : "已存入个人知识库。");
+      } catch (error) {
+        pageSaveKnowledge.disabled = false;
+        pageSaveKnowledge.textContent = "存入知识库";
+        setPageStatus(error.message || "存入知识库失败，请稍后重试。");
       }
     }
 
@@ -6711,6 +6757,8 @@
       window.LiuKanshanSecurityCenter?.close();
       window.LiuKanshanZhihuExplore?.close();
       window.LiuKanshanKnowledge?.close();
+      window.LiuKanshanKnowledgeSpace?.close();
+      window.LiuKanshanResearch?.close();
       if (emotionController) {
         const anim = emotionController.getAnimation && emotionController.getAnimation();
         const current = anim && anim.getCurrent && anim.getCurrent();
@@ -7619,6 +7667,7 @@
     pageCopy.addEventListener("click", copyPageSummary);
     pageSaveNote.addEventListener("click", saveReadingNote);
     pageSaveLibrary.addEventListener("click", saveToReadingLibrary);
+    pageSaveKnowledge.addEventListener("click", savePageToKnowledge);
     librarySearch.addEventListener("input", () => {
       readingLibraryQuery = librarySearch.value || "";
       renderReadingLibrary();

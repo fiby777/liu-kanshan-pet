@@ -116,8 +116,8 @@ test("真实模型计划：经过白名单后只执行合法工具", async () =>
   const runtime = createAgentRuntime({ complete: model.complete, toolRegistry: tools, store });
   const task = await runtime.run({ goal: "研究 AI Agent 的发展，看看知乎上的讨论" });
   assert.equal(task.plan_source, "model");
-  assert.equal(task.steps.filter((step) => step.tool).length, 1);
-  assert.equal(tools.calls[0].name, "zhihu_search");
+  assert.equal(task.steps.filter((step) => step.tool).length, 2);
+  assert.deepEqual(tools.calls.map((call) => call.name), ["kb_search", "zhihu_search"]);
 });
 
 test("取消：中止工具并返回 cancelled，不把失败伪装成完成", async () => {
@@ -156,4 +156,23 @@ test("任务存储：最多保留上限并清理最旧终态", () => {
   store.create({ goal: "d" });
   assert.equal(store.list().length <= 3, true);
   assert.equal(store.get(first.id), null);
+});
+
+test("知识库研究：模型计划遗漏 kb_search 时仍强制检索本地知识", async () => {
+  const store = createTaskStore();
+  const tools = fakeTools([{ title: "本地 Agent 笔记", url: "https://example.com/kb", summary: "本地知识" }]);
+  const plan = JSON.stringify({
+    goal: "研究知识库",
+    steps: [
+      { id: "s1", title: "搜索全网", tool: "zhihu_global_search", args: { query: "Agent" } },
+      { id: "s2", title: "整理结果", tool: null, args: {} },
+    ],
+  });
+  const model = completer({ plan, final: "已结合本地知识整理。" });
+  const runtime = createAgentRuntime({ complete: model.complete, toolRegistry: tools, store });
+  const task = await runtime.run({ goal: "研究我的知识库里的 Agent 资料" });
+  assert.equal(task.status, "completed");
+  assert.equal(task.steps.some((step) => step.tool === "kb_search"), true);
+  assert.equal(tools.calls.some((call) => call.name === "kb_search"), true);
+  assert.equal(task.steps.filter((step) => step.tool).length <= 4, true);
 });

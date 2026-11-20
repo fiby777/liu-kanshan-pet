@@ -82,6 +82,7 @@
       actions.appendChild(button("继续", "resume", "is-primary"));
       actions.appendChild(button("取消", "cancel", "is-danger"));
     }
+    if (task.status === "completed" && task.report) actions.appendChild(button("存入知识库", "deposit", "is-primary"));
     if (actions.childNodes.length) head.appendChild(actions);
     body.appendChild(head);
 
@@ -178,6 +179,12 @@
     state.busy = true;
     setStatus("正在处理…");
     try {
+      if (action === "deposit") {
+        if (!window.LiuKanshanKnowledgeSpace?.deposit) throw new Error("个人知识空间尚未就绪。");
+        await window.LiuKanshanKnowledgeSpace.deposit(state.task.taskId);
+        setStatus("研究成果已存入知识库。");
+        return;
+      }
       const fn = {
         decompose: api().decomposeResearch, plan: api().planResearch, start: api().startResearch,
         pause: api().pauseResearch, resume: api().resumeResearch, cancel: api().cancelResearch,
@@ -188,6 +195,8 @@
       setStatus(action === "start" || action === "resume" ? "研究已开始，进度会自动刷新。" : "已更新。");
       renderTask(task);
       refreshList();
+    } catch (error) {
+      setStatus(error.message || "操作失败。", "warn");
     } finally { state.busy = false; }
   }
 

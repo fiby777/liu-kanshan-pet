@@ -67,6 +67,9 @@ import { createReadingEngine } from "./reading-engine.js";
 import { createKnowledgeEngine } from "./knowledge/engine.js";
 import { createResearchTaskStore } from "./research/task-store.js";
 import { createResearchService } from "./research/service.js";
+import { createKBStore } from "./kb/store.js";
+import { createKBService } from "./kb/service.js";
+import { isKBError } from "./kb/errors.js";
 import { isResearchError } from "./research/errors.js";
 import { createContextManager } from "./context/context-manager.js";
 import { sanitizeConversationId } from "./context/context-store.js";
@@ -314,6 +317,7 @@ export function createApp(options = {}) {
     securityAuth = null,
     backupManager = null,
     researchService = null,
+    kbService = null,
   } = options;
 
   if (typeof generateReply !== "function") {
@@ -331,7 +335,14 @@ export function createApp(options = {}) {
   const readingEngine = options.readingEngine || createReadingEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const knowledgeEngine = options.knowledgeEngine || createKnowledgeEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const zhihuService = options.zhihuService || createZhihuService({ logger });
-  const toolRegistry = options.toolRegistry || createToolRegistry({ logger, zhihuService, knowledgeEngine });
+  const kb = kbService || createKBService({
+    store: createKBStore({ dir: path.resolve(process.cwd(), ".data", "knowledge-base"), logger }),
+    logger,
+  });
+  if (typeof kb.init === "function") {
+    Promise.resolve(kb.init()).catch((error) => logger.warn?.("知识库初始化失败", { code: error?.code || "KB_INIT_FAILED" }));
+  }
+  const toolRegistry = options.toolRegistry || createToolRegistry({ logger, zhihuService, knowledgeEngine, kbService: kb });
   const research = researchService || createResearchService({
     store: createResearchTaskStore({ dir: path.resolve(process.cwd(), ".data", "research-tasks"), logger }),
     tools: toolRegistry,
@@ -698,6 +709,12 @@ export function createApp(options = {}) {
   app.use(
     "/knowledge",
     express.json({ limit: 512 * 1024, strict: true, type: "application/json" }),
+  );
+
+  // 3a-9) 知识库导入/导出允许较大 JSON。
+  app.use(
+    "/kb",
+    express.json({ limit: 2 * 1024 * 1024, strict: true, type: "application/json" }),
   );
 
   // 3b) 其余接口仍受 64KB 限制。
@@ -1876,6 +1893,142 @@ export function createApp(options = {}) {
       return researchFailure(res, error);
     }
   });
+
+  // 7d) 个人知识库：资产、专题、标签、关系、检索、图谱与研究成果沉淀。
+  function kbFailure(res, error) {
+    const status = isKBError(error) ? (error.status || 400) : 500;
+    const code = isKBError(error) ? (error.code || "KB_ERROR") : "INTERNAL_ERROR";
+    const message = isKBError(error) ? error.message : "知识库服务暂时不可用";
+    const payload = { success: false, error: { code, message } };
+    if (isKBError(error) && error.details) payload.error.details = error.details;
+    res.set("Cache-Control", "no-store");
+    return res.status(status).json(payload);
+  }
+
+  app.get("/kb/stats", async (_req, res) => {
+    try { return res.json({ success: true, data: await kb.getState().then((result) => result.stats) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.get("/kb/assets", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.listAssets(req.query || {}) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.post("/kb/assets", async (req, res) => {
+    try {
+      const input = req.body?.asset && typeof req.body.asset === "object" ? req.body.asset : (req.body || {});
+      const result = await kb.createAsset(input);
+      return res.status(result.duplicate ? 200 : 201).json({ success: true, data: result });
+    } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.get("/kb/assets/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.getAsset(req.params.id) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.put("/kb/assets/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.updateAsset(req.params.id, req.body || {}) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.delete("/kb/assets/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.deleteAsset(req.params.id, { hard: req.query?.hard === "1" }) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.get("/kb/assets/:id/suggestions", async (req, res) => {
+    try { return res.json({ success: true, data: { suggestions: await kb.suggestRelations(req.params.id) } }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.get("/kb/topics", async (_req, res) => {
+    try { return res.json({ success: true, data: { topics: await kb.listTopics() } }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.post("/kb/topics", async (req, res) => {
+    try { return res.status(201).json({ success: true, data: await kb.createTopic(req.body || {}) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.put("/kb/topics/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.updateTopic(req.params.id, req.body || {}) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.delete("/kb/topics/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.deleteTopic(req.params.id) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.post("/kb/assets/:id/topics/:topicId", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.assignTopic(req.params.id, req.params.topicId) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.delete("/kb/assets/:id/topics/:topicId", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.removeTopicFromAsset(req.params.id, req.params.topicId) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.get("/kb/tags", async (_req, res) => {
+    try { return res.json({ success: true, data: { tags: await kb.listTags() } }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.post("/kb/tags", async (req, res) => {
+    try { return res.status(201).json({ success: true, data: await kb.createTag(req.body || {}) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.post("/kb/tags/merge", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.mergeTags(req.body?.sourceId, req.body?.targetId) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.put("/kb/tags/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.updateTag(req.params.id, req.body || {}) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.delete("/kb/tags/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.deleteTag(req.params.id) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.post("/kb/assets/:id/tags/:tagId", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.assignTag(req.params.id, req.params.tagId) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.delete("/kb/assets/:id/tags/:tagId", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.removeTagFromAsset(req.params.id, req.params.tagId) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.get("/kb/relations", async (req, res) => {
+    try { return res.json({ success: true, data: { relations: await kb.listRelations(req.query || {}) } }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.post("/kb/relations", async (req, res) => {
+    try { return res.status(201).json({ success: true, data: await kb.createRelation(req.body || {}) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.put("/kb/relations/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.updateRelation(req.params.id, req.body || {}) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.delete("/kb/relations/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.deleteRelation(req.params.id) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.get("/kb/search", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.search(req.query?.q || "", req.query || {}) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.get("/kb/graph", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.graph(req.query || {}) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.get("/kb/export", async (_req, res) => {
+    try { return res.json({ success: true, data: await kb.exportState() }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.post("/kb/import", async (req, res) => {
+    try { return res.json({ success: true, data: await kb.importState(req.body || {}) }); } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.post("/research/tasks/:id/deposit", async (req, res) => {
+    try {
+      const task = await research.get(req.params.id);
+      const result = await kb.depositResearch(task, { topicId: req.body?.topicId || "", autoConfirm: req.body?.autoConfirm === true });
+      return res.status(result.duplicate ? 200 : 201).json({ success: true, data: result });
+    } catch (error) { return kbFailure(res, error); }
+  });
+
 
   app.post("/knowledge/compare", (req, res) => knowledgeMulti(req, res, "compare"));
   app.post("/knowledge/report", (req, res) => knowledgeMulti(req, res, "report"));

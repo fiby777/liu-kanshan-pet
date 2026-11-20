@@ -108,6 +108,15 @@ const TOOL_DEFS = Object.freeze([
     args: { urls: "array", sources: "array" },
     timeoutMs: 95000,
   },
+  { name: "kb_search", description: "搜索个人知识库中的资产、卡片、报告、观点和证据。", permission: "read", args: { query: "string", type: "string", topicId: "string", tagId: "string", limit: "integer" }, timeoutMs: 10000 },
+  { name: "kb_get_asset", description: "按 ID 读取个人知识库中的一条知识资产。", permission: "read", args: { id: "string" }, timeoutMs: 10000 },
+  { name: "kb_list_topics", description: "列出个人知识库中的专题。", permission: "read", args: {}, timeoutMs: 10000 },
+  { name: "kb_list_tags", description: "列出个人知识库中的标签。", permission: "read", args: {}, timeoutMs: 10000 },
+  { name: "kb_get_relations", description: "读取某条知识的关联关系；不传 id 时列出关系。", permission: "read", args: { id: "string", limit: "integer" }, timeoutMs: 10000 },
+  { name: "kb_get_reports", description: "列出个人知识库中的研究报告。", permission: "read", args: { limit: "integer" }, timeoutMs: 10000 },
+  { name: "kb_get_cards", description: "列出个人知识库中的知识卡片。", permission: "read", args: { limit: "integer" }, timeoutMs: 10000 },
+  { name: "kb_suggest_relations", description: "为一条知识推荐潜在关联，需用户确认后再建立关系。", permission: "read", args: { id: "string" }, timeoutMs: 10000 },
+  { name: "kb_save_asset", description: "保存一条知识资产到个人知识库；仅保存用户授权或研究完成的内容。", permission: "write", args: { title: "string", type: "string", content: "string", summary: "string", url: "string", note: "string" }, timeoutMs: 15000 },
 ]);
 
 const TOOL_ALIASES = new Map([
@@ -136,6 +145,15 @@ const TOOL_ALIASES = new Map([
   ["knowledge.generate_report", "knowledge_generate_report"],
   ["zhihu_analyze_evidence", "knowledge_analyze_evidence"],
   ["knowledge.analyze_evidence", "knowledge_analyze_evidence"],
+  ["kb.search", "kb_search"],
+  ["kb.get_asset", "kb_get_asset"],
+  ["kb.list_topics", "kb_list_topics"],
+  ["kb.list_tags", "kb_list_tags"],
+  ["kb.get_relations", "kb_get_relations"],
+  ["kb.get_reports", "kb_get_reports"],
+  ["kb.get_cards", "kb_get_cards"],
+  ["kb.suggest_relations", "kb_suggest_relations"],
+  ["kb.save_asset", "kb_save_asset"],
 ]);
 
 export class ToolError extends Error {
@@ -241,7 +259,50 @@ function normalizeArgs(toolName, args) {
     if (urls.length < 2 || urls.length > 5) throw new ToolError("INVALID_ARGS", "urls 或 sources 必须是 2-5 条");
     return { urls: urls.map((url) => assertString(url, "urls", { max: 500 })) };
   }
+  if (toolName === "kb_search") {
+    return {
+      query: normalizeText(source.query, 200),
+      type: normalizeText(source.type, 40),
+      topicId: normalizeText(source.topicId, 80),
+      tagId: normalizeText(source.tagId, 80),
+      limit: assertInteger(source.limit, "limit", { min: 1, max: 50, fallback: 20 }),
+    };
+  }
+  if (toolName === "kb_get_asset" || toolName === "kb_suggest_relations") {
+    return { id: assertString(source.id, "id", { max: 80 }) };
+  }
+  if (toolName === "kb_get_relations") {
+    return { id: normalizeText(source.id, 80), limit: assertInteger(source.limit, "limit", { min: 1, max: 200, fallback: 100 }) };
+  }
+  if (toolName === "kb_get_reports" || toolName === "kb_get_cards") {
+    return { limit: assertInteger(source.limit, "limit", { min: 1, max: 50, fallback: 10 }) };
+  }
+  if (toolName === "kb_list_topics" || toolName === "kb_list_tags") return {};
+  if (toolName === "kb_save_asset") {
+    return {
+      title: assertString(source.title, "title", { max: 200 }),
+      type: normalizeText(source.type, 40) || "manual",
+      content: normalizeText(source.content, 60000),
+      summary: normalizeText(source.summary, 500),
+      url: normalizeText(source.url, 500),
+      note: normalizeText(source.note, 2000),
+    };
+  }
   return {};
+}
+
+function invokeKB(toolName, args, kbService) {
+  if (!kbService) throw new ToolError("TOOL_UNAVAILABLE", "个人知识库服务尚未配置");
+  if (toolName === "kb_search") return kbService.search(args.query || "", { type: args.type, topicId: args.topicId, tagId: args.tagId, limit: args.limit }).then((result) => ({ kind: "kb", items: result.items, total: result.total }));
+  if (toolName === "kb_get_asset") return kbService.getAsset(args.id).then((asset) => ({ kind: "kb", items: [asset], total: 1 }));
+  if (toolName === "kb_list_topics") return kbService.listTopics().then((items) => ({ kind: "kb", items, total: items.length }));
+  if (toolName === "kb_list_tags") return kbService.listTags().then((items) => ({ kind: "kb", items, total: items.length }));
+  if (toolName === "kb_get_relations") return kbService.listRelations({ assetId: args.id, limit: args.limit }).then((items) => ({ kind: "kb", items, total: items.length }));
+  if (toolName === "kb_get_reports") return kbService.listAssets({ type: "research_report", limit: args.limit }).then((result) => ({ kind: "kb", items: result.items, total: result.total }));
+  if (toolName === "kb_get_cards") return kbService.listAssets({ type: "card", limit: args.limit }).then((result) => ({ kind: "kb", items: result.items, total: result.total }));
+  if (toolName === "kb_suggest_relations") return kbService.suggestRelations(args.id).then((items) => ({ kind: "kb", items, total: items.length }));
+  if (toolName === "kb_save_asset") return kbService.createAsset({ type: args.type, title: args.title, content: args.content, summary: args.summary, source: args.url ? { url: args.url } : {}, note: args.note }).then((result) => ({ kind: "kb", items: [result.asset], total: 1, duplicate: result.duplicate }));
+  throw new ToolError("UNKNOWN_TOOL", "知识库工具未注册");
 }
 
 function normalizeText(value, max) {
@@ -352,6 +413,7 @@ export function createToolRegistry(options = {}) {
     cacheFile: options.cacheFile,
   });
   const knowledgeEngine = options.knowledgeEngine || null;
+  const kbService = options.kbService || null;
 
   async function invokeZhihu(toolName, args, { signal } = {}) {
     if (toolName === "zhihu_global_search") {
@@ -508,9 +570,11 @@ export function createToolRegistry(options = {}) {
     try {
       const data = name.startsWith("knowledge_")
         ? await invokeKnowledge(name, args, context)
-        : name.startsWith("zhihu_")
-          ? await invokeZhihu(name, args, { signal })
-          : invokeLocal(name, args, context);
+        : name.startsWith("kb_")
+          ? await invokeKB(name, args, kbService)
+          : name.startsWith("zhihu_")
+            ? await invokeZhihu(name, args, { signal })
+            : invokeLocal(name, args, context);
       const summary = data.kind === "search"
         ? `返回 ${data.items.length} 条结果`
         : data.kind === "hot"
@@ -523,7 +587,9 @@ export function createToolRegistry(options = {}) {
                 ? `读取 ${data.items.length} 条记忆`
                 : data.kind === "knowledge"
                   ? `生成知识分析 ${data.items.length} 条`
-                  : "读取当前页面";
+                  : data.kind === "kb"
+                    ? `读取知识库 ${data.items.length} 条`
+                    : "读取当前页面";
       if (logger?.warn && data.items.length === 0) logger.warn("工具返回空结果", { tool: name });
       return {
         ok: true,

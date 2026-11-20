@@ -25,12 +25,21 @@ const PLANNER_RULES = `作为刘看山的任务规划器，你只输出 JSON，�
 - tasks_list：读取用户任务快照
 - memory_search：检索用户记忆快照
 - page_context：读取用户主动分享的当前页面
+- kb_search：检索用户个人知识库中的资产
+- kb_get_asset：按 ID 读取知识资产全文
+- kb_list_topics / kb_list_tags：查看用户的专题与标签
+- kb_get_relations：查看知识关系与关联资产
+- kb_get_reports / kb_get_cards：读取用户已有研究报告与知识卡片
+- kb_suggest_relations：建议知识关联（只建议，不写入）
+- kb_save_asset：把明确要求保存的成果写入知识库
 规则：
 1. 最多 5 个步骤，最多 4 个工具调用。
 2. 简单聊天/知识问答不要使用工具（requires_tools=false, steps=[]）。
 3. 只能引用上面列出的工具，不得发明命令。
-4. 参数只允许 query/count/limit。
-5. 最后一步必须是 tool=null 的整理步骤。
+4. 参数只允许 query/count/limit/id/topicId/tag/assetIds/type/asset。
+5. 涉及用户已有知识、收藏或旧研究时，先用 kb_search；已有知识足够就不要重复联网研究，不足时明确缺少什么。
+6. 引用知识库时必须保留标题与来源；kb_save_asset 只保存用户明确要求保存的内容。
+7. 最后一步必须是 tool=null 的整理步骤。
 输出格式：
 {"goal":"一句短目标","requires_tools":true,"steps":[{"id":"step-1","title":"搜索知乎","tool":"zhihu_search","args":{"query":"...","count":5}},{"id":"step-2","title":"整理","tool":null,"args":{}}]}`;
 const SYSTEM_PLANNER = `${buildPersonaBlock({ mode: "agent" })}
@@ -105,6 +114,7 @@ export function classifyAgentGoal(goal, context = {}) {
   const asksPage = context?.page && /(当前页面|这个页面|这篇文章|这篇回答|分析.*(文章|回答)|总结.*(文章|页面))/.test(text);
   const asksTasks = /(今日任务|今天的任务|我的任务|任务列表|待办)/.test(text);
   const asksMemory = /(我的偏好|记忆里|之前.*(习惯|偏好|项目)|记得我|按我.*习惯)/.test(text);
+  const asksKB = /(知识库|我的收藏|我收藏|之前的研究|以前的研究|知识卡片|我的笔记|知识图谱|专题里|标签里)/.test(text);
   const asksHot = /(热榜|热点|热门)/.test(text);
   const asksZhihu = /(知乎)/.test(text);
   const asksGlobal = /(全网|外部|新闻|官网|公开资料)/.test(text);
@@ -113,6 +123,7 @@ export function classifyAgentGoal(goal, context = {}) {
   if (asksSearch && asksHot) tools.push("zhihu_hot");
   if (asksSearch && asksZhihu) tools.push("zhihu_search");
   if (asksSearch && (asksGlobal || asksResearch || !asksZhihu)) tools.push("zhihu_global_search");
+  if (asksKB || asksResearch) tools.unshift("kb_search");
   if (asksPage) tools.unshift("page_context");
   if (asksTasks) tools.unshift("tasks_list");
   if (asksMemory) tools.unshift("memory_search");
@@ -339,9 +350,28 @@ export function createAgentRuntime(options = {}) {
     return result;
   }
 
+  function ensureCriticalSteps(plan, classification) {
+    if (!classification.suggestedTools.includes("kb_search")) return plan;
+    if (plan.steps.some((step) => step.tool === "kb_search")) return plan;
+    const tools = plan.steps.filter((step) => step.tool);
+    const finals = plan.steps.filter((step) => !step.tool);
+    if (tools.length >= AGENT_LIMITS.maxToolCalls) tools.pop();
+    tools.unshift({
+      id: "kb-search",
+      title: "检索个人知识库",
+      tool: "kb_search",
+      args: { query: classification.goal.slice(0, 200) },
+    });
+    return {
+      ...plan,
+      requires_tools: true,
+      steps: [...tools, ...finals].slice(0, AGENT_LIMITS.maxSteps),
+    };
+  }
+
   async function makePlan(classification, context, signal) {
     const shouldUseModel = classification.kind === "research" && classification.goal.length > 12;
-    if (!shouldUseModel) return deterministicPlan(classification, context);
+    if (!shouldUseModel) return ensureCriticalSteps(deterministicPlan(classification, context), classification);
     try {
       const result = await callModel(buildPlanMessages(classification, context), {
         maxTokens: AGENT_LIMITS.planMaxTokens,
@@ -350,13 +380,13 @@ export function createAgentRuntime(options = {}) {
       });
       const parsed = extractJsonObject(result.text);
       const validated = validatePlan(parsed, classification);
-      if (validated) return validated;
+      if (validated) return ensureCriticalSteps(validated, classification);
       logger?.warn?.("Agent 计划 JSON 非法，使用确定性计划");
     } catch (error) {
       if (signal?.aborted) throw error;
       logger?.warn?.("Agent 规划失败，使用确定性计划", { message: error.message });
     }
-    return deterministicPlan(classification, context);
+    return ensureCriticalSteps(deterministicPlan(classification, context), classification);
   }
 
   function evaluate(task) {

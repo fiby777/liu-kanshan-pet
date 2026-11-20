@@ -236,6 +236,10 @@
     root.hidden = true;
     const header = el("div", "lks-knowledge-header");
     header.appendChild(el("strong", "", "知识分析"));
+    const library = el("button", "lks-knowledge-library", "知识库");
+    library.id = "lks-knowledge-library";
+    library.type = "button"; library.addEventListener("click", () => window.LiuKanshanKnowledgeSpace?.open?.());
+    header.appendChild(library);
     const close = el("button", "lks-knowledge-close", "×");
     close.type = "button"; close.setAttribute("aria-label", "关闭知识分析");
     close.addEventListener("click", () => window.LiuKanshanKnowledge.close());

@@ -50,6 +50,15 @@ export const AGENT_TOOLS = Object.freeze([
   "knowledge_compare_answers",
   "knowledge_generate_report",
   "knowledge_analyze_evidence",
+  "kb_search",
+  "kb_get_asset",
+  "kb_list_topics",
+  "kb_list_tags",
+  "kb_get_relations",
+  "kb_get_reports",
+  "kb_get_cards",
+  "kb_suggest_relations",
+  "kb_save_asset",
 ]);
 
 export const AGENT_TERMINAL_STATUSES = Object.freeze([

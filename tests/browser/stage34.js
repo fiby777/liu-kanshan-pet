@@ -36,6 +36,9 @@ const { routes } = require("./mock-pages");
     assert.match(text, /质量分 82/);
     assert.match(text, /测试来源/);
     console.log("PASS 研究任务：创建、拆解、计划、执行与报告展示");
+    await api.clickByText("#lks-research", "存入知识库");
+    await api.waitFor('document.querySelector("#lks-research .lks-research-status")?.innerText.includes("存入知识库")', 4000);
+    console.log("PASS 研究成果沉淀：写入知识库");
 
     await api.screenshot(path.join(__dirname, "shots", "34-research.png"));
 

@@ -1148,6 +1148,24 @@
     return { ok: true, data: result?.data };
   }
 
+  async function kbRequest(path, { method = "GET", body, timeoutMs = 20000 } = {}) {
+    const route = String(path || "");
+    if (!/^\/(?:kb|research\/tasks\/[a-z0-9_-]+\/deposit)[a-z0-9/_?&=.%\[\]-]*$/i.test(route)) throw new Error("知识库请求路径不合法");
+    const requestId = createRequestId();
+    const result = await sendToBackground({
+      type: REQUEST_TYPE, requestId, action: "kb-request",
+      payload: { path: route, method: String(method || "GET").toUpperCase(), body: body && typeof body === "object" ? body : undefined },
+    }, timeoutMs);
+    if (!result || result.ok !== true) throw new Error(result?.error?.message || "个人知识库暂时不可用");
+    return result.data;
+  }
+
+  async function kbDeposit(taskId) {
+    const id = String(taskId || "").trim();
+    if (!/^research_[a-z0-9]{8,40}$/i.test(id)) throw new Error("研究任务 ID 不合法");
+    return kbRequest(`/research/tasks/${id}/deposit`, { method: "POST", body: {} });
+  }
+
   async function knowledgeAnalyze(payload = {}) {
     const requestId = createRequestId();
     const result = await sendToBackground({
@@ -1219,6 +1237,8 @@
   const cancelResearch = (payload = {}) => researchRequest("research-cancel", payload);
 
   window.LiuKanshanAgent = {
+    kbRequest,
+    kbDeposit,
     PAGE_CHAT_TIMEOUT_MS,
     PAGE_SUMMARY_TIMEOUT_MS,
     PAGE_HEALTH_TIMEOUT_MS,
