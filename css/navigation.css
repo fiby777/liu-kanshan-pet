@@ -6,7 +6,7 @@
 #liu-kanshan-pet .lks-primary-nav {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
   padding: 7px 12px 6px;
   border-bottom: 1px solid var(--lks-line);
@@ -42,7 +42,35 @@
   color: var(--lks-accent, #1772f6);
 }
 
+#liu-kanshan-pet .lks-more-back {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 2px;
+  padding: 4px 9px;
+  border: 1px solid var(--lks-line);
+  border-radius: 8px;
+  background: var(--lks-surface-soft, #f7f3ec);
+  color: var(--lks-muted, #6b6258);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-more-back:hover {
+  background: #fff;
+  color: var(--lks-ink, #29241f);
+}
+
+#liu-kanshan-pet .lks-more-back[hidden] {
+  display: none;
+}
+
 #liu-kanshan-pet .lks-primary-btn:focus-visible,
+#liu-kanshan-pet .lks-more-back:focus-visible,
 #liu-kanshan-pet .lks-study-nav-btn:focus-visible,
 #liu-kanshan-pet .lks-study-action:focus-visible,
 #liu-kanshan-pet .lks-explore-card:focus-visible,

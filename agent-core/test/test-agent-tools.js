@@ -36,12 +36,25 @@ test("工具注册表：白名单、别名与只读权限", () => {
     "kb_get_cards",
     "kb_suggest_relations",
     "kb_save_asset",
+    "learning_tasks",
+    "learning_plans",
+    "learning_focus",
+    "learning_records",
+    "learning_reviews",
+    "learning_note",
   ]);
   assert.equal(normalizeToolName("zhihu.search"), "zhihu_search");
   assert.equal(normalizeToolName("hot"), "zhihu_hot");
   assert.equal(normalizeToolName("kb.search"), "kb_search");
   assert.equal(normalizeToolName("shell"), null);
-  assert.deepEqual(registry.list().filter((tool) => tool.permission !== "read").map((tool) => tool.name), ["kb_save_asset"]);
+  assert.deepEqual(registry.list().filter((tool) => tool.permission !== "read").map((tool) => tool.name), [
+    "kb_save_asset",
+    "learning_tasks",
+    "learning_plans",
+    "learning_focus",
+    "learning_records",
+    "learning_reviews",
+  ]);
 });
 
 test("知乎搜索：固定子命令、数组参数、URL 与 HTML 清理", async () => {
@@ -154,4 +167,49 @@ test("知识库工具：检索、读取与受控保存", async () => {
   assert.equal(write.ok, true);
   assert.equal(saved.length, 1);
   assert.equal(saved[0].type, "card");
+});
+
+test("学习工具：任务、计划确认、专注与复习走真实 service", async () => {
+  const calls = [];
+  const learningService = {
+    listTasks: async () => ({ tasks: [{ id: "task_1", title: "已有任务" }] }),
+    createTask: async (input) => { calls.push(["createTask", input]); return { task: { id: "task_2", title: input.title }, duplicate: false }; },
+    updateTask: async (id, patch) => ({ task: { id, ...patch } }),
+    completeTask: async (id, input) => { calls.push(["completeTask", id, input]); return { task: { id, status: "done" } }; },
+    deleteTask: async (id) => ({ task: { id, status: "cancelled" } }),
+    createPlan: async (input) => { calls.push(["createPlan", input]); return { plan: { id: "plan_1", status: "draft" } }; },
+    confirmPlan: async (id) => { calls.push(["confirmPlan", id]); return { plan: { id, status: "active" }, tasks: [{ id: "task_3" }] }; },
+    listPlans: async () => ({ plans: [] }),
+    updatePlan: async (id, patch) => ({ plan: { id, ...patch } }),
+    getFocus: async () => ({ focus: { status: "idle" }, pendingCommand: null }),
+    createFocusCommand: async (type, input) => { calls.push(["focus", type, input]); return { command: { id: "cmd_1", type }, focus: { status: "starting" } }; },
+    listRecords: async () => ({ records: [] }),
+    createRecord: async (input) => { calls.push(["record", input]); return { record: { id: "record_1", ...input } }; },
+    listReviews: async () => ({ reviews: [] }),
+    createReview: async (input) => ({ review: { id: "review_1", ...input }, duplicate: false }),
+    completeReview: async (id) => ({ review: { id, status: "done" }, next: { id: "review_2" } }),
+    getTask: async (id) => ({ task: { id, title: "任务纸条", goal: "理解" } }),
+  };
+  const registry = createToolRegistry({ binaryPath: process.execPath, learningService });
+  const created = await registry.execute("learning_tasks", { action: "create", title: "新任务", estimatedMinutes: 20 });
+  assert.equal(created.ok, true);
+  assert.equal(calls[0][1].source, "agent");
+  const inferred = await registry.execute("learning_tasks", { title: "模型省略 action 时仍创建" });
+  assert.equal(inferred.ok, true);
+  assert.equal(inferred.data.items[0].title, "模型省略 action 时仍创建");
+  const aliased = await registry.execute("learning_tasks", { action: "add", title: "别名创建" });
+  assert.equal(aliased.ok, true);
+  assert.equal(aliased.data.items[0].title, "别名创建");
+  const plan = await registry.execute("learning_plans", { action: "create", name: "计划", tasks: [{ title: "任务 A" }] });
+  assert.equal(plan.ok, true);
+  assert.equal(plan.data.requiresConfirmation, true);
+  const confirmed = await registry.execute("learning_plans", { action: "confirm", id: "plan_1" });
+  assert.equal(confirmed.ok, true);
+  assert.equal(calls.some((call) => call[0] === "confirmPlan"), true);
+  const focus = await registry.execute("learning_focus", { action: "start", taskId: "task_2", minutes: 25 });
+  assert.equal(focus.ok, true);
+  assert.equal(focus.data.focus.status, "starting");
+  const review = await registry.execute("learning_reviews", { action: "complete", id: "review_1", feedback: "mastered" });
+  assert.equal(review.ok, true);
+  assert.equal(review.data.items.length, 2);
 });

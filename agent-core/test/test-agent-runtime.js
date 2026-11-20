@@ -176,3 +176,74 @@ test("知识库研究：模型计划遗漏 kb_search 时仍强制检索本地知
   assert.equal(tools.calls.some((call) => call.name === "kb_search"), true);
   assert.equal(task.steps.filter((step) => step.tool).length <= 4, true);
 });
+
+test("学习写入失败：任务必须失败且不能伪装成已创建", async () => {
+  const store = createTaskStore();
+  const calls = [];
+  const tools = {
+    list: () => [],
+    async execute(name, args) {
+      calls.push({ name, args });
+      return { ok: false, tool: name, args, error: { code: "TOOL_FAILED", message: "学习服务不可用" }, duration_ms: 1 };
+    },
+  };
+  const plan = JSON.stringify({
+    goal: "创建学习任务",
+    requires_tools: true,
+    steps: [
+      { id: "s1", title: "创建任务", tool: "learning_tasks", args: { action: "create", title: "复习中值定理" } },
+      { id: "s2", title: "整理", tool: null, args: {} },
+    ],
+  });
+  const model = completer({ plan, final: "已经帮你创建好了。" });
+  const runtime = createAgentRuntime({ complete: model.complete, toolRegistry: tools, store });
+  const task = await runtime.run({ goal: "研究 AI Agent 并帮我创建一个学习任务" });
+  assert.equal(task.status, "failed");
+  assert.match(task.reply, /没有真正完成/);
+  assert.equal(task.reply.includes("已经帮你创建"), false);
+  assert.equal(calls.some((call) => call.name === "learning_tasks"), true);
+});
+
+test("学习计划：制定计划必须生成 draft 写入步骤", async () => {
+  const store = createTaskStore();
+  const tools = fakeTools();
+  const model = completer({ final: "已生成学习计划草稿。" });
+  const runtime = createAgentRuntime({ complete: model.complete, toolRegistry: tools, store });
+  const task = await runtime.run({ goal: "帮我制定一个两周的 AI Agent 学习计划，每天 30 分钟，先给草稿" });
+  const planCall = tools.calls.find((call) => call.name === "learning_plans");
+  assert.equal(task.status, "completed");
+  assert.ok(planCall, "未调用 learning_plans");
+  assert.equal(planCall.args.action, "create");
+  assert.ok(Array.isArray(planCall.args.tasks) && planCall.args.tasks.length >= 3, "计划草稿任务不足");
+  assert.match(planCall.args.name, /学习计划/);
+});
+
+test("学习任务创建：模型只查询时补充真实创建步骤", async () => {
+  const store = createTaskStore();
+  const calls = [];
+  const tools = {
+    list: () => [],
+    async execute(name, args) {
+      calls.push({ name, args });
+      if (name === "learning_tasks" && args.action === "list") {
+        return { ok: true, data: { kind: "learning", items: [], total: 0 }, duration_ms: 1 };
+      }
+      return { ok: true, data: { kind: "learning", items: [{ id: "task_new", title: args.title, status: "pending" }], total: 1 }, duration_ms: 1 };
+    },
+  };
+  const plan = JSON.stringify({
+    goal: "查询任务",
+    steps: [
+      { id: "s1", title: "查询任务", tool: "learning_tasks", args: { action: "list" } },
+      { id: "s2", title: "整理", tool: null, args: {} },
+    ],
+  });
+  const model = completer({ plan, final: "已创建。" });
+  const runtime = createAgentRuntime({ complete: model.complete, toolRegistry: tools, store });
+  const task = await runtime.run({ goal: "请帮我创建一个今天的学习任务：复习线性代数，预计20分钟，优先级高。" });
+  const writes = calls.filter((call) => call.name === "learning_tasks" && call.args.action === "create");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].args.title, "复习线性代数");
+  assert.equal(writes[0].args.priority, "high");
+  assert.equal(task.status, "completed");
+});

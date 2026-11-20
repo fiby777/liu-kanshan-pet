@@ -83,8 +83,8 @@ async function waitReply(before) {
   try {
     await test("发布包静态验收：版本、脚本、无密钥/依赖/测试目录", async () => {
       const manifest = JSON.parse(fs.readFileSync(path.join(EXTENSION, "manifest.json"), "utf8"));
-      assert(manifest.version === "0.35.1", "扩展版本不是 0.35.1：" + manifest.version);
-      assert(manifest.content_scripts?.[0]?.js?.length === 30, "content scripts 数量不正确（应为 30）");
+      assert(manifest.version === "0.36.0", "扩展版本不是 0.36.0：" + manifest.version);
+      assert(manifest.content_scripts?.[0]?.js?.length === 31, "content scripts 数量不正确（应为 31）");
       assert(
         JSON.stringify(manifest.permissions) === JSON.stringify(["storage", "activeTab", "scripting"]),
         "权限范围不正确"
@@ -97,10 +97,10 @@ async function waitReply(before) {
       const backendPkg = JSON.parse(
         fs.readFileSync(path.join(RELEASE, "agent-core", "package.json"), "utf8")
       );
-      assert(backendPkg.version === "0.35.1", "后端版本不是 0.35.1：" + backendPkg.version);
+      assert(backendPkg.version === "0.36.0", "后端版本不是 0.36.0：" + backendPkg.version);
     });
 
-    await test("发布扩展加载：桌宠、五入口与旧标签保留", async () => {
+    await test("发布扩展加载：桌宠、四入口与旧标签保留", async () => {
       await fresh();
       await api.click(".lks-pet");
       await api.waitFor(
@@ -116,8 +116,8 @@ async function waitReply(before) {
       assert(tabs.length === 9, "旧标签 DOM 数不是 9：" + tabs.length);
       assert(tabs.includes("页面辅助"), "缺少页面辅助旧标签");
       assert(tabs.includes("学习"), "缺少学习旧标签");
-      assert(primary.length === 5, "一级入口数不是 5：" + primary.length);
-      for (const label of ["对话", "知识库", "探索", "学习", "更多"]) {
+      assert(primary.length === 4, "一级入口数不是 4：" + primary.length);
+      for (const label of ["对话", "探索", "学习", "更多"]) {
         assert(primary.some((item) => item.includes(label)), "缺少一级入口：" + label);
       }
       const tabsHidden = await api.evalPage(

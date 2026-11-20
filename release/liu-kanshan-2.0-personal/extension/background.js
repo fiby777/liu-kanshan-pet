@@ -1228,6 +1228,19 @@ async function handleKBRequest(requestId, payload = {}) {
   return failure(result?.data?.error?.code || "KB_UNAVAILABLE", result?.data?.error?.message || result?.error?.message || "个人知识库暂时不可用。");
 }
 
+async function handleLearningRequest(requestId, payload = {}) {
+  const route = String(payload.path || "");
+  const method = String(payload.method || "GET").toUpperCase();
+  if (!/^\/learning[a-z0-9/_?&=.%\[\]-]*$/i.test(route)) return failure("INVALID_PARAMS", "学习请求路径不合法。");
+  if (!["GET", "POST", "PATCH", "DELETE"].includes(method)) return failure("INVALID_PARAMS", "学习请求方法不合法。");
+  const result = await requestAgentCore({
+    requestId, path: route, method, timeoutMs: 20000,
+    body: method === "GET" ? undefined : (payload.body && typeof payload.body === "object" ? payload.body : {}),
+  });
+  if (result && result.ok === true && result.data && result.data.success === true) return { ok: true, data: result.data.data };
+  return failure(result?.data?.error?.code || "LEARNING_UNAVAILABLE", result?.data?.error?.message || result?.error?.message || "学习服务暂时不可用。");
+}
+
 async function handleKnowledgeAnalyze(requestId, payload = {}) {
   const content = String(payload.content || "").trim();
   if (!content) return failure("INVALID_PARAMS", "缺少分析正文。");
@@ -1443,6 +1456,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message.action === "kb-request") {
     handleKBRequest(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "learning-request") {
+    handleLearningRequest(requestId, message.payload).then(respond);
     return true;
   }
   if (message.action === "knowledge-analyze") {

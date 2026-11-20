@@ -1,0 +1,220 @@
+/* 阶段三十六：学习中心与知识库、任务、专注、复习的连接。 */
+#liu-kanshan-pet .lks-learning-focus {
+  display: grid;
+  gap: 6px;
+  padding: 11px 12px;
+  border: 1px solid var(--lks-line);
+  border-radius: 12px;
+  background: var(--lks-surface);
+}
+
+#liu-kanshan-pet .lks-learning-section-title {
+  margin: 0;
+  color: var(--lks-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#liu-kanshan-pet .lks-learning-focus-task,
+#liu-kanshan-pet .lks-learning-focus-summary {
+  width: 100%;
+  min-height: 30px;
+  font-size: 11px;
+}
+
+#liu-kanshan-pet .lks-learning-focus-state {
+  margin: 0;
+  color: var(--lks-ink-soft);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+#liu-kanshan-pet .lks-learning-focus-state[data-status="running"] {
+  color: var(--lks-success, #26794f);
+}
+
+#liu-kanshan-pet #lks-view-study [hidden] {
+  display: none;
+}
+
+#liu-kanshan-pet :is(.lks-learning-status, .lks-study-sync-status) {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--lks-surface-soft);
+  color: var(--lks-ink-soft);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#liu-kanshan-pet :is(.lks-learning-status, .lks-study-sync-status)[data-kind="warn"] {
+  background: #fff7e8;
+  color: #8a5a10;
+}
+
+#liu-kanshan-pet :is(.lks-learning-status, .lks-study-sync-status)[data-kind="ok"] {
+  background: #eef8f1;
+  color: #256b45;
+}
+
+#liu-kanshan-pet .lks-learning-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#liu-kanshan-pet .lks-learning-count {
+  color: var(--lks-ink-muted);
+  font-size: 10px;
+}
+
+#liu-kanshan-pet .lks-learning-plan-list,
+#liu-kanshan-pet .lks-learning-review-list,
+#liu-kanshan-pet .lks-learning-record-list {
+  display: grid;
+  gap: 7px;
+}
+
+#liu-kanshan-pet .lks-learning-plan {
+  display: grid;
+  gap: 5px;
+  padding: 9px 10px;
+  border: 1px solid var(--lks-line);
+  border-radius: 10px;
+  background: var(--lks-surface);
+}
+
+#liu-kanshan-pet .lks-learning-plan-head,
+#liu-kanshan-pet .lks-learning-draft,
+#liu-kanshan-pet .lks-learning-review,
+#liu-kanshan-pet .lks-learning-record {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#liu-kanshan-pet .lks-learning-plan-name,
+#liu-kanshan-pet .lks-learning-review-title {
+  color: var(--lks-ink);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+#liu-kanshan-pet .lks-learning-plan-goal,
+#liu-kanshan-pet .lks-learning-plan-meta,
+#liu-kanshan-pet .lks-learning-review-meta,
+#liu-kanshan-pet .lks-learning-record-meta {
+  margin: 0;
+  color: var(--lks-ink-soft);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+#liu-kanshan-pet .lks-learning-upcoming {
+  margin: 6px 0 0;
+  color: var(--lks-ink-soft);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#liu-kanshan-pet .lks-learning-badge {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f1eee5;
+  color: var(--lks-ink-soft);
+  font-size: 9px;
+}
+
+#liu-kanshan-pet .lks-learning-badge[data-status="active"] {
+  background: #eaf1ff;
+  color: #315b9b;
+}
+
+#liu-kanshan-pet .lks-learning-badge[data-status="draft"] {
+  background: #fff4df;
+  color: #8a5a10;
+}
+
+#liu-kanshan-pet .lks-learning-drafts {
+  display: grid;
+  gap: 3px;
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: var(--lks-surface-soft);
+}
+
+#liu-kanshan-pet .lks-learning-draft-title {
+  min-width: 0;
+  color: var(--lks-ink);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+#liu-kanshan-pet .lks-learning-draft-meta {
+  flex: 0 0 auto;
+  color: var(--lks-ink-muted);
+  font-size: 9px;
+}
+
+#liu-kanshan-pet .lks-learning-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#liu-kanshan-pet .lks-learning-small {
+  min-height: 26px;
+  padding: 4px 10px;
+  font-size: 10px;
+}
+
+#liu-kanshan-pet .lks-learning-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lks-blue);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+#liu-kanshan-pet .lks-learning-link:hover {
+  text-decoration: underline;
+}
+
+#liu-kanshan-pet .lks-learning-review-main,
+#liu-kanshan-pet .lks-learning-record-main {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+#liu-kanshan-pet .lks-learning-review {
+  padding: 8px 9px;
+  border: 1px dashed var(--lks-line);
+  border-radius: 9px;
+  background: var(--lks-surface);
+}
+
+#liu-kanshan-pet .lks-learning-record {
+  padding: 7px 9px;
+  border-left: 2px solid #b9d4ff;
+  border-radius: 0 8px 8px 0;
+  background: var(--lks-surface-soft);
+}
+
+#liu-kanshan-pet .lks-learning-record-topic {
+  color: var(--lks-ink);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+#liu-kanshan-pet .lks-learning-record-summary {
+  margin: 2px 0 0;
+  color: var(--lks-ink-soft);
+  font-size: 10px;
+  line-height: 1.45;
+}

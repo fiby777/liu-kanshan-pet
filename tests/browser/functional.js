@@ -694,9 +694,9 @@ async function main() {
   await test("番茄钟开始/暂停/继续/重置", async () => {
     await fresh();
     await openTab("pomodoro");
-    await waitEnabled(".lks-select");
+    await waitEnabled("#lks-view-pomodoro .lks-select");
     await api.evalPage(`(() => {
-      const select = document.querySelector(".lks-select");
+      const select = document.querySelector("#lks-view-pomodoro .lks-select");
       select.value = "custom";
       select.dispatchEvent(new Event("change", { bubbles: true }));
     })()`);
@@ -737,9 +737,9 @@ async function main() {
   await test("番茄钟设置持久化与非法值", async () => {
     await fresh();
     await openTab("pomodoro");
-    await waitEnabled(".lks-select");
+    await waitEnabled("#lks-view-pomodoro .lks-select");
     await api.evalPage(`(() => {
-      const select = document.querySelector(".lks-select");
+      const select = document.querySelector("#lks-view-pomodoro .lks-select");
       select.value = "custom";
       select.dispatchEvent(new Event("change", { bubbles: true }));
     })()`);
@@ -757,7 +757,7 @@ async function main() {
     }
 
     await api.evalPage(`(() => {
-      const select = document.querySelector(".lks-select");
+      const select = document.querySelector("#lks-view-pomodoro .lks-select");
       select.value = "5";
       select.dispatchEvent(new Event("change", { bubbles: true }));
     })()`);
@@ -766,9 +766,9 @@ async function main() {
     await api.reload(1500);
     await api.waitForPet();
     await openTab("pomodoro");
-    await waitEnabled(".lks-select");
+    await waitEnabled("#lks-view-pomodoro .lks-select");
     eq(
-      await api.evalPage('document.querySelector(".lks-select").value'),
+      await api.evalPage('document.querySelector("#lks-view-pomodoro .lks-select").value'),
       "5",
       "刷新后应恢复 5 分钟设置"
     );
@@ -814,9 +814,9 @@ async function main() {
   await test("番茄钟整分钟端到端结束", async () => {
     await fresh();
     await openTab("pomodoro");
-    await waitEnabled(".lks-select");
+    await waitEnabled("#lks-view-pomodoro .lks-select");
     await api.evalPage(`(() => {
-      const select = document.querySelector(".lks-select");
+      const select = document.querySelector("#lks-view-pomodoro .lks-select");
       select.value = "custom";
       select.dispatchEvent(new Event("change", { bubbles: true }));
     })()`);

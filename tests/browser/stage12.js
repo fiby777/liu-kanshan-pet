@@ -143,11 +143,13 @@ async function main() {
   api = await launch({ extension: path.resolve(__dirname, "../.."), mock: true });
   for (const [key, value] of Object.entries(routes)) api.setRoute(key, value);
   try {
-    await test("本地任务：创建、查询、修改与确认删除不调用模型", async () => {
+    const modelCalls = () => mockAgent.requests.filter((req) => !String(req.url || "").startsWith("/learning"));
+
+  await test("本地任务：创建、查询、修改与确认删除不调用模型", async () => {
       await fresh("/question/1002");
       await openTab("chat");
       await setMode("agent");
-      const before = mockAgent.requests.length;
+      const before = modelCalls().length;
       await send("帮我创建一个任务：复习高数");
       await waitReplyIncludes("已加入今日任务");
       await openTab("tasks");
@@ -170,14 +172,14 @@ async function main() {
       await waitReplyIncludes("已删除任务");
       await openTab("tasks");
       eq(await api.evalPage('document.querySelectorAll(".lks-task").length'), 0, "确认后任务应被删除");
-      eq(mockAgent.requests.length, before, "本地任务操作不应调用模型");
+      eq(modelCalls().length, before, "本地任务操作不应调用模型");
     });
 
     await test("番茄钟：开始、暂停与状态查询走本地动作", async () => {
       await fresh("/question/1002");
       await openTab("chat");
       await setMode("agent");
-      const before = mockAgent.requests.length;
+      const before = modelCalls().length;
       await send("开始番茄钟");
       await waitReplyIncludes("番茄钟已开始");
       await openTab("pomodoro");
@@ -187,14 +189,14 @@ async function main() {
       await waitReplyIncludes("已暂停");
       await send("番茄钟还有多久");
       await waitReplyIncludes("还剩");
-      eq(mockAgent.requests.length, before, "番茄钟操作不应调用模型");
+      eq(modelCalls().length, before, "番茄钟操作不应调用模型");
     });
 
     await test("知识纸条：随手记保存并出现在纸条页", async () => {
       await fresh("/question/1002");
       await openTab("chat");
       await setMode("agent");
-      const before = mockAgent.requests.length;
+      const before = modelCalls().length;
       await send("记一张纸条：今天学到的最小必要知识");
       await waitReplyIncludes("记下来了");
       await openTab("note");
@@ -202,7 +204,7 @@ async function main() {
         'document.querySelector("#lks-quick-notes .lks-note-item-summary")?.textContent.includes("最小必要知识")',
         3000
       );
-      eq(mockAgent.requests.length, before, "保存纸条不应调用模型");
+      eq(modelCalls().length, before, "保存纸条不应调用模型");
     });
 
     await test("情绪签到：本地记录并更新情绪状态", async () => {
@@ -222,22 +224,22 @@ async function main() {
       await fresh("/question/1002");
       await openTab("chat");
       await setMode("agent");
-      const before = mockAgent.requests.length;
+      const before = modelCalls().length;
       await send("帮我处理一下");
       await waitReplyIncludes("不太确定你想做什么");
       await send("下载视频");
       await waitReplyIncludes("暂时做不到");
-      eq(mockAgent.requests.length, before, "模糊/不支持请求不应调用模型");
+      eq(modelCalls().length, before, "模糊/不支持请求不应调用模型");
     });
 
     await test("阅读意图：无文章上下文时提示先打开文章", async () => {
       await fresh("/question/1002");
       await openTab("chat");
       await setMode("agent");
-      const before = mockAgent.requests.length;
+      const before = modelCalls().length;
       await send("总结这篇文章");
       await waitReplyIncludes("先打开一篇知乎文章");
-      eq(mockAgent.requests.length, before, "无阅读上下文不应调用模型");
+      eq(modelCalls().length, before, "无阅读上下文不应调用模型");
     });
 
     await test("阅读意图：有文章上下文时把文章资料带入对话", async () => {
@@ -245,11 +247,11 @@ async function main() {
       await readPage();
       await openTab("chat");
       await setMode("chat");
-      const before = mockAgent.requests.length;
+      const before = modelCalls().length;
       await send("作者的核心观点是什么");
       await waitReplyIncludes("Mock 模型回复");
-      eq(mockAgent.requests.length, before + 1, "阅读问答应调用一次模型");
-      const body = mockAgent.requests[mockAgent.requests.length - 1].body;
+      eq(modelCalls().length, before + 1, "阅读问答应调用一次模型");
+      const body = modelCalls()[modelCalls().length - 1].body;
       eq(body.scene, "chat", "阅读问答使用聊天场景");
       const lastMessage = body.messages[body.messages.length - 1];
       assert(lastMessage.content.includes("用一年重建学习系统"), "应携带文章标题");
@@ -261,11 +263,11 @@ async function main() {
       await fresh("/question/1002");
       await openTab("chat");
       await setMode("chat");
-      const before = mockAgent.requests.length;
+      const before = modelCalls().length;
       await send("解释一下光合作用");
       await waitReplyIncludes("Mock 模型回复");
-      eq(mockAgent.requests.length, before + 1, "知识问答应调用一次模型");
-      const body = mockAgent.requests[mockAgent.requests.length - 1].body;
+      eq(modelCalls().length, before + 1, "知识问答应调用一次模型");
+      const body = modelCalls()[modelCalls().length - 1].body;
       const lastMessage = body.messages[body.messages.length - 1];
       eq(lastMessage.role, "user", "模型请求最后一条应为用户消息");
       assert(lastMessage.content.includes("光合作用"), "模型请求应包含用户问题");

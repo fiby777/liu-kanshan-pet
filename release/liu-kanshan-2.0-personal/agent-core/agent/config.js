@@ -59,6 +59,12 @@ export const AGENT_TOOLS = Object.freeze([
   "kb_get_cards",
   "kb_suggest_relations",
   "kb_save_asset",
+  "learning_tasks",
+  "learning_plans",
+  "learning_focus",
+  "learning_records",
+  "learning_reviews",
+  "learning_note",
 ]);
 
 export const AGENT_TERMINAL_STATUSES = Object.freeze([

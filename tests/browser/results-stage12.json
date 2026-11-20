@@ -3,43 +3,43 @@
     {
       "name": "本地任务：创建、查询、修改与确认删除不调用模型",
       "status": "PASS",
-      "durationMs": 8276,
+      "durationMs": 8179,
       "detail": ""
     },
     {
       "name": "番茄钟：开始、暂停与状态查询走本地动作",
       "status": "PASS",
-      "durationMs": 5660,
+      "durationMs": 5646,
       "detail": ""
     },
     {
       "name": "知识纸条：随手记保存并出现在纸条页",
       "status": "PASS",
-      "durationMs": 4298,
+      "durationMs": 4311,
       "detail": ""
     },
     {
       "name": "情绪签到：本地记录并更新情绪状态",
       "status": "PASS",
-      "durationMs": 4279,
+      "durationMs": 4251,
       "detail": ""
     },
     {
       "name": "模糊与不支持请求：先澄清或明确拒绝，不误调用模型",
       "status": "PASS",
-      "durationMs": 4453,
+      "durationMs": 4450,
       "detail": ""
     },
     {
       "name": "阅读意图：无文章上下文时提示先打开文章",
       "status": "PASS",
-      "durationMs": 3932,
+      "durationMs": 3957,
       "detail": ""
     },
     {
       "name": "阅读意图：有文章上下文时把文章资料带入对话",
       "status": "PASS",
-      "durationMs": 4612,
+      "durationMs": 4624,
       "detail": ""
     },
     {

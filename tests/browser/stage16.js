@@ -143,7 +143,7 @@ async function main() {
   for (const [key, value] of Object.entries(routes)) api.setRoute(key, value);
 
   try {
-    await test("设置入口：五入口、旧标签保留、六类开关、风格/频率/勿扰与统计", async () => {
+    await test("设置入口：四入口、旧标签保留、六类开关、风格/频率/勿扰与统计", async () => {
       await fresh();
       await openTab("proactive");
       const layout = await api.evalPage(`(() => {
@@ -168,7 +168,7 @@ async function main() {
       })()`);
       assert(layout.count === 9, "旧标签 DOM 应保留 9 个，实际 " + layout.count);
       assert(layout.tabsHidden, "旧标签栏应隐藏");
-      assert(layout.primaryCount === 5, "一级入口应为 5 个，实际 " + layout.primaryCount);
+      assert(layout.primaryCount === 4, "一级入口应为 4 个，实际 " + layout.primaryCount);
       assert(layout.navOverflow <= 1, "一级入口不应横向溢出，实际 " + layout.navOverflow);
       assert(layout.pageInMore, "页面辅助应可从更多面板进入");
       assert(layout.types === 6, "六类提醒开关不完整，实际 " + layout.types);

@@ -143,10 +143,16 @@
     const level = String(item.level == null ? "" : item.level).trim().toUpperCase();
     const priority = String(item.priority == null ? "" : item.priority).trim().toLowerCase();
     const minutes = Number(item.estimated_minutes);
+    const learningId = String(item.learningId == null ? "" : item.learningId).trim().slice(0, 80);
+    const learningStatus = String(item.learningStatus == null ? "" : item.learningStatus).trim().slice(0, 24);
     if (subject) meta.subject = subject;
     if (topic) meta.topic = topic;
     if (source) meta.source = source;
     if (linked) meta.linked_note_id = linked;
+    if (/^task_[a-z0-9]{8,60}$/i.test(learningId)) meta.learningId = learningId;
+    if (["pending", "in_progress", "done", "paused"].includes(learningStatus)) {
+      meta.learningStatus = learningStatus;
+    }
     if (SEARCH_LEVELS && SEARCH_LEVELS.indexOf(level) >= 0) meta.level = level;
     if (priority === "high" || priority === "normal" || priority === "low") {
       meta.priority = priority;

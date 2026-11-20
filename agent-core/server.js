@@ -70,6 +70,9 @@ import { createResearchService } from "./research/service.js";
 import { createKBStore } from "./kb/store.js";
 import { createKBService } from "./kb/service.js";
 import { isKBError } from "./kb/errors.js";
+import { createLearningStore } from "./learning/store.js";
+import { createLearningService } from "./learning/service.js";
+import { isLearningError } from "./learning/errors.js";
 import { isResearchError } from "./research/errors.js";
 import { createContextManager } from "./context/context-manager.js";
 import { sanitizeConversationId } from "./context/context-store.js";
@@ -318,6 +321,7 @@ export function createApp(options = {}) {
     backupManager = null,
     researchService = null,
     kbService = null,
+    learningService = null,
   } = options;
 
   if (typeof generateReply !== "function") {
@@ -342,7 +346,15 @@ export function createApp(options = {}) {
   if (typeof kb.init === "function") {
     Promise.resolve(kb.init()).catch((error) => logger.warn?.("知识库初始化失败", { code: error?.code || "KB_INIT_FAILED" }));
   }
-  const toolRegistry = options.toolRegistry || createToolRegistry({ logger, zhihuService, knowledgeEngine, kbService: kb });
+  const learning = learningService || createLearningService({
+    store: createLearningStore({ dir: path.resolve(process.cwd(), ".data", "learning"), logger }),
+    kbService: kb,
+    logger,
+  });
+  if (typeof learning.init === "function") {
+    Promise.resolve(learning.init()).catch((error) => logger.warn?.("学习数据初始化失败", { code: error?.code || "LEARNING_INIT_FAILED" }));
+  }
+  const toolRegistry = options.toolRegistry || createToolRegistry({ logger, zhihuService, knowledgeEngine, kbService: kb, learningService: learning });
   const research = researchService || createResearchService({
     store: createResearchTaskStore({ dir: path.resolve(process.cwd(), ".data", "research-tasks"), logger }),
     tools: toolRegistry,
@@ -714,6 +726,12 @@ export function createApp(options = {}) {
   // 3a-9) 知识库导入/导出允许较大 JSON。
   app.use(
     "/kb",
+    express.json({ limit: 2 * 1024 * 1024, strict: true, type: "application/json" }),
+  );
+
+  // 3a-10) 学习计划/任务/记录允许 2MB。
+  app.use(
+    "/learning",
     express.json({ limit: 2 * 1024 * 1024, strict: true, type: "application/json" }),
   );
 
@@ -2029,6 +2047,112 @@ export function createApp(options = {}) {
     } catch (error) { return kbFailure(res, error); }
   });
 
+
+  // 7e) 统一学习系统：任务、计划、记录、复习、专注命令。
+  function learningFailure(res, error) {
+    const status = isLearningError(error) ? (error.status || 400) : 500;
+    const code = isLearningError(error) ? (error.code || "LEARNING_ERROR") : "INTERNAL_ERROR";
+    const message = isLearningError(error) ? error.message : "学习服务暂时不可用";
+    const payload = { success: false, error: { code, message } };
+    if (isLearningError(error) && error.details) payload.error.details = error.details;
+    res.set("Cache-Control", "no-store");
+    return res.status(status).json(payload);
+  }
+
+  app.get("/learning/snapshot", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.snapshot(req.query || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.get("/learning/stats", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.stats(req.query?.date) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.get("/learning/tasks", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.listTasks(req.query || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.post("/learning/tasks", async (req, res) => {
+    try {
+      const result = await learning.createTask(req.body || {});
+      return res.status(result.duplicate ? 200 : 201).json({ success: true, data: result });
+    } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.patch("/learning/tasks/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.updateTask(req.params.id, req.body || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.post("/learning/tasks/:id/complete", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.completeTask(req.params.id, req.body || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.post("/learning/tasks/:id/status", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.setTaskStatus(req.params.id, req.body?.status) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.delete("/learning/tasks/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.deleteTask(req.params.id) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.get("/learning/plans", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.listPlans(req.query || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.post("/learning/plans", async (req, res) => {
+    try { return res.status(201).json({ success: true, data: await learning.createPlan(req.body || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.patch("/learning/plans/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.updatePlan(req.params.id, req.body || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.post("/learning/plans/:id/confirm", async (req, res) => {
+    try {
+      const result = await learning.confirmPlan(req.params.id);
+      return res.status(result.duplicate ? 200 : 201).json({ success: true, data: result });
+    } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.get("/learning/records", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.listRecords(req.query || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.post("/learning/records", async (req, res) => {
+    try { return res.status(201).json({ success: true, data: await learning.createRecord(req.body || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.get("/learning/reviews", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.listReviews(req.query || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.post("/learning/reviews", async (req, res) => {
+    try {
+      const result = await learning.createReview(req.body || {});
+      return res.status(result.duplicate ? 200 : 201).json({ success: true, data: result });
+    } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.post("/learning/reviews/:id/complete", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.completeReview(req.params.id, req.body || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.get("/learning/focus", async (_req, res) => {
+    try { return res.json({ success: true, data: await learning.getFocus() }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  for (const type of ["start", "pause", "resume", "stop"]) {
+    app.post(`/learning/focus/${type}`, async (req, res) => {
+      try { return res.status(201).json({ success: true, data: await learning.createFocusCommand(type, req.body || {}) }); } catch (error) { return learningFailure(res, error); }
+    });
+  }
+
+  app.post("/learning/focus/complete", async (req, res) => {
+    try { return res.status(201).json({ success: true, data: await learning.completeFocus(req.body || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.post("/learning/commands/:id/ack", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.ackCommand(req.params.id, req.body || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
 
   app.post("/knowledge/compare", (req, res) => knowledgeMulti(req, res, "compare"));
   app.post("/knowledge/report", (req, res) => knowledgeMulti(req, res, "report"));

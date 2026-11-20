@@ -1,44 +1,44 @@
 {
   "results": [
     {
-      "name": "五入口、聊天主界面与旧标签隐藏",
+      "name": "四入口、聊天主界面与旧标签隐藏",
       "status": "PASS",
-      "durationMs": 13
+      "durationMs": 11
     },
     {
-      "name": "知识库一级入口直接打开个人知识空间",
+      "name": "探索页个人知识库入口可直接打开知识空间",
       "status": "PASS",
-      "durationMs": 159
+      "durationMs": 223
     },
     {
       "name": "今日学习展示真实任务、记录与待复习并进入番茄钟",
       "status": "PASS",
-      "durationMs": 329
+      "durationMs": 996
     },
     {
       "name": "探索页四个卡片复用现有功能",
       "status": "PASS",
-      "durationMs": 355
+      "durationMs": 380
     },
     {
-      "name": "更多面板收纳工具并支持返回",
+      "name": "更多面板收纳工具且每个子页面可返回",
       "status": "PASS",
-      "durationMs": 331
+      "durationMs": 1108
     },
     {
-      "name": "学习导航与复习模式可返回",
+      "name": "学习导航无复习入口且学习中心复习可用",
       "status": "PASS",
-      "durationMs": 404
+      "durationMs": 382
     },
     {
       "name": "切页保留聊天草稿与消息",
       "status": "PASS",
-      "durationMs": 427
+      "durationMs": 375
     },
     {
       "name": "360 宽小屏不横向溢出且入口可点",
       "status": "PASS",
-      "durationMs": 700
+      "durationMs": 634
     }
   ],
   "consoleErrors": [],

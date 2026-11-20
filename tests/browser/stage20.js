@@ -68,7 +68,7 @@ async function tab(id) {
   mock = await startMockAgentCore({ mode: "glm", routes });
   api = await launch();
   try {
-    await test("设计系统：变量、面板、五入口与旧标签隐藏", async () => {
+    await test("设计系统：变量、面板、四入口与旧标签隐藏", async () => {
       await fresh();
       const token = await api.evalPage(
         'getComputedStyle(document.getElementById("liu-kanshan-pet")).getPropertyValue("--lks-bg").trim()'
@@ -94,8 +94,8 @@ async function tab(id) {
       })()`));
       assert(m.tabs === 9, "旧标签 DOM 应保留 9 个，实际 " + m.tabs);
       assert(m.tabsHidden, "旧标签栏应隐藏");
-      assert(m.primary === 5, "一级入口应为 5 个，实际 " + m.primary);
-      assert(m.navCols === 5, "一级入口应为 5 列，实际 " + m.navCols);
+      assert(m.primary === 4, "一级入口应为 4 个，实际 " + m.primary);
+      assert(m.navCols === 4, "一级入口应为 4 列，实际 " + m.navCols);
       assert(!m.navOverflow, "一级入口不应横向溢出");
       assert(m.radius === "20px", "面板圆角应为 20px，实际 " + m.radius);
       assert(m.width >= 330 && m.width <= 350, "面板宽度应约 344px，实际 " + m.width);

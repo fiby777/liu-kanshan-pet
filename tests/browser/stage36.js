@@ -49,31 +49,35 @@ let api; let mockAgent;
     await api.click(".lks-pet");
     await api.waitFor('document.querySelector(".lks-panel")?.getAttribute("aria-hidden") === "false"', 3000);
 
-    await test("五入口、聊天主界面与旧标签隐藏", async () => {
+    await test("四入口、聊天主界面与旧标签隐藏", async () => {
       const nav = await api.evalPage('[...document.querySelectorAll(".lks-primary-btn")].map((button) => button.dataset.primary)');
-      assert(JSON.stringify(nav) === JSON.stringify(["chat", "knowledge", "explore", "study", "more"]), "一级入口不正确：" + JSON.stringify(nav));
+      assert(JSON.stringify(nav) === JSON.stringify(["chat", "explore", "study", "more"]), "一级入口不正确：" + JSON.stringify(nav));
       assert(await api.evalPage('document.getElementById("lks-view-chat")?.hidden === false'), "对话视图不可见");
       assert(await api.evalPage('document.querySelector(".lks-tabs")?.hidden === true'), "旧标签未隐藏");
       assert(await api.evalPage('document.querySelectorAll(".lks-tabs .lks-tab").length === 9'), "旧标签 DOM 未保留");
       assert(await api.evalPage('document.getElementById("lks-zhihu-open")?.hidden === true'), "旧发现按钮仍显示");
+      assert(await api.evalPage('document.getElementById("lks-knowledge-space-open") == null'), "一级知识库入口仍存在");
       assert(await api.evalPage('document.getElementById("lks-memory-open")?.hidden !== true'), "记忆按钮不应隐藏");
       assert(await api.evalPage('document.querySelector(".lks-primary-btn.is-active")?.dataset.primary === "chat"'), "对话一级入口未激活");
     });
 
-    await test("知识库一级入口直接打开个人知识空间", async () => {
-      await api.click("#lks-knowledge-space-open");
+    await test("探索页个人知识库入口可直接打开知识空间", async () => {
+      await api.click("#lks-primary-explore");
+      await api.waitFor('document.getElementById("lks-view-explore")?.hidden === false', 2000);
+      await api.click("#lks-explore-kb");
       await api.waitFor('document.getElementById("lks-knowledge-space")?.hidden === false', 3000);
       const text = await api.evalPage('document.getElementById("lks-knowledge-space")?.innerText || ""');
-      assert(text.includes("个人知识空间"), "一级知识库入口未打开知识空间");
+      assert(text.includes("个人知识空间"), "探索页知识库入口未打开知识空间");
       await api.click(".lks-kb-close");
       await api.waitFor('document.getElementById("lks-knowledge-space")?.hidden === true', 2000);
-      assert(await api.evalPage('document.querySelector(".lks-primary-btn.is-active")?.dataset.primary === "chat"'), "关闭知识库后主界面状态异常");
+      assert(await api.evalPage('document.getElementById("lks-view-explore")?.hidden === false'), "关闭知识库后未回到探索页");
     });
 
     await test("今日学习展示真实任务、记录与待复习并进入番茄钟", async () => {
       await api.click("#lks-primary-study");
       await api.waitFor('document.getElementById("lks-view-study")?.hidden === false', 2500);
       await api.waitFor('document.getElementById("lks-study-tasks-value")?.textContent === "2"', 3000);
+      await api.waitFor('document.getElementById("lks-study-review-value")?.textContent === "0"', 3000);
       assert(await api.evalPage('document.getElementById("lks-study-review-value")?.textContent === "0"'), "待复习数字不真实");
       assert(await api.evalPage('document.getElementById("lks-study-record-list")?.innerText.includes("35 分钟")'), "今日学习时长未展示");
       assert(await api.evalPage('document.getElementById("lks-study-task-list")?.innerText.includes("整理错题")'), "待办任务未展示");
@@ -100,27 +104,41 @@ let api; let mockAgent;
       assert(await api.evalPage('document.getElementById("lks-view-explore")?.hidden === false'), "关闭覆盖层后探索页丢失");
     });
 
-    await test("更多面板收纳工具并支持返回", async () => {
+    await test("更多面板收纳工具且每个子页面可返回", async () => {
       await api.click("#lks-primary-more");
       await api.waitFor('document.getElementById("lks-view-more")?.hidden === false', 2000);
       assert(await api.evalPage('document.querySelectorAll("#lks-view-more .lks-more-item").length >= 8'), "更多面板入口不足");
-      await api.click("#lks-more-note");
-      await api.waitFor('document.getElementById("lks-view-note")?.hidden === false', 2000);
-      assert(await api.evalPage('document.querySelector(".lks-primary-btn.is-active")?.dataset.primary === "more"'), "更多入口未保持激活");
-      assert(await api.evalPage('document.querySelector(".lks-study-nav")?.hidden === true'), "辅助视图不应显示学习导航");
-      await api.click("#lks-primary-more");
-      await api.waitFor('document.getElementById("lks-view-more")?.hidden === false', 2000);
+      const children = [
+        ["note", "lks-more-note"],
+        ["mood", "lks-more-mood"],
+        ["proactive", "lks-more-proactive"],
+        ["page", "lks-more-page"],
+        ["emotion", "lks-more-emotion"],
+      ];
+      for (const [view, entry] of children) {
+        await api.click("#" + entry);
+        await api.waitFor('document.getElementById("lks-view-' + view + '")?.hidden === false', 2500);
+        assert(await api.evalPage('document.querySelector(".lks-primary-btn.is-active")?.dataset.primary === "more"'), "更多入口未保持激活：" + view);
+        assert(await api.evalPage('document.querySelector(".lks-study-nav")?.hidden === true'), "辅助视图不应显示学习导航：" + view);
+        assert(await api.evalPage('document.getElementById("lks-more-back-' + view + '")?.hidden === false'), "子页面缺少返回按钮：" + view);
+        if (view === "note") await api.screenshot(path.join(__dirname, "shots", "36-more-child.png"));
+        await api.click("#lks-more-back-" + view);
+        await api.waitFor('document.getElementById("lks-view-more")?.hidden === false', 2500);
+        assert(await api.evalPage('document.querySelector(".lks-primary-btn.is-active")?.dataset.primary === "more"'), "返回后未回到更多：" + view);
+      }
       await api.screenshot(path.join(__dirname, "shots", "36-more.png"));
     });
 
-    await test("学习导航与复习模式可返回", async () => {
+    await test("学习导航无复习入口且学习中心复习可用", async () => {
       await api.click("#lks-primary-study");
       await api.waitFor('document.getElementById("lks-view-study")?.hidden === false', 2000);
+      const studyNav = await api.evalPage('[...document.querySelectorAll(".lks-study-nav-btn")].map((button) => button.dataset.studyNav)');
+      assert(JSON.stringify(studyNav) === JSON.stringify(["study", "tasks", "pomodoro", "learning"]), "学习导航不应包含复习：" + JSON.stringify(studyNav));
       await api.click('.lks-study-nav-btn[data-study-nav="tasks"]');
       await api.waitFor('document.getElementById("lks-view-tasks")?.hidden === false', 2000);
       await api.click('.lks-study-nav-btn[data-study-nav="learning"]');
       await api.waitFor('document.getElementById("lks-view-learning")?.hidden === false', 2500);
-      await api.click('.lks-study-nav-btn[data-study-nav="review"]');
+      await api.click('.lks-learning-mode[data-mode="review"]');
       await api.waitFor('document.querySelector(".lks-learning-mode.is-active")?.dataset.mode === "review"', 2500);
       await api.click("#lks-primary-chat");
       await api.waitFor('document.getElementById("lks-view-chat")?.hidden === false', 2000);

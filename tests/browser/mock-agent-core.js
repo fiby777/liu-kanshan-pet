@@ -52,6 +52,7 @@ async function startMockAgentCore(options = {}) {
   let researchMode = options.researchMode || "ok";
   const securityBackups = [];
   const kb = { assets: [], topics: [], tags: [], relations: [], seq: 0 };
+  const learningMock = { tasks: [], plans: [], reviews: [], records: [], seq: 0, focus: { status: "idle", taskId: "", minutes: 0 } };
   let securitySeq = 0;
   const modelStore = [{
     id: "glm",
@@ -908,6 +909,88 @@ async function startMockAgentCore(options = {}) {
       }
     }
 
+    const learningUrl = new URL(req.url, "http://127.0.0.1");
+    if (learningUrl.pathname === "/learning/snapshot" && req.method === "GET") {
+      const tasks = learningMock.tasks.filter((task) => task.date === new Date().toISOString().slice(0, 10));
+      const pending = tasks.filter((task) => task.status !== "done");
+      const minutes = learningMock.records.reduce((sum, record) => sum + (record.minutes || 0), 0);
+      sendJson(200, {
+        success: true,
+        data: {
+          date: new Date().toISOString().slice(0, 10),
+          tasks,
+          plans: learningMock.plans,
+          reviews: learningMock.reviews.filter((review) => review.status === "pending"),
+          records: learningMock.records,
+          stats: { tasks: tasks.length, done: tasks.length - pending.length, pending: pending.length, minutes, dueReviews: learningMock.reviews.filter((review) => review.status === "pending" && new Date(review.dueAt).getTime() <= Date.now()).length },
+          focus: learningMock.focus,
+          pendingCommand: null,
+        },
+      });
+      return;
+    }
+    if (learningUrl.pathname === "/learning/tasks" && req.method === "POST") {
+      const input = payload && typeof payload === "object" ? payload : {};
+      const task = { id: `task_mock${++learningMock.seq}`, title: input.title || "学习任务", status: "pending", date: input.date || new Date().toISOString().slice(0, 10), planId: input.planId || "", estimatedMinutes: Number(input.estimatedMinutes) || 25 };
+      learningMock.tasks.push(task);
+      sendJson(201, { success: true, data: { task, duplicate: false } });
+      return;
+    }
+    const learningTaskMatch = learningUrl.pathname.match(/^\/learning\/tasks\/([^/]+)(\/complete|\/status)?$/);
+    if (learningTaskMatch) {
+      const task = learningMock.tasks.find((item) => item.id === decodeURIComponent(learningTaskMatch[1]));
+      if (!task) { sendJson(404, { success: false, error: { code: "LEARNING_TASK_NOT_FOUND", message: "学习任务不存在" } }); return; }
+      if (req.method === "DELETE") {
+        learningMock.tasks = learningMock.tasks.filter((item) => item.id !== task.id);
+        sendJson(200, { success: true, data: { deleted: true } });
+        return;
+      }
+      if (req.method === "PATCH" && payload?.title) task.title = payload.title;
+      if (learningTaskMatch[2] === "/complete") task.status = "done";
+      if (learningTaskMatch[2] === "/status") task.status = payload?.status || task.status;
+      sendJson(200, { success: true, data: { task } });
+      return;
+    }
+    const learningPlanMatch = learningUrl.pathname.match(/^\/learning\/plans\/([^/]+)(\/confirm)?$/);
+    if (learningPlanMatch) {
+      const plan = learningMock.plans.find((item) => item.id === decodeURIComponent(learningPlanMatch[1]));
+      if (!plan) { sendJson(404, { success: false, error: { code: "LEARNING_PLAN_NOT_FOUND", message: "学习计划不存在" } }); return; }
+      if (req.method === "PATCH") {
+        if (payload?.name) plan.name = payload.name;
+        if (payload?.draftTasks) plan.draftTasks = payload.draftTasks;
+        if (payload?.status) plan.status = payload.status;
+      }
+      if (learningPlanMatch[2] === "/confirm") {
+        plan.status = "active";
+        plan.confirmedTaskIds = (plan.draftTasks || []).map((draft) => {
+          const task = { id: `task_mock${++learningMock.seq}`, title: draft.title, status: "pending", date: new Date().toISOString().slice(0, 10), planId: plan.id, estimatedMinutes: Number(draft.estimatedMinutes) || 25 };
+          learningMock.tasks.push(task);
+          return task.id;
+        });
+      }
+      sendJson(200, { success: true, data: { plan } });
+      return;
+    }
+    const learningReviewMatch = learningUrl.pathname.match(/^\/learning\/reviews\/([^/]+)\/complete$/);
+    if (learningReviewMatch && req.method === "POST") {
+      const review = learningMock.reviews.find((item) => item.id === decodeURIComponent(learningReviewMatch[1]));
+      if (!review) { sendJson(404, { success: false, error: { code: "LEARNING_REVIEW_NOT_FOUND", message: "复习任务不存在" } }); return; }
+      review.status = "done";
+      review.reviewCount = (review.reviewCount || 0) + 1;
+      const next = { id: `review_mock${++learningMock.seq}`, title: review.title, kbAssetId: review.kbAssetId || "", dueAt: new Date(Date.now() + 7 * 86400000).toISOString(), status: "pending", reviewCount: review.reviewCount };
+      learningMock.reviews.push(next);
+      sendJson(200, { success: true, data: { review, next } });
+      return;
+    }
+    if (learningUrl.pathname === "/learning/focus/complete" && req.method === "POST") {
+      const input = payload && typeof payload === "object" ? payload : {};
+      const record = { id: `record_mock${++learningMock.seq}`, topic: "专注学习", minutes: Number(input.minutes) || 0, summary: input.summary || "", summarySource: "user" };
+      if (record.minutes > 0) learningMock.records.push(record);
+      learningMock.focus = { status: "idle", taskId: "", minutes: 0 };
+      sendJson(200, { success: true, data: { record } });
+      return;
+    }
+
     const kbUrl = new URL(req.url, "http://127.0.0.1");
     if (kbUrl.pathname === "/kb/stats" && req.method === "GET") {
       sendJson(200, { success: true, data: { assets: kb.assets.filter((item) => !item.deletedAt).length, topics: kb.topics.length, tags: kb.tags.length, relations: kb.relations.length } });
@@ -1095,6 +1178,14 @@ async function startMockAgentCore(options = {}) {
   return {
     server,
     requests,
+    seedLearning(input = {}) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (Array.isArray(input.tasks)) learningMock.tasks = input.tasks.map((item, index) => ({ id: item.id || `task_seed${index + 1}`, title: item.title || "学习任务", status: item.status || "pending", date: item.date || today, estimatedMinutes: item.estimatedMinutes || 25 }));
+      if (Array.isArray(input.plans)) learningMock.plans = input.plans.map((item, index) => ({ id: item.id || `plan_seed${index + 1}`, name: item.name || "学习计划", goal: item.goal || "", status: item.status || "draft", draftTasks: item.draftTasks || [], confirmedTaskIds: item.confirmedTaskIds || [] }));
+      if (Array.isArray(input.reviews)) learningMock.reviews = input.reviews.map((item, index) => ({ id: item.id || `review_seed${index + 1}`, title: item.title || "复习知识", kbAssetId: item.kbAssetId || "", dueAt: item.dueAt || new Date().toISOString(), status: item.status || "pending", reviewCount: item.reviewCount || 0 }));
+      if (Array.isArray(input.records)) learningMock.records = input.records.map((item, index) => ({ id: item.id || `record_seed${index + 1}`, topic: item.topic || "专注学习", minutes: item.minutes || 0, summary: item.summary || "", summarySource: item.summarySource || "user" }));
+      if (input.focus) learningMock.focus = { status: input.focus.status || "idle", taskId: input.focus.taskId || "", minutes: input.focus.minutes || 0 };
+    },
     getMode: () => mode,
     setMode(next) {
       mode = next;

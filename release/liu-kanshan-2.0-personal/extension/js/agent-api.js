@@ -1166,6 +1166,22 @@
     return kbRequest(`/research/tasks/${id}/deposit`, { method: "POST", body: {} });
   }
 
+  async function learningRequest(path, { method = "GET", body, timeoutMs = 20000 } = {}) {
+    const route = String(path || "");
+    if (!/^\/learning[a-z0-9/_?&=.%\[\]-]*$/i.test(route)) throw new Error("学习请求路径不合法");
+    const requestId = createRequestId();
+    const result = await sendToBackground({
+      type: REQUEST_TYPE, requestId, action: "learning-request",
+      payload: { path: route, method: String(method || "GET").toUpperCase(), body: body && typeof body === "object" ? body : undefined },
+    }, timeoutMs);
+    if (!result || result.ok !== true) throw new Error(result?.error?.message || "学习服务暂时不可用");
+    return result.data;
+  }
+
+  async function learningSnapshot() {
+    return learningRequest("/learning/snapshot");
+  }
+
   async function knowledgeAnalyze(payload = {}) {
     const requestId = createRequestId();
     const result = await sendToBackground({
@@ -1237,6 +1253,8 @@
   const cancelResearch = (payload = {}) => researchRequest("research-cancel", payload);
 
   window.LiuKanshanAgent = {
+    learningRequest,
+    learningSnapshot,
     kbRequest,
     kbDeposit,
     PAGE_CHAT_TIMEOUT_MS,

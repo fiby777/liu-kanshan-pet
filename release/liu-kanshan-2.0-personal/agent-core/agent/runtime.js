@@ -32,14 +32,22 @@ const PLANNER_RULES = `作为刘看山的任务规划器，你只输出 JSON，�
 - kb_get_reports / kb_get_cards：读取用户已有研究报告与知识卡片
 - kb_suggest_relations：建议知识关联（只建议，不写入）
 - kb_save_asset：把明确要求保存的成果写入知识库
+- learning_tasks：查询/创建/修改/完成/删除学习任务
+- learning_plans：查询/生成学习计划草稿/修改/确认计划
+- learning_focus：查询或控制番茄钟（status/start/pause/resume/stop）
+- learning_records：查询或记录学习历史
+- learning_reviews：查询/创建/完成复习
+- learning_note：从知识资产或任务读取一张知识纸条
 规则：
 1. 最多 5 个步骤，最多 4 个工具调用。
 2. 简单聊天/知识问答不要使用工具（requires_tools=false, steps=[]）。
 3. 只能引用上面列出的工具，不得发明命令。
-4. 参数只允许 query/count/limit/id/topicId/tag/assetIds/type/asset。
+4. 参数只允许 query/count/limit/id/topicId/tag/assetIds/type/asset/action/title/date/minutes/priority/planId/kbAssetIds/summary/status/name/goal/taskId/feedback。
 5. 涉及用户已有知识、收藏或旧研究时，先用 kb_search；已有知识足够就不要重复联网研究，不足时明确缺少什么。
 6. 引用知识库时必须保留标题与来源；kb_save_asset 只保存用户明确要求保存的内容。
-7. 最后一步必须是 tool=null 的整理步骤。
+7. 学习任务/计划/复习的写入必须以用户明确请求为前提；生成计划先 learning_plans create（draft），不能假装已创建正式任务；用户确认后才 confirm。
+8. 番茄钟不要未经同意反复启动；只关联真实任务。
+9. 最后一步必须是 tool=null 的整理步骤。
 输出格式：
 {"goal":"一句短目标","requires_tools":true,"steps":[{"id":"step-1","title":"搜索知乎","tool":"zhihu_search","args":{"query":"...","count":5}},{"id":"step-2","title":"整理","tool":null,"args":{}}]}`;
 const SYSTEM_PLANNER = `${buildPersonaBlock({ mode: "agent" })}
@@ -112,8 +120,9 @@ export function classifyAgentGoal(goal, context = {}) {
   const asksSearch = /(搜索|搜一下|找一下|查一下|查找|检索|调研|研究|搜集|整理.*(资料|讨论|观点)|看看知乎|知乎上.*(讨论|观点|资料)|全网|热榜|热点)/.test(text);
   const asksResearch = /(研究|调研|多步骤|学习路线|系统整理|综合分析|深度)/.test(text);
   const asksPage = context?.page && /(当前页面|这个页面|这篇文章|这篇回答|分析.*(文章|回答)|总结.*(文章|页面))/.test(text);
-  const asksTasks = /(今日任务|今天的任务|我的任务|任务列表|待办)/.test(text);
+  const asksTasks = /(今日任务|今天的任务|我的任务|任务列表|待办|完成了多少任务)/.test(text);
   const asksMemory = /(我的偏好|记忆里|之前.*(习惯|偏好|项目)|记得我|按我.*习惯)/.test(text);
+  const asksLearning = /(学习计划|安排.*(学习|任务)|学习任务|今日学习|番茄钟|专注|复习|学习记录|学习总结|学习进度|错题|知识纸条|学习目标)/.test(text);
   const asksKB = /(知识库|我的收藏|我收藏|之前的研究|以前的研究|知识卡片|我的笔记|知识图谱|专题里|标签里)/.test(text);
   const asksHot = /(热榜|热点|热门)/.test(text);
   const asksZhihu = /(知乎)/.test(text);
@@ -127,6 +136,13 @@ export function classifyAgentGoal(goal, context = {}) {
   if (asksPage) tools.unshift("page_context");
   if (asksTasks) tools.unshift("tasks_list");
   if (asksMemory) tools.unshift("memory_search");
+  if (asksLearning || asksTasks) {
+    if (/(学习计划|安排.*(学习|任务)|计划)/.test(text)) tools.unshift("learning_plans");
+    if (/(番茄钟|专注|计时)/.test(text)) tools.unshift("learning_focus");
+    if (/(复习|巩固)/.test(text)) tools.unshift("learning_reviews");
+    if (/(学习记录|学习总结|学习进度|完成了多少|统计.*(时间|任务))/.test(text)) tools.unshift("learning_records");
+    tools.unshift("learning_tasks");
+  }
 
   const unique = [...new Set(tools)].filter((name) => normalizeToolName(name));
   const requiresTools = unique.length > 0;
@@ -141,6 +157,46 @@ export function classifyAgentGoal(goal, context = {}) {
     requiresTools,
     suggestedTools: unique.slice(0, AGENT_LIMITS.maxToolCalls),
     requiresConfirmation: false,
+  };
+}
+
+function planDateKey(offsetDays = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() + Math.max(0, Number(offsetDays) || 0));
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function buildLearningPlanDraft(goal) {
+  const wantsPlan = /(学习计划|学习安排|复习计划|学习规划)/.test(goal) && /(制定|安排|规划|生成|做一)/.test(goal);
+  if (!wantsPlan || /(查询|查看|我的计划|现有计划|执行计划|确认计划)/.test(goal)) return null;
+  const weeks = Number((goal.match(/(\d{1,2})\s*周/) || [])[1]) || 0;
+  const days = /两周/.test(goal) ? 14
+    : /一周/.test(goal) ? 7
+      : Math.min(60, Math.max(3, Number((goal.match(/(\d{1,2})\s*(?:天|日)/) || [])[1]) || (weeks ? weeks * 7 : 14)));
+  const minutes = Math.min(120, Math.max(10, Number((goal.match(/每天\s*(\d{1,3})\s*分钟/) || [])[1]) || 30));
+  const topic = goal.replace(/[，。；;\n].*$/, "")
+    .replace(/^.*?(?:制定|安排|规划|生成|做一?)(?:个|份|套)?/, "")
+    .replace(/^一(?:个|份|套)/, "")
+    .replace(/^(?:两周|一周|\d+\s*(?:天|周))的?/, "")
+    .replace(/^的/, "")
+    .trim()
+    .slice(0, 60);
+  const displayTopic = /学习计划|复习计划/.test(topic) ? topic : `${topic || "阶段"} 学习计划`;
+  const dueOffsets = Array.from(new Set([0, Math.min(days - 2, 2), Math.max(1, Math.floor(days / 2)), Math.max(1, days - 1)]));
+  const titles = ["明确目标与已有知识", "学习核心概念与关键方法", "完成一次练习或输出", "复盘总结并整理知识卡片"];
+  return {
+    action: "create",
+    name: displayTopic.slice(0, 120),
+    goal: goal.slice(0, 500),
+    startDate: planDateKey(0),
+    endDate: planDateKey(days - 1),
+    tasks: titles.map((title, index) => ({
+      title,
+      description: `围绕“${topic}”完成：${title}`,
+      estimatedMinutes: minutes,
+      priority: index === 0 ? "high" : "normal",
+      dueDate: planDateKey(dueOffsets[Math.min(index, dueOffsets.length - 1)]),
+    })),
   };
 }
 
@@ -160,6 +216,24 @@ function deterministicPlan(classification, context) {
       tool: "memory_search",
       args: { query: classification.goal },
     });
+  }
+  if (tools.includes("learning_tasks")) {
+    steps.push({ id: `step-${steps.length + 1}`, title: "查询学习任务", tool: "learning_tasks", args: { action: "list" } });
+  }
+  if (tools.includes("learning_plans") && steps.length < AGENT_LIMITS.maxToolCalls) {
+    const planDraft = buildLearningPlanDraft(classification.goal);
+    steps.push(planDraft
+      ? { id: `step-${steps.length + 1}`, title: "创建学习计划草稿", tool: "learning_plans", args: planDraft }
+      : { id: `step-${steps.length + 1}`, title: "查询学习计划", tool: "learning_plans", args: { action: "list" } });
+  }
+  if (tools.includes("learning_focus") && steps.length < AGENT_LIMITS.maxToolCalls) {
+    steps.push({ id: `step-${steps.length + 1}`, title: "查询专注状态", tool: "learning_focus", args: { action: "status" } });
+  }
+  if (tools.includes("learning_reviews") && steps.length < AGENT_LIMITS.maxToolCalls) {
+    steps.push({ id: `step-${steps.length + 1}`, title: "查询待复习知识", tool: "learning_reviews", args: { action: "list" } });
+  }
+  if (tools.includes("learning_records") && steps.length < AGENT_LIMITS.maxToolCalls) {
+    steps.push({ id: `step-${steps.length + 1}`, title: "查询学习记录", tool: "learning_records", args: { action: "list" } });
   }
   if (tools.includes("zhihu_search")) {
     steps.push({
@@ -350,21 +424,58 @@ export function createAgentRuntime(options = {}) {
     return result;
   }
 
+  function extractLearningTaskWrite(goal) {
+    if (!/(创建|添加|新增|加一条|加一个)/.test(goal) || !/学习任务|今日任务/.test(goal)) return null;
+    const match = goal.match(/(?:学习|今日)?任务\s*[：:]\s*([^，,。；;\n]{2,80})/);
+    if (!match) return null;
+    const title = match[1].trim();
+    if (!title) return null;
+    const minutes = Number((goal.match(/(\d{1,3})\s*分钟/) || [])[1]) || 25;
+    const priority = /高优先级|优先级高|优先/.test(goal) ? "high" : "normal";
+    return { action: "create", title, estimatedMinutes: Math.min(600, Math.max(1, minutes)), priority };
+  }
+
   function ensureCriticalSteps(plan, classification) {
-    if (!classification.suggestedTools.includes("kb_search")) return plan;
-    if (plan.steps.some((step) => step.tool === "kb_search")) return plan;
-    const tools = plan.steps.filter((step) => step.tool);
+    let tools = plan.steps.filter((step) => step.tool);
     const finals = plan.steps.filter((step) => !step.tool);
-    if (tools.length >= AGENT_LIMITS.maxToolCalls) tools.pop();
-    tools.unshift({
-      id: "kb-search",
-      title: "检索个人知识库",
-      tool: "kb_search",
-      args: { query: classification.goal.slice(0, 200) },
-    });
+    if (classification.suggestedTools.includes("kb_search") && !tools.some((step) => step.tool === "kb_search")) {
+      if (tools.length >= AGENT_LIMITS.maxToolCalls) tools.pop();
+      tools.unshift({
+        id: "kb-search",
+        title: "检索个人知识库",
+        tool: "kb_search",
+        args: { query: classification.goal.slice(0, 200) },
+      });
+    }
+    const learningWrite = extractLearningTaskWrite(classification.goal);
+    const hasLearningWrite = tools.some(
+      (step) => step.tool === "learning_tasks" && ["create", "update", "complete", "delete"].includes(String(step.args?.action || "").toLowerCase())
+    );
+    if (learningWrite && !hasLearningWrite) {
+      if (tools.length >= AGENT_LIMITS.maxToolCalls) tools.pop();
+      tools.push({
+        id: "learning-task-write",
+        title: "创建学习任务",
+        tool: "learning_tasks",
+        args: learningWrite,
+      });
+    }
+    const planDraft = buildLearningPlanDraft(classification.goal);
+    const hasPlanWrite = tools.some(
+      (step) => step.tool === "learning_plans" && ["create", "update", "confirm"].includes(String(step.args?.action || "").toLowerCase())
+    );
+    if (planDraft && !hasPlanWrite) {
+      if (tools.length >= AGENT_LIMITS.maxToolCalls) tools.pop();
+      tools.push({
+        id: "learning-plan-write",
+        title: "创建学习计划草稿",
+        tool: "learning_plans",
+        args: planDraft,
+      });
+    }
     return {
       ...plan,
-      requires_tools: true,
+      requires_tools: plan.requires_tools || tools.length > 0,
       steps: [...tools, ...finals].slice(0, AGENT_LIMITS.maxSteps),
     };
   }
@@ -393,13 +504,27 @@ export function createAgentRuntime(options = {}) {
     const toolSteps = task.steps.filter((step) => step.tool);
     const successful = toolSteps.filter((step) => step.status === "completed");
     const items = task.sources.length;
+    const needsSources = task.kind === "research";
     return {
       tool_count: toolSteps.length,
       successful_count: successful.length,
       source_count: items,
-      incomplete: successful.length === 0 || items === 0,
+      incomplete: successful.length === 0 || (needsSources && items === 0),
       has_errors: toolSteps.some((step) => step.status === "failed"),
     };
+  }
+
+  function criticalWriteFailure(task) {
+    return task.steps.find((step) => {
+      if (step.status !== "failed" || !step.tool) return false;
+      const action = String(step.args?.action || "").toLowerCase();
+      if (step.tool === "learning_tasks") return action && action !== "list";
+      if (step.tool === "learning_plans") return ["create", "update", "confirm"].includes(action);
+      if (step.tool === "learning_focus") return ["start", "pause", "resume", "stop"].includes(action);
+      if (step.tool === "learning_records") return action === "create";
+      if (step.tool === "learning_reviews") return ["create", "complete"].includes(action);
+      return false;
+    });
   }
 
   async function run(input = {}) {
@@ -509,6 +634,22 @@ export function createAgentRuntime(options = {}) {
 
       const evaluation = evaluate(task);
       store.update(task.id, { evaluation });
+      const writeFailure = criticalWriteFailure(task);
+      if (writeFailure) {
+        reply = `这次操作没有真正完成：${writeFailure.error || "工具调用失败"}。我没有创建或修改任何学习数据，请稍后重试。`;
+        const failedTask = store.update(task.id, {
+          status: "failed",
+          reply,
+          provider: "agent-local",
+          fallback_level: 3,
+          error: {
+            code: "AGENT_WRITE_FAILED",
+            message: `${writeFailure.tool} 执行失败，未写入学习数据`,
+          },
+          finished_at: new Date(now()).toISOString(),
+        });
+        return failedTask;
+      }
 
       const finalMessages = [
         { role: "system", content: FINAL_SYSTEM },

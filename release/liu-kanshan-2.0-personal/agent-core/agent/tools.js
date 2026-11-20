@@ -117,6 +117,12 @@ const TOOL_DEFS = Object.freeze([
   { name: "kb_get_cards", description: "列出个人知识库中的知识卡片。", permission: "read", args: { limit: "integer" }, timeoutMs: 10000 },
   { name: "kb_suggest_relations", description: "为一条知识推荐潜在关联，需用户确认后再建立关系。", permission: "read", args: { id: "string" }, timeoutMs: 10000 },
   { name: "kb_save_asset", description: "保存一条知识资产到个人知识库；仅保存用户授权或研究完成的内容。", permission: "write", args: { title: "string", type: "string", content: "string", summary: "string", url: "string", note: "string" }, timeoutMs: 15000 },
+  { name: "learning_tasks", description: "管理学习任务：list 查询、create 创建、update 修改、complete 完成、delete 删除。创建前先确认用户目标；不要重复建同一任务。", permission: "write", args: { action: "string", id: "string", title: "string", date: "string", estimatedMinutes: "number", priority: "string", planId: "string", topicId: "string", kbAssetIds: "array", summary: "string", minutes: "number", status: "string" }, timeoutMs: 15000 },
+  { name: "learning_plans", description: "管理学习计划：list 查询、create 生成草稿、update 修改草稿/暂停恢复、confirm 用户确认后正式创建任务。未确认前不得直接建正式任务。", permission: "write", args: { action: "string", id: "string", name: "string", goal: "string", topic: "string", startDate: "string", endDate: "string", tasks: "array", status: "string" }, timeoutMs: 15000 },
+  { name: "learning_focus", description: "查询或控制番茄钟：status、start、pause、resume、stop。只能关联真实学习任务，不要未经同意反复启动。", permission: "write", args: { action: "string", taskId: "string", minutes: "number" }, timeoutMs: 10000 },
+  { name: "learning_records", description: "查询或记录学习历史：list 按日期/任务查询，create 写真实学习记录；学习总结需区分用户输入与 AI 生成。", permission: "write", args: { action: "string", date: "string", taskId: "string", topic: "string", minutes: "number", summary: "string" }, timeoutMs: 15000 },
+  { name: "learning_reviews", description: "管理复习：list 查询待复习，create 创建复习任务，complete 记录掌握并安排下次复习。", permission: "write", args: { action: "string", id: "string", assetId: "string", taskId: "string", title: "string", dueAt: "string", feedback: "string" }, timeoutMs: 15000 },
+  { name: "learning_note", description: "从个人知识库资产或学习任务生成一张简洁知识纸条；只读取已保存内容，不伪造来源。", permission: "read", args: { assetId: "string", taskId: "string" }, timeoutMs: 10000 },
 ]);
 
 const TOOL_ALIASES = new Map([
@@ -154,6 +160,13 @@ const TOOL_ALIASES = new Map([
   ["kb.get_cards", "kb_get_cards"],
   ["kb.suggest_relations", "kb_suggest_relations"],
   ["kb.save_asset", "kb_save_asset"],
+  ["learning.tasks", "learning_tasks"],
+  ["learning_tasks_list", "learning_tasks"],
+  ["learning.plans", "learning_plans"],
+  ["learning.focus", "learning_focus"],
+  ["learning.records", "learning_records"],
+  ["learning.reviews", "learning_reviews"],
+  ["learning.note", "learning_note"],
 ]);
 
 export class ToolError extends Error {
@@ -288,7 +301,113 @@ function normalizeArgs(toolName, args) {
       note: normalizeText(source.note, 2000),
     };
   }
+  if (toolName === "learning_tasks") {
+    const actionAliases = {
+      add: "create", new: "create", create_task: "create", update_task: "update",
+      done: "complete", finish: "complete", remove: "delete",
+    };
+    const rawAction = normalizeText(source.action, 20).toLowerCase();
+    const action = actionAliases[rawAction] || rawAction || (source.title && !source.id ? "create" : "list");
+    if (!["list", "create", "update", "complete", "delete"].includes(action)) {
+      throw new ToolError("INVALID_ARGS", "learning_tasks.action 不合法");
+    }
+    const args = {
+      action,
+      id: normalizeText(source.id, 80),
+      title: normalizeText(source.title, 200),
+      date: normalizeText(source.date, 20),
+      estimatedMinutes: assertInteger(source.estimatedMinutes, "estimatedMinutes", { min: 0, max: 600, fallback: 0 }),
+      priority: ["high", "normal", "low"].includes(source.priority) ? source.priority : "normal",
+      planId: normalizeText(source.planId, 80),
+      topicId: normalizeText(source.topicId, 80),
+      kbAssetIds: normalizeTextArray(source.kbAssetIds, 12),
+      summary: normalizeText(source.summary, 2000),
+      minutes: assertInteger(source.minutes, "minutes", { min: 0, max: 1440, fallback: 0 }),
+      status: normalizeText(source.status, 20),
+    };
+    if (["update", "complete", "delete"].includes(action) && !args.id) {
+      throw new ToolError("INVALID_ARGS", `learning_tasks.${action} 需要 id`);
+    }
+    if (action === "create" && !args.title) throw new ToolError("INVALID_ARGS", "learning_tasks.create 需要 title");
+    return args;
+  }
+  if (toolName === "learning_plans") {
+    const action = normalizeText(source.action, 20) || "list";
+    if (!["list", "create", "update", "confirm"].includes(action)) {
+      throw new ToolError("INVALID_ARGS", "learning_plans.action 不合法");
+    }
+    const tasks = Array.isArray(source.tasks) ? source.tasks.slice(0, 12).map((item) => ({
+      title: normalizeText(item?.title || item?.text, 200),
+      description: normalizeText(item?.description, 1000),
+      estimatedMinutes: assertInteger(item?.estimatedMinutes, "estimatedMinutes", { min: 0, max: 600, fallback: 30 }),
+      priority: ["high", "normal", "low"].includes(item?.priority) ? item.priority : "normal",
+      dueDate: normalizeText(item?.dueDate || item?.date, 20),
+    })).filter((item) => item.title) : [];
+    const args = {
+      action,
+      id: normalizeText(source.id, 80),
+      name: normalizeText(source.name, 200),
+      goal: normalizeText(source.goal, 1000),
+      topic: normalizeText(source.topic, 160),
+      startDate: normalizeText(source.startDate, 20),
+      endDate: normalizeText(source.endDate, 20),
+      tasks,
+      status: normalizeText(source.status, 20),
+    };
+    if (["update", "confirm"].includes(action) && !args.id) throw new ToolError("INVALID_ARGS", `learning_plans.${action} 需要 id`);
+    if (action === "create" && (!args.name || !tasks.length)) throw new ToolError("INVALID_ARGS", "learning_plans.create 需要 name 和 tasks");
+    return args;
+  }
+  if (toolName === "learning_focus") {
+    const action = normalizeText(source.action, 20) || "status";
+    if (!["status", "start", "pause", "resume", "stop"].includes(action)) {
+      throw new ToolError("INVALID_ARGS", "learning_focus.action 不合法");
+    }
+    return {
+      action,
+      taskId: normalizeText(source.taskId, 80),
+      minutes: assertInteger(source.minutes, "minutes", { min: 1, max: 120, fallback: 25 }),
+    };
+  }
+  if (toolName === "learning_records") {
+    const action = normalizeText(source.action, 20) || "list";
+    if (!["list", "create"].includes(action)) throw new ToolError("INVALID_ARGS", "learning_records.action 不合法");
+    return {
+      action,
+      date: normalizeText(source.date, 20),
+      taskId: normalizeText(source.taskId, 80),
+      topic: normalizeText(source.topic, 200),
+      minutes: assertInteger(source.minutes, "minutes", { min: 0, max: 1440, fallback: 0 }),
+      summary: normalizeText(source.summary, 2000),
+    };
+  }
+  if (toolName === "learning_reviews") {
+    const action = normalizeText(source.action, 20) || "list";
+    if (!["list", "create", "complete"].includes(action)) throw new ToolError("INVALID_ARGS", "learning_reviews.action 不合法");
+    const args = {
+      action,
+      id: normalizeText(source.id, 80),
+      assetId: normalizeText(source.assetId, 80),
+      taskId: normalizeText(source.taskId, 80),
+      title: normalizeText(source.title, 200),
+      dueAt: normalizeText(source.dueAt, 40),
+      feedback: ["mastered", "basic", "again", "relearn"].includes(source.feedback) ? source.feedback : "basic",
+    };
+    if (action === "create" && !args.assetId && !args.taskId && !args.title) throw new ToolError("INVALID_ARGS", "learning_reviews.create 需要 assetId、taskId 或 title");
+    if (action === "complete" && !args.id) throw new ToolError("INVALID_ARGS", "learning_reviews.complete 需要 id");
+    return args;
+  }
+  if (toolName === "learning_note") {
+    const assetId = normalizeText(source.assetId, 80);
+    const taskId = normalizeText(source.taskId, 80);
+    if (!assetId && !taskId) throw new ToolError("INVALID_ARGS", "learning_note 需要 assetId 或 taskId");
+    return { assetId, taskId };
+  }
   return {};
+}
+
+function normalizeTextArray(value, max) {
+  return Array.isArray(value) ? Array.from(new Set(value.map((item) => normalizeText(item, 80)).filter(Boolean))).slice(0, max) : [];
 }
 
 function invokeKB(toolName, args, kbService) {
@@ -303,6 +422,95 @@ function invokeKB(toolName, args, kbService) {
   if (toolName === "kb_suggest_relations") return kbService.suggestRelations(args.id).then((items) => ({ kind: "kb", items, total: items.length }));
   if (toolName === "kb_save_asset") return kbService.createAsset({ type: args.type, title: args.title, content: args.content, summary: args.summary, source: args.url ? { url: args.url } : {}, note: args.note }).then((result) => ({ kind: "kb", items: [result.asset], total: 1, duplicate: result.duplicate }));
   throw new ToolError("UNKNOWN_TOOL", "知识库工具未注册");
+}
+
+async function invokeLearning(toolName, args, learningService, kbService) {
+  if (!learningService) throw new ToolError("TOOL_UNAVAILABLE", "学习服务尚未配置");
+  if (toolName === "learning_note") {
+    if (args.assetId) {
+      if (!kbService) throw new ToolError("TOOL_UNAVAILABLE", "知识库服务尚未配置");
+      const { asset } = await kbService.getAsset(args.assetId);
+      return {
+        kind: "learning",
+        items: [{ type: "note", title: asset.title, summary: normalizeText(asset.summary || asset.content, 600), source: asset.source?.url || "" }],
+        total: 1,
+      };
+    }
+    const { task } = await learningService.getTask(args.taskId);
+    return {
+      kind: "learning",
+      items: [{ type: "note", title: task.title, summary: normalizeText(task.goal || task.description || task.completionSummary, 600), source: "" }],
+      total: 1,
+    };
+  }
+  if (toolName === "learning_tasks") {
+    if (args.action === "list") return { kind: "learning", items: (await learningService.listTasks({ limit: 50 })).tasks, total: 1 };
+    if (args.action === "create") {
+      const result = await learningService.createTask({
+        title: args.title,
+        date: args.date,
+        estimatedMinutes: args.estimatedMinutes,
+        priority: args.priority,
+        planId: args.planId,
+        topicId: args.topicId,
+        kbAssetIds: args.kbAssetIds,
+        source: "agent",
+      });
+      return { kind: "learning", items: [{ ...result.task, duplicate: result.duplicate }], total: 1 };
+    }
+    if (args.action === "update") {
+      const result = await learningService.updateTask(args.id, {
+        title: args.title || undefined,
+        estimatedMinutes: args.estimatedMinutes,
+        priority: args.priority,
+        status: args.status || undefined,
+        kbAssetIds: args.kbAssetIds.length ? args.kbAssetIds : undefined,
+      });
+      return { kind: "learning", items: [result.task], total: 1 };
+    }
+    if (args.action === "complete") {
+      const result = await learningService.completeTask(args.id, { minutes: args.minutes, summary: args.summary });
+      return { kind: "learning", items: [result.task], total: 1 };
+    }
+    const result = await learningService.deleteTask(args.id);
+    return { kind: "learning", items: [result.task], total: 1 };
+  }
+  if (toolName === "learning_plans") {
+    if (args.action === "list") return { kind: "learning", items: (await learningService.listPlans()).plans, total: 1 };
+    if (args.action === "create") {
+      const result = await learningService.createPlan({ name: args.name, goal: args.goal, topic: args.topic, startDate: args.startDate, endDate: args.endDate, tasks: args.tasks });
+      return { kind: "learning", items: [result.plan], total: 1, requiresConfirmation: true };
+    }
+    if (args.action === "update") {
+      const result = await learningService.updatePlan(args.id, { name: args.name || undefined, goal: args.goal || undefined, startDate: args.startDate || undefined, endDate: args.endDate || undefined, status: args.status || undefined, tasks: args.tasks.length ? args.tasks : undefined });
+      return { kind: "learning", items: [result.plan], total: 1 };
+    }
+    const result = await learningService.confirmPlan(args.id);
+    return { kind: "learning", items: [result.plan, ...result.tasks], total: result.tasks.length };
+  }
+  if (toolName === "learning_focus") {
+    if (args.action === "status") {
+      const result = await learningService.getFocus();
+      return { kind: "learning", items: [result.focus], total: 1, pendingCommand: result.pendingCommand };
+    }
+    const result = await learningService.createFocusCommand(args.action, { taskId: args.taskId, minutes: args.minutes });
+    return { kind: "learning", items: [result.command], total: 1, focus: result.focus };
+  }
+  if (toolName === "learning_records") {
+    if (args.action === "list") return { kind: "learning", items: (await learningService.listRecords({ date: args.date, taskId: args.taskId })).records, total: 1 };
+    const result = await learningService.createRecord({ date: args.date, taskId: args.taskId, topic: args.topic, minutes: args.minutes, summary: args.summary });
+    return { kind: "learning", items: [result.record], total: 1 };
+  }
+  if (toolName === "learning_reviews") {
+    if (args.action === "list") return { kind: "learning", items: (await learningService.listReviews({ due: true })).reviews, total: 1 };
+    if (args.action === "create") {
+      const result = await learningService.createReview({ assetId: args.assetId, taskId: args.taskId, title: args.title, dueAt: args.dueAt });
+      return { kind: "learning", items: [result.review], total: 1, duplicate: result.duplicate };
+    }
+    const result = await learningService.completeReview(args.id, { feedback: args.feedback });
+    return { kind: "learning", items: [result.review, result.next], total: 2 };
+  }
+  throw new ToolError("UNKNOWN_TOOL", "学习工具未注册");
 }
 
 function normalizeText(value, max) {
@@ -414,6 +622,7 @@ export function createToolRegistry(options = {}) {
   });
   const knowledgeEngine = options.knowledgeEngine || null;
   const kbService = options.kbService || null;
+  const learningService = options.learningService || null;
 
   async function invokeZhihu(toolName, args, { signal } = {}) {
     if (toolName === "zhihu_global_search") {
@@ -572,9 +781,11 @@ export function createToolRegistry(options = {}) {
         ? await invokeKnowledge(name, args, context)
         : name.startsWith("kb_")
           ? await invokeKB(name, args, kbService)
-          : name.startsWith("zhihu_")
-            ? await invokeZhihu(name, args, { signal })
-            : invokeLocal(name, args, context);
+          : name.startsWith("learning_")
+            ? await invokeLearning(name, args, learningService, kbService)
+            : name.startsWith("zhihu_")
+              ? await invokeZhihu(name, args, { signal })
+              : invokeLocal(name, args, context);
       const summary = data.kind === "search"
         ? `返回 ${data.items.length} 条结果`
         : data.kind === "hot"
@@ -589,7 +800,9 @@ export function createToolRegistry(options = {}) {
                   ? `生成知识分析 ${data.items.length} 条`
                   : data.kind === "kb"
                     ? `读取知识库 ${data.items.length} 条`
-                    : "读取当前页面";
+                    : data.kind === "learning"
+                      ? `学习操作返回 ${data.items.length} 条`
+                      : "读取当前页面";
       if (logger?.warn && data.items.length === 0) logger.warn("工具返回空结果", { tool: name });
       return {
         ok: true,

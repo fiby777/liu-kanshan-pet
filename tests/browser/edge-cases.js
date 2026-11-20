@@ -259,7 +259,7 @@ async function main() {
     const state = await api.evalPage(`(() => ({
       tasks: Array.from(document.querySelectorAll(".lks-task-text")).map((node) => node.textContent),
       meta: document.querySelector(".lks-task-meta").textContent,
-      focus: document.querySelector(".lks-select").value,
+      focus: document.getElementById("lks-pomo-focus-minutes").value,
       moodStatus: document.querySelector(".lks-mood-status").textContent,
       errors: document.querySelectorAll(".lks-status").length,
     }))()`);
