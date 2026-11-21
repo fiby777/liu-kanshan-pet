@@ -17,6 +17,7 @@
     agentLoading: false,
     agentError: "",
     agentTimer: null,
+    agentInterval: 0,
     focusTask: null,
     loading: false,
     busy: false,
@@ -313,7 +314,7 @@
   function agentStatusLabel(status) {
     return ({
       queued: "排队中", understanding: "理解目标", planning: "制定计划",
-      awaiting_confirmation: "等待确认", running: "执行中", observing: "观察结果",
+      awaiting_confirmation: "等待确认", running: "执行中", waiting_tool: "执行工具", observing: "观察结果",
       verifying: "验证结果", retrying: "重试中", paused: "已暂停",
       completed: "已完成", partial: "部分完成", failed: "失败",
       cancelled: "已取消", interrupted: "已中断",
@@ -364,11 +365,17 @@
     if (status) status.textContent = state.agentTasks.length ? `共 ${state.agentTasks.length} 个任务` : "还没有 Agent 任务。";
     renderAgentTasks();
     const active = state.agentTasks.some((task) => !["completed", "partial", "failed", "cancelled", "interrupted"].includes(task.status));
+    const interval = active ? 2500 : 8000;
+    if (state.tab === "agent" && state.agentTimer && state.agentInterval !== interval) {
+      window.clearInterval(state.agentTimer);
+      state.agentTimer = null;
+    }
     if (state.tab === "agent" && !state.agentTimer) {
+      state.agentInterval = interval;
       state.agentTimer = window.setInterval(() => {
-        if (state.tab !== "agent") return;
+        if (state.tab !== "agent" || document.hidden) return;
         loadAgentTasks();
-      }, active ? 2500 : 8000);
+      }, interval);
     }
   }
 
@@ -420,7 +427,7 @@
         }, className);
         actions.appendChild(btn);
       };
-      if (["queued", "understanding", "planning", "running", "observing", "verifying", "retrying"].includes(task.status)) addAction("暂停", "pause");
+      if (["queued", "understanding", "planning", "running", "waiting_tool", "observing", "verifying", "retrying"].includes(task.status)) addAction("暂停", "pause");
       if (task.status === "paused") addAction("继续", "resume");
       if (["failed", "partial", "cancelled", "interrupted"].includes(task.status)) addAction("重试", "retry");
       if (!["completed", "failed", "cancelled", "interrupted"].includes(task.status)) addAction("取消", "cancel", "lks-ws-danger");

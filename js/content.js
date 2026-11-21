@@ -7668,12 +7668,18 @@
 
     const AGENT_STATUS_TEXT = {
       pending: "等待中",
+      queued: "排队中",
+      understanding: "正在理解",
       planning: "正在规划",
       running: "执行中",
       waiting_tool: "等待工具",
+      verifying: "正在验证",
+      awaiting_confirmation: "等待确认",
       completed: "已完成",
+      partial: "部分完成",
       failed: "失败",
       cancelled: "已取消",
+      interrupted: "已中断",
     };
 
     const AGENT_STEP_ICON = {
@@ -7686,7 +7692,7 @@
     };
 
     function agentIsTerminal(status) {
-      return status === "completed" || status === "failed" || status === "cancelled";
+      return ["completed", "partial", "failed", "cancelled", "interrupted", "awaiting_confirmation"].includes(status);
     }
 
     function shouldStartAgent(text, intent) {
@@ -7882,6 +7888,14 @@
           activeAgentCard.metaEl.textContent =
             (result && result.error && result.error.message) || "取消失败，请稍后再试。";
         }
+        return;
+      }
+      if (result.task) updateAgentCard(result.task);
+      if (result.task?.status === "cancelled") {
+        activeAgentTaskId = "";
+        activeAgentRequestId = 0;
+        setChatStatus("success", "任务已取消。");
+        finishSending();
       }
     }
 

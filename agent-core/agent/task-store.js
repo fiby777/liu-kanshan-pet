@@ -138,6 +138,8 @@ export function createTaskStore(options = {}) {
       status: "queued",
       created_at: timestamp,
       updated_at: timestamp,
+      last_progress_at: timestamp,
+      timings: { request_received: timestamp },
       finished_at: null,
       current_step: "",
       plan_source: "",
@@ -168,7 +170,16 @@ export function createTaskStore(options = {}) {
   function update(id, patch = {}) {
     const task = tasks.get(id);
     if (!task) return null;
-    touch(task, patch);
+    // 进入终态后禁止旧执行链把状态改回运行中；重试必须创建新任务。
+    if (patch.status && patch.status !== task.status
+      && AGENT_TERMINAL_STATUSES.includes(task.status)) {
+      return task;
+    }
+    const next = { ...patch };
+    if (next.status || next.current_step !== undefined) {
+      next.last_progress_at = new Date(now()).toISOString();
+    }
+    touch(task, next);
     if (AGENT_TERMINAL_STATUSES.includes(task.status)) controllers.delete(id);
     prune();
     return task;
@@ -180,6 +191,7 @@ export function createTaskStore(options = {}) {
     const step = task.steps.find((item) => item.id === stepId);
     if (!step) return task;
     Object.assign(step, patch);
+    task.last_progress_at = new Date(now()).toISOString();
     touch(task);
     return task;
   }
@@ -252,6 +264,18 @@ export function createTaskStore(options = {}) {
         completed_steps: Array.isArray(task.steps) ? task.steps.filter((step) => step.status === "completed").length : 0,
         error: task.error || null,
         provider: task.provider || "",
+        steps: Array.isArray(task.steps)
+          ? task.steps.slice(0, 20).map((step) => ({
+            id: step.id,
+            title: step.title,
+            tool: step.tool,
+            status: step.status,
+            error: step.error || "",
+            started_at: step.started_at || null,
+            finished_at: step.finished_at || null,
+          }))
+          : [],
+        tool_calls: Array.isArray(task.steps) ? task.steps.filter((step) => step.tool).length : 0,
       }));
   }
 

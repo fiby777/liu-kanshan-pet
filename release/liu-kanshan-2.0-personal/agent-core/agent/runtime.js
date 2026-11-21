@@ -483,6 +483,9 @@ export function createAgentRuntime(options = {}) {
       (step) => step.tool === "learning_tasks" && ["create", "update", "complete", "delete"].includes(String(step.args?.action || "").toLowerCase())
     );
     if (learningWrite && !hasLearningWrite) {
+      // 明确的单条任务写入不需要先做一轮查询；写后仍会读回验证。
+      const asksQuery = /(查询|查看|列出|读取|看看)/.test(classification.goal);
+      if (classification.kind === "tool_task" && !asksQuery) tools = [];
       if (tools.length >= AGENT_LIMITS.maxToolCalls) tools.pop();
       tools.push({
         id: "learning-task-write",

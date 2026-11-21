@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "taskId": "agent_328c56c88c38447992",
+  "before": "waiting_tool",
+  "after": "verifying"
+}

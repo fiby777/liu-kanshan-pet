@@ -34,6 +34,7 @@ let mockAgent;
     { id: "agent_done", goal: "整理 AI Agent 的主要争议", status: "completed" },
     { id: "agent_failed", goal: "读取一篇无法访问的专栏", status: "failed" },
     { id: "agent_running", goal: "研究大学生使用 AI 学习的利弊", status: "running" },
+    { id: "agent_cancel", goal: "取消测试中的长任务", status: "running" },
   ]);
   api = await launch({ extension: path.resolve(__dirname, "../.."), mock: true });
   for (const [key, value] of Object.entries(routes)) api.setRoute(key, value);
@@ -50,7 +51,7 @@ let mockAgent;
       const tabs = await api.evalPage('[...document.querySelectorAll("#lks-knowledge-workspace .lks-ws-nav-btn")].map((node) => node.dataset.tab)');
       assert(tabs.includes("agent"), "缺少 Agent 导航：" + JSON.stringify(tabs));
       const count = await api.evalPage('document.querySelectorAll("#lks-ws-agent-list .lks-ws-agent-task").length');
-      assert(count === 3, "任务数量不正确：" + count);
+      assert(count === 4, "任务数量不正确：" + count);
       const text = await api.evalPage('document.getElementById("lks-ws-agent-list").innerText');
       assert(text.includes("已完成") && text.includes("失败") && text.includes("执行中"), "任务状态未展示：" + text);
       assert(text.includes("执行步骤"), "步骤未展示");
@@ -81,6 +82,23 @@ let mockAgent;
       const statuses = mockAgent.getAgentTasks().map((task) => task.status);
       assert(statuses.includes("queued"), "控制接口未更新任务状态：" + JSON.stringify(statuses));
       await api.screenshot(path.join(__dirname, "shots", "38-agent-controls.png"));
+    });
+
+
+    await test("运行中任务可取消且刷新后保持 cancelled", async () => {
+      const clicked = await api.evalPage(`(() => {
+        const card = [...document.querySelectorAll("#lks-ws-agent-list .lks-ws-agent-task")].find((node) => node.innerText.includes("取消测试中的长任务"));
+        const btn = card && [...card.querySelectorAll("button")].find((node) => node.textContent === "取消");
+        if (!btn) return false; btn.click(); return true;
+      })()`);
+      assert(clicked, "运行任务没有取消按钮");
+      await api.waitFor('(() => [...document.querySelectorAll("#lks-ws-agent-list .lks-ws-agent-task")].some((node) => node.dataset.status === "cancelled"))()', 4000);
+      assert(mockAgent.getAgentTasks().find((task) => task.id === "agent_cancel")?.status === "cancelled", "取消未落到后端任务");
+      await api.reload(1200);
+      await api.waitForPet();
+      await openAgentTab();
+      const text = await api.evalPage('document.getElementById("lks-ws-agent-list").innerText');
+      assert(text.includes("取消测试中的长任务") && text.includes("已取消"), "刷新后取消状态丢失");
     });
 
     const failed = RESULTS.filter((item) => item.status === "FAIL");

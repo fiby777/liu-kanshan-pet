@@ -14,7 +14,8 @@ const WRITE_CHECKS = {
 };
 
 function firstItem(result) {
-  return Array.isArray(result?.data?.items) ? result.data.items[0] : null;
+  const data = result?.data && typeof result.data === "object" ? result.data : result;
+  return Array.isArray(data?.items) ? data.items[0] : null;
 }
 
 async function readBack(tool, args, registry, context, signal) {
