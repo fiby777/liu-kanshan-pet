@@ -2,7 +2,7 @@
 
 审计时间：2026-11-21  
 项目：`C:\Users\郑铄林\Desktop\liu-kanshan-pet`  
-当前版本：**0.38.1**  
+当前版本：**0.38.2（DAG 补充开发）**  
 当前分支：`master`（最近提交 `2d0c454 featAgent 性能与任务生命周期专项`）  
 工作区状态：只有本轮测试结果/截图变更，无未提交业务代码修改；未执行 reset/checkout/clean。
 
@@ -38,17 +38,20 @@ POST /agent/run
 
 关键代码：`agent-core/agent/runtime.js` 的 `for (const step of task.steps)`。
 
-## 3. DAG 调度审计结论：FAIL
+## 3. DAG 调度补充验收：PASS（0.38.2）
 
-当前 **没有 DAG 调度**：
+0.38.2 已新增 `agent-core/agent/dag.js`，并接入 Runtime：
 
-- `agent-core/agent/` 内没有 `depends_on`、`dependencies`、拓扑排序、ready/blocked 队列实现。
-- Plan step 只有 `id/title/tool/args`；没有前置依赖字段。
-- Runtime 以 `task.steps` 数组顺序执行，不是依赖图。
-- 没有循环依赖检测、前置失败阻断、并行分支调度。
-- 没有 DAG 专项测试。
+- Step 支持稳定 ID 与 `depends_on`；依赖使用 step ID，不使用数组下标。
+- `validateDag` 在执行前检测空计划、重复 ID、自我依赖、未知依赖与 DFS 循环；失败不调用任何工具。
+- Runtime 按 ready / blocked 拓扑状态调度；前置失败使后继 blocked，不执行。
+- 已完成节点不会重新进入 ready；取消保留 completed，未执行/运行中标记 cancelled。
+- 任务持久化保存依赖与 blocked_reason；工作台展示依赖和阻断原因。
+- 无依赖旧计划按原数组建立保守单链，保持旧版顺序语义，不擅自并行。
 
-因此，阶段三十八验收要求中的「DAG 依赖调度」未完成，属于**发布准入阻断项**。不进入阶段三十九。
+验证：`test-agent-dag` 9/9、runtime 14/14、lifecycle 4/4，全后端 515/515；stage38 3/3；真实任务 `agent_5d0db118...` 最终步骤依赖学习写入并通过。详见 `STAGE38_DAG_TEST_REPORT.md`。
+
+仍为 PARTIAL：真实服务进程重启后的 DAG 全链路恢复未实跑；`retry` 仍是新任务复制 plan，不是原任务单节点重试；默认并发仍为 1。
 
 ## 4. Agent Runtime
 
@@ -144,4 +147,15 @@ POST /agent/run
 
 ## 12. 审计结论
 
-阶段三十八不能以「完整 PASS」验收。核心生命周期问题已修复，但 **DAG 调度未实现**，阶段三十六仍有 PARTIAL/NOT TESTED/BLOCKED 项。项目**不具备进入阶段三十九的条件**；建议先完成 DAG 调度及阶段三十六核心遗留，再做新一轮验收。
+阶段三十八的 DAG 调度补充已实现并通过核心测试，0.38.2 具备真实 DAG 校验、ready/blocked 调度、失败阻断和持久化字段。阶段三十六仍有 PARTIAL/NOT TESTED/BLOCKED 项，且真实进程重启 DAG 恢复/单节点重试未完成，因此阶段三十八整体仍为 **PARTIAL**，不进入阶段三十九。
+
+
+## 13. 0.38.2 DAG 补充验收
+
+- DAG 核心：PASS。
+- DAG 浏览器展示：PASS。
+- DAG 全后端：515/515 PASS。
+- 真实 DAG 任务：PASS。
+- 服务进程重启 DAG 恢复：PARTIAL。
+- 单节点重试：NOT TESTED。
+- 阶段整体：PARTIAL。

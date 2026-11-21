@@ -408,8 +408,11 @@
         for (const step of steps) {
           const row = el("div", "lks-ws-agent-step");
           row.dataset.status = step.status;
-          row.appendChild(el("span", "", `${step.status === "completed" ? "✓" : step.status === "failed" ? "×" : "·"} ${step.title || step.description || step.tool || "步骤"}`));
+          const mark = step.status === "completed" ? "✓" : step.status === "failed" ? "×" : step.status === "ready" ? "○" : step.status === "blocked" ? "⊘" : "·";
+          row.appendChild(el("span", "", `${mark} ${step.title || step.description || step.tool || "步骤"} · ${statusLabel(step.status)}`));
           if (step.tool) row.appendChild(el("code", "", step.tool));
+          if (Array.isArray(step.depends_on) && step.depends_on.length) row.appendChild(el("small", "", `依赖 ${step.depends_on.join("、")}`));
+          if (step.blocked_reason) row.appendChild(el("small", "", step.blocked_reason));
           if (step.error?.message) row.appendChild(el("small", "", step.error.message));
           detail.appendChild(row);
         }

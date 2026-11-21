@@ -2,7 +2,7 @@
 
 > 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、安全 Markdown 与连续多轮聊天、服务端滚动摘要与动态上下文预算、可跨会话检索的长期记忆与个性化回答策略、手动/默认/自动模型调度、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，面向知乎问答/专栏/想法/视频与选中文字的智能阅读，可讲解、引导、出题批改、整理卡片、规划任务和追踪薄弱点的智能学习助手，可关闭、低频、本地优先的主动提醒与个性化互动，以及可保存位置的自由拖动，以及自然待机、随机小动作、姿态过渡与点击反馈带来的角色生命感，以及可统一收藏、检索、关联和复用研究成果的个人知识空间。
 
-- **版本**：0.38.1（阶段三十八 Agent 生命周期与性能修复；Stage38 自主 Agent Runtime、持久化多任务、Bing 搜索与任务验证；阶段三十七知识探索工作台；0.36.2 知乎原文与正式研究报告专项；0.36.0 学习闭环；阶段三十五个人知识库与四入口 UI）
+- **版本**：0.38.2（阶段三十八补充开发：真实 DAG 依赖调度；0.38.1 生命周期/性能；Stage38 自主 Agent Runtime、持久化多任务、Bing 搜索与任务验证；阶段三十七知识探索工作台；0.36.2 知乎原文与正式研究报告专项；0.36.0 学习闭环；阶段三十五个人知识库与四入口 UI）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）；通用模型层默认只注册 GLM，知乎直答保持独立
@@ -14,13 +14,30 @@
 
 - **持久化任务**：`.data/agent/tasks.json`；服务重启后未完成任务标为 interrupted，不伪装完成。
 - **执行队列**：queued → understanding → planning → running → verifying → completed / partial / failed；默认并发 1，支持暂停/恢复/重试。
+- **DAG 依赖调度**：Step 支持 `depends_on`；执行前校验重复/未知/自依赖/循环；按 ready/blocked 拓扑调度，前置失败阻断后继；旧任务按原顺序保守执行。
 - **真实结果**：工具步骤保存 result_data；关键学习写入读回验证；无成功工具不报完成。
 - **意图与澄清**：同义表达归一、缺失槽位询问、多目标识别；不执行含糊的“帮我安排一下”。
 - **Web**：Bing HTML 搜索（DDG 备用）+ 受控网页抓取（拒绝私网/localhost/凭据，限制重定向/大小/超时）。
 - **工作台 Agent tab**：真实任务列表、步骤、工具、暂停/继续/重试；桌宠显示研究任务 chip。
 - **阶段三十六遗留**：任务-知识关联、学习记录编辑/删除/沉淀已补；S36-03/04/05 仍 PARTIAL/NOT TESTED，S36-07 BLOCKED；详见 `STAGE38_AGENT_TEST_REPORT.md`。
-- **验证**：后端 500/500；stage38 Mock 2/2、stage37 8/8、stage36-learning 5/5；真实 Bing/Agent Web/3 任务排队 PASS；真实 Agent 番茄钟、真实任务 KB 关联未测。
-- 架构见 `STAGE38_AGENT_AUDIT_REPORT.md`、`STAGE38_AGENT_IMPLEMENTATION_PLAN.md`。
+- **验证**：后端 515/515；stage38 3/3（含 DAG 展示）、stage37 8/8、stage36-learning 5/5；真实 Bing/Agent Web/3 任务排队 PASS；真实 DAG 任务依赖链 PASS。
+- 架构见 `STAGE38_AGENT_AUDIT_REPORT.md`、`STAGE38_AGENT_IMPLEMENTATION_PLAN.md`、`STAGE38_DAG_AUDIT.md`。
+
+### 0.38.2 DAG 依赖调度补充
+
+- 新增 `agent-core/agent/dag.js`：依赖归一、DAG 校验、ready/blocked 计算、失败阻断、取消剩余。
+- Runtime 从数组顺序循环改为按 ready 节点调度；循环依赖在执行前拒绝，不调用工具。
+- 依赖随任务持久化；暂停/恢复/取消保留已完成节点；旧任务无依赖时按原顺序单链执行。
+- Agent 工作台展示依赖、ready/blocked 与阻断原因。
+- `test-agent-dag` 9/9、runtime 14/14、lifecycle 4/4；真实任务 `agent_5d0db118...` 的最终步骤依赖学习写入并通过。
+- 服务进程重启后的 DAG 实跑恢复为 PARTIAL（Task Store 重载单测 PASS）；默认并发仍为 1。
+- 详见 `STAGE38_DAG_TEST_REPORT.md`。
+
+### 阶段三十八最终验收
+
+- 0.38.2 已补上 DAG 依赖调度；核心 Agent 与时序缺陷已修复。
+- **阶段三十八整体仍为 PARTIAL**：阶段三十六 S36-01/03/04/05 等仍未完成或未测；不进入三十九。
+- 详见 `STAGE38_FINAL_AUDIT.md`、`STAGE38_FINAL_TEST_REPORT.md`、`STAGE38_RELEASE_READINESS.md`。
 
 ### 0.38.1 生命周期与性能修复
 

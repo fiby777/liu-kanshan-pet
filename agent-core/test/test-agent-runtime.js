@@ -197,7 +197,7 @@ test("学习写入失败：任务必须失败且不能伪装成已创建", async
   });
   const model = completer({ plan, final: "已经帮你创建好了。" });
   const runtime = createAgentRuntime({ complete: model.complete, toolRegistry: tools, store });
-  const task = await runtime.run({ goal: "研究 AI Agent 并帮我创建一个学习任务" });
+  const task = await runtime.run({ goal: "帮我创建一个今日学习任务：复习中值定理" });
   assert.equal(task.status, "failed");
   assert.match(task.reply, /没有真正完成/);
   assert.equal(task.reply.includes("已经帮你创建"), false);
@@ -246,4 +246,62 @@ test("学习任务创建：模型只查询时补充真实创建步骤", async ()
   assert.equal(writes[0].args.title, "复习线性代数");
   assert.equal(writes[0].args.priority, "high");
   assert.equal(task.status, "completed");
+});
+
+test("DAG：多前置依赖全部完成后才执行后继节点", async () => {
+  const store = createTaskStore();
+  const calls = [];
+  const tools = {
+    list: () => [],
+    async execute(name, args) {
+      calls.push({ name, args });
+      return { ok: true, tool: name, args, data: { items: [] }, summary: "ok", duration_ms: 1 };
+    },
+  };
+  const plan = JSON.stringify({
+    goal: "研究依赖执行",
+    requires_tools: true,
+    steps: [
+      { id: "a", title: "A", tool: "tasks_list", args: { id: "a" } },
+      { id: "b", title: "B", tool: "kb_search", args: { query: "b" } },
+      { id: "c", title: "C", tool: "learning_tasks", args: { action: "list" }, depends_on: ["a", "b"] },
+      { id: "fin", title: "整理", tool: null, args: {} },
+    ],
+  });
+  const runtime = createAgentRuntime({ complete: completer({ plan, final: "完成" }).complete, toolRegistry: tools, store });
+  const task = await runtime.run({ goal: "研究依赖执行，先查任务再查知识" });
+  assert.equal(task.status, "completed");
+  assert.deepEqual(calls.map((call) => call.args.id || call.args.query || call.args.action), ["a", "b", "list"]);
+  assert.equal(task.steps.find((step) => step.id === "c").status, "completed");
+});
+
+test("DAG：前置失败的后继保持 blocked，不执行工具", async () => {
+  const store = createTaskStore();
+  const calls = [];
+  const tools = {
+    list: () => [],
+    async execute(name, args) {
+      calls.push({ name, args });
+      if (name === "kb_search") {
+        return { ok: false, tool: name, args, error: { code: "FAIL", message: "搜索失败" }, duration_ms: 1 };
+      }
+      return { ok: true, tool: name, args, data: { items: [] }, summary: "ok", duration_ms: 1 };
+    },
+  };
+  const plan = JSON.stringify({
+    goal: "研究失败依赖",
+    requires_tools: true,
+    steps: [
+      { id: "a", title: "A", tool: "tasks_list", args: { id: "a" } },
+      { id: "b", title: "B", tool: "kb_search", args: { query: "b" } },
+      { id: "c", title: "C", tool: "learning_tasks", args: { action: "list" }, depends_on: ["a", "b"] },
+      { id: "fin", title: "整理", tool: null, args: {} },
+    ],
+  });
+  const runtime = createAgentRuntime({ complete: completer({ plan, final: "不应成功" }).complete, toolRegistry: tools, store });
+  const task = await runtime.run({ goal: "研究失败依赖，先查任务再查知识" });
+  const c = task.steps.find((step) => step.id === "c");
+  assert.equal(c.status, "blocked");
+  assert.equal(calls.some((call) => call.args.action === "list"), false);
+  assert.equal(task.status, "partial");
 });

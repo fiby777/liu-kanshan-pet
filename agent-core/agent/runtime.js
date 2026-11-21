@@ -16,6 +16,7 @@ import { AGENT_LIMITS, AGENT_TERMINAL_STATUSES } from "./config.js";
 import { buildPersonaBlock } from "../persona.js";
 import { ToolError, createToolRegistry, normalizeToolName } from "./tools.js";
 import { detectAmbiguity, detectMultiGoal, normalizeIntentText } from "./intent.js";
+import { cancelRemainingSteps, computeDagStates, initialStatus, normalizeDependsOn, sequentialDependencies, validateDag } from "./dag.js";
 import { verifyTask } from "./verifier.js";
 
 const PLANNER_RULES = `作为刘看山的任务规划器，你只输出 JSON，不输出 Markdown 或解释。
@@ -50,8 +51,9 @@ const PLANNER_RULES = `作为刘看山的任务规划器，你只输出 JSON，�
 7. 学习任务/计划/复习的写入必须以用户明确请求为前提；生成计划先 learning_plans create（draft），不能假装已创建正式任务；用户确认后才 confirm。
 8. 番茄钟不要未经同意反复启动；只关联真实任务。
 9. 最后一步必须是 tool=null 的整理步骤。
+10. 可用 depends_on 声明前置步骤；只在确实需要等待时使用，ID 必须引用本计划中的步骤。无法确定时省略，系统会保守串行。
 输出格式：
-{"goal":"一句短目标","requires_tools":true,"steps":[{"id":"step-1","title":"搜索知乎","tool":"zhihu_search","args":{"query":"...","count":5}},{"id":"step-2","title":"整理","tool":null,"args":{}}]}`;
+{"goal":"一句短目标","requires_tools":true,"steps":[{"id":"step-1","title":"搜索知乎","tool":"zhihu_search","args":{"query":"...","count":5}},{"id":"step-2","title":"整理","tool":null,"args":{},"depends_on":["step-1"]}]}`;
 const SYSTEM_PLANNER = `${buildPersonaBlock({ mode: "agent" })}
 
 ${PLANNER_RULES}`;
@@ -310,6 +312,7 @@ export function validatePlan(rawPlan, classification) {
       title: clampText(rawStep.title, 80) || (tool ? "执行工具" : "整理结果"),
       tool,
       args,
+      depends_on: normalizeDependsOn(rawStep.depends_on || rawStep.dependsOn),
     });
   }
   if (steps.length === 0) return null;
@@ -514,9 +517,18 @@ export function createAgentRuntime(options = {}) {
     };
   }
 
+  function prepareDag(plan) {
+    const steps = sequentialDependencies(plan.steps);
+    const validation = validateDag(steps);
+    if (!validation.ok) {
+      throw new ToolError(validation.error.code, validation.error.message);
+    }
+    return { ...plan, steps };
+  }
+
   async function makePlan(classification, context, signal) {
     const shouldUseModel = classification.kind === "research" && classification.goal.length > 12;
-    if (!shouldUseModel) return ensureCriticalSteps(deterministicPlan(classification, context), classification);
+    if (!shouldUseModel) return prepareDag(ensureCriticalSteps(deterministicPlan(classification, context), classification));
     try {
       const result = await callModel(buildPlanMessages(classification, context), {
         maxTokens: AGENT_LIMITS.planMaxTokens,
@@ -525,13 +537,13 @@ export function createAgentRuntime(options = {}) {
       });
       const parsed = extractJsonObject(result.text);
       const validated = validatePlan(parsed, classification);
-      if (validated) return ensureCriticalSteps(validated, classification);
+      if (validated) return prepareDag(ensureCriticalSteps(validated, classification));
       logger?.warn?.("Agent 计划 JSON 非法，使用确定性计划");
     } catch (error) {
       if (signal?.aborted) throw error;
       logger?.warn?.("Agent 规划失败，使用确定性计划", { message: error.message });
     }
-    return ensureCriticalSteps(deterministicPlan(classification, context), classification);
+    return prepareDag(ensureCriticalSteps(deterministicPlan(classification, context), classification));
   }
 
   function evaluate(task) {
@@ -622,13 +634,15 @@ export function createAgentRuntime(options = {}) {
       store.update(task.id, {
         status: "running",
         plan_source: plan.source,
-        plan: plan.steps.map((step) => ({ id: step.id, title: step.title, tool: step.tool })),
+        plan: plan.steps.map((step) => ({ id: step.id, title: step.title, tool: step.tool, depends_on: step.depends_on })),
         steps: plan.steps.map((step) => ({
           id: step.id,
           title: step.title,
           tool: step.tool,
           args: step.args,
-          status: "pending",
+          status: initialStatus(step),
+          depends_on: step.depends_on || [],
+          blocked_reason: "",
           summary: "",
           error: "",
           started_at: null,
@@ -637,12 +651,29 @@ export function createAgentRuntime(options = {}) {
       });
 
       let toolCalls = 0;
-      for (const step of task.steps) {
+      while (true) {
         await waitWhilePaused(task.id, signal);
         if (signal.aborted) throw new ToolError("AGENT_CANCELLED", "任务已取消");
         if (now() - startedAt > AGENT_LIMITS.maxDurationMs) {
           throw new ToolError("AGENT_TIMEOUT", "任务总时长超过限制");
         }
+        const currentSteps = store.get(task.id)?.steps || [];
+        const dagSteps = computeDagStates(currentSteps);
+        for (const next of dagSteps) {
+          const previous = currentSteps.find((item) => item.id === next.id);
+          if (!previous) continue;
+          if (previous.status !== next.status || (previous.blocked_reason || "") !== (next.blocked_reason || "")) {
+            store.updateStep(task.id, next.id, {
+              status: next.status,
+              blocked_reason: next.blocked_reason || "",
+              error: next.status === "blocked" ? (previous.error || next.blocked_reason || "") : previous.error || "",
+            });
+          }
+        }
+        const ready = dagSteps.filter((step) => step.status === "ready");
+        if (!ready.length) break;
+        const step = ready[0];
+
         if (!step.tool) {
           const startedAt = new Date(now()).toISOString();
           store.updateStep(task.id, step.id, {
@@ -655,12 +686,13 @@ export function createAgentRuntime(options = {}) {
         }
         toolCalls += 1;
         if (toolCalls > AGENT_LIMITS.maxToolCalls) {
-          store.updateStep(task.id, step.id, { status: "failed", error: "超过工具调用上限" });
+          store.updateStep(task.id, step.id, { status: "failed", error: "超过工具调用上限", blocked_reason: "" });
           continue;
         }
         store.updateStep(task.id, step.id, {
           status: "running",
           started_at: new Date(now()).toISOString(),
+          blocked_reason: "",
         });
         store.update(task.id, { status: "waiting_tool", current_step: step.id });
         const result = await toolRegistry.execute(step.tool, step.args, { context, signal });
@@ -684,6 +716,16 @@ export function createAgentRuntime(options = {}) {
           });
         }
         store.update(task.id, { status: "running", current_step: "" });
+      }
+      const settledSteps = computeDagStates(store.get(task.id)?.steps || []);
+      for (const next of settledSteps) {
+        const previous = store.get(task.id)?.steps.find((item) => item.id === next.id);
+        if (previous && ["pending", "ready", "blocked"].includes(previous.status)) {
+          store.updateStep(task.id, next.id, {
+            status: next.status,
+            blocked_reason: next.blocked_reason || "",
+          });
+        }
       }
 
       let verification = null;
@@ -780,6 +822,13 @@ export function createAgentRuntime(options = {}) {
     } catch (error) {
       const cancelled = signal.aborted || error?.code === "AGENT_CANCELLED" || error?.name === "AbortError";
       const status = cancelled ? "cancelled" : "failed";
+      if (cancelled) {
+        const steps = cancelRemainingSteps(store.get(task.id)?.steps || []);
+        for (const step of steps) {
+          const previous = store.get(task.id)?.steps.find((item) => item.id === step.id);
+          if (previous && previous.status !== step.status) store.updateStep(task.id, step.id, { status: step.status, error: step.error || "" });
+        }
+      }
       const local = buildLocalReply({ ...task, status }, evaluate(task));
       const final = store.update(task.id, {
         status,

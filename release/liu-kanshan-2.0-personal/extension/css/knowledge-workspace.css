@@ -584,48 +584,48 @@
 }
 
 /* 阶段三十八：多任务 Agent 执行列表 */
-#liu-kanshan-pet .lks-ws-agent-list {
+.lks-ws-agent-list {
   display: grid;
   gap: 10px;
   margin-top: 10px;
 }
-#liu-kanshan-pet .lks-ws-agent-task {
+.lks-ws-agent-task {
   padding: 12px;
   border: 1px solid var(--lks-line);
   border-radius: 12px;
   background: #fffdf8;
 }
-#liu-kanshan-pet .lks-ws-agent-task[data-status="failed"] { border-color: #f0c8c0; }
-#liu-kanshan-pet .lks-ws-agent-task[data-status="completed"] { border-color: #cfe4d8; }
-#liu-kanshan-pet .lks-ws-agent-top {
+.lks-ws-agent-task[data-status="failed"] { border-color: #f0c8c0; }
+.lks-ws-agent-task[data-status="completed"] { border-color: #cfe4d8; }
+.lks-ws-agent-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
 }
-#liu-kanshan-pet .lks-ws-agent-top strong { font-size: 13px; line-height: 1.45; }
-#liu-kanshan-pet .lks-ws-agent-meta {
+.lks-ws-agent-top strong { font-size: 13px; line-height: 1.45; }
+.lks-ws-agent-meta {
   margin: 5px 0 0;
   color: var(--lks-ink-soft);
   font-size: 10px;
 }
-#liu-kanshan-pet .lks-ws-agent-error {
+.lks-ws-agent-error {
   margin: 6px 0 0;
   color: #a83a2b;
   font-size: 10.5px;
 }
-#liu-kanshan-pet .lks-ws-agent-note {
+.lks-ws-agent-note {
   margin: 6px 0 0;
   color: var(--lks-ink-soft);
   font-size: 10.5px;
 }
-#liu-kanshan-pet .lks-ws-agent-steps { margin-top: 8px; }
-#liu-kanshan-pet .lks-ws-agent-steps summary {
+.lks-ws-agent-steps { margin-top: 8px; }
+.lks-ws-agent-steps summary {
   cursor: pointer;
   color: var(--lks-ink-soft);
   font-size: 10.5px;
 }
-#liu-kanshan-pet .lks-ws-agent-step {
+.lks-ws-agent-step {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -634,14 +634,19 @@
   border-top: 1px dashed var(--lks-line);
   font-size: 10.5px;
 }
-#liu-kanshan-pet .lks-ws-agent-step code {
+.lks-ws-agent-step code {
   padding: 1px 5px;
   border-radius: 5px;
   background: #f3efe6;
   font-size: 9.5px;
 }
-#liu-kanshan-pet .lks-ws-agent-step small { width: 100%; color: #a83a2b; }
-#liu-kanshan-pet .lks-ws-agent-actions {
+.lks-ws-agent-step small {
+  flex: 0 0 100%;
+  display: block;
+  width: 100%;
+  color: var(--lks-ink-soft);
+}
+.lks-ws-agent-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

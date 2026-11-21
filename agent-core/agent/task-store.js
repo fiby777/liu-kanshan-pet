@@ -270,6 +270,8 @@ export function createTaskStore(options = {}) {
             title: step.title,
             tool: step.tool,
             status: step.status,
+            depends_on: Array.isArray(step.depends_on) ? step.depends_on : [],
+            blocked_reason: step.blocked_reason || "",
             error: step.error || "",
             started_at: step.started_at || null,
             finished_at: step.finished_at || null,

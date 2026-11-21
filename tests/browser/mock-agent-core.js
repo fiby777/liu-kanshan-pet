@@ -74,11 +74,13 @@ async function startMockAgentCore(options = {}) {
 
   function buildAgentTask(id, goal, status) {
     const startedAt = new Date().toISOString();
-    const step = (index, title, tool, state) => ({
+    const step = (index, title, tool, state, dependsOn = []) => ({
       id: "step_" + index,
       title,
       tool,
       status: state,
+      depends_on: dependsOn,
+      blocked_reason: state === "blocked" ? "依赖步骤未完成" : "",
       summary: "",
       error: "",
     });
@@ -88,8 +90,8 @@ async function startMockAgentCore(options = {}) {
     const cancelled = status === "cancelled" || status === "paused";
     const steps = [
       step(1, "理解任务目标", null, planning ? "running" : "completed"),
-      step(2, "搜索知乎相关讨论", "zhihu_search", planning ? "pending" : failed ? "failed" : completed || cancelled ? "completed" : "running"),
-      step(3, "整理最终回答", null, completed ? "completed" : cancelled ? "skipped" : "pending"),
+      step(2, "搜索知乎相关讨论", "zhihu_search", planning ? "blocked" : failed ? "failed" : completed || cancelled ? "completed" : "running", ["step_1"]),
+      step(3, "整理最终回答", null, completed ? "completed" : cancelled ? "skipped" : planning ? "blocked" : "pending", ["step_1", "step_2"]),
     ];
     return {
       id,

@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.38.1（阶段三十八「Agent 生命周期与性能修复」；0.38.0「自主 Agent Runtime 与任务验证」；阶段三十七「知识探索工作台」；0.36.2「知乎原文与正式研究报告」；0.36.0「知识学习与桌宠功能整合」；阶段三十五「个人知识库与四入口 UI」；阶段三十四「自主知识探索 Agent」；阶段三十三「知识理解与多观点分析」；阶段三十二「知乎生态」；阶段三十一「统一 Persona」；阶段三十「对话双模式」；阶段二十九「本地数据与密钥安全」）
+> 版本：0.38.2（阶段三十八补充开发「DAG 依赖调度」；0.38.1「Agent 生命周期与性能修复」；0.38.0「自主 Agent Runtime 与任务验证」；阶段三十七「知识探索工作台」；0.36.2「知乎原文与正式研究报告」；0.36.0「知识学习与桌宠功能整合」；阶段三十五「个人知识库与四入口 UI」；阶段三十四「自主知识探索 Agent」；阶段三十三「知识理解与多观点分析」；阶段三十二「知乎生态」；阶段三十一「统一 Persona」；阶段三十「对话双模式」；阶段二十九「本地数据与密钥安全」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -18,7 +18,7 @@
 - 样式集中在 `css/navigation.css` 与 `css/learning-center.css`，只使用现有设计 token；小屏 360×640 不横向溢出。
 
 
-> 最终验收结论：0.38.1 的 Agent 生命周期修复通过，但 DAG 调度未实现，阶段三十八整体 PARTIAL，不进入阶段三十九。详见 `STAGE38_FINAL_AUDIT.md`、`STAGE38_RELEASE_READINESS.md`。
+> 最终验收结论：0.38.2 已补上真实 DAG 依赖调度；阶段三十六遗留仍使阶段三十八整体为 PARTIAL，不进入阶段三十九。详见 `STAGE38_DAG_TEST_REPORT.md`、`STAGE38_FINAL_AUDIT.md`、`STAGE38_RELEASE_READINESS.md`。
 
 ## 0.0 自主 Agent Runtime（阶段三十八）
 
@@ -28,6 +28,7 @@
 - 工具注册 31 个，新增 `web_search`（Bing HTML 主、DDG 备）与 `web_fetch`（协议/DNS/私网/重定向/大小/超时防护）。
 - 工作台新增 Agent tab，复用 `/agent/tasks`；后端 500/500，stage38 3/3（含运行中取消与刷新保持）。真实 Agent 番茄钟与真实任务 KB 关联仍未完成。
 - 0.38.1 修复 verifier 结果解包、前端终态集合、任务列表缺步骤、终态被旧链覆盖；取消立即反映，浏览器刷新不取消后端任务，服务重启标记 interrupted。
+- **DAG 依赖调度（0.38.2）**：`agent-core/agent/dag.js` 提供依赖归一、重复/未知/自依赖/循环校验、ready/blocked 计算、失败阻断与取消剩余；Runtime 按 ready 节点调度，不满足依赖的节点不执行；依赖随任务持久化；旧任务无依赖时按原顺序单链执行。
 - 简单单条任务写入快路径：仅 `learning_tasks create` + final，步骤 5→2、工具步骤 4→1；写后读回验证仍执行。
 - Agent tab 轮询活动态 2.5s / 终态 8s，页面隐藏暂停；默认并发仍为 1。详见 `AGENT_PERFORMANCE_AUDIT.md`、`AGENT_LIFECYCLE_FIX_REPORT.md`、`AGENT_PERFORMANCE_TEST_REPORT.md`。
 

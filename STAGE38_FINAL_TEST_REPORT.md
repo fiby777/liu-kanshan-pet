@@ -1,7 +1,7 @@
 # 阶段三十八最终测试报告
 
 测试日期：2026-11-21  
-版本：0.38.1  
+版本：0.38.2  
 测试原则：真实浏览器、后端测试、Mock 测试分开记录；未执行项不写成 PASS。
 
 ## 1. 执行命令与结果
@@ -13,21 +13,22 @@ cd agent-core
 npm test
 ```
 
-结果：**500/500 PASS**
+结果：**515/515 PASS**
 
-- 469 主测试
+- 471 主测试
 - 7 knowledge
 - 4 HTTP
 - 8 KB
-- 12 Agent/Learning/Store/Backup
+- 25 Agent/Learning/Store/Backup/DAG
 
 说明：第一次全量运行出现 `test-providers.js` 的“GLM 队列”时序失败（468/469）。隔离运行该文件 **36/36 PASS**；随后全量重跑 **500/500 PASS**。该测试与 Agent 生命周期无关，但属于已知时序敏感项。
 
 ### 关键专项
 
 ```text
-node --test test/test-agent-runtime.js       12/12 PASS
-node --test test/test-agent-store.js          1/1  PASS
+node --test test/test-agent-runtime.js       14/14 PASS
+node --test test/test-agent-dag.js            9/9  PASS
+node --test test/test-agent-lifecycle.js       4/4  PASS
 node --test test/test-agent-lifecycle.js      4/4  PASS
 node --test test/test-agent-tools.js          8/8  PASS
 node --test test/test-agent-intent.js         3/3  PASS
@@ -125,3 +126,13 @@ Mock：
 - Agent Runtime 基础执行、持久化、终态保护、取消和刷新恢复可用。
 - DAG 调度未实现，阶段三十六仍有 PARTIAL/NOT TESTED/BLOCKED。
 - 不能将 0.38.1 视为阶段三十八完整 PASS，也不能进入阶段三十九。
+
+
+## 附录：0.38.2 DAG 补充
+
+- `test-agent-dag` 9/9（A–L）、runtime 14/14、lifecycle 4/4，共 27/27 PASS。
+- 全后端 515/515 PASS（471 主 + 7 knowledge + 4 HTTP + 8 KB + 25 Agent/learning）。
+- stage38 **3/3 PASS**，工作台展示依赖/blocked；截图 `38-agent-dag.png`。
+- 真实任务 `agent_5d0db118541d47d4b2`：2 步，最终步骤依赖 `learning-task-write`，completed。
+- 真实进程重启后的 DAG 全链路恢复 PARTIAL；Task Store 重载 PASS。
+- 阶段整体仍 PARTIAL，不进入阶段三十九。

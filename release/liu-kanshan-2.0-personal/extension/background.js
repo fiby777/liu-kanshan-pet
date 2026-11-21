@@ -1024,6 +1024,8 @@ function normalizeAgentTask(task) {
           title: String(step?.title || ""),
           tool: step?.tool || null,
           status: String(step?.status || "pending"),
+          depends_on: Array.isArray(step?.depends_on) ? step.depends_on.slice(0, 12).map(String) : [],
+          blocked_reason: String(step?.blocked_reason || ""),
           summary: String(step?.summary || ""),
           error: String(step?.error || ""),
         }))
