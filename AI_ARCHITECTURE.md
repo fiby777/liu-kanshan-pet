@@ -18,6 +18,8 @@
 - 样式集中在 `css/navigation.css` 与 `css/learning-center.css`，只使用现有设计 token；小屏 360×640 不横向溢出。
 
 
+> 最终验收结论：0.38.1 的 Agent 生命周期修复通过，但 DAG 调度未实现，阶段三十八整体 PARTIAL，不进入阶段三十九。详见 `STAGE38_FINAL_AUDIT.md`、`STAGE38_RELEASE_READINESS.md`。
+
 ## 0.0 自主 Agent Runtime（阶段三十八）
 
 - `agent-core/agent/task-store.js` 持久化 `.data/agent/tasks.json`；启动时非终态任务标 `interrupted`；任务初始 `queued`，支持 pause/resume/retry。

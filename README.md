@@ -22,6 +22,12 @@
 - **验证**：后端 500/500；stage38 Mock 2/2、stage37 8/8、stage36-learning 5/5；真实 Bing/Agent Web/3 任务排队 PASS；真实 Agent 番茄钟、真实任务 KB 关联未测。
 - 架构见 `STAGE38_AGENT_AUDIT_REPORT.md`、`STAGE38_AGENT_IMPLEMENTATION_PLAN.md`。
 
+### 阶段三十八最终验收
+
+- 0.38.1 生命周期修复与 0.37 工作台、学习功能已通过关键真实/回归测试；后端 500/500。
+- **阶段三十八整体仍为 PARTIAL，不建议进入阶段三十九**：DAG 依赖调度尚未实现，阶段三十六 S36-01/03/04/05 等仍未完成或未测。
+- 详见 `STAGE38_FINAL_AUDIT.md`、`STAGE38_FINAL_TEST_REPORT.md`、`STAGE38_RELEASE_READINESS.md`。
+
 ### 0.38.1 生命周期与性能修复
 
 - 修复学习任务已创建但 verifier 读错返回结构、主任务卡 `partial` 的问题。
