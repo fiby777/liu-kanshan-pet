@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { RESEARCH_LIMITS } from "./config.js";
 import { ResearchError } from "./errors.js";
 import { parseResearchGoal } from "./goal-parser.js";
-import { createResearchTask, taskSummary } from "./schema.js";
+import { createResearchTask, normalizeReportMeta, taskSummary } from "./schema.js";
 import { createResearchDecomposer } from "./decomposer.js";
 import { createResearchPlanner } from "./planner.js";
 import { createResearchExecutor } from "./executor.js";
@@ -220,10 +220,40 @@ export function createResearchService({
     return updated;
   }
 
+  async function remove(id) {
+    const task = await get(id);
+    if (controllers.has(id) || ["created", "understanding", "searching", "analyzing", "evaluating", "continuing", "generating_report"].includes(task.status)) {
+      throw new ResearchError("RESEARCH_DELETE_ACTIVE", "请先取消正在执行的研究任务，再删除", { status: 409 });
+    }
+    await store.remove(id);
+    return { taskId: id, removed: true };
+  }
+
+  async function updateReportMeta(id, patch = {}) {
+    const task = await get(id);
+    if (!task.report) {
+      throw new ResearchError("RESEARCH_REPORT_NOT_FOUND", "该任务还没有可管理的报告", { status: 404 });
+    }
+    const current = task.reportMeta || {};
+    const reportMeta = normalizeReportMeta({
+      ...current,
+      ...patch,
+      updatedAt: new Date(now()).toISOString(),
+      savedAt: current.savedAt || new Date(now()).toISOString(),
+    }, now());
+    const updated = {
+      ...task,
+      reportMeta,
+      updatedAt: new Date(now()).toISOString(),
+    };
+    await store.save(updated);
+    return updated;
+  }
+
   async function list() {
     const tasks = await store.list();
     return tasks.map(taskSummary);
   }
 
-  return { init, create, get, list, decompose, plan, start, pause, resume, cancel };
+  return { init, create, get, list, decompose, plan, start, pause, resume, cancel, remove, updateReportMeta };
 }

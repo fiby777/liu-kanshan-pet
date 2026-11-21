@@ -16,6 +16,7 @@ function makeService() {
     async pause(id) { this.calls.push(["pause", id]); return { ...task, taskId: id, status: "paused" }; },
     async resume(id) { this.calls.push(["resume", id]); return { ...task, taskId: id, status: "continuing" }; },
     async cancel(id) { this.calls.push(["cancel", id]); return { ...task, taskId: id, status: "cancelled" }; },
+    async updateReportMeta(id, meta) { this.calls.push(["report-meta", id, meta]); return { ...task, taskId: id, reportMeta: meta }; },
   };
 }
 
@@ -54,5 +55,20 @@ test("研究执行冲突按 ResearchError 状态返回", async () => {
     const body = await response.json();
     assert.equal(body.success, false);
     assert.equal(body.error.code, "RESEARCH_START_CONFLICT");
+  });
+});
+
+test("研究报告元数据可更新且校验入口", async () => {
+  const service = makeService();
+  await withApp(service, async (base) => {
+    const response = await fetch(`${base}/research/tasks/research_abcdefgh/report-meta`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "新标题", favorite: true, topicId: "topic_abcdefgh" }),
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.data.task.reportMeta.favorite, true);
+    assert.deepEqual(service.calls.at(-1), ["report-meta", "research_abcdefgh", { title: "新标题", favorite: true, topicId: "topic_abcdefgh" }]);
   });
 });

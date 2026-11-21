@@ -1918,6 +1918,26 @@ export function createApp(options = {}) {
     }
   });
 
+  app.patch("/research/tasks/:id/report-meta", async (req, res) => {
+    try {
+      const task = await research.updateReportMeta(req.params.id, req.body || {});
+      res.set("Cache-Control", "no-store");
+      return res.json({ success: true, data: { task } });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
+
+  app.delete("/research/tasks/:id", async (req, res) => {
+    try {
+      const result = await research.remove(req.params.id);
+      res.set("Cache-Control", "no-store");
+      return res.json({ success: true, data: result });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
+
   // 7d) 个人知识库：资产、专题、标签、关系、检索、图谱与研究成果沉淀。
   function kbFailure(res, error) {
     const status = isKBError(error) ? (error.status || 400) : 500;
@@ -2160,6 +2180,40 @@ export function createApp(options = {}) {
     try { return res.json({ success: true, data: await learning.ackCommand(req.params.id, req.body || {}) }); } catch (error) { return learningFailure(res, error); }
   });
 
+  app.get("/workspace/status", async (_req, res) => {
+    try {
+      const [researchTasks, kbStats] = await Promise.all([
+        research.list().catch(() => []),
+        kb.stats().catch(() => ({ assets: 0, topics: 0, tags: 0, relations: 0 })),
+      ]);
+      const models = modelCenter.listModels();
+      const defaultId = modelCenter.getDefaultId();
+      const model = models.find((item) => item.id === defaultId) || models[0] || null;
+      return res.json({
+        success: true,
+        data: {
+          model: {
+            defaultId,
+            label: model?.label || "智谱 GLM",
+            model: model?.model || "",
+            configured: Boolean(model?.apiKeyConfigured),
+            credentialStoreAvailable: modelCenter.isCredentialStoreAvailable(),
+          },
+          zhihu: { available: true, source: "local-cli", keyRequired: false },
+          research: {
+            total: researchTasks.length,
+            active: researchTasks.filter((item) => ["created", "understanding", "searching", "analyzing", "evaluating", "continuing", "generating_report", "waiting_confirmation"].includes(item.status)).length,
+            completed: researchTasks.filter((item) => item.status === "completed").length,
+          },
+          kb: kbStats,
+          paths: { workspace: "explore", onboarding: true },
+        },
+      });
+    } catch (error) {
+      return modelFailure(res, error);
+    }
+  });
+
   app.post("/knowledge/compare", (req, res) => knowledgeMulti(req, res, "compare"));
   app.post("/knowledge/report", (req, res) => knowledgeMulti(req, res, "report"));
   app.post("/knowledge/evidence", (req, res) => knowledgeMulti(req, res, "evidence"));
@@ -2258,6 +2312,24 @@ export function createApp(options = {}) {
       const model = modelCenter.updateModel(req.params.id, body, { apiKey: body.apiKey });
       if (!model) return res.status(404).json({ success: false, error: { code: "MODEL_NOT_FOUND", message: "模型不存在", retryable: false } });
       modelOk(res, model);
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.post("/models/glm-key", modelGate, async (req, res) => {
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const model = await modelCenter.setGlmKey(body.apiKey);
+      modelOk(res, { model });
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.delete("/models/glm-key", modelGate, (req, res) => {
+    try {
+      modelOk(res, { model: modelCenter.clearGlmKey() });
     } catch (error) {
       modelFailure(res, error);
     }

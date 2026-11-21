@@ -61,6 +61,21 @@ function iso(value, fallback) {
   return date.toISOString();
 }
 
+export function normalizeReportMeta(raw, now = Date.now()) {
+  const source = raw && typeof raw === "object" ? raw : {};
+  const alias = text(source.title, 160);
+  const topicId = /^topic_[a-z0-9]{6,60}$/i.test(String(source.topicId || "")) ? source.topicId : "";
+  const tags = Array.isArray(source.tags) ? source.tags.slice(0, 8).map((item) => text(item, 30)).filter(Boolean) : [];
+  return {
+    title: alias,
+    favorite: Boolean(source.favorite),
+    topicId,
+    tags,
+    savedAt: source.savedAt ? iso(source.savedAt, now) : "",
+    updatedAt: source.updatedAt ? iso(source.updatedAt, now) : "",
+  };
+}
+
 export function normalizeSubQuestion(raw, index) {
   const source = raw && typeof raw === "object" ? raw : {};
   const question = text(source.question, 500, "子问题");
@@ -291,6 +306,7 @@ export function normalizeResearchTask(raw) {
     : {};
   task.evidenceMatrix = Array.isArray(source.evidenceMatrix) ? source.evidenceMatrix.slice(0, 80) : [];
   task.report = source.report && typeof source.report === "object" ? source.report : null;
+  task.reportMeta = normalizeReportMeta(source.reportMeta, updatedAt);
   task.quality = source.quality && typeof source.quality === "object" ? source.quality : null;
   task.usage = source.usage && typeof source.usage === "object" ? source.usage : null;
   task.stopReason = text(source.stopReason, 300);
@@ -317,6 +333,10 @@ export function taskSummary(task) {
     confirmationMode: task.planMeta?.confirmationMode || null,
     progress: task.progress || null,
     completion: task.completion || "complete",
+    hasReport: Boolean(task.report),
+    reportTitle: task.reportMeta?.title || task.report?.title || "",
+    reportFavorite: Boolean(task.reportMeta?.favorite),
+    reportTopicId: task.reportMeta?.topicId || "",
     createdAt: task.createdAt,
     updatedAt: task.updatedAt,
   };

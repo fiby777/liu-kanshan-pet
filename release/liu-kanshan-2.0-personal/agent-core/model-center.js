@@ -9,6 +9,7 @@ import { GLM } from "./config.js";
 import { createDefaultModelManager, createProviderAdapter, normalizeCapabilities } from "./model-manager.js";
 import { createModelConfigStore } from "./model-config-store.js";
 import { createCredentialStore } from "./credential-store.js";
+import { createGlmProvider } from "./providers/glm.js";
 import { createOpenAiCompatibleProvider } from "./providers/openai-compatible.js";
 import { validateModelBaseUrl } from "./model-url.js";
 
@@ -73,8 +74,100 @@ export function createModelCenter(options = {}) {
   const fetchImpl = options.fetchImpl || null;
   let initialized = false;
   const glmTest = { status: "NOT_TESTED", lastTestedAt: null, lastError: "" };
+  const glmCredential = { loaded: false, credentialId: null, secret: "" };
+
+  function loadGlmCredential() {
+    if (glmCredential.loaded) return;
+    glmCredential.loaded = true;
+    try {
+      const found = credentialStore.findCredentialByModelId?.("glm");
+      if (found?.secret) {
+        glmCredential.credentialId = found.credentialId;
+        glmCredential.secret = found.secret;
+      }
+    } catch (error) {
+      logger?.warn?.("GLM 用户密钥读取失败", { code: codeOf(error) });
+    }
+  }
+
+  function glmSecret() {
+    loadGlmCredential();
+    return String(glmCredential.secret || process.env.GLM_API_KEY || "");
+  }
+
+  function glmAdapter(secret) {
+    const provider = createGlmProvider({ apiKey: secret, fetchImpl: fetchImpl || globalThis.fetch });
+    return createProviderAdapter({
+      id: "glm", label: "智谱 GLM", kind: "glm", protocol: "glm-chat",
+      model: GLM.model, provider,
+      capabilities: normalizeCapabilities({
+        textChat: true, multiTurn: true, streaming: false, toolCalling: false,
+        structuredOutput: "unknown", cancellation: true, multimodal: false,
+        contextTokens: "unknown", maxOutputTokens: "unknown",
+      }),
+    });
+  }
+
+  function applyGlmAdapter(secret) {
+    const adapter = glmAdapter(secret);
+    manager.registerAdapter(adapter, { replace: true });
+    return adapter;
+  }
+
+  async function setGlmKey(secret) {
+    const key = String(secret || "").trim();
+    if (key.length < 8 || key.length > 4096) {
+      const error = new Error("GLM API Key 长度不合法");
+      error.code = "INVALID_API_KEY";
+      throw error;
+    }
+    if (!credentialStore.isAvailable?.()) {
+      const error = new Error("本机安全凭证存储不可用");
+      error.code = "CREDENTIAL_STORE_UNAVAILABLE";
+      throw error;
+    }
+    const adapter = glmAdapter(key);
+    try {
+      const result = await adapter.complete({
+        messages: [{ role: "user", content: "只回复 OK" }],
+        maxTokens: 12, timeoutMs: TEST_TIMEOUT_MS, temperature: 0,
+      });
+      if (!result?.text || !result.text.trim()) {
+        const error = new Error("GLM 验证返回为空");
+        error.code = "INVALID_RESPONSE";
+        throw error;
+      }
+    } catch (error) {
+      const wrapped = new Error(messageOf(codeOf(error)));
+      wrapped.code = codeOf(error);
+      throw wrapped;
+    }
+    const credentialId = credentialStore.saveCredential({ modelId: "glm", secret: key, credentialId: glmCredential.credentialId || undefined });
+    glmCredential.credentialId = credentialId;
+    glmCredential.secret = key;
+    glmCredential.loaded = true;
+    glmTest.status = "CONNECTED";
+    glmTest.lastTestedAt = Date.now();
+    glmTest.lastError = "";
+    applyGlmAdapter(key);
+    return glmInfo();
+  }
+
+  function clearGlmKey() {
+    loadGlmCredential();
+    if (glmCredential.credentialId) credentialStore.deleteCredential(glmCredential.credentialId);
+    glmCredential.credentialId = null;
+    glmCredential.secret = "";
+    glmCredential.loaded = true;
+    glmTest.status = "NOT_TESTED";
+    glmTest.lastTestedAt = null;
+    glmTest.lastError = "";
+    applyGlmAdapter(process.env.GLM_API_KEY || "");
+    return glmInfo();
+  }
 
   function glmInfo() {
+    loadGlmCredential();
     const adapter = manager.getModel("glm");
     return {
       id: "glm", label: adapter?.label || "智谱 GLM", provider: "glm", kind: "glm",
@@ -86,7 +179,7 @@ export function createModelCenter(options = {}) {
       priority: 50,
       tags: [],
       status: glmTest.status, lastTestedAt: glmTest.lastTestedAt, lastError: glmTest.lastError,
-      apiKeyConfigured: Boolean(process.env.GLM_API_KEY),
+      apiKeyConfigured: Boolean(glmSecret()),
     };
   }
 
@@ -120,6 +213,14 @@ export function createModelCenter(options = {}) {
     if (initialized) return;
     initialized = true;
     configStore.load();
+    loadGlmCredential();
+    if (glmCredential.secret) {
+      try {
+        applyGlmAdapter(glmCredential.secret);
+      } catch (error) {
+        logger?.warn?.("GLM 用户密钥应用失败", { code: codeOf(error) });
+      }
+    }
     for (const item of configStore.list()) {
       try {
         manager.registerAdapter(buildAdapter(item), { replace: true });
@@ -145,7 +246,7 @@ export function createModelCenter(options = {}) {
 
   function publicModel(item, defaultId) {
     const configured = item.id === "glm"
-      ? Boolean(process.env.GLM_API_KEY)
+      ? Boolean(glmSecret())
       : Boolean(item.credentialId && credentialStore.hasCredential(item.credentialId));
     let status = item.status || "NOT_TESTED";
     if (item.enabled === false) status = "DISABLED";
@@ -390,6 +491,7 @@ export function createModelCenter(options = {}) {
     init: ensureInit,
     isCredentialStoreAvailable: () => credentialStore.isAvailable(),
     listModels, getModel, createModel, updateModel, deleteModel, testModel, testDraft,
+    setGlmKey, clearGlmKey,
     setDefault, setEnabled,
     getDefaultId: () => configStore.getDefaultId(),
   };

@@ -2,41 +2,41 @@
   {
     "name": "安全 Markdown、时间与来源",
     "status": "PASS",
-    "durationMs": 6197
+    "durationMs": 6136
   },
   {
     "name": "滚动：上翻不被新回复拉回，可跳回底部",
     "status": "PASS",
-    "durationMs": 8628
+    "durationMs": 8676
   },
   {
     "name": "输入：Shift+Enter 不发送、Enter 发送、空消息与 IME",
     "status": "PASS",
-    "durationMs": 4147
+    "durationMs": 4144
   },
   {
     "name": "状态：fallback 提示与下一轮恢复 GLM",
     "status": "PASS",
-    "durationMs": 4728
+    "durationMs": 4742
   },
   {
     "name": "多轮：五条回复顺序与旧请求隔离",
     "status": "PASS",
-    "durationMs": 4671
+    "durationMs": 4647
   },
   {
     "name": "快速连续发送只产生一个请求",
     "status": "PASS",
-    "durationMs": 4205
+    "durationMs": 4181
   },
   {
     "name": "持久化：回复与时间刷新后恢复",
     "status": "PASS",
-    "durationMs": 6143
+    "durationMs": 6144
   },
   {
     "name": "普通消息不破坏九姿态与聊天入口",
     "status": "PASS",
-    "durationMs": 3605
+    "durationMs": 3574
   }
 ]

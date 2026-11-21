@@ -3,6 +3,30 @@
  * 只负责一级入口、学习导航和三个整合视图的布局，不改动业务面板。
  */
 
+#liu-kanshan-pet .lks-research-chip {
+  max-width: 122px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border: 1px solid var(--lks-line);
+  border-radius: 999px;
+  background: var(--lks-panel-soft);
+  color: var(--lks-ink-soft);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+#liu-kanshan-pet .lks-research-chip[data-status="completed"] {
+  color: var(--lks-ok);
+  border-color: color-mix(in srgb, var(--lks-ok) 30%, var(--lks-line));
+}
+
+#liu-kanshan-pet .lks-research-chip[data-status="failed"] {
+  color: var(--lks-danger);
+  border-color: color-mix(in srgb, var(--lks-danger) 30%, var(--lks-line));
+}
+
 #liu-kanshan-pet .lks-primary-nav {
   flex: 0 0 auto;
   display: grid;

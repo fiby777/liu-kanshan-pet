@@ -1,0 +1,184 @@
+/* 阶段三十七：知识探索工作台、首次向导与统一入口测试。 */
+"use strict";
+const path = require("node:path");
+const fs = require("node:fs");
+const { launch, close, sleep } = require("./lib");
+const { startMockAgentCore } = require("./mock-agent-core");
+const { routes } = require("./mock-pages");
+
+const OUT = path.join(__dirname, "results-stage37.json");
+const RESULTS = [];
+function assert(condition, message) { if (!condition) throw new Error(message); }
+async function test(name, fn) {
+  const started = Date.now();
+  process.stdout.write("\n[TEST] " + name + " ... ");
+  try { await fn(); RESULTS.push({ name, status: "PASS", durationMs: Date.now() - started }); console.log("PASS (" + (Date.now() - started) + "ms)"); }
+  catch (error) { RESULTS.push({ name, status: "FAIL", durationMs: Date.now() - started, detail: error.message }); console.log("FAIL: " + error.message); }
+}
+async function clickText(selector, text) {
+  const ok = await api.evalPage(`(() => { const item = [...document.querySelectorAll(${JSON.stringify(selector)})].find((node) => node.textContent.includes(${JSON.stringify(text)})); if (!item) return false; item.click(); return true; })()`);
+  assert(ok, "找不到文本按钮：" + text);
+}
+async function openWorkspace() {
+  await api.click(".lks-pet");
+  await api.waitFor('document.querySelector(".lks-panel")?.getAttribute("aria-hidden") === "false"', 3000);
+  await api.evalPage('document.querySelector(\'[data-primary="explore"]\').click()');
+  await api.waitFor('document.getElementById("lks-view-explore")?.hidden === false', 2000);
+  await api.click("#lks-explore-workspace");
+  await api.waitFor('document.getElementById("lks-knowledge-workspace")?.hidden === false', 3000);
+  await sleep(250);
+}
+
+let api;
+let mockAgent;
+(async () => {
+  mockAgent = await startMockAgentCore();
+  api = await launch({ extension: path.resolve(__dirname, "../.."), mock: true });
+  for (const [key, value] of Object.entries(routes)) api.setRoute(key, value);
+  try {
+    await api.goto("https://www.zhihu.com/question/1001?stage37=" + Date.now(), 1400);
+    await api.waitForPet();
+    await api.storageClear();
+    await api.storageSet({ lks_workspace_onboarded_v1: true });
+    await api.reload(1500);
+    await api.waitForPet();
+
+    await test("探索页入口打开工作台，五个导航可用", async () => {
+      await openWorkspace();
+      assert(await api.evalPage('document.getElementById("lks-knowledge-workspace")?.hidden === false'), "工作台未打开");
+      const tabs = await api.evalPage('[...document.querySelectorAll("#lks-knowledge-workspace .lks-ws-nav-btn")].map((node) => node.dataset.tab)');
+      assert(JSON.stringify(tabs) === JSON.stringify(["home", "discover", "reports", "kb", "settings"]), "导航不正确：" + JSON.stringify(tabs));
+      assert(await api.evalPage('document.querySelector(\'[data-panel="home"]\')?.hidden === false'), "默认不在工作台");
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-home.png"));
+    });
+
+    await test("工作台可关闭并重新打开", async () => {
+      await api.click("#lks-knowledge-workspace .lks-ws-close");
+      await api.waitFor('document.getElementById("lks-knowledge-workspace")?.hidden === true', 2000);
+      await api.evalPage('document.querySelector(\'[data-primary="explore"]\').click()');
+      await api.click("#lks-explore-workspace");
+      await api.waitFor('document.getElementById("lks-knowledge-workspace")?.hidden === false', 3000);
+    });
+
+    await test("首次启动向导：跳过、无效 Key 不保存、有效 Key 继续", async () => {
+      await api.click("#lks-knowledge-workspace .lks-ws-close");
+      await api.storageSet({ lks_workspace_onboarded_v1: false });
+      await api.reload(1400);
+      await api.waitForPet();
+      await openWorkspace();
+      await api.waitFor('document.getElementById("lks-ws-onboarding")?.hidden === false', 2000);
+      assert(await api.evalPage('document.getElementById("lks-ws-onboarding-card")?.innerText.includes("认识刘看山")'), "欢迎页未显示");
+      await sleep(300);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-onboarding.png"));
+      await clickText("#lks-ws-onboarding-card button", "开始配置");
+      await api.waitFor('document.getElementById("lks-ws-onboard-key")', 2000);
+      await api.evalPage('(() => { const el = document.getElementById("lks-ws-onboard-key"); el.value = "short"; el.dispatchEvent(new Event("input", { bubbles: true })); })()');
+      await clickText("#lks-ws-onboarding-card button", "验证并保存");
+      await api.waitFor('document.getElementById("lks-ws-onboarding-card")?.innerText.includes("请填写有效的 API Key")', 2000);
+      await api.evalPage('(() => { const el = document.getElementById("lks-ws-onboard-key"); el.value = "sk-mock-stage37-key"; el.dispatchEvent(new Event("input", { bubbles: true })); })()');
+      await clickText("#lks-ws-onboarding-card button", "验证并保存");
+      await api.waitFor('document.getElementById("lks-ws-onboarding-card")?.innerText.includes("知乎能力")', 3000);
+      await clickText("#lks-ws-onboarding-card button", "继续");
+      await api.waitFor('document.getElementById("lks-ws-onboarding-card")?.innerText.includes("准备就绪")', 2000);
+      await clickText("#lks-ws-onboarding-card button", "进入工作台");
+      await api.waitFor('document.getElementById("lks-ws-onboarding")?.hidden === true', 3000);
+      assert(await api.evalPage('document.getElementById("lks-ws-header-status")?.textContent.includes("已连接")'), "状态未更新");
+    });
+
+    await test("工作台提交研究并显示真实任务时间线", async () => {
+      await api.evalPage('document.querySelector(\'[data-tab="home"]\').click()');
+      await api.evalPage('document.getElementById("lks-ws-research-input").value = "AI Agent 的技术路线与主要争议"');
+      await api.click("#lks-ws-start-research");
+      await api.waitFor('document.getElementById("lks-ws-active-section")?.hidden === false', 5000);
+      await api.waitFor('document.getElementById("lks-ws-active-card")?.innerText.includes("research_mock")', 5000);
+      await api.waitFor('document.getElementById("lks-ws-recent-list")?.innerText.includes("AI Agent")', 5000);
+      assert(await api.evalPage('document.getElementById("lks-ws-recent-list")?.innerText.includes("AI Agent")'), "最近研究未显示");
+      assert(await api.evalPage(`(() => {
+        window.dispatchEvent(new CustomEvent("lks-workspace-task-status", { detail: { taskId: "research_mock", status: "analyzing", progress: 40, title: "测试研究问题" } }));
+        const chip = document.getElementById("lks-research-chip");
+        return chip && !chip.hidden && chip.textContent.includes("研究中");
+      })()`), "桌宠研究状态未同步");
+      await api.evalPage('window.dispatchEvent(new CustomEvent("lks-workspace-task-status", { detail: { taskId: "research_mock", status: "completed", title: "测试研究问题" } }))');
+      assert(await api.evalPage('document.getElementById("lks-research-chip")?.textContent === "研究完成"'), "完成状态未同步");
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-research.png"));
+    });
+
+    await test("知识发现搜索与详情", async () => {
+      await api.evalPage('document.querySelector(\'[data-tab="discover"]\').click()');
+      await api.evalPage('document.getElementById("lks-ws-discover-query").value = "AI Agent"');
+      await api.click("#lks-ws-discover-search");
+      await api.waitFor('document.querySelectorAll("#lks-ws-discover-results .lks-ws-result").length >= 1', 3000);
+      await api.evalPage('document.querySelector(".lks-ws-filter[data-filter=\\"article\\"]").click()');
+      await api.waitFor('document.querySelectorAll("#lks-ws-discover-results .lks-ws-result").length === 1', 2000);
+      assert(await api.evalPage('document.querySelector("#lks-ws-discover-results")?.innerText.includes("构建可持续的阅读系统")'), "文章筛选结果不正确");
+      await api.evalPage('document.querySelector(".lks-ws-filter[data-filter=\\"all\\"]").click()');
+      await api.waitFor('document.querySelectorAll("#lks-ws-discover-results .lks-ws-result").length >= 2', 2000);
+      await api.evalPage('document.querySelector("#lks-ws-discover-results .lks-ws-result").click()');
+      await api.waitFor('document.getElementById("lks-ws-discover-detail")?.hidden === false', 2000);
+      assert(await api.evalPage('document.getElementById("lks-ws-discover-detail")?.innerText.includes("如何看待 AI Agent")'), "详情未显示标题");
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-discover.png"));
+    });
+
+    await test("研究报告列表、引用与删除入口", async () => {
+      await api.evalPage('document.querySelector(\'[data-tab="reports"]\').click()');
+      await api.waitFor('document.querySelector("#lks-ws-report-list .lks-ws-report-row")', 3000);
+      await api.evalPage('document.querySelector("#lks-ws-report-list .lks-ws-report-row").click()');
+      await api.waitFor('document.getElementById("lks-ws-report-detail")?.hidden === false', 3000);
+      assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("引用")'), "报告缺少引用区");
+      assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("测试研究报告")'), "报告标题未显示");
+      assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("多观点对比（2 条）")'), "报告缺少多观点");
+      await api.evalPage('document.querySelector(".lks-ws-filter[data-vp-filter=\\"fact\\"]").click()');
+      await api.waitFor('document.querySelectorAll("#lks-ws-report-detail .lks-ws-viewpoint").length === 1', 2000);
+      assert(await api.evalPage('document.querySelector("#lks-ws-report-detail")?.innerText.includes("模型能力仍在快速提升")'), "事实筛选未生效");
+      await api.evalPage('document.querySelector(".lks-ws-filter[data-vp-filter=\\"all\\"]").click()');
+      await api.waitFor('document.querySelectorAll("#lks-ws-report-detail .lks-ws-viewpoint").length === 2', 2000);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-report.png"));
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent.includes("多观点"))?.scrollIntoView({ block: "center" })');
+      await sleep(200);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-viewpoints.png"));
+
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail .lks-ws-actions button")).find((b) => b.textContent === "收藏").click()');
+      await api.waitFor('document.getElementById("lks-ws-report-detail")?.innerText.includes("取消收藏")', 3000);
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail .lks-ws-actions button")).find((b) => b.textContent === "重命名").click()');
+      await api.waitFor('document.querySelector("#lks-ws-report-detail .lks-ws-inline-edit input")', 2000);
+      await api.evalPage('document.querySelector("#lks-ws-report-detail .lks-ws-inline-edit input").value = "已重命名的报告"');
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail .lks-ws-inline-edit button")).find((b) => b.textContent === "保存").click()');
+      await api.waitFor('document.querySelector("#lks-ws-report-detail h2")?.textContent === "已重命名的报告"', 3000);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-report-meta.png"));
+    });
+
+    await test("知识库与设置页使用真实状态", async () => {
+      await api.evalPage('document.querySelector(\'[data-tab="kb"]\').click()');
+      await api.waitFor('document.getElementById("lks-ws-kb-stats")?.innerText.length > 0', 3000);
+      await api.evalPage('document.querySelector(\'[data-tab="settings"]\').click()');
+      await api.waitFor('document.getElementById("lks-ws-settings-status")?.innerText.includes("模型")', 3000);
+      await api.evalPage('document.getElementById("lks-ws-glm-key").value = "short"');
+      await api.click("#lks-ws-glm-save");
+      await api.waitFor('document.querySelector(".lks-ws-toast")?.innerText.includes("有效的 GLM API Key")', 2000);
+    });
+
+    await api.cdp.send("Emulation.setDeviceMetricsOverride", { width: 360, height: 640, deviceScaleFactor: 1, mobile: false });
+    await test("360 宽工作台不横向溢出", async () => {
+      const layout = await api.evalPage(`(() => { const shell = document.querySelector("#lks-knowledge-workspace .lks-workspace-shell"); return { right: shell.getBoundingClientRect().right, width: innerWidth, overflow: shell.scrollWidth - shell.clientWidth }; })()`);
+      assert(layout.right <= layout.width + 1, "工作台超出视口：" + JSON.stringify(layout));
+      assert(layout.overflow <= 1, "工作台横向溢出：" + layout.overflow);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-small.png"));
+    });
+    await api.cdp.send("Emulation.clearDeviceMetricsOverride");
+
+    const failed = RESULTS.filter((item) => item.status === "FAIL");
+    fs.writeFileSync(OUT, JSON.stringify({ results: RESULTS, consoleErrors: api.consoleErrors, exceptions: api.exceptions }, null, 2));
+    console.log("\n================ SUMMARY ================");
+    RESULTS.forEach((item) => console.log(`${item.status}  ${item.name}${item.detail ? " — " + item.detail : ""}`));
+    console.log("PASS=" + (RESULTS.length - failed.length) + " FAIL=" + failed.length);
+    await close(api);
+    if (mockAgent) await mockAgent.close();
+    process.exit(failed.length ? 1 : 0);
+  } catch (error) {
+    console.error("[FATAL]", error);
+    fs.writeFileSync(OUT, JSON.stringify({ results: RESULTS, fatal: error.message }, null, 2));
+    if (api) await close(api);
+    if (mockAgent) await mockAgent.close();
+    process.exit(1);
+  }
+})();

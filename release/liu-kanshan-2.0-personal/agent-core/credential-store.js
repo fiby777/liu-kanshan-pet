@@ -221,6 +221,19 @@ export function createCredentialStore(options = {}) {
     }));
   }
 
+  /** 按模型读取最新一份凭证；仅后端模型适配器使用，不向前端暴露。 */
+  function findCredentialByModelId(modelId) {
+    const wanted = String(modelId || "").slice(0, 80);
+    if (!wanted) return null;
+    const entries = Object.entries(readState().entries)
+      .filter(([, entry]) => entry.modelId === wanted)
+      .sort((a, b) => Number(b[1].updatedAt || 0) - Number(a[1].updatedAt || 0));
+    if (!entries.length) return null;
+    const [credentialId, entry] = entries[0];
+    const secret = getCredential(credentialId);
+    return secret ? { credentialId, secret, updatedAt: entry.updatedAt } : null;
+  }
+
   return {
     dataDir,
     file,
@@ -232,5 +245,6 @@ export function createCredentialStore(options = {}) {
     deleteCredential,
     hasCredential,
     listCredentials,
+    findCredentialByModelId,
   };
 }

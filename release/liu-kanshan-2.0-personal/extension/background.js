@@ -629,6 +629,29 @@ async function handleModelEnable(requestId, payload) {
   return normalizeModelResponse(result);
 }
 
+async function handleWorkspaceStatus(requestId) {
+  const result = await requestAgentCore({
+    requestId, path: "/workspace/status", method: "GET", timeoutMs: MODEL_LIST_TIMEOUT_MS,
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleModelGlmKey(requestId, payload) {
+  const key = typeof payload?.apiKey === "string" ? payload.apiKey.trim() : "";
+  if (key.length < 8 || key.length > 4096) return failure("INVALID_API_KEY", "请填写有效的 GLM API Key。");
+  const result = await requestAgentCore({
+    requestId, path: "/models/glm-key", method: "POST", timeoutMs: MODEL_TEST_TIMEOUT_MS, body: { apiKey: key },
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleModelGlmKeyDelete(requestId) {
+  const result = await requestAgentCore({
+    requestId, path: "/models/glm-key", method: "DELETE", timeoutMs: MODEL_MUTATE_TIMEOUT_MS, body: {},
+  });
+  return normalizeModelResponse(result);
+}
+
 async function handleModelRoutingGet(requestId) {
   const result = await requestAgentCore({
     requestId, path: "/models/routing", method: "GET", timeoutMs: MODEL_LIST_TIMEOUT_MS,
@@ -1177,7 +1200,7 @@ async function handleResearch(requestId, payload = {}, action) {
     return failure("INVALID_PARAMS", "缺少研究任务 ID。");
   }
   const routes = {
-    "research-create": { path: "/research/tasks", method: "POST", body: { query: String(payload.query || "").slice(0, 2000) } },
+    "research-create": { path: "/research/tasks", method: "POST", body: { query: String(payload.query || "").slice(0, 2000), maxSources: Math.min(40, Math.max(3, Number(payload.maxSources) || 6)) } },
     "research-list": { path: "/research/tasks", method: "GET" },
     "research-get": { path: `/research/tasks/${encodeURIComponent(taskId)}`, method: "GET" },
     "research-decompose": { path: `/research/tasks/${encodeURIComponent(taskId)}/decompose`, method: "POST", body: {} },
@@ -1186,6 +1209,8 @@ async function handleResearch(requestId, payload = {}, action) {
     "research-pause": { path: `/research/tasks/${encodeURIComponent(taskId)}/pause`, method: "POST", body: {} },
     "research-resume": { path: `/research/tasks/${encodeURIComponent(taskId)}/resume`, method: "POST", body: {} },
     "research-cancel": { path: `/research/tasks/${encodeURIComponent(taskId)}/cancel`, method: "POST", body: {} },
+    "research-delete": { path: `/research/tasks/${encodeURIComponent(taskId)}`, method: "DELETE", body: {} },
+    "research-report-meta": { path: `/research/tasks/${encodeURIComponent(taskId)}/report-meta`, method: "PATCH", body: payload.report && typeof payload.report === "object" ? payload.report : {} },
   };
   const route = routes[action];
   if (!route) return failure("UNKNOWN_ACTION", "未知研究操作。");
@@ -1478,7 +1503,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     handleKnowledgeMulti(requestId, message.payload, "evidence").then(respond);
     return true;
   }
-  if (message.action === "research-create" || message.action === "research-list" || message.action === "research-get" || message.action === "research-decompose" || message.action === "research-plan" || message.action === "research-start" || message.action === "research-pause" || message.action === "research-resume" || message.action === "research-cancel") {
+  if (message.action === "research-create" || message.action === "research-list" || message.action === "research-get" || message.action === "research-decompose" || message.action === "research-plan" || message.action === "research-start" || message.action === "research-pause" || message.action === "research-resume" || message.action === "research-cancel" || message.action === "research-delete" || message.action === "research-report-meta") {
     handleResearch(requestId, message.payload, message.action).then(respond);
     return true;
   }
@@ -1517,6 +1542,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message.action === "models-enable") {
     handleModelEnable(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "workspace-status") {
+    handleWorkspaceStatus(requestId).then(respond);
+    return true;
+  }
+  if (message.action === "models-glm-key") {
+    handleModelGlmKey(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "models-glm-key-delete") {
+    handleModelGlmKeyDelete(requestId).then(respond);
     return true;
   }
   if (message.action === "models-routing-get") {

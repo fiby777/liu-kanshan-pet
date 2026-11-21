@@ -1,8 +1,8 @@
-# 刘看山 2.0 · Windows 安装说明（0.36.2）
+# 刘看山 2.0 · Windows 安装说明（0.37.0）
 
 本文档面向第一次使用本项目的 Windows 用户。按顺序操作即可，不需要 React、Vue 或任何构建工具。
 
-> 适用版本：**0.36.2**
+> 适用版本：**0.37.0**
 > 发布目录：`release/liu-kanshan-2.0-personal/`
 > 发布 ZIP：`release/liu-kanshan-2.0-personal-release.zip`；SHA-256 见同目录 `release/SHA256.txt`（避免把哈希写进包内造成自引用）。
 > 扩展目录：发布目录下的 `extension/`，这一层必须直接包含 `manifest.json`。
@@ -158,7 +158,7 @@ True
 D:\LiuKanshan\liu-kanshan-2.0-personal\extension
 ```
 
-5. 确认卡片名称为“刘看山 AI 桌宠”，版本为 **0.36.2**。
+5. 确认卡片名称为“刘看山 AI 桌宠”，版本为 **0.37.0**。
 6. 打开或刷新 <https://www.zhihu.com/>。
 7. 右下角出现桌宠。
 
@@ -231,3 +231,12 @@ npm start
 > 卸载前请确认不再需要聊天、记忆、学习记录。
 
 更多问题见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)。
+
+
+## 阶段三十七：首次配置
+
+1. 启动 Agent Core，加载扩展并刷新知乎/普通网页。
+2. 桌宠“探索”→“打开知识工作台”。
+3. 首次打开会显示向导；可填写 GLM API Key（输入只发送到本机 Agent Core，验证成功才保存），也可跳过。
+4. 知乎搜索来自本机 `zhihu-cli`，向导只展示状态，不要求知乎 Key。
+5. 设置页可重新打开向导、验证/替换/删除 GLM Key；验证失败不会覆盖原 Key。

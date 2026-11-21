@@ -229,7 +229,33 @@ async function startMockAgentCore(options = {}) {
           : { phase: task.status, percent: task.status === "waiting_confirmation" ? 5 : 35, currentStep: "", message: "测试研究任务", updatedAt: new Date().toISOString() },
       };
     }
-    const researchMatch = req.url.match(/^\/research\/tasks(?:\/([A-Za-z0-9_-]+))?(?:\/([a-z]+))?$/);
+    if (req.url === "/workspace/status" && req.method === "GET") {
+      sendJson(200, {
+        success: true,
+        data: {
+          model: { defaultId: "glm", label: "智谱 GLM", model: "glm-4-flash", configured: true, credentialStoreAvailable: true },
+          zhihu: { available: true, source: "local-cli", keyRequired: false },
+          research: { total: researchTasks.size, active: Array.from(researchTasks.values()).filter((task) => !["completed", "failed", "cancelled"].includes(task.status)).length, completed: Array.from(researchTasks.values()).filter((task) => task.status === "completed").length },
+          kb: { assets: kb.assets.length, topics: kb.topics.length, tags: kb.tags.length, relations: kb.relations.length },
+          paths: { workspace: "explore", onboarding: true },
+        },
+      });
+      return;
+    }
+    if (req.url === "/models/glm-key" && req.method === "POST") {
+      const key = String(payload?.apiKey || "").trim();
+      if (key.length < 8) {
+        sendJson(400, { success: false, error: { code: "INVALID_API_KEY", message: "API Key 格式不正确" } });
+      } else {
+        sendJson(200, { success: true, data: { configured: true, verified: true, message: "连接成功" } });
+      }
+      return;
+    }
+    if (req.url === "/models/glm-key" && req.method === "DELETE") {
+      sendJson(200, { success: true, data: { configured: true, cleared: true } });
+      return;
+    }
+    const researchMatch = req.url.match(/^\/research\/tasks(?:\/([A-Za-z0-9_-]+))?(?:\/([a-z-]+))?$/);
     if (researchMatch) {
       const id = researchMatch[1] || "";
       const action = researchMatch[2] || "";
@@ -257,7 +283,7 @@ async function startMockAgentCore(options = {}) {
         return;
       }
       if (req.method === "GET" && !id) {
-        sendJson(200, { success: true, data: { tasks: Array.from(researchTasks.values()).map((task) => ({ taskId: task.taskId, title: task.title, status: task.status })), total: researchTasks.size } });
+        sendJson(200, { success: true, data: { tasks: Array.from(researchTasks.values()).map((task) => ({ taskId: task.taskId, title: task.title, status: task.status, createdAt: task.createdAt, updatedAt: task.updatedAt, report: task.report ? { title: task.report.title, quality: task.report.quality } : null })), total: researchTasks.size } });
         return;
       }
       const task = researchTasks.get(id);
@@ -284,6 +310,12 @@ async function startMockAgentCore(options = {}) {
       if (req.method === "POST" && action === "start") {
         task.status = "completed";
         task.explorationPlan = (task.explorationPlan || []).map((step) => ({ ...step, status: "completed" }));
+        task.steps = task.explorationPlan.map((step) => ({
+          id: step.stepId,
+          title: step.objective || step.stepType || "执行步骤",
+          tool: step.selectedTool || "整理",
+          status: "completed",
+        }));
         task.sources = [{
           id: "src1",
           title: "测试来源",
@@ -305,7 +337,13 @@ async function startMockAgentCore(options = {}) {
             status: "done",
             summaryOnly: true,
             analyzedChars: 120,
-            analysis: { summary: { topic: "测试主题", main_point: "测试观点" }, viewpoints: [] },
+            analysis: {
+              summary: { topic: "测试主题", main_point: "测试观点" },
+              viewpoints: [
+                { viewpointId: "vp1", content: "Agent 架构决定成本结构。", explanation: "作者认为架构是资源分配问题", author: "长文作者", sourceUrl: "https://www.zhihu.com/question/1/answer/1", viewpointType: "opinion", confidence: "high", source: { title: "测试来源", url: "https://www.zhihu.com/question/1/answer/1" } },
+                { viewpointId: "vp2", content: "模型能力仍在快速提升。", explanation: "引用模型迭代数据", author: "小林", sourceUrl: "https://www.zhihu.com/question/1/answer/2", viewpointType: "fact", confidence: "medium", source: { title: "另一来源", url: "https://www.zhihu.com/question/1/answer/2" } },
+              ],
+            },
           },
         };
         task.quality = {
@@ -349,12 +387,38 @@ async function startMockAgentCore(options = {}) {
           partial: true,
           summaryOnly: true,
           citationChecks: { checked: 1, verified: 0, unverified: 1, missingSource: 0 },
-          quality: { score: 72, summaryOnly: true },
+          quality: { score: 72, summaryOnly: true, sourceCount: 1 },
         };
+        task.reportMeta = { title: "", favorite: false, topicId: "", tags: [], savedAt: "", updatedAt: "" };
       }
       if (req.method === "POST" && action === "pause") task.status = "paused";
       if (req.method === "POST" && action === "resume") task.status = "searching";
       if (req.method === "POST" && action === "cancel") task.status = "cancelled";
+      if (req.method === "PATCH" && action === "report-meta") {
+        if (!task.report) {
+          sendJson(404, { success: false, error: { code: "RESEARCH_REPORT_NOT_FOUND", message: "该任务还没有可管理的报告" } });
+          return;
+        }
+        const current = task.reportMeta || {};
+        task.reportMeta = {
+          ...current,
+          ...(payload && typeof payload === "object" ? payload : {}),
+          updatedAt: new Date().toISOString(),
+          savedAt: current.savedAt || new Date().toISOString(),
+        };
+        task.updatedAt = new Date().toISOString();
+        sendJson(200, { success: true, data: { task: researchTaskPayload(task) } });
+        return;
+      }
+      if (req.method === "DELETE" && !action) {
+        if (!["completed", "failed", "cancelled"].includes(task.status)) {
+          sendJson(409, { success: false, error: { code: "RESEARCH_DELETE_ACTIVE", message: "研究任务仍在执行，完成后才能删除" } });
+          return;
+        }
+        researchTasks.delete(id);
+        sendJson(200, { success: true, data: { taskId: id, deleted: true } });
+        return;
+      }
       task.updatedAt = new Date().toISOString();
       sendJson(200, { success: true, data: { task: researchTaskPayload(task) } });
       return;

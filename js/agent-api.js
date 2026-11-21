@@ -997,6 +997,20 @@
     return modelRequest("models-enable", { id, enabled: Boolean(enabled) }, MODEL_MUTATE_TIMEOUT_MS);
   }
 
+  async function getWorkspaceStatus() {
+    return modelRequest("workspace-status", {}, MODEL_LIST_TIMEOUT_MS);
+  }
+
+  async function saveGlmKey(apiKey) {
+    const key = typeof apiKey === "string" ? apiKey.trim() : "";
+    if (!key || key.length < 8 || key.length > 4096) return makeError("INVALID_API_KEY", "请填写有效的 GLM API Key。");
+    return modelRequest("models-glm-key", { apiKey: key }, MODEL_TEST_TIMEOUT_MS);
+  }
+
+  async function deleteGlmKey() {
+    return modelRequest("models-glm-key-delete", {}, MODEL_MUTATE_TIMEOUT_MS);
+  }
+
   async function getModelRouting() {
     return modelRequest("models-routing-get", {}, MODEL_LIST_TIMEOUT_MS);
   }
@@ -1235,7 +1249,9 @@
         payload: {
           query: String(payload.query || "").slice(0, 2000),
           taskId: String(payload.taskId || "").slice(0, 80),
+          maxSources: Math.min(40, Math.max(3, Number(payload.maxSources) || 6)),
           confirmationMode: payload.confirmationMode === "auto" ? "auto" : "confirm",
+          report: payload.report && typeof payload.report === "object" ? payload.report : undefined,
         },
       }, timeoutMs);
       if (result && result.ok === false) return normalizeResult(result, "研究任务暂时不可用。", "RESEARCH_UNAVAILABLE");
@@ -1251,6 +1267,8 @@
   const pauseResearch = (payload = {}) => researchRequest("research-pause", payload);
   const resumeResearch = (payload = {}) => researchRequest("research-resume", payload);
   const cancelResearch = (payload = {}) => researchRequest("research-cancel", payload);
+  const deleteResearch = (payload = {}) => researchRequest("research-delete", payload);
+  const updateResearchReport = (payload = {}) => researchRequest("research-report-meta", payload);
 
   window.LiuKanshanAgent = {
     learningRequest,
@@ -1287,6 +1305,8 @@
     pauseResearch,
     resumeResearch,
     cancelResearch,
+    deleteResearch,
+    updateResearchReport,
     runAgent,
     getAgentTask,
     cancelAgentTask,
@@ -1298,6 +1318,9 @@
     testDraft,
     setDefaultModel,
     setModelEnabled,
+    getWorkspaceStatus,
+    saveGlmKey,
+    deleteGlmKey,
     getModelRouting,
     saveModelRouting,
     getSecurityStatus,

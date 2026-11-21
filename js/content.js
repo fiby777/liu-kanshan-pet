@@ -242,6 +242,13 @@
     headerActions.style.alignItems = "center";
     headerActions.style.gap = "8px";
 
+    const researchChip = createElement("div", "lks-research-chip");
+    researchChip.id = "lks-research-chip";
+    researchChip.hidden = true;
+    researchChip.setAttribute("role", "status");
+    researchChip.setAttribute("aria-live", "polite");
+    headerActions.appendChild(researchChip);
+
     const closeButton = createElement("button", "lks-close", "×");
     closeButton.type = "button";
     closeButton.setAttribute("aria-label", "关闭对话面板");
@@ -1661,6 +1668,11 @@
       )
     );
     exploreView.appendChild(exploreHero);
+    const workspaceButton = createElement("button", "lks-explore-workspace", "打开知识工作台");
+    workspaceButton.type = "button";
+    workspaceButton.id = "lks-explore-workspace";
+    workspaceButton.addEventListener("click", () => window.LiuKanshanKnowledgeWorkspace?.open?.());
+    exploreView.appendChild(workspaceButton);
     const exploreGrid = createElement("div", "lks-explore-grid");
     function createExploreCard(id, title, desc, onClick) {
       const button = createElement("button", "lks-explore-card");
@@ -7428,6 +7440,7 @@
       window.LiuKanshanZhihuExplore?.close();
       window.LiuKanshanKnowledge?.close();
       window.LiuKanshanKnowledgeSpace?.close();
+      window.LiuKanshanKnowledgeWorkspace?.close?.();
       window.LiuKanshanResearch?.close();
       if (emotionController) {
         const anim = emotionController.getAnimation && emotionController.getAnimation();
@@ -8404,6 +8417,7 @@
     initIdleController();
     initProactive();
     initPetDrag();
+    window.LiuKanshanKnowledgeWorkspace?.mount?.();
     window.LiuKanshanLearningCenter?.init?.({
       onTasks: mergeLearningTasks,
       getLocalTasks: () => taskState.items,
@@ -8425,6 +8439,32 @@
     refreshChatModelRouting().catch(() => {});
     window.addEventListener("lks-model-routing-changed", () => {
       refreshChatModelRouting().catch(() => {});
+    });
+    let researchChipTimer = null;
+    window.addEventListener("lks-workspace-task-status", (event) => {
+      const detail = event.detail || {};
+      const chip = document.getElementById("lks-research-chip");
+      if (chip) {
+        const running = ["planning", "searching", "fetching", "analyzing", "reporting", "generating_report", "queued", "pending"].includes(detail.status);
+        const label = detail.status === "completed" ? "研究完成"
+          : detail.status === "failed" ? "研究失败"
+          : detail.status === "cancelled" ? "研究已取消"
+          : running ? `研究中${Number.isFinite(detail.progress) ? ` ${Math.round(detail.progress)}%` : ""}`
+          : "";
+        if (label) {
+          chip.hidden = false;
+          chip.textContent = label;
+          chip.dataset.status = detail.status || "";
+          chip.title = detail.title || "知识探索工作台";
+          if (researchChipTimer) window.clearTimeout(researchChipTimer);
+          if (!running) {
+            researchChipTimer = window.setTimeout(() => { chip.hidden = true; }, 8000);
+          }
+        }
+      }
+      if (detail.status === "completed" && proactiveManager) {
+        proactiveManager.notifyTaskCompleted({ id: detail.taskId, text: detail.title || "研究工作台任务" }).catch(() => {});
+      }
     });
   }
 

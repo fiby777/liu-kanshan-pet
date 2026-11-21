@@ -1,0 +1,1280 @@
+/* 阶段三十七：知识探索工作台。只调用本地 Agent Core，不伪造任务或数据。 */
+(function () {
+  "use strict";
+  if (window.LiuKanshanKnowledgeWorkspace) return;
+
+  const ONBOARD_KEY = "lks_workspace_onboarded_v1";
+  const ACTIVE_STATUSES = new Set([
+    "created", "understanding", "waiting_confirmation", "searching", "analyzing",
+    "evaluating", "continuing", "generating_report",
+  ]);
+  const state = {
+    open: false,
+    tab: "home",
+    status: null,
+    tasks: [],
+    focusTask: null,
+    loading: false,
+    busy: false,
+    error: "",
+    pollTimer: null,
+    discover: { mode: "search", query: "", items: [], filter: "all", loading: false, error: "" },
+    detail: null,
+    reportTask: null,
+    reportViewpointFilter: "all",
+    topics: [],
+    onboarding: { visible: false, step: 0, key: "", busy: false, error: "" },
+  };
+  let root = null;
+  let shell = null;
+  let nav = null;
+  let main = null;
+  let toast = null;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function api() { return window.LiuKanshanAgent || null; }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function toastMessage(message, tone = "") {
+    if (!toast) return;
+    toast.textContent = message || "";
+    toast.dataset.tone = tone;
+    toast.hidden = !message;
+    if (message) window.clearTimeout(toast._timer);
+    toast._timer = window.setTimeout(() => { toast.hidden = true; }, 5000);
+  }
+  function dateTime(value) {
+    const date = new Date(value || 0);
+    if (!Number.isFinite(date.getTime())) return "";
+    return date.toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+  function statusLabel(status, completion) {
+    if (status === "completed" && completion === "partial") return "部分完成";
+    return ({
+      created: "已创建", understanding: "理解问题", waiting_confirmation: "待确认",
+      searching: "检索内容", analyzing: "逐篇分析", evaluating: "质量检查", continuing: "继续探索",
+      generating_report: "生成报告", completed: "已完成", paused: "已暂停",
+      cancelled: "已取消", failed: "失败",
+    })[status] || status || "等待开始";
+  }
+  function badge(text, tone) {
+    const node = el("span", "lks-ws-badge", text);
+    if (tone) node.dataset.tone = tone;
+    return node;
+  }
+  function button(label, action, className = "") {
+    const node = el("button", "lks-ws-action " + className, label);
+    node.type = "button";
+    node.addEventListener("click", action);
+    return node;
+  }
+  function empty(text) { return el("p", "lks-ws-empty", text); }
+  function loadStorage(key) {
+    return new Promise((resolve) => {
+      try {
+        chrome.storage.local.get([key], (result) => resolve(result?.[key]));
+      } catch (_) {
+        resolve(undefined);
+      }
+    });
+  }
+  function saveStorage(key, value) {
+    return new Promise((resolve) => {
+      try {
+        chrome.storage.local.set({ [key]: value }, () => resolve());
+      } catch (_) {
+        resolve();
+      }
+    });
+  }
+
+  function mount() {
+    if (root) return;
+    root = el("div", "lks-workspace");
+    root.id = "lks-knowledge-workspace";
+    root.hidden = true;
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.setAttribute("aria-label", "知识探索工作台");
+
+    const backdrop = el("div", "lks-workspace-backdrop");
+    backdrop.addEventListener("click", () => module.close());
+    root.appendChild(backdrop);
+
+    shell = el("div", "lks-workspace-shell");
+    const header = el("header", "lks-ws-header");
+    const brand = el("div", "lks-ws-brand");
+    brand.appendChild(el("span", "lks-ws-mark", "看"));
+    const titles = el("div");
+    titles.appendChild(el("strong", "", "刘看山 · 知识探索"));
+    titles.appendChild(el("span", "lks-ws-subtitle", "发现 · 理解 · 研究 · 沉淀"));
+    brand.appendChild(titles);
+    header.appendChild(brand);
+    const headerRight = el("div", "lks-ws-header-right");
+    const headerStatus = el("span", "lks-ws-header-status", "正在连接");
+    headerStatus.id = "lks-ws-header-status";
+    headerRight.appendChild(headerStatus);
+    const close = el("button", "lks-ws-close", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", "关闭知识探索工作台");
+    close.addEventListener("click", () => module.close());
+    headerRight.appendChild(close);
+    header.appendChild(headerRight);
+    shell.appendChild(header);
+
+    nav = el("nav", "lks-ws-nav");
+    nav.setAttribute("aria-label", "工作台导航");
+    for (const [id, label] of [["home", "工作台"], ["discover", "发现"], ["reports", "报告"], ["kb", "知识库"], ["settings", "设置"]]) {
+      const btn = el("button", "lks-ws-nav-btn", label);
+      btn.type = "button";
+      btn.dataset.tab = id;
+      btn.addEventListener("click", () => switchTab(id));
+      nav.appendChild(btn);
+    }
+    shell.appendChild(nav);
+
+    main = el("main", "lks-ws-main");
+    for (const id of ["home", "discover", "reports", "kb", "settings"]) {
+      const section = el("section", "lks-ws-panel");
+      section.dataset.panel = id;
+      section.hidden = id !== "home";
+      main.appendChild(section);
+    }
+    shell.appendChild(main);
+    toast = el("div", "lks-ws-toast");
+    toast.hidden = true;
+    shell.appendChild(toast);
+    root.appendChild(shell);
+    document.body.appendChild(root);
+
+    buildHome();
+    buildDiscover();
+    buildReports();
+    buildKB();
+    buildSettings();
+    buildOnboarding();
+    switchTab("home", { skipLoad: true });
+    document.addEventListener("keydown", (event) => {
+      if (!state.open || event.key !== "Escape") return;
+      if (state.onboarding.visible) {
+        finishOnboarding(true);
+        event.preventDefault();
+        return;
+      }
+      close();
+      event.preventDefault();
+    });
+  }
+
+  function switchTab(tab, options = {}) {
+    if (!["home", "discover", "reports", "kb", "settings"].includes(tab)) return;
+    state.tab = tab;
+    for (const btn of nav.querySelectorAll(".lks-ws-nav-btn")) {
+      btn.classList.toggle("is-active", btn.dataset.tab === tab);
+      btn.setAttribute("aria-current", btn.dataset.tab === tab ? "page" : "false");
+    }
+    for (const panel of main.querySelectorAll(".lks-ws-panel")) panel.hidden = panel.dataset.panel !== tab;
+    if (!options.skipLoad) {
+      if (tab === "home") { loadStatus(); loadTasks(); }
+      if (tab === "reports") loadTasks();
+      if (tab === "kb") loadKB();
+      if (tab === "settings") loadStatus();
+    }
+  }
+
+  function buildHome() {
+    const panel = main.querySelector('[data-panel="home"]');
+    const hero = el("section", "lks-ws-hero");
+    hero.appendChild(el("p", "lks-ws-eyebrow", "KNOWLEDGE WORKSPACE"));
+    hero.appendChild(el("h2", "", "从一个问题开始，把知乎讨论变成可追溯的研究。"));
+    hero.appendChild(el("p", "lks-ws-hero-copy", "刘看山会拆解问题、制定计划、检索来源、逐篇分析并生成报告。所有进度来自真实任务。"));
+    panel.appendChild(hero);
+
+    const form = el("section", "lks-ws-start");
+    const input = el("textarea", "lks-ws-research-input");
+    input.id = "lks-ws-research-input";
+    input.rows = 3;
+    input.placeholder = "例如：AI Agent 在 2025 年的技术路线和主要争议是什么？";
+    form.appendChild(input);
+    const row = el("div", "lks-ws-start-row");
+    const examples = el("div", "lks-ws-examples");
+    for (const example of ["AI Agent 的技术路线与争议", "如何建立可持续的阅读系统", "大模型推理成本为什么下降"]) {
+      const chip = button(example, () => { input.value = example; input.focus(); }, "lks-ws-chip");
+      examples.appendChild(chip);
+    }
+    row.appendChild(examples);
+    const start = button("开始探索", () => startResearch(input.value), "lks-ws-primary");
+    start.id = "lks-ws-start-research";
+    row.appendChild(start);
+    form.appendChild(row);
+    const formStatus = el("p", "lks-ws-form-status", "研究任务会真实写入本地 Agent Core；失败时会保留错误信息。");
+    formStatus.id = "lks-ws-form-status";
+    form.appendChild(formStatus);
+    panel.appendChild(form);
+
+    const active = el("section", "lks-ws-section");
+    active.id = "lks-ws-active-section";
+    active.hidden = true;
+    const activeHead = el("div", "lks-ws-section-head");
+    activeHead.appendChild(el("h3", "", "当前研究"));
+    activeHead.appendChild(badge("真实执行", "ok"));
+    active.appendChild(activeHead);
+    active.appendChild(el("div", "lks-ws-active-card")).id = "lks-ws-active-card";
+    panel.appendChild(active);
+
+    const recent = el("section", "lks-ws-section");
+    const recentHead = el("div", "lks-ws-section-head");
+    recentHead.appendChild(el("h3", "", "最近研究"));
+    recentHead.appendChild(button("查看全部报告", () => switchTab("reports"), "lks-ws-link"));
+    recent.appendChild(recentHead);
+    const recentList = el("div", "lks-ws-task-list");
+    recentList.id = "lks-ws-recent-list";
+    recent.appendChild(recentList);
+    panel.appendChild(recent);
+  }
+
+  function buildDiscover() {
+    const panel = main.querySelector('[data-panel="discover"]');
+    const head = el("section", "lks-ws-section");
+    const h = el("div", "lks-ws-section-head");
+    h.appendChild(el("h3", "", "知识发现"));
+    h.appendChild(badge("真实知乎来源", "ok"));
+    head.appendChild(h);
+    head.appendChild(el("p", "lks-ws-muted", "搜索知乎问题、回答和专栏；摘要与来源会原样标注，不把摘要冒充全文。"));
+    const form = el("div", "lks-ws-search");
+    const input = el("input", "lks-ws-input");
+    input.id = "lks-ws-discover-query";
+    input.type = "search";
+    input.placeholder = "输入关键词或完整问题";
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") { event.preventDefault(); discoverSearch(); }
+    });
+    form.appendChild(input);
+    const search = button("搜索", () => discoverSearch(), "lks-ws-primary");
+    search.id = "lks-ws-discover-search";
+    form.appendChild(search);
+    const hot = button("知乎热榜", () => discoverHot(), "lks-ws-outline");
+    hot.id = "lks-ws-discover-hot";
+    form.appendChild(hot);
+    head.appendChild(form);
+    const status = el("p", "lks-ws-muted");
+    status.id = "lks-ws-discover-status";
+    head.appendChild(status);
+    const filters = el("div", "lks-ws-filters");
+    for (const [id, label] of [["all", "全部"], ["question", "问题"], ["answer", "回答"], ["article", "文章"]]) {
+      const chip = button(label, () => { state.discover.filter = id; renderDiscoverResults(); }, "lks-ws-filter");
+      chip.dataset.filter = id;
+      filters.appendChild(chip);
+    }
+    head.appendChild(filters);
+    panel.appendChild(head);
+
+    const results = el("section", "lks-ws-section");
+    const resultHead = el("div", "lks-ws-section-head");
+    resultHead.appendChild(el("h3", "", "结果"));
+    resultHead.appendChild(el("span", "lks-ws-muted", "点击卡片查看可核对的详情"));
+    results.appendChild(resultHead);
+    const list = el("div", "lks-ws-result-list");
+    list.id = "lks-ws-discover-results";
+    results.appendChild(list);
+    panel.appendChild(results);
+    const detail = el("section", "lks-ws-detail");
+    detail.id = "lks-ws-discover-detail";
+    detail.hidden = true;
+    panel.appendChild(detail);
+  }
+
+  function buildReports() {
+    const panel = main.querySelector('[data-panel="reports"]');
+    const head = el("section", "lks-ws-section-head");
+    head.appendChild(el("h3", "", "研究报告"));
+    head.appendChild(badge("来自真实研究任务", "ok"));
+    panel.appendChild(head);
+    const list = el("div", "lks-ws-report-list");
+    list.id = "lks-ws-report-list";
+    panel.appendChild(list);
+    const detail = el("section", "lks-ws-report-detail");
+    detail.id = "lks-ws-report-detail";
+    detail.hidden = true;
+    panel.appendChild(detail);
+  }
+
+  function buildKB() {
+    const panel = main.querySelector('[data-panel="kb"]');
+    const head = el("section", "lks-ws-section-head");
+    head.appendChild(el("h3", "", "个人知识空间"));
+    head.appendChild(badge("阶段三十五知识库", "ok"));
+    panel.appendChild(head);
+    panel.appendChild(el("p", "lks-ws-muted", "知识资产保存在本地 Agent Core；长期记忆与知识库分开存放。"));
+    const stats = el("div", "lks-ws-stats");
+    stats.id = "lks-ws-kb-stats";
+    panel.appendChild(stats);
+    const actions = el("div", "lks-ws-actions");
+    actions.appendChild(button("打开完整知识空间", () => window.LiuKanshanKnowledgeSpace?.open?.(), "lks-ws-primary"));
+    actions.appendChild(button("打开知识理解", () => window.LiuKanshanKnowledge?.open?.(), "lks-ws-outline"));
+    panel.appendChild(actions);
+    const recent = el("div", "lks-ws-kb-recent");
+    recent.id = "lks-ws-kb-recent";
+    panel.appendChild(recent);
+  }
+
+  function buildSettings() {
+    const panel = main.querySelector('[data-panel="settings"]');
+    const head = el("section", "lks-ws-section-head");
+    head.appendChild(el("h3", "", "设置与安全"));
+    head.appendChild(badge("本地服务", "ok"));
+    panel.appendChild(head);
+
+    const statusCard = el("div", "lks-ws-settings-card");
+    statusCard.id = "lks-ws-settings-status";
+    panel.appendChild(statusCard);
+
+    const keyCard = el("section", "lks-ws-settings-card");
+    keyCard.appendChild(el("h4", "", "GLM API Key"));
+    keyCard.appendChild(el("p", "lks-ws-muted", "Key 只提交给本机 Agent Core，用 Windows DPAPI 加密保存；验证失败不会覆盖旧 Key。"));
+    const keyRow = el("div", "lks-ws-inline");
+    const keyInput = el("input", "lks-ws-input");
+    keyInput.id = "lks-ws-glm-key";
+    keyInput.type = "password";
+    keyInput.autocomplete = "new-password";
+    keyInput.placeholder = "输入新的 GLM API Key";
+    keyRow.appendChild(keyInput);
+    const saveKey = button("验证并保存", () => saveGlmKey(keyInput), "lks-ws-primary");
+    saveKey.id = "lks-ws-glm-save";
+    keyRow.appendChild(saveKey);
+    keyCard.appendChild(keyRow);
+    const keyActions = el("div", "lks-ws-actions");
+    keyActions.appendChild(button("打开模型中心", () => window.LiuKanshanModelCenter?.open?.(), "lks-ws-outline"));
+    keyActions.appendChild(button("删除本机 GLM Key", async () => {
+      if (!window.confirm("删除后如果没有 .env 中的 GLM_API_KEY，聊天和研究将不可用。确认删除？")) return;
+      const result = await api()?.deleteGlmKey?.();
+      if (result?.ok === false) return toastMessage(result.error?.message || "删除失败。", "warn");
+      keyInput.value = "";
+      toastMessage("已删除本机 GLM Key。");
+      loadStatus();
+    }, "lks-ws-danger"));
+    keyCard.appendChild(keyActions);
+    panel.appendChild(keyCard);
+
+    const more = el("section", "lks-ws-settings-card");
+    more.appendChild(el("h4", "", "配置与数据"));
+    more.appendChild(el("p", "lks-ws-muted", "模型、路由、密钥状态与加密备份由既有安全模块管理。"));
+    const moreActions = el("div", "lks-ws-actions");
+    moreActions.appendChild(button("重新运行配置向导", () => openOnboarding(0, true), "lks-ws-outline"));
+    moreActions.appendChild(button("数据与安全", () => window.LiuKanshanSecurityCenter?.open?.(), "lks-ws-outline"));
+    more.appendChild(moreActions);
+    panel.appendChild(more);
+  }
+
+  function buildOnboarding() {
+    const layer = el("div", "lks-ws-onboarding");
+    layer.id = "lks-ws-onboarding";
+    layer.hidden = true;
+    const card = el("div", "lks-ws-onboarding-card");
+    card.id = "lks-ws-onboarding-card";
+    layer.appendChild(card);
+    shell.appendChild(layer);
+  }
+
+  function renderOnboarding() {
+    const layer = root.querySelector("#lks-ws-onboarding");
+    const card = root.querySelector("#lks-ws-onboarding-card");
+    if (!layer || !card) return;
+    layer.hidden = !state.onboarding.visible;
+    if (!state.onboarding.visible) return;
+    clear(card);
+    const step = state.onboarding.step;
+    card.appendChild(el("p", "lks-ws-eyebrow", "首次使用"));
+    card.appendChild(el("h2", "", step === 0 ? "认识刘看山" : step === 1 ? "配置模型" : step === 2 ? "知乎能力" : "准备就绪"));
+    if (step === 0) {
+      card.appendChild(el("p", "lks-ws-onboarding-copy", "刘看山是一个本地 AI 知识探索伙伴：可以陪你聊天、管理学习，也能在知乎上做可追溯的研究。"));
+      card.appendChild(el("p", "lks-ws-muted", "你的模型 Key、知识库和研究数据都保存在本机；不会上传到第三方服务器。"));
+      const startConfig = button("开始配置", () => { state.onboarding.step = 1; renderOnboarding(); }, "lks-ws-primary");
+      startConfig.id = "lks-ws-onboard-start";
+      card.appendChild(startConfig);
+      const skip = button("跳过，稍后配置", () => finishOnboarding(true), "lks-ws-link");
+      skip.id = "lks-ws-onboard-skip";
+      card.appendChild(skip);
+      return;
+    }
+    if (step === 1) {
+      const status = state.status?.model;
+      card.appendChild(el("p", "lks-ws-onboarding-copy", status?.configured ? `当前模型：${status.label || "智谱 GLM"}（${status.model || "glm"}）已配置。` : "当前还没有可用的模型 Key。请填写智谱 GLM 的 API Key，验证成功后才会保存。"));
+      const input = el("input", "lks-ws-input");
+      input.id = "lks-ws-onboard-key";
+      input.type = "password";
+      input.autocomplete = "new-password";
+      input.placeholder = "GLM API Key";
+      input.value = state.onboarding.key || "";
+      input.addEventListener("input", () => { state.onboarding.key = input.value; });
+      card.appendChild(input);
+      if (state.onboarding.error) card.appendChild(el("p", "lks-ws-error", state.onboarding.error));
+      const actions = el("div", "lks-ws-actions");
+      actions.appendChild(button(state.onboarding.busy ? "正在验证…" : "验证并保存", async () => {
+        const key = state.onboarding.key.trim();
+        if (key.length < 8) { state.onboarding.error = "请填写有效的 API Key。"; renderOnboarding(); return; }
+        state.onboarding.busy = true;
+        state.onboarding.error = "";
+        renderOnboarding();
+        const result = await api()?.saveGlmKey?.(key);
+        state.onboarding.busy = false;
+        if (result?.ok === false) {
+          state.onboarding.error = result.error?.message || "验证失败，原配置未被修改。";
+          renderOnboarding();
+          return;
+        }
+        state.onboarding.key = "";
+        state.onboarding.step = 2;
+        await loadStatus();
+        renderOnboarding();
+      }, "lks-ws-primary"));
+      const skipModel = button("跳过模型配置", () => { state.onboarding.step = 2; state.onboarding.error = ""; renderOnboarding(); }, "lks-ws-link");
+      skipModel.id = "lks-ws-onboard-skip-model";
+      actions.appendChild(skipModel);
+      card.appendChild(actions);
+      return;
+    }
+    if (step === 2) {
+      card.appendChild(el("p", "lks-ws-onboarding-copy", "知乎搜索和热榜由本机知乎 CLI 提供，不需要额外的 API Key。"));
+      card.appendChild(el("p", "lks-ws-muted", "如果当前环境没有登录或网络受限，知乎能力会显示失败，不影响聊天与知识库。"));
+      const continueBtn = button("继续", () => { state.onboarding.step = 3; renderOnboarding(); }, "lks-ws-primary");
+      continueBtn.id = "lks-ws-onboard-continue";
+      card.appendChild(continueBtn);
+      return;
+    }
+    card.appendChild(el("p", "lks-ws-onboarding-copy", "配置完成。你可以从工作台发起研究、发现知乎内容，并把成果保存到知识库。"));
+    const finishBtn = button("进入工作台", () => finishOnboarding(false), "lks-ws-primary");
+    finishBtn.id = "lks-ws-onboard-finish";
+    card.appendChild(finishBtn);
+  }
+
+  async function finishOnboarding(skipped) {
+    await saveStorage(ONBOARD_KEY, true);
+    state.onboarding.visible = false;
+    renderOnboarding();
+    switchTab("home");
+    if (skipped) toastMessage("已跳过配置；可以随时在设置中重新运行向导。");
+  }
+
+  function openOnboarding(step = 0, force = false) {
+    state.onboarding.visible = true;
+    state.onboarding.step = step;
+    state.onboarding.error = "";
+    if (force) state.onboarding.key = "";
+    renderOnboarding();
+  }
+
+  async function maybeOnboarding() {
+    const done = await loadStorage(ONBOARD_KEY);
+    if (!done) openOnboarding(0);
+  }
+
+  async function loadStatus() {
+    const result = await api()?.getWorkspaceStatus?.();
+    if (result?.ok === false) {
+      state.error = result.error?.message || "无法连接 Agent Core。";
+      toastMessage(state.error, "warn");
+      renderHeaderStatus();
+      return;
+    }
+    state.status = result?.data || null;
+    renderHeaderStatus();
+    renderSettingsStatus();
+    renderKBStats();
+    if (state.onboarding.visible) renderOnboarding();
+  }
+
+  function renderHeaderStatus() {
+    const node = root.querySelector("#lks-ws-header-status");
+    if (!node) return;
+    const configured = state.status?.model?.configured;
+    node.textContent = configured ? "Agent Core 已连接" : "模型未配置";
+    node.dataset.tone = configured ? "ok" : "warn";
+  }
+
+  function renderSettingsStatus() {
+    const box = root.querySelector("#lks-ws-settings-status");
+    if (!box) return;
+    clear(box);
+    const model = state.status?.model;
+    if (!model) { box.appendChild(el("p", "lks-ws-muted", "Agent Core 未连接。")); return; }
+    const grid = el("div", "lks-ws-status-grid");
+    for (const [label, value, tone] of [
+      ["默认模型", `${model.label || "智谱 GLM"} · ${model.model || "glm"}`, model.configured ? "ok" : "warn"],
+      ["模型 Key", model.configured ? "已配置（脱敏）" : "未配置", model.configured ? "ok" : "warn"],
+      ["安全凭证", model.credentialStoreAvailable ? "DPAPI 可用" : "不可用", model.credentialStoreAvailable ? "ok" : "warn"],
+      ["知乎能力", state.status?.zhihu?.available ? "本机 CLI 可用" : "不可用", state.status?.zhihu?.available ? "ok" : "warn"],
+    ]) {
+      const item = el("div", "lks-ws-status-item");
+      item.appendChild(el("span", "lks-ws-muted", label));
+      item.appendChild(badge(value, tone));
+      grid.appendChild(item);
+    }
+    box.appendChild(grid);
+  }
+
+  async function saveGlmKey(input) {
+    const key = String(input.value || "").trim();
+    if (key.length < 8) return toastMessage("请填写有效的 GLM API Key。", "warn");
+    toastMessage("正在验证 GLM Key…");
+    const result = await api()?.saveGlmKey?.(key);
+    if (result?.ok === false) return toastMessage(result.error?.message || "验证失败，原配置未修改。", "warn");
+    input.value = "";
+    toastMessage("GLM Key 已验证并安全保存。");
+    await loadStatus();
+  }
+
+  async function loadTasks() {
+    const result = await api()?.listResearch?.();
+    if (result?.ok === false) return;
+    const payload = result?.data || {};
+    const previousFocusId = state.focusTask?.taskId || "";
+    state.tasks = Array.isArray(payload.tasks) ? payload.tasks : [];
+    const knownFocus = state.tasks.find((task) => task.taskId === previousFocusId);
+    if (knownFocus) state.focusTask = knownFocus;
+    else if ((!state.focusTask || !previousFocusId) && state.tasks.length) state.focusTask = state.tasks[0];
+    renderRecentTasks();
+    renderReports();
+    if (state.tab === "home") renderActiveTask();
+    if (state.focusTask?.taskId) {
+      const fresh = await api()?.getResearch?.({ taskId: state.focusTask.taskId });
+      if (fresh?.ok !== false) {
+        state.focusTask = fresh?.data?.task || fresh?.data || state.focusTask;
+        renderRecentTasks();
+        renderReports();
+        if (state.tab === "home") renderActiveTask();
+      }
+    }
+  }
+
+  async function loadKB() {
+    const result = await api()?.kbRequest?.("/kb/stats");
+    if (result) {
+      state.kbStats = result;
+      renderKBStats(result);
+    }
+    const assets = await api()?.kbRequest?.("/kb/assets?limit=6");
+    if (assets) {
+      const box = root.querySelector("#lks-ws-kb-recent");
+      clear(box);
+      const list = assets.assets || assets.items || [];
+      if (!list.length) box.appendChild(empty("还没有知识资产。先保存一条搜索结果或研究报告。"));
+      for (const asset of list.slice(0, 6)) {
+        const item = el("button", "lks-ws-kb-item");
+        item.type = "button";
+        item.appendChild(el("strong", "", asset.title || "未命名知识"));
+        item.appendChild(el("span", "lks-ws-muted", asset.type || "note"));
+        item.addEventListener("click", () => window.LiuKanshanKnowledgeSpace?.open?.());
+        box.appendChild(item);
+      }
+    }
+  }
+
+  function renderKBStats(stats = state.kbStats) {
+    const box = root.querySelector("#lks-ws-kb-stats");
+    if (!box || !stats) return;
+    clear(box);
+    for (const [label, value] of [
+      ["知识资产", stats.assets || 0], ["专题", stats.topics || 0], ["标签", stats.tags || 0], ["关系", stats.relations || 0],
+    ]) {
+      const item = el("div", "lks-ws-stat");
+      item.appendChild(el("strong", "", value));
+      item.appendChild(el("span", "", label));
+      box.appendChild(item);
+    }
+  }
+
+  function renderRecentTasks() {
+    const list = root.querySelector("#lks-ws-recent-list");
+    if (!list) return;
+    clear(list);
+    const recent = state.tasks.slice(0, 4);
+    if (!recent.length) {
+      list.appendChild(empty("还没有研究任务。输入一个问题开始第一次探索。"));
+      return;
+    }
+    for (const task of recent) {
+      const row = el("button", "lks-ws-task-row");
+      row.type = "button";
+      row.appendChild(el("strong", "", task.query || task.title || task.originalQuery || "未命名研究"));
+      const meta = el("span", "lks-ws-muted");
+      meta.textContent = `${statusLabel(task.status, task.completion)} · ${dateTime(task.updatedAt || task.createdAt)}`;
+      row.appendChild(meta);
+      row.addEventListener("click", () => openTask(task));
+      list.appendChild(row);
+    }
+  }
+
+  function stepTone(status) {
+    if (status === "completed") return "ok";
+    if (status === "failed") return "warn";
+    if (status === "running" || status === "in_progress") return "active";
+    return "";
+  }
+
+  function renderActiveTask() {
+    const section = root.querySelector("#lks-ws-active-section");
+    const card = root.querySelector("#lks-ws-active-card");
+    if (!section || !card) return;
+    clear(card);
+    const task = state.focusTask;
+    if (!task) { section.hidden = true; return; }
+    section.hidden = false;
+    const head = el("div", "lks-ws-active-head");
+    head.appendChild(el("h4", "", task.query || task.title || task.originalQuery || "当前研究"));
+    head.appendChild(badge(statusLabel(task.status, task.completion), task.status === "failed" ? "warn" : task.status === "completed" ? "ok" : ""));
+    card.appendChild(head);
+    const meta = el("p", "lks-ws-muted", `任务 ${task.taskId || ""} · 工具 ${task.toolCalls || 0} 次`);
+    card.appendChild(meta);
+    const steps = Array.isArray(task.steps) ? task.steps : (Array.isArray(task.explorationPlan) ? task.explorationPlan : []);
+    if (!steps.length) card.appendChild(el("p", "lks-ws-muted", "等待 Agent 生成执行计划…"));
+    const timeline = el("ol", "lks-ws-timeline");
+    for (const step of steps.slice(0, 12)) {
+      const item = el("li", "lks-ws-timeline-item");
+      item.dataset.tone = stepTone(step.status);
+      item.appendChild(el("span", "lks-ws-dot"));
+      const body = el("div");
+      body.appendChild(el("strong", "", step.title || step.tool || "步骤"));
+      body.appendChild(el("span", "lks-ws-muted", `${step.tool || "整理"} · ${statusLabel(step.status)}`));
+      item.appendChild(body);
+      timeline.appendChild(item);
+    }
+    card.appendChild(timeline);
+    if (task.report) {
+      card.appendChild(button("查看研究报告", () => openTask(task), "lks-ws-primary"));
+    }
+    if (ACTIVE_STATUSES.has(task.status)) {
+      const actions = el("div", "lks-ws-actions");
+      actions.appendChild(button("暂停", async () => {
+        const result = await api()?.pauseResearch?.({ taskId: task.taskId });
+        if (result?.ok === false) return toastMessage(result.error?.message || "暂停失败。", "warn");
+        toastMessage("研究任务已暂停。");
+        refreshTask(task.taskId);
+      }, "lks-ws-outline"));
+      actions.appendChild(button("取消研究", async () => {
+        if (!window.confirm("取消后当前任务会停止，但不会删除知识库资产。确认取消？")) return;
+        const result = await api()?.cancelResearch?.({ taskId: task.taskId });
+        if (result?.ok === false) return toastMessage(result.error?.message || "取消失败。", "warn");
+        toastMessage("研究任务已取消。");
+        refreshTask(task.taskId);
+      }, "lks-ws-danger"));
+      card.appendChild(actions);
+    }
+  }
+
+  async function startResearch(value) {
+    const query = String(value || "").trim();
+    if (state.busy || query.length < 4) {
+      toastMessage(query.length < 4 ? "请把研究问题写得更具体一些。" : "正在创建任务…", "warn");
+      return;
+    }
+    state.busy = true;
+    const status = root.querySelector("#lks-ws-form-status");
+    if (status) status.textContent = "正在创建研究任务…";
+    try {
+      let result = await api()?.createResearch?.({ query, maxSources: 6 });
+      if (result?.ok === false) {
+        const message = result.error?.details?.clarificationQuestion || result.error?.message || "创建研究任务失败。";
+        toastMessage(message, "warn");
+        if (status) status.textContent = message;
+        return;
+      }
+      const task = result?.data?.task || result?.data;
+      if (!task?.taskId) throw new Error("研究任务返回缺少 taskId。");
+      state.focusTask = task;
+      if (status) status.textContent = "任务已创建，正在生成计划…";
+      await api()?.decomposeResearch?.({ taskId: task.taskId });
+      await api()?.planResearch?.({ taskId: task.taskId, confirmationMode: "auto" });
+      result = await api()?.startResearch?.({ taskId: task.taskId });
+      if (result?.ok === false) throw new Error(result.error?.message || "研究任务启动失败。");
+      const started = result?.data?.task || result?.data || task;
+      state.focusTask = started;
+      if (status) status.textContent = "研究已开始。进度会从 Agent Core 实时刷新。";
+      switchTab("home");
+      loadTasks();
+      pollFocus();
+    } catch (error) {
+      toastMessage(error.message || "创建研究任务失败。", "warn");
+      if (status) status.textContent = error.message || "创建研究任务失败。";
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  function pollFocus() {
+    window.clearTimeout(state.pollTimer);
+    const task = state.focusTask;
+    if (!task || !ACTIVE_STATUSES.has(task.status) || !state.open) return;
+    state.pollTimer = window.setTimeout(async () => {
+      await refreshTask(task.taskId);
+      pollFocus();
+    }, 1800);
+  }
+
+  async function refreshTask(taskId) {
+    const result = await api()?.getResearch?.({ taskId });
+    if (result?.ok === false) return;
+    const task = result?.data?.task || result?.data;
+    if (!task) return;
+    state.focusTask = task;
+    if (state.reportTask?.taskId === taskId) state.reportTask = task;
+    renderActiveTask();
+    if (!ACTIVE_STATUSES.has(task.status)) {
+      loadTasks();
+      showAgentStatus(task);
+    }
+  }
+
+  function showAgentStatus(task) {
+    try {
+      window.dispatchEvent(new CustomEvent("lks-workspace-task-status", { detail: { taskId: task.taskId, status: task.status, title: task.query || task.title || "研究任务" } }));
+    } catch (_) {}
+    if (task.status === "completed") toastMessage("研究任务已完成，可以查看报告。", "ok");
+    if (task.status === "failed") toastMessage(task.stopReason || "研究任务失败，请查看执行记录。", "warn");
+  }
+
+  async function openTask(task) {
+    state.reportTask = task;
+    switchTab("reports");
+    renderReportDetail(task);
+    const fresh = await api()?.getResearch?.({ taskId: task.taskId });
+    if (fresh?.ok !== false) {
+      const next = fresh?.data?.task || fresh?.data;
+      if (next) { state.reportTask = next; renderReportDetail(next); }
+    }
+  }
+
+  function reportMeta(task) {
+    return task?.reportMeta && typeof task.reportMeta === "object" ? task.reportMeta : {};
+  }
+
+  function reportTitle(task) {
+    return reportMeta(task).title || task?.report?.title || task?.query || task?.title || "研究报告";
+  }
+
+  async function patchReportMeta(task, patch) {
+    const result = await api()?.updateResearchReport?.({ taskId: task.taskId, report: patch });
+    if (result?.ok === false) {
+      toastMessage(result.error?.message || "报告信息保存失败。", "warn");
+      return false;
+    }
+    const updated = result?.data?.task || { ...task, reportMeta: { ...reportMeta(task), ...patch } };
+    state.reportTask = updated;
+    const index = state.tasks.findIndex((item) => item.taskId === updated.taskId);
+    if (index >= 0) state.tasks[index] = { ...state.tasks[index], ...updated };
+    toastMessage("报告信息已保存。", "ok");
+    renderReports();
+    renderReportDetail(updated);
+    return true;
+  }
+
+  async function ensureTopics() {
+    if (state.topics.length) return state.topics;
+    const result = await api()?.kbRequest?.("/kb/topics?limit=100");
+    if (result?.ok !== false) state.topics = result?.data?.items || result?.data?.topics || [];
+    return state.topics;
+  }
+
+  function openReportMetaEditor(task, mode) {
+    const detail = root.querySelector("#lks-ws-report-detail");
+    if (!detail) return;
+    detail.querySelector(".lks-ws-inline-edit")?.remove();
+    const bar = el("div", "lks-ws-inline-edit");
+    if (mode === "title") {
+      const input = el("input", "lks-ws-input");
+      input.value = reportMeta(task).title || task.report?.title || "";
+      input.maxLength = 160;
+      input.placeholder = "报告显示名称";
+      input.setAttribute("aria-label", "报告名称");
+      bar.appendChild(input);
+      bar.appendChild(button("保存", async () => {
+        const title = input.value.trim();
+        if (!title) return toastMessage("报告名称不能为空。", "warn");
+        if (await patchReportMeta(task, { title })) bar.remove();
+      }, "lks-ws-primary"));
+      bar.appendChild(button("取消", () => bar.remove(), "lks-ws-outline"));
+      detail.appendChild(bar);
+      input.focus();
+      return;
+    }
+    ensureTopics().then((topics) => {
+      const select = el("select", "lks-ws-select");
+      select.setAttribute("aria-label", "报告专题");
+      const none = el("option", "", "不归入专题");
+      none.value = "";
+      select.appendChild(none);
+      topics.forEach((topic) => {
+        const option = el("option", "", topic.name || "未命名专题");
+        option.value = topic.topicId || topic.id || "";
+        select.appendChild(option);
+      });
+      select.value = reportMeta(task).topicId || "";
+      bar.appendChild(select);
+      bar.appendChild(button("保存", async () => {
+        if (await patchReportMeta(task, { topicId: select.value })) bar.remove();
+      }, "lks-ws-primary"));
+      bar.appendChild(button("取消", () => bar.remove(), "lks-ws-outline"));
+      if (!topics.length) bar.appendChild(el("span", "lks-ws-muted", "还没有专题，可先在知识库创建。"));
+      detail.appendChild(bar);
+    });
+  }
+
+  function viewpointsOf(task) {
+    const analyses = task?.sourceAnalyses && typeof task.sourceAnalyses === "object" ? Object.values(task.sourceAnalyses) : [];
+    const items = [];
+    for (const analysis of analyses) {
+      const viewpoints = analysis?.analysis?.viewpoints;
+      if (!Array.isArray(viewpoints)) continue;
+      for (const viewpoint of viewpoints) {
+        if (!viewpoint?.content) continue;
+        items.push({
+          ...viewpoint,
+          sourceTitle: viewpoint.source?.title || viewpoint.author || analysis.title || "来源",
+          sourceUrl: viewpoint.source?.url || viewpoint.sourceUrl || analysis.sourceUrl || "",
+          contentStatus: analysis.contentStatus || "",
+        });
+      }
+    }
+    return items;
+  }
+
+  function renderViewpoints(task, detail) {
+    const all = viewpointsOf(task);
+    if (!all.length) return;
+    const counts = { all: all.length };
+    for (const item of all) counts[item.viewpointType || "opinion"] = (counts[item.viewpointType || "opinion"] || 0) + 1;
+    detail.appendChild(el("h4", "", `多观点对比（${all.length} 条）`));
+    const filters = el("div", "lks-ws-filters");
+    for (const [id, label] of [["all", "全部"], ["opinion", "观点"], ["fact", "事实"], ["argument", "论证"]]) {
+      if (id !== "all" && !counts[id]) continue;
+      const chip = button(`${label} ${counts[id] || 0}`, () => {
+        state.reportViewpointFilter = id;
+        renderReportDetail(task);
+      }, "lks-ws-filter");
+      chip.dataset.vpFilter = id;
+      if (state.reportViewpointFilter === id) chip.classList.add("is-active");
+      filters.appendChild(chip);
+    }
+    detail.appendChild(filters);
+    const filter = state.reportViewpointFilter;
+    const visible = filter === "all" ? all : all.filter((item) => (item.viewpointType || "opinion") === filter);
+    const grid = el("div", "lks-ws-viewpoints");
+    for (const item of visible.slice(0, 20)) {
+      const card = el("article", "lks-ws-viewpoint");
+      const top = el("div", "lks-ws-viewpoint-top");
+      top.appendChild(badge(item.viewpointType === "fact" ? "事实" : item.viewpointType === "argument" ? "论证" : "观点", "info"));
+      top.appendChild(el("span", "lks-ws-muted", item.sourceTitle));
+      card.appendChild(top);
+      card.appendChild(el("p", "", item.content));
+      if (item.explanation) card.appendChild(el("p", "lks-ws-muted", item.explanation));
+      const meta = el("div", "lks-ws-viewpoint-meta");
+      if (item.confidence) meta.appendChild(el("span", "", `置信度 ${item.confidence}`));
+      if (item.sourceUrl) {
+        const link = el("a", "lks-ws-link", "查看来源");
+        link.href = item.sourceUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        meta.appendChild(link);
+      }
+      card.appendChild(meta);
+      grid.appendChild(card);
+    }
+    if (!visible.length) grid.appendChild(empty("当前筛选下没有观点。"));
+    detail.appendChild(grid);
+    const conflicts = Array.isArray(task.report?.evidence)
+      ? task.report.evidence.filter((row) => Array.isArray(row.opposingSourceIds) && row.opposingSourceIds.length)
+      : [];
+    if (conflicts.length) {
+      detail.appendChild(el("h4", "", "已知分歧证据"));
+      const list = el("div", "lks-ws-evidence");
+      for (const row of conflicts.slice(0, 8)) {
+        const item = el("div", "lks-ws-evidence-row");
+        item.appendChild(el("strong", "", row.claim || "争议"));
+        item.appendChild(el("span", "lks-ws-muted", `支持 ${row.supportingSourceIds?.length || 0} · 反对 ${row.opposingSourceIds?.length || 0}`));
+        list.appendChild(item);
+      }
+      detail.appendChild(list);
+    } else {
+      detail.appendChild(el("p", "lks-ws-muted", "当前来源没有形成明确的对立证据；以上为不同来源的主要观点。"));
+    }
+  }
+
+  function renderReports() {
+    const list = root.querySelector("#lks-ws-report-list");
+    const detail = root.querySelector("#lks-ws-report-detail");
+    if (!list) return;
+    clear(list);
+    const reports = state.tasks.filter((task) => task.report || task.hasReport);
+    if (!reports.length) {
+      list.appendChild(empty("还没有生成报告。完成一次研究后，报告会出现在这里。"));
+      return;
+    }
+    for (const task of reports) {
+      const row = el("button", "lks-ws-report-row");
+      row.type = "button";
+      row.appendChild(el("strong", "", `${reportMeta(task).favorite ? "★ " : ""}${reportTitle(task)}`));
+      const meta = el("span", "lks-ws-muted");
+      const sourceCount = task.report?.references?.length || task.sources?.length || 0;
+      meta.textContent = `${statusLabel(task.status, task.completion)} · ${dateTime(task.updatedAt)}${sourceCount ? ` · ${sourceCount} 个来源` : ""}`;
+      row.appendChild(meta);
+      row.addEventListener("click", async () => {
+        const result = await api()?.getResearch?.({ taskId: task.taskId });
+        const full = result?.ok === false ? task : result?.data?.task || task;
+        renderReportDetail(full);
+        detail.hidden = false;
+      });
+      list.appendChild(row);
+    }
+  }
+
+  function renderReportDetail(task) {
+    const detail = root.querySelector("#lks-ws-report-detail");
+    if (!detail) return;
+    clear(detail);
+    detail.hidden = false;
+    const report = task.report;
+    if (!report) {
+      detail.appendChild(empty("该任务还没有报告。可以先查看执行记录，或在研究页面重试。"));
+      detail.appendChild(button("返回报告列表", () => { detail.hidden = true; }, "lks-ws-link"));
+      return;
+    }
+    const actions = el("div", "lks-ws-actions");
+    actions.appendChild(button("返回报告列表", () => { detail.hidden = true; }, "lks-ws-link"));
+    actions.appendChild(button("继续研究", () => {
+      const query = `${task.query || task.title || report.title || "这个主题"} 的争议、证据缺口和后续研究`;
+      switchTab("home");
+      const input = root.querySelector("#lks-ws-research-input");
+      if (input) { input.value = query; input.focus(); }
+      toastMessage("已填入继续研究的问题，请确认后开始。");
+    }, "lks-ws-outline"));
+    actions.appendChild(button("存入知识库", async () => {
+      const result = await api()?.kbDeposit?.(task.taskId);
+      if (result?.ok === false) return toastMessage(result.error?.message || "存入知识库失败。", "warn");
+      toastMessage("研究成果已存入知识库。", "ok");
+    }, "lks-ws-primary"));
+    actions.appendChild(button("导出 Markdown", () => exportReport(task), "lks-ws-outline"));
+    actions.appendChild(button(reportMeta(task).favorite ? "取消收藏" : "收藏", () => patchReportMeta(task, { favorite: !reportMeta(task).favorite }), "lks-ws-outline"));
+    actions.appendChild(button("重命名", () => openReportMetaEditor(task, "title"), "lks-ws-outline"));
+    actions.appendChild(button("归入专题", () => openReportMetaEditor(task, "topic"), "lks-ws-outline"));
+    actions.appendChild(button("删除报告任务", () => deleteTask(task), "lks-ws-danger"));
+    detail.appendChild(actions);
+
+    detail.appendChild(el("h2", "", reportTitle(task)));
+    const meta = el("p", "lks-ws-muted");
+    meta.textContent = `${statusLabel(task.status, task.completion)} · ${report.generationMethod === "local_analysis_fallback" ? "本地分析综合（模型超时）" : "模型综合"} · ${task.sources?.length || 0} 个来源`;
+    detail.appendChild(meta);
+    if (report.summaryOnly) detail.appendChild(el("p", "lks-ws-warning", "本报告只基于摘要或有限正文，不能视为全文研究结论。"));
+    else if (report.partial) detail.appendChild(el("p", "lks-ws-warning", "本报告基于部分正文与摘要混合资料，来源范围已分别标注。"));
+
+    for (const [key, label] of [
+      ["abstract", "研究摘要"], ["background", "研究背景"], ["method", "研究方法"],
+      ["sourceOverview", "来源与内容质量"], ["discussion", "综合讨论"], ["conclusion", "研究结论"],
+    ]) {
+      if (report[key]) {
+        detail.appendChild(el("h4", "", label));
+        detail.appendChild(el("p", "", report[key]));
+      }
+    }
+    if (Array.isArray(report.keyFindings) && report.keyFindings.length) {
+      detail.appendChild(el("h4", "", "主要发现"));
+      const list = el("ul", "lks-ws-list");
+      for (const item of report.keyFindings.slice(0, 12)) list.appendChild(el("li", "", item));
+      detail.appendChild(list);
+    }
+    renderViewpoints(task, detail);
+    if (Array.isArray(report.evidence) && report.evidence.length) {
+      detail.appendChild(el("h4", "", "关键证据"));
+      const table = el("div", "lks-ws-evidence");
+      for (const row of report.evidence.slice(0, 12)) {
+        const item = el("div", "lks-ws-evidence-row");
+        item.appendChild(el("strong", "", row.claim || row.summary || "证据"));
+        item.appendChild(el("span", "lks-ws-muted", row.supporting_source_ids?.join("、") || row.sourceId || ""));
+        table.appendChild(item);
+      }
+      detail.appendChild(table);
+    }
+    if (Array.isArray(report.comparison) && report.comparison.length) {
+      detail.appendChild(el("h4", "", "观点比较"));
+      const table = el("div", "lks-ws-evidence");
+      for (const row of report.comparison.slice(0, 12)) {
+        const item = el("div", "lks-ws-evidence-row");
+        item.appendChild(el("strong", "", row.dimension || "比较维度"));
+        item.appendChild(el("span", "lks-ws-muted", row.summary || ""));
+        table.appendChild(item);
+      }
+      detail.appendChild(table);
+    }
+    if (Array.isArray(report.sourceAnalyses) && report.sourceAnalyses.length) {
+      detail.appendChild(el("h4", "", "逐篇观点与证据"));
+      for (const analysis of report.sourceAnalyses.slice(0, 10)) {
+        const box = el("details", "lks-ws-analysis");
+        const summary = el("summary", "", `${analysis.title || analysis.sourceId || "来源"} · ${analysis.contentStatus || "CONTENT_UNKNOWN"}`);
+        box.appendChild(summary);
+        if (analysis.summary) box.appendChild(el("p", "", analysis.summary));
+        if (Array.isArray(analysis.keyPoints) && analysis.keyPoints.length) {
+          const list = el("ul", "lks-ws-list");
+          for (const point of analysis.keyPoints.slice(0, 8)) list.appendChild(el("li", "", point));
+          box.appendChild(list);
+        }
+        detail.appendChild(box);
+      }
+    }
+    if (Array.isArray(report.references) && report.references.length) {
+      detail.appendChild(el("h4", "", "来源与引用"));
+      const list = el("div", "lks-ws-references");
+      for (const ref of report.references.slice(0, 30)) {
+        const item = el("div", "lks-ws-reference");
+        item.appendChild(el("strong", "", ref.title || ref.sourceId || "来源"));
+        item.appendChild(el("span", "lks-ws-muted", ref.url || ""));
+        if (ref.verificationStatus) item.appendChild(badge(ref.verificationStatus === "verified" ? "已验证" : ref.verificationStatus === "unverified" ? "待核验" : ref.verificationStatus, ref.verificationStatus === "verified" ? "ok" : "warn"));
+        list.appendChild(item);
+      }
+      detail.appendChild(list);
+    }
+    if (Array.isArray(report.futureResearch) && report.futureResearch.length) {
+      detail.appendChild(el("h4", "", "后续研究"));
+      const list = el("ul", "lks-ws-list");
+      for (const item of report.futureResearch.slice(0, 10)) list.appendChild(el("li", "", item));
+      detail.appendChild(list);
+    }
+    if (Array.isArray(report.limitations) && report.limitations.length) {
+      detail.appendChild(el("h4", "", "局限"));
+      const list = el("ul", "lks-ws-list");
+      for (const item of report.limitations.slice(0, 10)) list.appendChild(el("li", "", item));
+      detail.appendChild(list);
+    }
+  }
+
+  function reportMarkdown(task) {
+    const report = task?.report || {};
+    const lines = [`# ${report.title || task?.query || "研究报告"}`, ""];
+    for (const [key, label] of [["abstract", "摘要"], ["background", "背景"], ["method", "方法"], ["sourceOverview", "来源质量"], ["discussion", "讨论"], ["conclusion", "结论"]]) {
+      if (report[key]) lines.push(`## ${label}`, "", String(report[key]), "");
+    }
+    if (Array.isArray(report.keyFindings)) {
+      lines.push("## 主要发现", "");
+      report.keyFindings.forEach((item, index) => lines.push(`${index + 1}. ${item}`));
+      lines.push("");
+    }
+    if (Array.isArray(report.comparison) && report.comparison.length) {
+      lines.push("## 观点比较", "");
+      report.comparison.forEach((row) => lines.push(`- **${row.dimension || "维度"}**：${row.summary || ""}`));
+      lines.push("");
+    }
+    if (Array.isArray(report.evidence) && report.evidence.length) {
+      lines.push("## 关键证据", "");
+      report.evidence.forEach((row) => lines.push(`- ${row.claim || ""}（${row.type || "unknown"}，${row.verificationStatus || "unverified"}）`));
+      lines.push("");
+    }
+    if (Array.isArray(report.sourceAnalyses) && report.sourceAnalyses.length) {
+      lines.push("## 逐篇分析", "");
+      report.sourceAnalyses.forEach((item) => {
+        lines.push(`### ${item.title || item.sourceId || "来源"}`, "", `状态：${item.contentStatus || "UNKNOWN"}`, "");
+        if (item.summary) lines.push(item.summary, "");
+        if (Array.isArray(item.keyPoints)) item.keyPoints.forEach((point) => lines.push(`- ${point}`));
+        lines.push("");
+      });
+    }
+    if (Array.isArray(report.limitations) && report.limitations.length) {
+      lines.push("## 局限", "");
+      report.limitations.forEach((item) => lines.push(`- ${item}`));
+      lines.push("");
+    }
+    if (Array.isArray(report.futureResearch) && report.futureResearch.length) {
+      lines.push("## 后续研究", "");
+      report.futureResearch.forEach((item) => lines.push(`- ${item}`));
+      lines.push("");
+    }
+    if (Array.isArray(report.references)) {
+      lines.push("## 来源", "");
+      report.references.forEach((ref) => {
+        const check = ref.verificationStatus ? `（${ref.verificationStatus}）` : "";
+        lines.push(`- ${ref.title || ref.sourceId || "来源"}: ${ref.url || ""} ${check}`);
+      });
+      lines.push("");
+    }
+    lines.push("---", `任务：${task?.taskId || ""}`, `生成：刘看山知识探索工作台`);
+    return lines.join("\n");
+  }
+
+  function exportReport(task) {
+    try {
+      const blob = new Blob([reportMarkdown(task)], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${(task.report?.title || "research-report").replace(/[\\/:*?"<>|]/g, "-").slice(0, 60)}.md`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toastMessage("Markdown 已导出。", "ok");
+    } catch (error) {
+      toastMessage(error.message || "导出失败。", "warn");
+    }
+  }
+
+  async function deleteTask(task) {
+    if (!window.confirm("删除报告任务不会删除已存入知识库的资产。确认删除？")) return;
+    const result = await api()?.deleteResearch?.({ taskId: task.taskId });
+    if (result?.ok === false) return toastMessage(result.error?.message || "删除失败。", "warn");
+    toastMessage("报告任务已删除。");
+    state.reportTask = null;
+    const detail = root.querySelector("#lks-ws-report-detail");
+    if (detail) detail.hidden = true;
+    await loadTasks();
+  }
+
+  async function discoverSearch() {
+    const input = root.querySelector("#lks-ws-discover-query");
+    const query = String(input?.value || "").trim();
+    if (!query) return toastMessage("请输入搜索关键词。", "warn");
+    state.discover.query = query;
+    state.discover.mode = "search";
+    await runDiscover();
+  }
+
+  async function discoverHot() {
+    state.discover.mode = "hot";
+    state.discover.query = "";
+    await runDiscover();
+  }
+
+  async function runDiscover() {
+    const status = root.querySelector("#lks-ws-discover-status");
+    const list = root.querySelector("#lks-ws-discover-results");
+    if (status) status.textContent = "正在请求知乎…";
+    if (list) clear(list);
+    state.discover.loading = true;
+    const result = state.discover.mode === "hot"
+      ? await api()?.zhihuHot?.({ limit: 10 })
+      : await api()?.zhihuSearch?.({ query: state.discover.query, count: 8 });
+    state.discover.loading = false;
+    if (result?.ok === false) {
+      state.discover.error = result.error?.message || "知乎请求失败。";
+      if (status) status.textContent = state.discover.error;
+      return;
+    }
+    const data = result?.data || {};
+    state.discover.items = Array.isArray(data.items) ? data.items : Array.isArray(data.results) ? data.results : Array.isArray(data.list) ? data.list : [];
+    if (status) status.textContent = `已返回 ${state.discover.items.length} 条结果 · ${data.sourceMethod || "真实接口"}`;
+    renderDiscoverResults();
+  }
+
+  function renderDiscoverResults() {
+    const list = root.querySelector("#lks-ws-discover-results");
+    if (!list) return;
+    clear(list);
+    root.querySelectorAll(".lks-ws-filter").forEach((chip) => {
+      const active = chip.dataset.filter === state.discover.filter;
+      chip.classList.toggle("is-active", active);
+      chip.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    if (!state.discover.items.length) { list.appendChild(empty("没有返回结果，请换一个关键词或检查知乎 CLI 状态。")); return; }
+    const items = state.discover.filter === "all"
+      ? state.discover.items
+      : state.discover.items.filter((item) => (item.contentType || item.type) === state.discover.filter);
+    if (!items.length) { list.appendChild(empty("当前类型没有结果，切换其他筛选试试。")); return; }
+    for (const item of items) {
+      const card = el("button", "lks-ws-result");
+      card.type = "button";
+      const top = el("div", "lks-ws-result-top");
+      top.appendChild(badge(item.contentType || item.type || "内容"));
+      if (item.author?.name || item.author) top.appendChild(el("span", "lks-ws-muted", item.author?.name || item.author));
+      if (item.sourceMethod) top.appendChild(badge(item.sourceMethod, "ok"));
+      card.appendChild(top);
+      card.appendChild(el("strong", "", item.title || "未命名内容"));
+      const summary = item.summary || item.snippet || item.excerpt || "";
+      if (summary) card.appendChild(el("p", "lks-ws-result-summary", summary));
+      card.addEventListener("click", () => showDiscoverDetail(item));
+      list.appendChild(card);
+    }
+  }
+
+  async function showDiscoverDetail(item) {
+    state.detail = item;
+    const box = root.querySelector("#lks-ws-discover-detail");
+    if (!box) return;
+    clear(box);
+    box.hidden = false;
+    const actions = el("div", "lks-ws-actions");
+    actions.appendChild(button("返回结果", () => { box.hidden = true; }, "lks-ws-link"));
+    actions.appendChild(button("保存到知识库", () => saveSearchResult(item), "lks-ws-primary"));
+    actions.appendChild(button("以此发起研究", () => {
+      switchTab("home");
+      const input = root.querySelector("#lks-ws-research-input");
+      if (input) input.value = item.title || state.discover.query;
+      toastMessage("已填入研究问题，请确认后开始。");
+    }, "lks-ws-outline"));
+    box.appendChild(actions);
+    box.appendChild(el("h2", "", item.title || "内容详情"));
+    box.appendChild(el("p", "lks-ws-muted", `${item.contentType || item.type || "内容"} · ${item.sourceMethod || ""}`));
+    const summary = item.summary || item.snippet || item.content || "";
+    box.appendChild(el("p", "", summary));
+    if (item.url) {
+      const link = el("a", "lks-ws-link", item.url);
+      link.href = item.url;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      box.appendChild(link);
+    }
+    const content = await api()?.zhihuContent?.({ url: item.url });
+    if (content?.ok === false) {
+      box.appendChild(el("p", "lks-ws-warning", content.error?.message || "该内容无已缓存正文，只能显示搜索摘要。"));
+    } else if (content?.data?.content) {
+      box.appendChild(el("h4", "", "已缓存正文"));
+      box.appendChild(el("p", "lks-ws-pre", content.data.content.slice(0, 8000)));
+    }
+  }
+
+  async function saveSearchResult(item) {
+    const type = item.contentType === "article" ? "zhihu_article" : item.contentType === "answer" ? "zhihu_answer" : "zhihu_question";
+    const result = await api()?.kbRequest?.("/kb/assets", {
+      method: "POST",
+      body: {
+        type,
+        title: item.title || "知乎内容",
+        summary: item.summary || item.snippet || "",
+        content: item.content || item.snippet || "",
+        source: { url: item.url || "", type: "zhihu", author: item.author?.name || item.author || "", method: item.sourceMethod || "official_api" },
+        tags: Array.isArray(item.tags) ? item.tags : [],
+      },
+    });
+    if (!result) return toastMessage("保存失败。", "warn");
+    if (result.duplicate) return toastMessage("该来源已在知识库中。");
+    toastMessage("已保存到知识库。", "ok");
+  }
+
+  async function open(options = {}) {
+    if (!root) mount();
+    state.open = true;
+    state.error = "";
+    root.hidden = false;
+    document.body.classList.add("lks-workspace-open");
+    if (options.tab) switchTab(options.tab);
+    await loadStatus();
+    await loadTasks();
+    await maybeOnboarding();
+    if (options.onboarding) openOnboarding(0, true);
+    if (options.taskId) {
+      const task = state.tasks.find((item) => item.taskId === options.taskId);
+      if (task) openTask(task);
+    }
+  }
+
+  function close() {
+    state.open = false;
+    state.onboarding.visible = false;
+    window.clearTimeout(state.pollTimer);
+    state.pollTimer = null;
+    if (root) root.hidden = true;
+    document.body.classList.remove("lks-workspace-open");
+  }
+
+  const module = { mount, open, close, get isOpen() { return state.open; } };
+  window.LiuKanshanKnowledgeWorkspace = module;
+})();
