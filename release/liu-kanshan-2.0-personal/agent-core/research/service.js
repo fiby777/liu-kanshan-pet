@@ -22,6 +22,7 @@ export function createResearchService({
   store,
   tools = null,
   executor = null,
+  contentStore = null,
   now = () => new Date(),
   parseGoal = parseResearchGoal,
   logger = console,
@@ -29,7 +30,7 @@ export function createResearchService({
   planner = createResearchPlanner({ now, logger }),
 } = {}) {
   if (!store) throw new Error("createResearchService 需要 Task Store");
-  const execution = executor || (tools ? createResearchExecutor({ store, tools, now, logger }) : null);
+  const execution = executor || (tools ? createResearchExecutor({ store, tools, contentStore, now, logger }) : null);
   const controllers = new Map();
 
   async function init() {
@@ -52,7 +53,11 @@ export function createResearchService({
       });
     }
     const id = "research_" + randomUUID().replace(/-/g, "").slice(0, 24);
-    const task = createResearchTask(parsed, { id, now });
+    const requestedSources = Number(input?.maxSources);
+    const maxSources = Number.isFinite(requestedSources)
+      ? Math.max(3, Math.min(40, Math.round(requestedSources)))
+      : 12;
+    const task = createResearchTask(parsed, { id, now, maxSources });
     await store.save(task);
     logger.info?.("研究任务已创建", { taskId: task.taskId, subQuestions: task.subQuestions.length });
     return task;

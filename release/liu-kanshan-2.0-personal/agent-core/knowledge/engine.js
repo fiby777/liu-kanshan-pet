@@ -10,6 +10,7 @@ import {
   normalizeSourceRef, normalizeUncertainties,
 } from "./schema.js";
 import { comparePrompt, evidencePrompt, KNOWLEDGE_SYSTEM, singlePrompt } from "./prompts.js";
+import { normalizeResearchReport, researchReportPrompt } from "./research-report.js";
 
 const MAX_CONTENT_CHARS = 20000;
 const MAX_SOURCES = 5;
@@ -122,14 +123,14 @@ function createKnowledgeEngine({
     return createRoute(models, routing, task, { ...input, default_id: defaultId });
   }
 
-  async function call(messages, route, { signal, maxTokens = MAX_TOKENS } = {}) {
+  async function call(messages, route, { signal, maxTokens = MAX_TOKENS, timeoutMs = 90000 } = {}) {
     const started = now();
     const result = await modelManager.complete({
       messages,
       maxTokens,
       order: route.order,
       signal,
-      timeoutMs: 90000,
+      timeoutMs,
       temperature: 0.2,
     });
     return {
@@ -139,11 +140,11 @@ function createKnowledgeEngine({
     };
   }
 
-  async function runJson({ task, messages, input, route, signal, maxTokens, fallback }) {
+  async function runJson({ task, messages, input, route, signal, maxTokens, timeoutMs, fallback }) {
     const answer = await call([
       { role: "system", content: KNOWLEDGE_SYSTEM },
       { role: "user", content: messages.join("\n") },
-    ], route, { signal, maxTokens });
+    ], route, { signal, maxTokens, timeoutMs });
     const parsed = parseJson(answer.text);
     if (!parsed && typeof fallback !== "function") {
       const error = new Error("模型没有返回可解析的知识分析 JSON");
@@ -293,6 +294,39 @@ function createKnowledgeEngine({
     };
   }
 
+  async function generateResearchReport(input = {}, options = {}) {
+    const sources = (Array.isArray(input.sources) ? input.sources : []).slice(0, 40);
+    const analyses = input.analyses && typeof input.analyses === "object" ? input.analyses : {};
+    if (!sources.length) throw Object.assign(new Error("没有可生成报告的研究来源"), { code: "INVALID_CONTENT" });
+    const route = routeFor("reasoning", options);
+    if (!route.ok) throw Object.assign(new Error(route.error.message || "没有可用模型"), { code: route.error.code || "MODEL_UNAVAILABLE" });
+    const result = await runJson({
+      task: "reasoning",
+      route,
+      input: options,
+      signal: options.signal,
+      maxTokens: 6000,
+      timeoutMs: 120000,
+      messages: [researchReportPrompt({
+        topic: input.topic,
+        question: input.question,
+        sources,
+        analyses,
+        quality: input.quality,
+      })],
+    });
+    const report = normalizeResearchReport(result.parsed, {
+      title: input.topic || "研究报告",
+      sources,
+      partial: Boolean(input.partial || result.degraded),
+      summaryOnly: Boolean(input.summaryOnly),
+      quality: input.quality || null,
+      modelInfo: { ...route.modelInfo, final_provider: result.provider, latency_ms: result.latencyMs, degraded: result.degraded },
+    });
+    report.kind = "research_report";
+    return report;
+  }
+
   function traceSources(claim, sources = []) {
     const needle = text(claim, 300);
     const refs = [];
@@ -304,7 +338,7 @@ function createKnowledgeEngine({
     return refs;
   }
 
-  return { analyzeContent, compareContents, generateReport, analyzeEvidence, traceSources };
+  return { analyzeContent, compareContents, generateReport, generateResearchReport, analyzeEvidence, traceSources };
 }
 
 export { createKnowledgeEngine, MAX_CONTENT_CHARS, MAX_SOURCES, parseJson };

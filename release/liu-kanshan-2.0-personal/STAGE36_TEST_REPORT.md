@@ -1,6 +1,6 @@
 # 阶段三十六测试报告
 
-版本：0.36.0
+版本：0.36.2
 测试日期：2026-11-20
 测试环境：Windows、Node.js、Edge headless、Mock Agent Core；真实模型/真实 HTTP 单独标注。
 
@@ -12,7 +12,7 @@
 | 后端学习 HTTP | PASS 4/4 | `test-learning-server.js` |
 | Agent 工具 | PASS 8/8 | 28 工具、真实 service 调用、写权限 |
 | Agent 运行时 | PASS 12/12 | 学习意图、真实写入兜底、失败不伪装成功 |
-| 后端全量 | PASS 485/485 | 457 主 + 6 knowledge + 4 server + 8 KB + 10 learning |
+| 后端全量 | PASS 491/491 | 462 主 + 7 knowledge + 4 server + 8 KB + 10 learning |
 | 学习中心 UI | PASS 3/3 | 计划草稿/确认、复习、专注记录 |
 | 主 UI 专项 | PASS 8/8 | 四入口、探索、学习、更多、小屏 |
 | 真实学习 HTTP | PASS | 任务/计划/复习/专注记录落盘 |
@@ -59,8 +59,8 @@
 
 ## 4. 发布验收
 
-- `build-release.js` 生成 0.36.0 发布包（304 文件）；`stage18` 6/6；package-smoke PASS；ZIP 大小与 SHA-256 以 `release/SHA256.txt` 为准。
-- 发布包内容/哈希见 `release/SHA256.txt`。
+- `build-release.js` 生成 0.36.2 发布包；`stage18` 6/6、package-smoke PASS；ZIP 大小与 SHA-256 以 `release/SHA256.txt` 为准。
+- 发布包内容/哈希见 `release/SHA256.txt`；保留真实样例任务 `research_677944fb84a64c4b9192585b` 供 UI 查看。
 
 ## 5. 未测试/限制
 

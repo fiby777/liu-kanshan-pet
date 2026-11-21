@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { contentKey, normalizeZhihuContent } from "./content.js";
+import { contentKey, dedupeZhihuContents, normalizeZhihuContent } from "./content.js";
 
 export const ZHIHU_CACHE_VERSION = 1;
 const DEFAULT_TTL_MS = 30 * 60 * 1000;
@@ -65,7 +65,10 @@ export function createZhihuStore(options = {}) {
         urlFallback: raw.url,
         now: new Date(now()),
       });
-      items.set(contentKey(item), item);
+      const key = contentKey(item);
+      const existing = items.get(key);
+      // 页面 DOM/手动选区正文优先于官方搜索片段，不能被后续搜索摘要覆盖。
+      items.set(key, existing ? dedupeZhihuContents([existing, item])[0] : item);
     }
     prune();
     try { await persist(); } catch (error) { logger?.warn?.("知乎内容缓存写入失败", { code: error?.code || "WRITE_FAILED" }); }

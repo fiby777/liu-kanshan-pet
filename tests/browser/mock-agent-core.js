@@ -284,9 +284,73 @@ async function startMockAgentCore(options = {}) {
       if (req.method === "POST" && action === "start") {
         task.status = "completed";
         task.explorationPlan = (task.explorationPlan || []).map((step) => ({ ...step, status: "completed" }));
-        task.sources = [{ id: "src1", title: "测试来源", url: "https://www.zhihu.com/question/1/answer/1", contentType: "answer", sourceMethod: "official_api", snippet: "测试摘要" }];
-        task.evaluation = { score: 82, coverage: 80, sourceCount: 1, gaps: ["来源数量偏少"] };
-        task.report = { overview: "测试研究报告摘要。", key_points: ["关键结论"], conclusion: "测试结论", partial: false };
+        task.sources = [{
+          id: "src1",
+          title: "测试来源",
+          url: "https://www.zhihu.com/question/1/answer/1",
+          contentType: "answer",
+          contentStatus: "SUMMARY_ONLY",
+          availability: "summary",
+          sourceMethod: "official_api",
+          contentOrigin: "official_api",
+          contentLength: 120,
+          isTruncated: true,
+          extractionMethod: "official_search",
+          snippet: "测试摘要",
+          analysisStatus: "done",
+        }];
+        task.sourceAnalyses = {
+          src1: {
+            sourceId: "src1",
+            status: "done",
+            summaryOnly: true,
+            analyzedChars: 120,
+            analysis: { summary: { topic: "测试主题", main_point: "测试观点" }, viewpoints: [] },
+          },
+        };
+        task.quality = {
+          sourceCount: 1,
+          fullSources: 0,
+          partialSources: 0,
+          summarySources: 1,
+          failedSources: 0,
+          fullTextRate: 0,
+          effectiveTextRate: 0,
+          analysisRate: 100,
+          citationRate: 100,
+          evidenceCount: 1,
+          score: 72,
+          summaryOnly: true,
+        };
+        task.evaluation = { ...task.quality, score: 72, coverage: 80, gaps: ["只有摘要，未获取完整正文"] };
+        task.report = {
+          title: "AI Agent 测试研究报告",
+          abstract: "测试研究报告摘要。",
+          background: "测试背景。",
+          method: "基于摘要的分析。",
+          sourceOverview: "1 条来源，仅摘要 1 条。",
+          sourceAnalyses: [{
+            sourceId: "src1",
+            title: "测试来源",
+            contentStatus: "SUMMARY_ONLY",
+            summary: "测试观点",
+            keyPoints: ["关键结论"],
+            evidence: ["测试摘要"],
+            limitations: ["仅有摘要"],
+          }],
+          keyFindings: ["关键结论"],
+          comparison: [{ dimension: "观点", summary: "仅单一来源", sourceIds: ["src1"] }],
+          evidence: [{ evidenceId: "ev1", claim: "关键结论", supportingSourceIds: ["src1"], opposingSourceIds: [], excerpt: "测试摘要", type: "opinion", verificationStatus: "unverified" }],
+          discussion: "测试讨论。",
+          conclusion: "测试结论。",
+          limitations: ["只有摘要"],
+          futureResearch: ["获取全文"],
+          references: [{ sourceId: "src1", title: "测试来源", url: "https://www.zhihu.com/question/1/answer/1", excerpt: "测试摘要", verificationStatus: "unverified" }],
+          partial: true,
+          summaryOnly: true,
+          citationChecks: { checked: 1, verified: 0, unverified: 1, missingSource: 0 },
+          quality: { score: 72, summaryOnly: true },
+        };
       }
       if (req.method === "POST" && action === "pause") task.status = "paused";
       if (req.method === "POST" && action === "resume") task.status = "searching";

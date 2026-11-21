@@ -16,6 +16,28 @@ import { ResearchError } from "./errors.js";
 const IMPORTANCE = new Set(["high", "medium", "low"]);
 const WORK_STATUS = new Set(["pending", "searching", "completed", "failed", "skipped"]);
 const ANALYSIS_STATUS = new Set(["pending", "analyzing", "completed", "failed", "skipped"]);
+export const SOURCE_CONTENT_STATUSES = Object.freeze([
+  "FULL_TEXT",
+  "PARTIAL_TEXT",
+  "SUMMARY_ONLY",
+  "FAILED",
+  "PENDING",
+]);
+
+function sourceStatus(raw, snippet) {
+  if (SOURCE_CONTENT_STATUSES.includes(raw.contentStatus)) return raw.contentStatus;
+  if (["page_dom", "manual_selection", "user_provided"].includes(raw.sourceMethod)) return "FULL_TEXT";
+  if (raw.availability === "full") return "FULL_TEXT";
+  if (raw.availability === "summary") return "SUMMARY_ONLY";
+  if (raw.availability === "unavailable") return "FAILED";
+  return snippet ? "SUMMARY_ONLY" : "PENDING";
+}
+
+function statusAvailability(status) {
+  if (status === "FULL_TEXT") return "full";
+  if (status === "PARTIAL_TEXT" || status === "SUMMARY_ONLY") return "summary";
+  return "unavailable";
+}
 
 function text(value, max, field) {
   const result = String(value ?? "").trim();
@@ -139,18 +161,32 @@ export function normalizeScope(raw) {
 
 function normalizeSourceItem(raw) {
   const source = raw && typeof raw === "object" ? raw : {};
+  const snippet = text(source.snippet, 500);
+  const contentStatus = sourceStatus(source, snippet);
   return {
-    id: text(source.id, 80),
+    id: text(source.id, 120),
     url: text(source.url, 500),
     title: text(source.title, 200),
-    snippet: text(source.snippet, 500),
+    snippet,
     contentType: text(source.contentType, 40),
     typeLabel: text(source.typeLabel, 40),
     author: text(source.author, 80),
     sourceMethod: text(source.sourceMethod, 40),
-    availability: ["full", "summary", "unavailable"].includes(source.availability)
-      ? source.availability
-      : (["page_dom", "manual_selection"].includes(source.sourceMethod) ? "full" : (text(source.snippet, 500) ? "summary" : "unavailable")),
+    availability: statusAvailability(contentStatus),
+    contentStatus,
+    contentOrigin: text(source.contentOrigin || source.sourceMethod, 40),
+    contentLength: Math.max(0, Math.min(200000, Math.round(Number(source.contentLength) || snippet.length))),
+    isTruncated: source.isTruncated === true,
+    extractionMethod: text(source.extractionMethod, 80),
+    extractionTime: source.extractionTime ? iso(source.extractionTime, Date.now()) : null,
+    extractionError: text(source.extractionError, 300),
+    contentHash: text(source.contentHash, 80),
+    contentRef: text(source.contentRef, 80),
+    fullAttempted: source.fullAttempted === true,
+    analysisStatus: ["pending", "analyzing", "completed", "failed", "skipped"].includes(source.analysisStatus)
+      ? source.analysisStatus
+      : "pending",
+    analysisError: text(source.analysisError, 300),
     subQuestionIds: list(source.subQuestionIds, 8),
   };
 }
@@ -166,7 +202,7 @@ function normalizeProgress(raw) {
   };
 }
 
-export function createResearchTask(parsed, { id, now = () => new Date() } = {}) {
+export function createResearchTask(parsed, { id, now = () => new Date(), maxSources = 12 } = {}) {
   if (!parsed || parsed.ok !== true) {
     throw new ResearchError("INVALID_RESEARCH_TASK", "目标解析结果不可用", { status: 400 });
   }
@@ -190,6 +226,7 @@ export function createResearchTask(parsed, { id, now = () => new Date() } = {}) 
     constraints: parsed.constraints || {},
     expectedOutput: parsed.expectedOutput,
     depth: parsed.depth,
+    sourceLimit: maxSources,
     ambiguities: parsed.ambiguities || [],
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -239,6 +276,7 @@ export function normalizeResearchTask(raw) {
     constraints: source.constraints && typeof source.constraints === "object" ? source.constraints : {},
     expectedOutput,
     depth,
+    sourceLimit: Math.max(3, Math.min(40, Math.round(Number(source.sourceLimit) || 40))),
     ambiguities: list(source.ambiguities, 8),
     createdAt,
     updatedAt,
@@ -248,7 +286,12 @@ export function normalizeResearchTask(raw) {
   task.evaluations = Array.isArray(source.evaluations) ? source.evaluations.slice(0, 10) : [];
   task.evaluation = source.evaluation && typeof source.evaluation === "object" ? source.evaluation : null;
   task.analyses = source.analyses && typeof source.analyses === "object" && !Array.isArray(source.analyses) ? source.analyses : {};
+  task.sourceAnalyses = source.sourceAnalyses && typeof source.sourceAnalyses === "object" && !Array.isArray(source.sourceAnalyses)
+    ? source.sourceAnalyses
+    : {};
+  task.evidenceMatrix = Array.isArray(source.evidenceMatrix) ? source.evidenceMatrix.slice(0, 80) : [];
   task.report = source.report && typeof source.report === "object" ? source.report : null;
+  task.quality = source.quality && typeof source.quality === "object" ? source.quality : null;
   task.usage = source.usage && typeof source.usage === "object" ? source.usage : null;
   task.stopReason = text(source.stopReason, 300);
   task.rounds = Math.max(0, Math.min(5, Math.round(Number(source.rounds) || 0)));

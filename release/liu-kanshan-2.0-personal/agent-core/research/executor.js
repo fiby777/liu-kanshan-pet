@@ -31,9 +31,10 @@ function asToolError(result) {
 export function createResearchExecutor({
   store,
   tools,
+  contentStore = null,
   logger = console,
   now = () => new Date(),
-  maxToolCalls = 24,
+  maxToolCalls = 64,
   maxSources = 50,
   maxSearchCount = 3,
 } = {}) {
@@ -41,6 +42,45 @@ export function createResearchExecutor({
   if (!tools || typeof tools.execute !== "function") throw new Error("createResearchExecutor 需要工具注册表");
   const running = new Map();
   const nowIso = () => new Date(now()).toISOString();
+
+  const CONTENT_STATUS_RANK = { FAILED: 0, PENDING: 0, SUMMARY_ONLY: 1, PARTIAL_TEXT: 2, FULL_TEXT: 3 };
+
+  function contentStatusOf(item) {
+    if (["FULL_TEXT", "PARTIAL_TEXT", "SUMMARY_ONLY", "FAILED", "PENDING"].includes(item?.contentStatus)) {
+      return item.contentStatus;
+    }
+    const body = String(item?.content || "").trim();
+    const snippet = String(item?.snippet || item?.summary || "").trim();
+    if (["page_dom", "manual_selection", "user_provided"].includes(item?.sourceMethod)) return "FULL_TEXT";
+    if (body.length >= 80) return "PARTIAL_TEXT";
+    if (snippet) return "SUMMARY_ONLY";
+    return "FAILED";
+  }
+
+  function bodyOf(item) {
+    return String(item?.content || item?.raw_content || "").trim();
+  }
+
+  async function persistSourceContent(item, status) {
+    if (!contentStore || typeof contentStore.put !== "function") return { contentRef: "", contentHash: item?.contentHash || "" };
+    const body = bodyOf(item);
+    if (!body) return { contentRef: "", contentHash: item?.contentHash || "" };
+    try {
+      const saved = await contentStore.put({
+        url: item.url,
+        title: item.title,
+        content: body,
+        origin: item.contentOrigin || item.sourceMethod || "official_api",
+        status,
+        isTruncated: item.isTruncated === true,
+      });
+      const hash = String(saved && (saved.hash || saved.contentRef) || "");
+      return hash ? { contentRef: hash, contentHash: hash } : { contentRef: "", contentHash: "" };
+    } catch (error) {
+      logger?.warn?.("研究正文持久化失败", { message: error.message });
+      return { contentRef: "", contentHash: item?.contentHash || "" };
+    }
+  }
 
   async function get(id) {
     const task = await store.load(id);
@@ -79,26 +119,62 @@ export function createResearchExecutor({
     };
   }
 
-  function addSources(task, items, subQuestionId) {
+  async function addSources(task, items, subQuestionId) {
     const next = [...(task.sources || [])];
+    const sourceLimit = Math.min(maxSources, Math.max(3, Number(task.sourceLimit) || 40));
     for (const item of items) {
+      if (next.length >= sourceLimit) break;
       const url = String(item?.url || "").trim();
-      if (!url || next.some((source) => source.url === url)) continue;
+      if (!url) continue;
+      const status = contentStatusOf(item);
+      const persisted = await persistSourceContent(item, status);
+      const contentHash = String(item.contentHash || persisted.contentHash || "");
+      const existing = next.find((source) => source.url === url);
+      if (existing) {
+        const oldRank = CONTENT_STATUS_RANK[existing.contentStatus] || 0;
+        const newRank = CONTENT_STATUS_RANK[status] || 0;
+        const shouldUpgrade = newRank > oldRank || (!existing.contentRef && persisted.contentRef);
+        if (subQuestionId && !(existing.subQuestionIds || []).includes(subQuestionId)) {
+          existing.subQuestionIds = [...(existing.subQuestionIds || []), subQuestionId];
+        }
+        if (shouldUpgrade) {
+          existing.contentStatus = status;
+          existing.availability = status === "FULL_TEXT" ? "full" : status === "FAILED" ? "unavailable" : "summary";
+          existing.contentOrigin = String(item.contentOrigin || item.sourceMethod || "official_api");
+          existing.contentLength = Math.max(existing.contentLength || 0, Number(item.contentLength) || bodyOf(item).length);
+          existing.isTruncated = item.isTruncated === true;
+          existing.extractionMethod = String(item.extractionMethod || "");
+          existing.extractionTime = String(item.extractionTime || nowIso());
+          existing.contentHash = contentHash;
+          existing.contentRef = persisted.contentRef || existing.contentRef || "";
+        }
+        continue;
+      }
       next.push({
-        id: String(item.id || ""),
+        id: String(item.id || contentHash || url),
         url,
         title: String(item.title || "").slice(0, 200),
         snippet: String(item.snippet || item.summary || "").slice(0, 500),
         contentType: String(item.contentType || ""),
         typeLabel: String(item.typeLabel || ""),
         author: String(item.author || "").slice(0, 80),
-        sourceMethod: String(item.sourceMethod || "official_api"),
-        availability: ["full", "summary", "unavailable"].includes(item.availability)
-          ? item.availability
-          : (String(item.snippet || item.summary || "").trim() ? "summary" : "unavailable"),
+        sourceMethod: String(item.sourceMethod || item.contentOrigin || "official_api"),
+        availability: status === "FULL_TEXT" ? "full" : status === "FAILED" ? "unavailable" : "summary",
+        contentStatus: status,
+        contentOrigin: String(item.contentOrigin || item.sourceMethod || "official_api"),
+        contentLength: Number(item.contentLength) || bodyOf(item).length || String(item.snippet || "").length,
+        isTruncated: item.isTruncated === true,
+        extractionMethod: String(item.extractionMethod || ""),
+        extractionTime: String(item.extractionTime || nowIso()),
+        extractionError: String(item.extractionError || ""),
+        contentHash,
+        contentRef: persisted.contentRef || "",
+        fullAttempted: false,
+        analysisStatus: "pending",
+        analysisError: "",
         subQuestionIds: subQuestionId ? [subQuestionId] : [],
       });
-      if (next.length >= maxSources) break;
+      if (next.length >= sourceLimit) break;
     }
     return { ...task, sources: next };
   }
@@ -112,7 +188,7 @@ export function createResearchExecutor({
       (task.sources || []).filter((source) =>
         (source.subQuestionIds || []).some((id) => questionIds.has(id))
       )
-    ).slice(0, 5);
+    ).slice(0, 8);
   }
 
   function sourceUrls(task, step) {
@@ -177,56 +253,167 @@ export function createResearchExecutor({
     const stopped = await stopIfRequested(current);
     if (stopped) return stopped;
     const items = Array.isArray(data.items) ? data.items : [];
-    current = addSources(current, items, step.relatedSubQuestion);
+    current = await addSources(current, items, step.relatedSubQuestion);
     current = markStep(current, step.stepId, { status: "completed" });
     if (!items.length) current.warnings = [...current.warnings, "检索无结果：" + step.searchQuery.slice(0, 80)];
     return save(current);
+  }
+
+  async function sourceText(current, source) {
+    if (source.contentRef && contentStore && typeof contentStore.get === "function") {
+      const saved = await contentStore.get(source.contentRef);
+      if (saved && saved.content) {
+        return { body: String(saved.content), origin: saved.origin || source.contentOrigin || "page_dom" };
+      }
+    }
+    if (!source.url) return { body: "", origin: "" };
+    const type = String(source.contentType || "").toLowerCase();
+    const tool = type === "article" ? "zhihu_get_article" : type === "answer" ? "zhihu_get_answer" : "";
+    if (!tool) return { body: "", origin: "" };
+    try {
+      const data = await callTool(current, tool, { url: source.url });
+      const item = data.items && data.items[0] ? data.items[0] : data;
+      const body = String(item && item.content || "").trim();
+      if (!body) return { body: "", origin: "" };
+      const status = ["page_dom", "manual_selection", "user_provided"].includes(item.sourceMethod)
+        ? "FULL_TEXT"
+        : "PARTIAL_TEXT";
+      const persisted = await persistSourceContent({ ...item, url: source.url, title: source.title }, status);
+      source.contentStatus = status;
+      source.availability = status === "FULL_TEXT" ? "full" : "summary";
+      source.contentOrigin = item.sourceMethod || "page_dom";
+      source.contentLength = body.length;
+      source.contentRef = persisted.contentRef || "";
+      source.contentHash = persisted.contentHash || "";
+      source.fullAttempted = true;
+      return { body, origin: status === "FULL_TEXT" ? "page_dom" : "official_api" };
+    } catch (error) {
+      source.fullAttempted = true;
+      source.analysisError = error.message || "正文读取失败";
+      return { body: "", origin: "" };
+    }
+  }
+
+  async function analyzeOneSource(current, source) {
+    const loaded = await sourceText(current, source);
+    let body = loaded.body;
+    let summaryOnly = false;
+    if (!body) {
+      body = String(source.snippet || "").trim();
+      summaryOnly = Boolean(body);
+    }
+    if (!body) {
+      return {
+        sourceId: source.id,
+        status: "failed",
+        summaryOnly: true,
+        analyzedChars: 0,
+        analysis: null,
+        error: source.analysisError || "没有可分析的正文或摘要",
+      };
+    }
+    const data = await callTool(current, "knowledge_analyze_content", {
+      content: body.slice(0, 20000),
+      title: source.title,
+      url: source.url,
+    });
+    return {
+      sourceId: source.id,
+      status: "done",
+      summaryOnly,
+      analyzedChars: body.length,
+      analysis: data.items && data.items[0] ? data.items[0] : null,
+      contentOrigin: summaryOnly ? "official_api" : loaded.origin,
+      analyzedAt: nowIso(),
+    };
+  }
+
+  function qualityOf(task) {
+    const sources = task.sources || [];
+    const count = (status) => sources.filter((source) => (
+      source.contentStatus || (source.availability === "full" ? "FULL_TEXT" : source.availability === "summary" ? "SUMMARY_ONLY" : "FAILED")
+    ) === status).length;
+    const full = count("FULL_TEXT");
+    const partialText = count("PARTIAL_TEXT");
+    const summary = count("SUMMARY_ONLY");
+    const failed = count("FAILED") + count("PENDING");
+    const analyses = task.sourceAnalyses || {};
+    const analyzed = Object.values(analyses).filter((item) => item && item.status === "done").length;
+    const total = sources.length;
+    const percent = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+    const fullRate = percent(full, total);
+    const effectiveRate = percent(full + partialText, total);
+    const analysisRate = percent(analyzed, total);
+    const references = task.report && Array.isArray(task.report.references) ? task.report.references : [];
+    const verifiedCitations = references.filter((item) => item && item.verificationStatus === "verified").length;
+    const citationRate = total ? percent(verifiedCitations, total) : 0;
+    const evidenceCount = task.report && Array.isArray(task.report.evidence) ? task.report.evidence.length : 0;
+    return {
+      sourceCount: total,
+      fullSources: full,
+      partialSources: partialText,
+      summarySources: summary,
+      failedSources: failed,
+      fullTextRate: fullRate,
+      effectiveTextRate: effectiveRate,
+      analysisRate,
+      citationRate,
+      evidenceCount,
+      summaryOnly: full === 0 && partialText === 0 && summary > 0,
+      partial: failed > 0 || (full + partialText) < total,
+    };
   }
 
   async function executeAnalysis(task, step, signal) {
     let current = markStep(task, step.stepId, { status: "running" });
     current = await progress(current, "analyzing", "正在分析：" + step.objective.slice(0, 80), step.stepId);
     const sources = sourceItems(current, step);
-    const urls = sources.map((source) => source.url);
-    const summarized = summarySources(sources);
-    if (!urls.length && !summarized.length) {
+    if (!sources.length) {
       current = markStep(current, step.stepId, { status: "failed" });
       current.warnings = [...current.warnings, "缺少可分析来源：" + step.objective.slice(0, 80)];
       return save(current);
     }
-    let tool;
-    let args;
-    let data;
-    let summaryOnly = false;
-    if (urls.length) {
-      try {
-        tool = urls.length >= 2 ? "knowledge_compare_answers" : "knowledge_analyze_content";
-        args = urls.length >= 2 ? { urls } : { url: urls[0] };
-        data = await callTool(current, tool, args, signal);
-      } catch (error) {
-        if (!isCacheError(error) || !summarized.length) throw error;
-        summaryOnly = true;
+    const analyses = { ...(current.sourceAnalyses || {}) };
+    let done = 0;
+    for (const source of sources) {
+      if (!canCall(current)) break;
+      let record = null;
+      let lastError = null;
+      for (let attempt = 1; attempt <= 2; attempt += 1) {
+        if (!canCall(current)) break;
+        try {
+          record = await analyzeOneSource(current, source);
+          break;
+        } catch (error) {
+          lastError = error;
+          const retryable = /没有可用模型|timeout|超时|queue/i.test(String(error && error.message || ""));
+          if (!retryable || attempt === 2) break;
+          await new Promise((resolve) => setTimeout(resolve, 1200));
+        }
       }
-    }
-    if (!data) {
-      if (!summarized.length) {
-        throw new ResearchError("RESEARCH_ANALYSIS_SOURCE_MISSING", "没有可用于分析的来源", { status: 409 });
+      if (!record) {
+        record = {
+          sourceId: source.id,
+          status: "failed",
+          summaryOnly: true,
+          analyzedChars: 0,
+          analysis: null,
+          error: lastError?.message || "分析失败",
+        };
+        current.warnings = [...current.warnings, "单篇分析失败：" + (source.title || source.url).slice(0, 80)];
       }
-      tool = summaryTool(summarized.length);
-      args = summaryArgs(summarized);
-      data = await callTool(current, tool, args, signal);
-      summaryOnly = true;
+      analyses[source.id] = record;
+      source.analysisStatus = record.status;
+      source.analysisError = record.error || "";
+      if (record.status === "done") done += 1;
+      current.sourceAnalyses = { ...analyses };
+      current = await save(current);
     }
-    const stopped = await stopIfRequested(current);
-    if (stopped) return stopped;
-    const result = data.items && data.items[0] ? data.items[0] : null;
-    current.analyses = {
-      ...(current.analyses || {}),
-      [step.stepId]: { tool, urls, summaryOnly, result },
-    };
-    current = markStep(current, step.stepId, { status: result ? "completed" : "failed" });
-    if (summaryOnly) current.warnings = [...current.warnings, "分析仅基于官方摘要：" + step.objective.slice(0, 60)];
-    if (!result) current.warnings = [...current.warnings, "分析未返回结果：" + step.objective.slice(0, 80)];
+    current.sourceAnalyses = analyses;
+    const summaryOnly = Object.values(analyses).some((item) => item && item.status === "done" && item.summaryOnly);
+    current = markStep(current, step.stepId, { status: done ? "completed" : "failed" });
+    if (summaryOnly) current.warnings = [...current.warnings, "部分分析仅基于官方摘要，未获取全文"];
+    if (!done) current.warnings = [...current.warnings, "本步骤没有完成任何单篇分析"];
     return save(current);
   }
 
@@ -244,72 +431,194 @@ export function createResearchExecutor({
     };
   }
 
+  async function validateReportCitations(report, sources) {
+    const byId = new Map((sources || []).map((source) => [String(source.id || ""), source]));
+    const byUrl = new Map((sources || []).map((source) => [String(source.url || ""), source]));
+    const checks = { checked: 0, verified: 0, unverified: 0, missing_source: 0 };
+    for (const reference of report.references || []) {
+      checks.checked += 1;
+      const source = byId.get(String(reference.sourceId || "")) || byUrl.get(String(reference.url || ""));
+      if (!source) {
+        reference.verificationStatus = "missing_source";
+        checks.missing_source += 1;
+        continue;
+      }
+      if (reference.url && source.url && reference.url !== source.url) {
+        reference.verificationStatus = "unverified";
+        checks.unverified += 1;
+        continue;
+      }
+      if (/^[.…\s]+$/.test(String(reference.excerpt || "").trim())) reference.excerpt = "";
+      let excerptOk = !reference.excerpt;
+      if (reference.excerpt && contentStore && source.contentRef) {
+        const saved = await contentStore.get(source.contentRef).catch(() => null);
+        excerptOk = Boolean(saved && saved.content && saved.content.includes(reference.excerpt));
+      }
+      reference.verificationStatus = excerptOk ? "verified" : "unverified";
+      checks[excerptOk ? "verified" : "unverified"] += 1;
+    }
+    for (const evidence of report.evidence || []) {
+      const ids = [...(evidence.supportingSourceIds || []), ...(evidence.opposingSourceIds || [])];
+      evidence.verificationStatus = ids.length && ids.every((id) => byId.has(String(id))) ? "verified" : "unverified";
+    }
+    report.citationChecks = checks;
+    return checks;
+  }
+
+  function localReport(task, quality) {
+    const sources = uniqueByUrl(task.sources || []).slice(0, 40);
+    const analyses = task.sourceAnalyses || {};
+    const entries = sources.map((source) => {
+      const record = analyses[source.id] || {};
+      const analysis = record.analysis || {};
+      const summary = analysis.summary || {};
+      return {
+        sourceId: source.id,
+        title: source.title,
+        contentStatus: source.contentStatus || "SUMMARY_ONLY",
+        summary: summary.main_point || summary.topic || source.snippet || "",
+        keyPoints: [],
+        evidence: [],
+        limitations: record.summaryOnly ? ["仅基于官方摘要"] : [],
+      };
+    });
+    const findings = [...new Set(entries.map((entry) => entry.summary).filter(Boolean))].slice(0, 8);
+    return {
+      title: `${task.topic || task.originalQuery || "研究"}：本地综合报告`,
+      abstract: `本报告基于 ${sources.length} 条来源的逐篇分析结果生成；${quality.summaryOnly ? "仅含摘要级资料" : "含部分正文资料"}，未获取完整全文。`,
+      background: `研究问题：${task.originalQuery || task.topic || "未提供"}。`,
+      method: `按来源逐篇分析后做本地归纳；报告未经模型二次生成，所有结论均来自逐篇分析记录。`,
+      sourceOverview: `来源 ${sources.length} 条；部分正文 ${quality.partialSources} 条；摘要 ${quality.summarySources} 条；失败 ${quality.failedSources} 条。`,
+      sourceAnalyses: entries,
+      keyFindings: findings,
+      comparison: [],
+      evidence: sources.map((source) => {
+        const analysis = analyses[source.id]?.analysis || {};
+        const summary = analysis.summary || {};
+        return {
+          evidenceId: `ev_${source.id}`,
+          claim: summary.main_point || summary.topic || source.title || "",
+          supportingSourceIds: [source.id],
+          opposingSourceIds: [],
+          excerpt: String(source.snippet || "").slice(0, 300),
+          type: "opinion",
+          verificationStatus: "unverified",
+        };
+      }).filter((entry) => entry.claim),
+      discussion: "本地综合仅在逐篇分析记录的范围内归纳共同点；没有足够证据支持的判断不作扩展。",
+      conclusion: "详细结论与依据见逐篇分析；本报告未完成模型综合，不将摘要视为全文结论。",
+      limitations: [
+        ...(quality.gaps || []),
+        "本地综合报告未经模型二次生成",
+        quality.summaryOnly ? "全部资料仅为摘要级" : "未获取完整正文",
+      ],
+      futureResearch: [],
+      references: sources.map((source) => ({
+        sourceId: source.id,
+        title: source.title,
+        url: source.url,
+        author: source.author || "",
+        contentStatus: source.contentStatus || "SUMMARY_ONLY",
+        excerpt: "",
+      })),
+      partial: true,
+      summaryOnly: quality.summaryOnly,
+      generationMethod: "local_analysis_fallback",
+      generatedAt: nowIso(),
+    };
+  }
+
   async function executeReport(task, step, signal) {
     let current = markStep(task, step.stepId, { status: "running" });
-    current = await progress(current, "generating_report", "正在生成综合报告", step.stepId);
-    const sources = uniqueByUrl(current.sources || []).slice(0, 5);
-    const urls = sources.map((source) => source.url);
-    const summarized = summarySources(sources);
-    let report;
-    let tool = "";
-    let summaryOnly = false;
-    let data;
-    if (urls.length >= 2) {
-      try {
-        data = await callTool(current, "knowledge_generate_report", { urls }, signal);
-        report = data.items && data.items[0] ? data.items[0] : null;
-        tool = "knowledge_generate_report";
-      } catch (error) {
-        if (!isCacheError(error) || summarized.length < 2) throw error;
-        summaryOnly = true;
-      }
-    } else if (urls.length === 1) {
-      try {
-        data = await callTool(current, "knowledge_analyze_content", { url: urls[0] }, signal);
-        report = data.items && data.items[0] ? singleReport(data.items[0], urls[0]) : null;
-        tool = "knowledge_analyze_content";
-      } catch (error) {
-        if (!isCacheError(error) || !summarized.length) throw error;
-        summaryOnly = true;
-      }
+    current = await progress(current, "generating_report", "正在生成正式研究报告", step.stepId);
+    const sources = uniqueByUrl(current.sources || []).slice(0, 40);
+    if (!sources.length) {
+      current = markStep(current, step.stepId, { status: "failed" });
+      current.warnings = [...current.warnings, "没有可用于生成报告的来源"];
+      return save(current);
     }
-    if (!report && summaryOnly) {
-      if (summarized.length >= 2) {
-        data = await callTool(current, "knowledge_generate_report", { sources: summarized }, signal);
-        report = data.items && data.items[0] ? data.items[0] : null;
-        tool = "knowledge_generate_report";
-      } else {
-        data = await callTool(current, "knowledge_analyze_content", {
-          content: summarized[0].content,
-          url: summarized[0].url,
-          title: summarized[0].title,
+    const quality = qualityOf(current);
+    const available = sources.filter((source) => {
+      const status = source.contentStatus || (source.availability === "full" ? "FULL_TEXT" : source.availability === "summary" ? "SUMMARY_ONLY" : "FAILED");
+      return !["FAILED", "PENDING"].includes(status) || Boolean(source.snippet);
+    });
+    if (!available.length) {
+      current = markStep(current, step.stepId, { status: "failed" });
+      current.warnings = [...current.warnings, "所有来源均获取失败，未生成确定性报告"];
+      return save(current);
+    }
+    const reportSources = sources.map((source) => ({
+      id: source.id,
+      title: source.title,
+      url: source.url,
+      author: source.author,
+      contentType: source.contentType,
+      contentStatus: source.contentStatus || "SUMMARY_ONLY",
+      contentLength: source.contentLength || 0,
+      isTruncated: source.isTruncated === true,
+      snippet: source.snippet,
+    }));
+    let data = null;
+    let lastError = null;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        data = await callTool(current, "research_generate_report", {
+          topic: current.topic,
+          question: current.originalQuery || current.topic,
+          sources: reportSources,
+          analyses: current.sourceAnalyses || {},
+          quality,
+          partial: quality.partial,
+          summaryOnly: quality.summaryOnly,
         }, signal);
-        report = data.items && data.items[0] ? singleReport(data.items[0], summarized[0].url) : null;
-        tool = "knowledge_analyze_content";
+        break;
+      } catch (error) {
+        lastError = error;
+        const retryable = /没有可用模型|timeout|超时|queue|限流/i.test(String(error && error.message || ""));
+        if (!retryable || attempt === 3) break;
+        await new Promise((resolve) => setTimeout(resolve, attempt * 4000));
       }
-    }
-    if (!report && !urls.length) {
-      report = {
-        overview: "未检索到可分析的来源，未生成结论。",
-        key_points: [],
-        viewpoints: [],
-        evidence: [],
-        conclusion: "",
-        sources: [],
-        partial: true,
-        summaryOnly: true,
-        generated_at: nowIso(),
-      };
-    }
-    if (report && summaryOnly) {
-      report = { ...report, partial: true, summaryOnly: true };
-      current.warnings = [...current.warnings, "报告部分基于官方摘要，未使用全文"];
     }
     const stopped = await stopIfRequested(current);
     if (stopped) return stopped;
-    current.report = report ? { ...report, tool } : null;
-    current = markStep(current, step.stepId, { status: report ? "completed" : "failed" });
-    if (!report) current.warnings = [...current.warnings, "报告未生成"];
+    let report = data && data.items && data.items[0] ? data.items[0] : null;
+    if (!report) {
+      report = localReport(current, quality);
+      current.warnings = [...current.warnings, "报告模型不可用，已基于逐篇分析生成本地综合报告"];
+      if (lastError) current.warnings = [...current.warnings, lastError.message];
+    }
+    report = {
+      ...report,
+      tool: "research_generate_report",
+      summaryOnly: quality.summaryOnly,
+      partial: quality.partial || report.partial === true,
+      generatedAt: nowIso(),
+    };
+    if (!Array.isArray(report.evidence) || report.evidence.length === 0) {
+      report.evidence = sources.map((source) => {
+        const analysis = (current.sourceAnalyses || {})[source.id]?.analysis || {};
+        const summary = analysis.summary || {};
+        const claim = summary.main_point || summary.topic || source.title || "";
+        return {
+          evidenceId: `ev_${source.id}`,
+          claim,
+          supportingSourceIds: [source.id],
+          opposingSourceIds: [],
+          excerpt: String(source.snippet || "").slice(0, 300),
+          type: "opinion",
+          verificationStatus: "unverified",
+        };
+      }).filter((entry) => entry.claim).slice(0, 12);
+      if (report.evidence.length) report.evidenceDerived = "source_analyses";
+    }
+    await validateReportCitations(report, sources);
+    current.report = report;
+    current.evidenceMatrix = Array.isArray(report.evidence) ? report.evidence : [];
+    current.quality = qualityOf({ ...current, report });
+    current = markStep(current, step.stepId, { status: "completed" });
+    if (quality.summaryOnly) current.warnings = [...current.warnings, "报告仅基于摘要，未获取全文"];
+    else if (quality.fullSources === 0) current.warnings = [...current.warnings, "报告基于部分正文，未获取完整全文"];
+    else if (quality.partial) current.warnings = [...current.warnings, "报告基于部分正文，部分来源仅有摘要"];
     return save(current);
   }
 
@@ -328,7 +637,7 @@ export function createResearchExecutor({
           query: (current.topic + " " + step.objective).slice(0, 200),
           count: 2,
         }, signal);
-        current = addSources(current, data.items || [], step.relatedSubQuestion);
+        current = await addSources(current, data.items || [], step.relatedSubQuestion);
         current = markStep(current, step.stepId, { status: "pending" });
         current = await executeAnalysis(current, step, signal);
         current = { ...current, rounds: 1 };
@@ -344,11 +653,7 @@ export function createResearchExecutor({
     const steps = task.explorationPlan || [];
     const completedSteps = steps.filter((step) => step.status === "completed").length;
     const failedSteps = steps.filter((step) => step.status === "failed").length;
-    const sourceCount = (task.sources || []).length;
-    const fullSources = (task.sources || []).filter((source) => source.availability === "full").length;
-    const summarySources = (task.sources || []).filter((source) => source.availability === "summary").length;
-    const summaryOnly = Object.values(task.analyses || {}).some((item) => item && item.summaryOnly) ||
-      Boolean(task.report && task.report.summaryOnly);
+    const quality = qualityOf(task);
     const answered = new Set();
     for (const source of task.sources || []) {
       for (const id of source.subQuestionIds || []) answered.add(id);
@@ -357,23 +662,29 @@ export function createResearchExecutor({
       ? Math.round((answered.size / task.subQuestions.length) * 100)
       : 0;
     const gaps = [];
-    if (!sourceCount) gaps.push("没有获得可用来源");
-    if (sourceCount > 0 && sourceCount < 3) gaps.push("来源数量偏少");
-    for (const step of steps.filter((item) => item.status === "failed")) {
-      gaps.push("步骤未完成：" + (step.objective || step.stepId));
+    if (!quality.sourceCount) gaps.push("没有获得可用来源");
+    if (quality.sourceCount > 0 && quality.sourceCount < 3) gaps.push("来源数量偏少");
+    if (quality.fullSources === 0) {
+      gaps.push(quality.summarySources > 0 && quality.partialSources === 0
+        ? "没有获取到完整正文，报告只能达到摘要级"
+        : "没有获取到完整正文，报告基于部分正文");
+    } else if (quality.partialSources > 0) {
+      gaps.push("部分来源仅取得部分正文");
     }
-    if (summaryOnly) gaps.push("部分结论仅基于官方摘要，未获取全文");
-    const score = Math.max(0, Math.min(100,
-      Math.round((sourceCount ? 40 : 0) + coverage * 0.35 + (failedSteps ? 0 : 25))
-    ));
+    if (failedSteps) gaps.push(`有 ${failedSteps} 个研究步骤未完成`);
+    if (quality.analysisRate < 100) gaps.push("部分来源未完成逐篇分析");
+    if (quality.citationRate < 100) gaps.push("部分结论缺少可验证引用");
+    const scoreBase = quality.sourceCount
+      ? 20 + quality.fullTextRate * 0.3 + quality.effectiveTextRate * 0.15 + quality.analysisRate * 0.25 + quality.citationRate * 0.1
+      : 0;
+    const score = Math.max(0, Math.min(100, Math.round(scoreBase - (failedSteps ? 8 : 0))));
+    const capped = quality.fullSources === 0 ? Math.min(score, 79) : score;
     return {
-      score,
+      score: capped,
       coverage,
-      sourceCount,
-      fullSources,
-      summarySources,
-      summaryOnly,
-      partial: failedSteps > 0 || summaryOnly,
+      ...quality,
+      summaryOnly: quality.summaryOnly || Boolean(task.report && task.report.summaryOnly),
+      partial: quality.partial || failedSteps > 0 || Boolean(task.report && task.report.partial),
       completedSteps,
       totalSteps: steps.length,
       failedSteps,
@@ -439,6 +750,7 @@ export function createResearchExecutor({
       const evaluation = evaluate(task);
       task = await save(task, {
         evaluation,
+        quality: evaluation,
         evaluations: [...(task.evaluations || []), evaluation].slice(-10),
         completion: evaluation.partial ? "partial" : "complete",
       });

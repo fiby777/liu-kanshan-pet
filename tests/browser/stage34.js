@@ -33,13 +33,17 @@ const { routes } = require("./mock-pages");
     await api.waitFor('document.querySelector("#lks-research .lks-research-card")?.textContent.includes("已完成")', 5000);
     const text = await api.evalPage('document.getElementById("lks-research")?.innerText || ""');
     assert.match(text, /测试研究报告摘要/);
-    assert.match(text, /质量分 82/);
+    assert.match(text, /质量分 72/);
     assert.match(text, /测试来源/);
+    assert.match(text, /仅摘要/);
+    assert.match(text, /测试结论/);
     console.log("PASS 研究任务：创建、拆解、计划、执行与报告展示");
     await api.clickByText("#lks-research", "存入知识库");
     await api.waitFor('document.querySelector("#lks-research .lks-research-status")?.innerText.includes("存入知识库")', 4000);
     console.log("PASS 研究成果沉淀：写入知识库");
 
+    await api.evalPage(`(() => { const sections = document.querySelectorAll("#lks-research .lks-research-section"); sections[sections.length - 1]?.scrollIntoView({ block: "start" }); })()`);
+    await new Promise((resolve) => setTimeout(resolve, 250));
     await api.screenshot(path.join(__dirname, "shots", "34-research.png"));
 
     // 错误态不能伪装成空结果

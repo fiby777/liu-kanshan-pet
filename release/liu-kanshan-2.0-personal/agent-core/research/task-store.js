@@ -45,12 +45,19 @@ export function createResearchTaskStore({
     const target = fileFor(task.taskId);
     const temp = target + ".tmp-" + process.pid + "-" + Math.random().toString(16).slice(2);
     await fs.writeFile(temp, json + "\n", "utf8");
-    try {
-      await fs.rename(temp, target);
-    } catch (error) {
-      await fs.rm(temp, { force: true }).catch(() => {});
-      throw error;
+    let lastError = null;
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      try {
+        await fs.rename(temp, target);
+        return;
+      } catch (error) {
+        lastError = error;
+        if (!["EPERM", "EACCES", "EBUSY"].includes(error?.code)) break;
+        await new Promise((resolve) => setTimeout(resolve, 30 * (attempt + 1)));
+      }
     }
+    await fs.rm(temp, { force: true }).catch(() => {});
+    throw lastError;
   }
 
   async function save(raw) {

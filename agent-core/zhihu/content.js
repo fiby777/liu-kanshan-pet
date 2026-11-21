@@ -183,13 +183,39 @@ export function dedupeZhihuContents(items = []) {
   return [...map.values()];
 }
 
+export function contentStatusOf(item) {
+  const method = item?.provenance?.sourceMethod || "";
+  const content = normalizeText(item?.content, 200000);
+  if (!content && !normalizeText(item?.snippet, 500)) return "FAILED";
+  if (!content) return "SUMMARY_ONLY";
+  if (method === "page_dom" || method === "manual_selection" || method === "user_provided") {
+    return item?.provenance?.contentVerified === true ? "FULL_TEXT" : "PARTIAL_TEXT";
+  }
+  return "PARTIAL_TEXT";
+}
+
+/**
+ * 搜索/热榜结果是展示层数据，同时携带正文可用性，供研究执行器判断能否做原文分析。
+ * official_api 返回的 ContentText 可能只是检索片段，必须标为 PARTIAL_TEXT，不能冒充全文。
+ */
 export function contentToSearchItem(item) {
+  const status = contentStatusOf(item);
+  const content = normalizeText(item.content, 12000);
+  const truncated = item.provenance.sourceMethod === "official_api" || content.length >= 12000;
   return {
     contentType: item.contentType,
     contentId: item.contentId,
     title: item.title,
     snippet: item.snippet,
     summary: item.snippet,
+    content,
+    contentStatus: status,
+    contentOrigin: item.provenance.sourceMethod,
+    contentLength: normalizeText(item.content, 200000).length || normalizeText(item.snippet, 500).length,
+    isTruncated: truncated,
+    extractionMethod: item.provenance.sourceMethod === "official_api" ? "official_search_content" : "page_dom_visible_text",
+    extractionTime: item.provenance.fetchedAt,
+    extractionError: "",
     author: item.author.name,
     url: item.url,
     publishedAt: item.metadata.publishedAt,

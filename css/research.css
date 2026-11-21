@@ -44,3 +44,17 @@
 #liu-kanshan-pet .lks-research-source { display: block; color: var(--lks-accent, #2f6bff); text-decoration: none; font-size: 9.5px; line-height: 1.5; margin: 2px 0; }
 #liu-kanshan-pet .lks-research-source { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #liu-kanshan-pet .lks-research-source-badge { flex: 0 0 auto; border: 1px solid var(--lks-line, #e4ddd3); border-radius: 999px; padding: 1px 5px; font-size: 8.5px; color: var(--lks-muted, #8c877f); }
+
+#liu-kanshan-pet .lks-research-analysis {
+  margin: 5px 0;
+  border: 1px solid var(--lks-line, #e4ddd3);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 9.5px;
+  line-height: 1.55;
+}
+#liu-kanshan-pet .lks-research-analysis summary {
+  cursor: pointer;
+  color: var(--lks-ink, #3f3b36);
+  font-weight: 600;
+}

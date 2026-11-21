@@ -102,6 +102,13 @@ const TOOL_DEFS = Object.freeze([
     timeoutMs: 95000,
   },
   {
+    name: "research_generate_report",
+    description: "基于逐篇真实分析生成正式研究报告，包含观点比较、证据矩阵、引用和 13 节结构；不得把摘要当全文。",
+    permission: "read",
+    args: { topic: "string", question: "string", sources: "array", analyses: "object", quality: "object", partial: "boolean", summaryOnly: "boolean" },
+    timeoutMs: 125000,
+  },
+  {
     name: "knowledge_analyze_evidence",
     description: "分类内容中的事实、观点、经验、推测并标注证据状态；优先传已缓存 URL，也可传官方摘要 sources。",
     permission: "read",
@@ -149,6 +156,8 @@ const TOOL_ALIASES = new Map([
   ["knowledge.compare_answers", "knowledge_compare_answers"],
   ["zhihu_generate_research_report", "knowledge_generate_report"],
   ["knowledge.generate_report", "knowledge_generate_report"],
+  ["research.report", "research_generate_report"],
+  ["research_generate_research_report", "research_generate_report"],
   ["zhihu_analyze_evidence", "knowledge_analyze_evidence"],
   ["knowledge.analyze_evidence", "knowledge_analyze_evidence"],
   ["kb.search", "kb_search"],
@@ -247,6 +256,34 @@ function normalizeArgs(toolName, args) {
       };
     }
     return { url: assertString(source.url, "url", { max: 500 }) };
+  }
+  if (toolName === "research_generate_report") {
+    const sources = Array.isArray(source.sources) ? source.sources : [];
+    if (!sources.length || sources.length > 40) throw new ToolError("INVALID_ARGS", "sources 必须是 1-40 条来源");
+    return {
+      topic: normalizeText(source.topic, 240),
+      question: normalizeText(source.question, 500),
+      sources: sources.map((item) => {
+        const entry = item && typeof item === "object" ? item : {};
+        return {
+          id: normalizeText(entry.id || entry.sourceId, 120),
+          title: normalizeText(entry.title, 240),
+          url: normalizeText(entry.url, 1000),
+          author: normalizeText(entry.author, 120),
+          contentType: normalizeText(entry.contentType, 40),
+          contentStatus: normalizeText(entry.contentStatus, 20),
+          contentLength: Math.max(0, Number(entry.contentLength) || 0),
+          isTruncated: entry.isTruncated === true,
+          snippet: normalizeText(entry.snippet, 500),
+        };
+      }),
+      analyses: source.analyses && typeof source.analyses === "object" && !Array.isArray(source.analyses)
+        ? source.analyses
+        : {},
+      quality: source.quality && typeof source.quality === "object" ? source.quality : {},
+      partial: source.partial === true,
+      summaryOnly: source.summaryOnly === true,
+    };
   }
   if (toolName === "knowledge_compare_answers" || toolName === "knowledge_generate_report" || toolName === "knowledge_analyze_evidence") {
     const provided = Array.isArray(source.sources) ? source.sources : [];
@@ -681,6 +718,16 @@ export function createToolRegistry(options = {}) {
   async function invokeKnowledge(toolName, args, context) {
     if (!knowledgeEngine) throw new ToolError("TOOL_UNAVAILABLE", "知识分析服务尚未配置");
     const currentPage = context?.page && typeof context.page === "object" ? context.page : null;
+    if (toolName === "research_generate_report") {
+      if (typeof knowledgeEngine.generateResearchReport !== "function") {
+        throw new ToolError("TOOL_UNAVAILABLE", "正式研究报告服务尚未配置");
+      }
+      return {
+        kind: "knowledge",
+        items: [await knowledgeEngine.generateResearchReport(args, { signal: context?.signal })],
+        total: 1,
+      };
+    }
     if (toolName === "knowledge_analyze_content") {
       if (args.content) {
         return {
@@ -777,7 +824,7 @@ export function createToolRegistry(options = {}) {
       };
     }
     try {
-      const data = name.startsWith("knowledge_")
+      const data = name.startsWith("knowledge_") || name === "research_generate_report"
         ? await invokeKnowledge(name, args, context)
         : name.startsWith("kb_")
           ? await invokeKB(name, args, kbService)

@@ -96,7 +96,13 @@ export function createZhihuService(options = {}) {
     const json = await cli.searchZhihu({ query: q, count, signal });
     const fetchedAt = now().toISOString();
     const rawItems = Array.isArray(json?.Data?.Items) ? json.Data.Items : [];
-    const items = dedupeZhihuContents(rawItems.map((item) => mapCliSearchItem(item, fetchedAt, now())));
+    const mapped = rawItems.map((item) => mapCliSearchItem(item, fetchedAt, now()));
+    const withCache = [];
+    for (const item of mapped) {
+      const cached = await store.findByUrl(item.url);
+      withCache.push(cached ? dedupeZhihuContents([cached, item])[0] : item);
+    }
+    const items = dedupeZhihuContents(withCache);
     await store.upsertMany(items);
     return {
       query: q,

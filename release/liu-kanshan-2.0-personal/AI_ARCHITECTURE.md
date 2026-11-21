@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.36.0（阶段三十六「知识学习与桌宠功能整合」；阶段三十五「个人知识库与四入口 UI」；阶段三十四「自主知识探索 Agent」；阶段三十三「知识理解与多观点分析」；阶段三十「对话双模式」；阶段二十九「本地数据与密钥安全」；阶段二十八「网页理解与高质量摘要」；阶段二十七「AI 学习助手」；阶段二十六「长期记忆、个性化与智能模型调度」；阶段二十五「提醒即时同步与交互可靠性」；阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
+> 版本：0.36.2（阶段三十六「知乎原文获取与正式研究报告专项」；0.36.0「知识学习与桌宠功能整合」；阶段三十五「个人知识库与四入口 UI」；阶段三十四「自主知识探索 Agent」；阶段三十三「知识理解与多观点分析」；阶段三十「对话双模式」；阶段二十九「本地数据与密钥安全」；阶段二十八「网页理解与高质量摘要」；阶段二十七「AI 学习助手」；阶段二十六「长期记忆、个性化与智能模型调度」；阶段二十五「提醒即时同步与交互可靠性」；阶段二十四「上下文增强与连续对话」；阶段二十三「多模型 API 管理中心」；阶段二十二「多模型 Provider 架构」；阶段二十一「自主 Agent 核心与工具调用系统」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -1150,6 +1150,16 @@ js/learning.js（讲解/解题/错题/复习/进度）
 - **复习**：`learning_reviews` 按 1/7/14 天生成下一次 pending；只有到期复习计入“待复习”，未来安排显示“下次复习”，不重复建同资产任务。
 - **Agent 工具**：`learning_tasks`、`learning_plans`、`learning_focus`、`learning_records`、`learning_reviews`、`learning_note` 接入白名单；学习写工具失败会令任务 `failed`，不得用回复冒充已创建。计划/任务创建意图会在模型遗漏时补充真实写入步骤。
 - **边界**：学习记录不写长期记忆；删除记录/任务不删知识资产；学习计划与知识资产仅存 id 关联，不复制正文。
+
+## 15.1 知乎原文与正式研究报告（0.36.2）
+
+- **内容状态**：`zhihu/content.js` 用 `FULL_TEXT`/`PARTIAL_TEXT`/`SUMMARY_ONLY`/`FAILED`/`PENDING` 区分页面正文、官方搜索正文片段、摘要、失败；官方搜索 `ContentText` 不再被丢弃，明确标记 `isTruncated`。
+- **正文缓存**：`zhihu/store.js` 合并来源时页面 DOM 优先；`research/content-store.js` 以内容哈希写入 `.data/research-content/<hash>.json`，任务只保存 `contentRef`，避免正文进入任务 JSON。
+- **逐篇分析**：`research/executor.js` 逐来源优先读取 `contentRef`，必要时尝试知乎回答/专栏正文工具；无正文时只基于摘要并明确标记；每篇结果保存到 `sourceAnalyses`。
+- **正式报告**：`research_generate_report` + `knowledge/research-report.js` 生成 13 节报告（摘要/背景/方法/来源质量/逐篇分析/发现/比较/证据/讨论/结论/局限/后续/参考）；报告保存、重开、知识库沉淀与 Markdown 导出。
+- **引用校验**：来源 ID/URL/摘录逐条校验；缺来源、URL 不符、摘录不匹配分别标记；摘要来源不冒充正文引用。
+- **质量**：全文/部分/摘要/失败数、全文率、有效正文率、分析率、引用率、证据数；无全文封顶 79，全失败不生成确定性报告。
+- **限制**：真实 6 来源任务 6/6 逐篇分析、6/6 已验证引用；因仅有部分正文，整体仍为 `PARTIAL`，见 `STAGE36_AB_REPORT.md`。
 
 ## 14. 个人知识库（阶段三十五）
 

@@ -72,6 +72,7 @@ async function main() {
 
   await test("重复注入不会创建第二个桌宠或面板", async () => {
     await setup("https://www.zhihu.com/question/1001");
+    await api.waitFor('document.querySelectorAll(".lks-msg").length >= 1', 3000);
     const before = await api.evalPage(`(() => ({
       hosts: document.querySelectorAll("#liu-kanshan-pet").length,
       panels: document.querySelectorAll(".lks-panel").length,

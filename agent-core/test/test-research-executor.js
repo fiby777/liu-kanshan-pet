@@ -41,7 +41,7 @@ function makeStore(task) {
   };
 }
 
-function makeTools({ items = 2, cacheErrors = false, summaryErrors = false } = {}) {
+function makeTools({ items = 2, cacheErrors = false, summaryErrors = false, reportErrors = false, contentStatus = "SUMMARY_ONLY", content = "" } = {}) {
   const calls = [];
   return {
     calls,
@@ -52,16 +52,43 @@ function makeTools({ items = 2, cacheErrors = false, summaryErrors = false } = {
           url: `https://www.zhihu.com/answer/${index + 1}`,
           title: "来源 " + (index + 1),
           snippet: "摘要",
+          content,
+          contentStatus,
+          contentOrigin: content ? "page_dom" : "official_api",
           contentType: "answer",
         })) } };
       }
-      if (name === "knowledge_compare_answers" || name === "knowledge_analyze_content") {
-        if (args.sources || args.content) {
-          if (summaryErrors) return { ok: false, error: { code: "SUMMARY_FAILED", message: "摘要分析失败" } };
-          return { ok: true, data: { items: [{ overview: "基于摘要的观点", summaryOnly: true }] } };
-        }
-        if (cacheErrors) return { ok: false, error: { code: "TOOL_CONTENT_NOT_CACHED", message: "需要先在浏览器打开并读取该知乎页面，不能仅凭链接获取全文" } };
-        return { ok: true, data: { items: [{ overview: "观点", key_points: ["要点"], conclusion: "结论" }] } };
+      if (name === "knowledge_analyze_content") {
+        if (summaryErrors) return { ok: false, error: { code: "SUMMARY_FAILED", message: "分析失败" } };
+        return { ok: true, data: { items: [{
+          overview: "观点",
+          summary: { main_point: "核心观点", conclusion: "结论" },
+          key_points: ["要点"],
+          viewpoints: [{ content: "观点一" }],
+          classifications: [{ claim: "证据一", type: "fact", status: "verified" }],
+        }] } };
+      }
+      if (name === "research_generate_report") {
+        if (reportErrors) return { ok: false, error: { code: "REPORT_FAILED", message: "报告模型失败" } };
+        if (summaryErrors) return { ok: false, error: { code: "REPORT_FAILED", message: "报告失败" } };
+        return { ok: true, data: { items: [{
+          title: "正式报告",
+          abstract: "摘要",
+          background: "背景",
+          method: "方法",
+          source_overview: "来源说明",
+          source_analyses: [],
+          key_findings: ["发现"],
+          comparison: [],
+          evidence: [{ evidence_id: "ev_1", claim: "证据", supporting_source_ids: [args.sources[0]?.id || "1"], excerpt: "", type: "fact", verification_status: "verified" }],
+          discussion: "讨论",
+          conclusion: "结论",
+          limitations: [],
+          future_research: [],
+          references: [{ source_id: args.sources[0]?.id || "1", title: "来源 1", url: args.sources[0]?.url || "", excerpt: "" }],
+          summaryOnly: args.summaryOnly,
+          partial: args.partial,
+        }] } };
       }
       if (name === "knowledge_generate_report") {
         if (args.sources) {
@@ -76,7 +103,7 @@ function makeTools({ items = 2, cacheErrors = false, summaryErrors = false } = {
   };
 }
 
-test("执行搜索、分析、报告并完成", async () => {
+test("执行搜索、逐篇分析、正式报告并完成", async () => {
   const task = makeTask();
   const store = makeStore(task);
   const tools = makeTools();
@@ -84,14 +111,16 @@ test("执行搜索、分析、报告并完成", async () => {
   const result = await executor.start(task.taskId);
   assert.equal(result.status, "completed");
   assert.equal(result.sources.length, 2);
-  assert.ok(result.analyses.s2);
+  assert.equal(Object.keys(result.sourceAnalyses).length, 2);
+  assert.equal(result.sourceAnalyses[result.sources[0].id].status, "done");
   assert.ok(result.report);
+  assert.ok(result.report.references.length >= 1);
   assert.equal(result.evaluation.sourceCount, 2);
   assert.equal(tools.calls[0].name, "zhihu_search");
   assert.equal(result.progress.percent, 100);
 });
 
-test("没有来源也能生成明确的本土报告，不伪造结论", async () => {
+test("没有来源时不生成确定性报告", async () => {
   const task = makeTask();
   const store = makeStore(task);
   const tools = makeTools({ items: 0 });
@@ -99,9 +128,9 @@ test("没有来源也能生成明确的本土报告，不伪造结论", async ()
   const result = await executor.start(task.taskId);
   assert.equal(result.status, "completed");
   assert.equal(result.sources.length, 0);
-  assert.equal(result.report.partial, true);
-  assert.match(result.report.overview, /未检索到/);
-  assert.ok(result.evaluation.gaps.length > 0);
+  assert.equal(result.report, null);
+  assert.equal(result.completion, "partial");
+  assert.ok(result.evaluation.gaps.some((item) => item.includes("没有获得")));
 });
 
 test("工具调用预算耗尽后停止继续调用", async () => {
@@ -139,12 +168,12 @@ test("无全文时自动回退官方摘要并标记部分完成", async () => {
   const result = await executor.start(task.taskId);
   assert.equal(result.status, "completed");
   assert.equal(result.completion, "partial");
-  assert.equal(result.analyses.s2.summaryOnly, true);
+  assert.equal(Object.values(result.sourceAnalyses).every((item) => item.summaryOnly), true);
   assert.equal(result.report.summaryOnly, true);
   assert.ok(result.evaluation.summaryOnly);
   assert.equal(result.evaluation.fullSources, 0);
   assert.ok(result.evaluation.summarySources >= 2);
-  assert.ok(tools.calls.some((call) => call.name === "knowledge_compare_answers" && call.args.sources));
+  assert.ok(tools.calls.some((call) => call.name === "knowledge_analyze_content" && call.args.content));
   assert.ok(!result.explorationPlan.some((step) => step.status === "pending"));
 });
 
@@ -159,4 +188,110 @@ test("摘要回退也失败时步骤必须标记 failed，不能残留 pending",
   assert.ok(!result.explorationPlan.some((step) => step.status === "pending"));
   assert.equal(result.explorationPlan.find((step) => step.stepId === "s2").status, "failed");
   assert.equal(result.evaluation.partial, true);
+});
+
+function memoryContentStore() {
+  const map = new Map();
+  let seq = 0;
+  return {
+    async put({ content }) {
+      const hash = String(++seq).padStart(64, "a");
+      map.set(hash, { content, origin: "page_dom" });
+      return { hash, length: content.length };
+    },
+    async get(hash) { return map.get(hash) || null; },
+    async has(hash) { return map.has(hash); },
+  };
+}
+
+test("六条完整正文可逐篇分析并生成非摘要报告", async () => {
+  const task = makeTask();
+  const store = makeStore(task);
+  const tools = makeTools({ items: 6, contentStatus: "FULL_TEXT", content: "这是一段足够长的知乎正文内容，用于验证原文进入逐篇分析和正式报告。" });
+  const contentStore = memoryContentStore();
+  const executor = createResearchExecutor({ store, tools, contentStore });
+  const result = await executor.start(task.taskId);
+  assert.equal(result.sources.length, 6);
+  assert.equal(Object.keys(result.sourceAnalyses).length, 6);
+  assert.equal(result.evaluation.fullSources, 6);
+  assert.equal(result.evaluation.summaryOnly, false);
+  assert.equal(result.report.summaryOnly, false);
+  assert.ok(result.report.evidence.length >= 1);
+});
+
+test("六条仅摘要时分数不得为 100", async () => {
+  const task = makeTask();
+  const store = makeStore(task);
+  const tools = makeTools({ items: 6 });
+  const executor = createResearchExecutor({ store, tools });
+  const result = await executor.start(task.taskId);
+  assert.equal(result.evaluation.sourceCount, 6);
+  assert.equal(result.evaluation.summarySources, 6);
+  assert.equal(result.evaluation.fullSources, 0);
+  assert.ok(result.evaluation.score <= 79, `score=${result.evaluation.score}`);
+  assert.equal(result.report.summaryOnly, true);
+});
+
+test("报告模型失败时生成基于逐篇分析的本地综合报告", async () => {
+  const task = makeTask();
+  const store = makeStore(task);
+  const tools = makeTools({ reportErrors: true, contentStatus: "PARTIAL_TEXT", content: "正文".repeat(100) });
+  const executor = createResearchExecutor({ store, tools });
+  const result = await executor.start(task.taskId);
+  assert.equal(result.status, "completed");
+  assert.ok(result.report);
+  assert.equal(result.report.generationMethod, "local_analysis_fallback");
+  assert.equal(result.report.references.length, 2);
+  assert.equal(result.report.evidence.length, 2);
+  assert.equal(result.report.summaryOnly, false);
+  assert.ok(result.quality.citationRate > 0);
+});
+
+test("全文与摘要混合时分别标记", async () => {
+  const task = makeTask();
+  const store = makeStore(task);
+  const base = makeTools();
+  const tools = {
+    calls: base.calls,
+    async execute(name, args) {
+      if (name !== "zhihu_search") return base.execute(name, args);
+      base.calls.push({ name, args });
+      return { ok: true, data: { items: Array.from({ length: 6 }, (_, index) => ({
+        url: `https://www.zhihu.com/answer/${index + 1}`,
+        title: "来源 " + (index + 1),
+        snippet: "官方摘要",
+        content: index < 3 ? "完整正文内容足够长，可以作为全文分析的依据。" : "",
+        contentStatus: index < 3 ? "FULL_TEXT" : "SUMMARY_ONLY",
+        contentType: "answer",
+      })) } };
+    },
+  };
+  const executor = createResearchExecutor({ store, tools, contentStore: memoryContentStore() });
+  const result = await executor.start(task.taskId);
+  assert.equal(result.evaluation.fullSources, 3);
+  assert.equal(result.evaluation.summarySources, 3);
+  assert.equal(result.evaluation.partial, true);
+  assert.equal(result.report.summaryOnly, false);
+});
+
+test("全部来源失败时不生成确定性报告", async () => {
+  const task = makeTask();
+  const store = makeStore(task);
+  const tools = makeTools({ items: 6 });
+  const execute = tools.execute;
+  tools.execute = async (name, args) => {
+    if (name !== "zhihu_search") return execute(name, args);
+    return { ok: true, data: { items: Array.from({ length: 6 }, (_, index) => ({
+      url: `https://www.zhihu.com/answer/${index + 1}`,
+      title: "失败来源 " + (index + 1),
+      snippet: "",
+      contentType: "answer",
+    })) } };
+  };
+  const executor = createResearchExecutor({ store, tools });
+  const result = await executor.start(task.taskId);
+  assert.equal(result.report, null);
+  assert.equal(result.completion, "partial");
+  assert.ok(result.evaluation.failedSources >= 6);
+  assert.ok(result.warnings.some((item) => item.includes("所有来源") || item.includes("未生成")));
 });

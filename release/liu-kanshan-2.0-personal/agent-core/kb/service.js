@@ -9,6 +9,7 @@ import {
   assetKey, makeId, normalizeAsset, normalizeRelation, normalizeState, normalizeTag, normalizeTopic,
 } from "./schema.js";
 import { KBError } from "./errors.js";
+import { researchReportMarkdown } from "../knowledge/research-report.js";
 
 function nowIso(now) { return new Date(now()).toISOString(); }
 function text(value, max = 4000) { return String(value == null ? "" : value).replace(/\r\n?/g, "\n").trim().slice(0, max); }
@@ -474,12 +475,13 @@ export function createKBService({ store, now = Date.now, logger = console } = {}
       const existing = state.assets.find((asset) => !asset.deletedAt && asset.type === "research_report" && asset.metadata?.researchTaskId === taskId);
       if (existing) return { duplicate: true, asset: decorate(existing, state) };
       const report = task.report;
-      const summary = text(report.summary || report.integrated_analysis || "", 1200);
+      const summary = text(report.abstract || report.summary || report.integrated_analysis || "", 1200);
+      const reportMarkdown = researchReportMarkdown(report);
       const reportAsset = normalizeAsset({
         type: "research_report",
         title: text(task.title || report.title || "研究报告", KB_LIMITS.title),
         summary,
-        content: text(report.integrated_analysis || report.summary || "", KB_LIMITS.content),
+        content: text(reportMarkdown, KB_LIMITS.content),
         source: { type: "research", title: text(task.title, KB_LIMITS.title), url: "" },
         tags: ensureTags(state, [task.topic, ...(task.directions || []).map((direction) => direction.title)].filter(Boolean).slice(0, 8)),
         topicIds: topicId && state.topics.some((topic) => topic.id === topicId) ? [topicId] : [],
@@ -492,7 +494,7 @@ export function createKBService({ store, now = Date.now, logger = console } = {}
         type: "card",
         title: `核心结论：${reportAsset.title}`,
         summary: summary || "研究报告已沉淀",
-        content: text(report.summary || "", 4000),
+        content: text(report.conclusion || report.abstract || report.summary || "", 4000),
         source: { type: "research_report", title: reportAsset.title },
         tags: reportAsset.tags,
         topicIds: reportAsset.topicIds,

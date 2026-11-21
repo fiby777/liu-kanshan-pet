@@ -3,22 +3,22 @@
     {
       "name": "聊天工具栏提供知乎发现入口",
       "status": "PASS",
-      "durationMs": 108
+      "durationMs": 110
     },
     {
       "name": "搜索知乎并显示类型、来源与原文链接",
       "status": "PASS",
-      "durationMs": 243
+      "durationMs": 232
     },
     {
       "name": "热榜显示排名且可从卡片交给聊天",
       "status": "PASS",
-      "durationMs": 352
+      "durationMs": 379
     },
     {
       "name": "未授权错误明确显示，不伪装成空结果",
       "status": "PASS",
-      "durationMs": 154
+      "durationMs": 153
     }
   ]
 }

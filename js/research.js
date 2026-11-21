@@ -51,9 +51,53 @@
   }
 
   function sourceLabel(source) {
-    if (source.availability === "full") return "全文";
-    if (source.availability === "summary") return "仅摘要";
+    const status = source.contentStatus || (source.availability === "full" ? "FULL_TEXT" : source.availability === "summary" ? "SUMMARY_ONLY" : "FAILED");
+    if (status === "FULL_TEXT") return "全文";
+    if (status === "PARTIAL_TEXT") return "部分正文";
+    if (status === "SUMMARY_ONLY") return "仅摘要";
+    if (status === "PENDING") return "待获取";
     return "不可用";
+  }
+
+  function renderTextBlocks(section, report) {
+    for (const [key, label] of [
+      ["abstract", "研究摘要"], ["background", "研究背景与问题"], ["method", "研究方法与资料范围"],
+      ["sourceOverview", "来源与内容质量"], ["discussion", "综合讨论"], ["conclusion", "研究结论"],
+    ]) {
+      if (!report[key]) continue;
+      section.appendChild(el("h5", "", label));
+      section.appendChild(el("p", "", String(report[key])));
+    }
+  }
+
+  function renderStringList(section, label, values) {
+    if (!Array.isArray(values) || !values.length) return;
+    section.appendChild(el("h5", "", label));
+    const list = el("ul", "lks-research-list");
+    for (const item of values) {
+      const text = typeof item === "string" ? item : item.summary || item.content || item.claim || "";
+      if (text) list.appendChild(el("li", "", String(text)));
+    }
+    section.appendChild(list);
+  }
+
+  function reportMarkdown(report) {
+    const lines = [`# ${report.title || "研究报告"}`, ""];
+    for (const [key, label] of [["abstract", "研究摘要"], ["background", "研究背景与问题定义"], ["method", "研究方法与资料范围"], ["sourceOverview", "来源列表及内容质量"], ["discussion", "综合讨论"], ["conclusion", "研究结论"]]) {
+      if (report[key]) lines.push(`## ${label}`, "", String(report[key]), "");
+    }
+    if (report.keyFindings?.length) {
+      lines.push("## 核心发现", "");
+      for (const item of report.keyFindings) lines.push(`- ${typeof item === "string" ? item : item.summary || item.content || item.claim || ""}`);
+      lines.push("");
+    }
+    if (report.limitations?.length) lines.push("## 研究局限", "", ...report.limitations.map((item) => `- ${item}`), "");
+    if (report.futureResearch?.length) lines.push("## 后续研究建议", "", ...report.futureResearch.map((item) => `- ${item}`), "");
+    if (report.references?.length) {
+      lines.push("## 参考来源", "");
+      for (const item of report.references) lines.push(`- ${item.title || item.sourceId || "来源"}：${item.url || "无链接"}（${item.verificationStatus || "unverified"}）`);
+    }
+    return lines.join("\n").trim() + "\n";
   }
 
   function renderTask(task) {
@@ -82,7 +126,10 @@
       actions.appendChild(button("继续", "resume", "is-primary"));
       actions.appendChild(button("取消", "cancel", "is-danger"));
     }
-    if (task.status === "completed" && task.report) actions.appendChild(button("存入知识库", "deposit", "is-primary"));
+    if (task.status === "completed" && task.report) {
+      actions.appendChild(button("导出 Markdown", "export"));
+      actions.appendChild(button("存入知识库", "deposit", "is-primary"));
+    }
     if (actions.childNodes.length) head.appendChild(actions);
     body.appendChild(head);
 
@@ -118,7 +165,8 @@
     if (task.evaluation) {
       const ev = el("section", "lks-research-section");
       ev.appendChild(el("h4", "", "质量与缺口"));
-      ev.appendChild(el("p", "", `质量分 ${task.evaluation.score ?? "—"} · 覆盖 ${task.evaluation.coverage ?? 0}% · 全文 ${task.evaluation.fullSources ?? 0} · 摘要 ${task.evaluation.summarySources ?? 0} · 来源 ${task.evaluation.sourceCount ?? 0}`));
+      ev.appendChild(el("p", "", `质量分 ${task.evaluation.score ?? "—"} · 全文 ${task.evaluation.fullSources ?? 0} · 部分正文 ${task.evaluation.partialSources ?? 0} · 摘要 ${task.evaluation.summarySources ?? 0} · 失败 ${task.evaluation.failedSources ?? 0}`));
+      ev.appendChild(el("p", "", `全文率 ${task.evaluation.fullTextRate ?? 0}% · 有效正文率 ${task.evaluation.effectiveTextRate ?? 0}% · 分析完成率 ${task.evaluation.analysisRate ?? 0}% · 已验证引用率 ${task.evaluation.citationRate ?? 0}%`));
       if (task.evaluation.gaps?.length) {
         const list = el("ul", "lks-research-list");
         for (const gap of task.evaluation.gaps) list.appendChild(el("li", "", gap));
@@ -129,21 +177,50 @@
 
     if (task.report) {
       const report = el("section", "lks-research-section");
-      report.appendChild(el("h4", "", "研究报告"));
-      const overview = task.report.overview || task.report.summary || "报告未提供摘要";
-      report.appendChild(el("p", "", overview));
-      for (const [key, label] of [["key_points", "关键结论"], ["conclusion", "结论"]]) {
-        const value = task.report[key];
-        if (!value || (Array.isArray(value) && !value.length)) continue;
-        report.appendChild(el("h5", "", label));
-        if (Array.isArray(value)) {
-          const list = el("ul", "lks-research-list");
-          for (const item of value) list.appendChild(el("li", "", typeof item === "string" ? item : item.content || item.claim || ""));
-          report.appendChild(list);
-        } else report.appendChild(el("p", "", String(value)));
+      report.appendChild(el("h4", "", task.report.title || "正式研究报告"));
+      if (task.report.summaryOnly) report.appendChild(el("p", "lks-research-warning", "本报告仅基于官方摘要，未获取全文，不能视为全文研究结论。"));
+      else if (task.report.partial) report.appendChild(el("p", "lks-research-warning", "本报告基于部分正文与摘要混合资料，已分别标注分析范围。"));
+      renderTextBlocks(report, task.report);
+      renderStringList(report, "核心发现", task.report.keyFindings);
+      if (task.report.sourceAnalyses?.length) {
+        report.appendChild(el("h5", "", "逐篇资料分析"));
+        for (const item of task.report.sourceAnalyses.slice(0, 20)) {
+          const details = el("details", "lks-research-analysis");
+          details.appendChild(el("summary", "", `${item.title || item.sourceId} · ${item.contentStatus}`));
+          details.appendChild(el("p", "", item.summary || "未提供分析摘要"));
+          renderStringList(details, "关键点", item.keyPoints);
+          renderStringList(details, "证据", item.evidence);
+          renderStringList(details, "局限", item.limitations);
+          report.appendChild(details);
+        }
       }
-      if (task.report.summaryOnly) report.appendChild(el("p", "lks-research-warning", "本报告部分基于官方摘要，未获取全文；摘要不作为全文结论。"));
-      else if (task.report.partial) report.appendChild(el("p", "lks-research-warning", "本次报告不完整，未检索到的内容不作为结论。"));
+      if (task.report.comparison?.length) {
+        report.appendChild(el("h5", "", "多观点比较"));
+        for (const row of task.report.comparison) {
+          report.appendChild(el("p", "", `${row.dimension || "比较"}：${row.summary || ""}`));
+        }
+      }
+      if (task.evidenceMatrix?.length) {
+        report.appendChild(el("h5", "", "证据矩阵"));
+        for (const evidence of task.evidenceMatrix.slice(0, 20)) {
+          report.appendChild(el("p", "", `${evidence.claim || "未命名证据"} · ${evidence.type || "unknown"} · ${evidence.verificationStatus || "unverified"}`));
+        }
+      }
+      renderStringList(report, "研究局限", task.report.limitations);
+      renderStringList(report, "后续研究", task.report.futureResearch);
+      if (task.report.references?.length) {
+        report.appendChild(el("h5", "", "引用来源"));
+        for (const reference of task.report.references.slice(0, 30)) {
+          const link = el("a", "lks-research-source", reference.title || reference.sourceId);
+          if (reference.url) {
+            link.href = reference.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+          }
+          link.appendChild(el("span", "lks-research-source-badge", reference.verificationStatus === "verified" ? "已验证" : "未验证"));
+          report.appendChild(link);
+        }
+      }
       body.appendChild(report);
     }
     schedulePoll();
@@ -179,6 +256,20 @@
     state.busy = true;
     setStatus("正在处理…");
     try {
+      if (action === "export") {
+        const markdown = reportMarkdown(state.task.report || {});
+        const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${(state.task.title || "研究报告").replace(/[\/:*?"<>|]/g, "_")}.md`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus("Markdown 已导出。");
+        return;
+      }
       if (action === "deposit") {
         if (!window.LiuKanshanKnowledgeSpace?.deposit) throw new Error("个人知识空间尚未就绪。");
         await window.LiuKanshanKnowledgeSpace.deposit(state.task.taskId);

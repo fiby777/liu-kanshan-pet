@@ -66,6 +66,7 @@ import { classifyTask, selectModel } from "./model-router.js";
 import { createReadingEngine } from "./reading-engine.js";
 import { createKnowledgeEngine } from "./knowledge/engine.js";
 import { createResearchTaskStore } from "./research/task-store.js";
+import { createResearchContentStore } from "./research/content-store.js";
 import { createResearchService } from "./research/service.js";
 import { createKBStore } from "./kb/store.js";
 import { createKBService } from "./kb/service.js";
@@ -355,9 +356,14 @@ export function createApp(options = {}) {
     Promise.resolve(learning.init()).catch((error) => logger.warn?.("学习数据初始化失败", { code: error?.code || "LEARNING_INIT_FAILED" }));
   }
   const toolRegistry = options.toolRegistry || createToolRegistry({ logger, zhihuService, knowledgeEngine, kbService: kb, learningService: learning });
+  const researchContentStore = options.researchContentStore || createResearchContentStore({
+    dir: path.resolve(process.cwd(), ".data", "research-content"),
+    logger,
+  });
   const research = researchService || createResearchService({
     store: createResearchTaskStore({ dir: path.resolve(process.cwd(), ".data", "research-tasks"), logger }),
     tools: toolRegistry,
+    contentStore: researchContentStore,
     logger,
   });
   if (typeof research.init === "function") {

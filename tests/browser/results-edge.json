@@ -7,7 +7,7 @@
     {
       "name": "重复注入不会创建第二个桌宠或面板",
       "status": "PASS",
-      "durationMs": 6012,
+      "durationMs": 3558,
       "detail": ""
     },
     {
@@ -19,31 +19,31 @@
     {
       "name": "多次开关面板后发送消息不重复",
       "status": "PASS",
-      "durationMs": 5216,
+      "durationMs": 5205,
       "detail": ""
     },
     {
       "name": "360×640 小窗口面板与桌宠保持在视口内",
       "status": "PASS",
-      "durationMs": 4672,
+      "durationMs": 4690,
       "detail": ""
     },
     {
       "name": "640×400（200% 等效视口）面板不溢出",
       "status": "PASS",
-      "durationMs": 4709,
+      "durationMs": 4688,
       "detail": ""
     },
     {
       "name": "扩展重新加载后页面仍可恢复桌宠",
       "status": "PASS",
-      "durationMs": 8813,
+      "durationMs": 8802,
       "detail": ""
     },
     {
       "name": "损坏的本地存储不阻止扩展启动",
       "status": "PASS",
-      "durationMs": 5635,
+      "durationMs": 5619,
       "detail": ""
     }
   ],

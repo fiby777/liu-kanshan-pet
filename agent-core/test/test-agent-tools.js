@@ -26,6 +26,7 @@ test("工具注册表：白名单、别名与只读权限", () => {
     "knowledge_analyze_content",
     "knowledge_compare_answers",
     "knowledge_generate_report",
+    "research_generate_report",
     "knowledge_analyze_evidence",
     "kb_search",
     "kb_get_asset",

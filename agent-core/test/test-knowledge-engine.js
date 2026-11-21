@@ -125,3 +125,48 @@ test("模型返回非 JSON 时降级为纯文本且不伪造结构化观点", as
   assert.equal(result.viewpoints.length, 0);
   assert.match(result.warnings.join(" "), /非 JSON/);
 });
+
+test("正式研究报告包含 13 节结构、引用和来源状态", async () => {
+  const manager = {
+    async complete() {
+      return { text: JSON.stringify({
+        title: "AI Agent 研究报告",
+        abstract: "摘要",
+        background: "背景",
+        method: "方法",
+        source_overview: "2 条来源，1 全文 1 摘要",
+        source_analyses: [{ source_id: "s1", title: "来源一", content_status: "FULL_TEXT", summary: "分析", key_points: ["要点"], evidence: ["证据"], limitations: [] }],
+        key_findings: ["发现一"],
+        comparison: [{ dimension: "观点", summary: "部分一致", source_ids: ["s1", "s2"] }],
+        evidence: [{ evidence_id: "ev1", claim: "证据一", supporting_source_ids: ["s1"], opposing_source_ids: ["s2"], excerpt: "正文", type: "fact", verification_status: "unverified" }],
+        discussion: "讨论",
+        conclusion: "结论",
+        limitations: ["样本有限"],
+        future_research: ["扩大样本"],
+        references: [{ source_id: "s1", title: "来源一", url: "https://zhuanlan.zhihu.com/p/1", excerpt: "正文" }],
+      }), provider: "fake" };
+    },
+  };
+  const e = createKnowledgeEngine({
+    modelManager: manager,
+    modelCenter: { listModels: () => [{ id: "glm", label: "GLM", protocol: "glm-chat", enabled: true, status: "CONNECTED", capabilities: { textChat: true } }], getDefaultId: () => "glm" },
+    routingStore: { get: () => ({ mode: "default", manualModelId: "", allowFallback: true }) },
+    now: () => 1,
+  });
+  const report = await e.generateResearchReport({
+    topic: "AI Agent",
+    sources: [
+      { id: "s1", title: "来源一", url: "https://zhuanlan.zhihu.com/p/1", contentStatus: "FULL_TEXT", contentLength: 1000 },
+      { id: "s2", title: "来源二", url: "https://zhuanlan.zhihu.com/p/2", contentStatus: "SUMMARY_ONLY", contentLength: 100 },
+    ],
+    analyses: { s1: { summary: "分析", analyzedChars: 1000, summaryOnly: false } },
+    quality: { fullSources: 1, summarySources: 1 },
+    partial: true,
+  });
+  assert.equal(report.keyFindings.length, 1);
+  assert.equal(report.sourceAnalyses.length, 1);
+  assert.equal(report.references[0].sourceId, "s1");
+  assert.equal(report.fullTextCount, 1);
+  assert.equal(report.summaryOnlyCount, 1);
+  assert.equal(report.partial, true);
+});
