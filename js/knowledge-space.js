@@ -106,7 +106,7 @@
       const del = el("button", "lks-kb-danger", "删除"); del.type = "button";
       del.addEventListener("click", async () => {
         if (!window.confirm("删除这条知识？相关标签、专题与关系会被清理。")) return;
-        try { await request(`/kb/assets/${encodeURIComponent(asset.id)}`, { method: "DELETE" }); state.detail = null; await Promise.all([loadStats(), loadAssets()]); render(); setStatus("知识已删除"); }
+        try { await request(`/kb/assets/${encodeURIComponent(asset.id)}`, { method: "DELETE" }); state.detail = null; await Promise.all([loadStats(), loadAssets(), loadTopics(), loadTags()]); render(); setStatus("知识已删除"); }
         catch (error) { setStatus(error.message || "删除失败", "warn"); }
       });
       actions.appendChild(edit); actions.appendChild(del); wrap.appendChild(actions);
@@ -325,6 +325,9 @@
         try {
           if (id === "graph") await loadGraph();
           else if (id === "assets") { state.query = ""; await loadAssets(); }
+          else if (id === "topics") await Promise.all([loadTopics(), loadStats()]);
+          else if (id === "tags") await Promise.all([loadTags(), loadStats()]);
+          else if (id === "home") await Promise.all([loadStats(), loadAssets()]);
         } catch (error) { setStatus(error.message || "加载失败", "warn"); }
         render();
       });

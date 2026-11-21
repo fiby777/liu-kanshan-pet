@@ -378,9 +378,12 @@ async function startMockAgentCore(options = {}) {
             evidence: ["测试摘要"],
             limitations: ["仅有摘要"],
           }],
-          keyFindings: ["关键结论"],
+          keyFindings: ["关键结论", "模型返回了非完整 JSON，未能提取结构化结论。"],
           comparison: [{ dimension: "观点", summary: "仅单一来源", sourceIds: ["src1"] }],
-          evidence: [{ evidenceId: "ev1", claim: "关键结论", supportingSourceIds: ["src1"], opposingSourceIds: [], excerpt: "测试摘要", type: "opinion", verificationStatus: "unverified" }],
+          evidence: [
+            { evidenceId: "ev0", claim: "模型返回了非完整 JSON，未能提取结构化结论。", supportingSourceIds: ["src1"], opposingSourceIds: [], excerpt: "", type: "opinion", verificationStatus: "unverified" },
+            { evidenceId: "ev1", claim: "关键结论", supportingSourceIds: ["src1"], opposingSourceIds: [], excerpt: "测试摘要", type: "opinion", verificationStatus: "unverified" },
+          ],
           discussion: "测试讨论。",
           conclusion: "测试结论。",
           limitations: ["只有摘要"],
@@ -1213,7 +1216,11 @@ async function startMockAgentCore(options = {}) {
       sendJson(200, { success: true, data: { asset } });
       return;
     }
-    if (kbUrl.pathname === "/kb/topics" && req.method === "GET") { sendJson(200, { success: true, data: { topics: kb.topics } }); return; }
+    if (kbUrl.pathname === "/kb/topics" && req.method === "GET") {
+      const topics = kb.topics.map((topic) => ({ ...topic, assetCount: kb.assets.filter((asset) => !asset.deletedAt && (asset.topicIds || []).includes(topic.id)).length }));
+      sendJson(200, { success: true, data: { topics } });
+      return;
+    }
     if (kbUrl.pathname === "/kb/topics" && req.method === "POST") {
       const topic = { id: `topic_${++kb.seq}`, name: payload?.name || "专题", description: payload?.description || "", assetCount: 0 };
       kb.topics.push(topic);
@@ -1249,9 +1256,15 @@ async function startMockAgentCore(options = {}) {
 
     const kbDepositMatch = kbUrl.pathname.match(/^\/research\/tasks\/([^/]+)\/deposit$/);
     if (kbDepositMatch && req.method === "POST") {
-      const asset = { id: `kb_${++kb.seq}`, type: "research_report", title: "测试研究沉淀", summary: "测试研究报告摘要。", content: "测试结论", source: { type: "research", taskId: kbDepositMatch[1] }, tags: [], topicIds: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-      kb.assets.push(asset);
-      sendJson(201, { success: true, data: { asset, deposited: true } });
+      const taskId = kbDepositMatch[1];
+      const topicId = String(payload?.topicId || "");
+      const existing = kb.assets.find((item) => !item.deletedAt && item.source?.taskId === taskId);
+      const asset = existing || { id: `kb_${++kb.seq}`, type: "research_report", title: "测试研究沉淀", summary: "测试研究报告摘要。", content: "测试结论", source: { type: "research", taskId }, tags: [], topicIds: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      if (topicId) asset.topicIds = Array.from(new Set([...(asset.topicIds || []), topicId]));
+      else asset.topicIds = [];
+      asset.updatedAt = new Date().toISOString();
+      if (!existing) kb.assets.push(asset);
+      sendJson(existing ? 200 : 201, { success: true, data: { asset, duplicate: Boolean(existing), updatedTopics: 1 } });
       return;
     }
 

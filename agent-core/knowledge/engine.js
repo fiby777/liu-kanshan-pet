@@ -43,7 +43,7 @@ function readableFallback(raw) {
       try { return JSON.parse(`"${match[1]}"`); } catch (_) { return match[1]; }
     }
   }
-  return "模型返回了非完整 JSON，未能提取结构化结论。";
+  return "";
 }
 
 function normalizeContent(raw = {}, index = 0) {
@@ -186,10 +186,18 @@ function createKnowledgeEngine({
     const run = await runJson({
       task, route, input: options, signal: options.signal,
       messages: [singlePrompt(source)], maxTokens: 3600,
-      fallback: (rawText) => ({
-        summary: { topic: source.title, main_point: readableFallback(rawText).slice(0, 1200) },
-        sources: [sourceRef(source)],
-      }),
+      fallback: (rawText) => {
+        const readable = readableFallback(rawText).slice(0, 1200);
+        if (!readable) {
+          const error = new Error("模型输出未能解析为结构化分析");
+          error.code = "KNOWLEDGE_PARSE_FAILED";
+          throw error;
+        }
+        return {
+          summary: { topic: source.title, main_point: readable },
+          sources: [sourceRef(source)],
+        };
+      },
     });
     if (run.degraded) warnings.push("模型返回非 JSON，已保留纯文本要点，未生成结构化观点。");
     const result = normalizeSingleAnalysis(run.parsed, {

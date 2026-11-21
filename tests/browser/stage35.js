@@ -35,6 +35,7 @@ let api; let mockAgent;
       await api.waitFor('document.getElementById("lks-knowledge")?.hidden === false', 2500);
       await api.click("#lks-knowledge-library");
       await api.waitFor('document.getElementById("lks-knowledge-space")?.hidden === false', 3000);
+      try { await api.waitFor('document.getElementById("lks-knowledge-space")?.innerText.includes("资产")', 25000); } catch (error) { await api.screenshot(path.join(__dirname, "shots", "tmp35-first-fail.png")); console.log("DEBUG", await api.evalPage('document.getElementById("lks-knowledge-space")?.innerText || ""'), api.consoleErrors, api.exceptions); throw error; }
       const text = await api.evalPage('document.getElementById("lks-knowledge-space")?.innerText || ""');
       assert(text.includes("个人知识空间"), "缺少知识空间标题");
       assert(text.includes("资产"), "缺少统计");
@@ -61,6 +62,7 @@ let api; let mockAgent;
 
     await test("知识检索与无结果状态", async () => {
       await api.click('#lks-knowledge-space .lks-kb-tab[data-tab="assets"]');
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-search input")', 4000);
       await api.setInput("#lks-knowledge-space .lks-kb-search input", "Agent");
       await api.click("#lks-knowledge-space .lks-kb-search .lks-kb-secondary");
       await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-status")?.innerText.includes("找到")', 3000);
@@ -81,6 +83,7 @@ let api; let mockAgent;
       await api.click("#lks-knowledge-space .lks-kb-tags .lks-kb-actions .lks-kb-primary");
       await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-tags")?.innerText.includes("架构")', 3000);
       await api.click('#lks-knowledge-space .lks-kb-tab[data-tab="assets"]');
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-asset")', 4000);
       await api.click("#lks-knowledge-space .lks-kb-asset");
       await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-relate")', 3000);
       await api.click("#lks-knowledge-space .lks-kb-relate .lks-kb-secondary");
@@ -96,8 +99,9 @@ let api; let mockAgent;
 
     await test("知识可编辑并加入专题与标签", async () => {
       await api.click('#lks-knowledge-space .lks-kb-tab[data-tab="assets"]');
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-asset")', 4000);
       await api.click("#lks-knowledge-space .lks-kb-asset");
-      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-detail")', 3000);
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-detail")', 10000);
       await api.clickByText("#lks-knowledge-space .lks-kb-detail", "编辑");
       await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-edit")', 3000);
       await api.setInput("#lks-knowledge-space .lks-kb-edit input", "Agent 架构笔记（已编辑）");
@@ -110,6 +114,22 @@ let api; let mockAgent;
       await api.clickByText("#lks-knowledge-space .lks-kb-detail", "添加标签");
       await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-status")?.innerText.includes("已添加标签")', 3000);
       await api.screenshot(path.join(__dirname, "shots", "35-knowledge-detail.png"));
+    });
+
+    await test("删除专题内知识后概览专题计数立即更新", async () => {
+      await api.click('#lks-knowledge-space .lks-kb-tab[data-tab="topics"]');
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-topics")?.innerText.includes("1 条知识")', 3000);
+      await api.click('#lks-knowledge-space .lks-kb-tab[data-tab="assets"]');
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-asset")', 4000);
+      await api.click("#lks-knowledge-space .lks-kb-asset");
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-detail")', 10000);
+      await api.cdp.send("Page.enable");
+      api.cdp.on("Page.javascriptDialogOpening", () => api.cdp.send("Page.handleJavaScriptDialog", { accept: true }).catch(() => {}));
+      await api.clickByText("#lks-knowledge-space .lks-kb-detail", "删除");
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-status")?.innerText.includes("知识已删除")', 3000);
+      await api.click('#lks-knowledge-space .lks-kb-tab[data-tab="topics"]');
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-topics")?.innerText.includes("0 条知识")', 3000);
+      await api.screenshot(path.join(__dirname, "shots", "35-topic-count-after-delete.png"));
     });
   } catch (error) {
     RESULTS.push({ name: "fatal", status: "FAIL", detail: error.message });

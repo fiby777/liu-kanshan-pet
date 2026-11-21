@@ -120,13 +120,14 @@ let mockAgent;
     });
 
     await test("研究报告列表、引用与删除入口", async () => {
-      await api.evalPage('document.querySelector(\'[data-tab="reports"]\').click()');
+      await api.evalPage("document.querySelector('[data-tab=\"reports\"]').click()");
       await api.waitFor('document.querySelector("#lks-ws-report-list .lks-ws-report-row")', 3000);
       await api.evalPage('document.querySelector("#lks-ws-report-list .lks-ws-report-row").click()');
       await api.waitFor('document.getElementById("lks-ws-report-detail")?.hidden === false', 3000);
       assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("引用")'), "报告缺少引用区");
       assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("测试研究报告")'), "报告标题未显示");
       assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("多观点对比（2 条）")'), "报告缺少多观点");
+      assert(!(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("非完整 JSON")')), "解析失败文本被当成报告证据");
       await api.evalPage('document.querySelector(".lks-ws-filter[data-vp-filter=\\"fact\\"]").click()');
       await api.waitFor('document.querySelectorAll("#lks-ws-report-detail .lks-ws-viewpoint").length === 1', 2000);
       assert(await api.evalPage('document.querySelector("#lks-ws-report-detail")?.innerText.includes("模型能力仍在快速提升")'), "事实筛选未生效");
@@ -139,16 +140,30 @@ let mockAgent;
 
       await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail .lks-ws-actions button")).find((b) => b.textContent === "收藏").click()');
       await api.waitFor('document.getElementById("lks-ws-report-detail")?.innerText.includes("取消收藏")', 3000);
+      await api.waitFor('document.querySelector("#lks-ws-report-list .lks-ws-favorite-badge")?.textContent.includes("已收藏")', 3000);
+      await api.evalPage('document.getElementById("lks-ws-report-list")?.scrollIntoView({ block: "start" })');
+      await sleep(150);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-report-favorite.png"));
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail .lks-ws-actions button")).find((b) => b.textContent === "归入专题").click()');
+      await api.waitFor('document.getElementById("lks-ws-topic-name")', 3000);
+      await api.evalPage('document.getElementById("lks-ws-topic-name").value = "测试专题"');
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail .lks-ws-inline-edit button")).find((b) => b.textContent === "新建并归入").click()');
+      await api.waitFor('document.querySelector("#lks-ws-report-detail")?.innerText.includes("专题：测试专题")', 4000);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-report-topic.png"));
       await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail .lks-ws-actions button")).find((b) => b.textContent === "重命名").click()');
       await api.waitFor('document.querySelector("#lks-ws-report-detail .lks-ws-inline-edit input")', 2000);
       await api.evalPage('document.querySelector("#lks-ws-report-detail .lks-ws-inline-edit input").value = "已重命名的报告"');
       await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail .lks-ws-inline-edit button")).find((b) => b.textContent === "保存").click()');
       await api.waitFor('document.querySelector("#lks-ws-report-detail h2")?.textContent === "已重命名的报告"', 3000);
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-report-meta.png"));
+      await api.evalPage("document.querySelector('[data-tab=\"kb\"]').click()");
+      await api.evalPage("document.querySelector('[data-tab=\"reports\"]').click()");
+      await api.waitFor('document.querySelector("#lks-ws-report-list .lks-ws-favorite-badge")?.textContent.includes("已收藏")', 3000);
+      assert(await api.evalPage('document.querySelector("#lks-ws-report-list")?.innerText.includes("专题：测试专题")'), "切页后专题标记丢失");
     });
 
     await test("知识库与设置页使用真实状态", async () => {
-      await api.evalPage('document.querySelector(\'[data-tab="kb"]\').click()');
+      await api.evalPage("document.querySelector('[data-tab=\"kb\"]').click()");
       await api.waitFor('document.getElementById("lks-ws-kb-stats")?.innerText.length > 0', 3000);
       await api.evalPage('document.querySelector(\'[data-tab="settings"]\').click()');
       await api.waitFor('document.getElementById("lks-ws-settings-status")?.innerText.includes("模型")', 3000);

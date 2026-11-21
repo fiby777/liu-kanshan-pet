@@ -79,6 +79,29 @@ test("研究成果沉淀幂等并生成来源关系", async () => {
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
+test("研究报告归入专题后知识资产进入专题", async () => {
+  const { dir, service } = await setup();
+  try {
+    const task = {
+      taskId: "research_topic12345678", status: "completed", topic: "AI Agent", title: "专题研究",
+      sources: [{ title: "来源 1", url: "https://example.com/topic", snippet: "摘要", sourceMethod: "official_api" }],
+      report: { abstract: "摘要", conclusion: "结论", references: [] },
+    };
+    const created = await service.createTopic({ name: "测试专题" });
+    const topicId = created.topic.topicId || created.topic.id;
+    const first = await service.depositResearch(task, { topicId });
+    assert.equal(first.duplicate, false);
+    const second = await service.depositResearch(task, { topicId });
+    assert.equal(second.duplicate, true);
+    const { state } = await service.getState();
+    const linked = state.assets.filter((asset) => asset.metadata?.researchTaskId === task.taskId);
+    assert.ok(linked.length >= 2, "报告与卡片应存在");
+    assert.ok(linked.every((asset) => asset.topicIds.includes(topicId)), "沉淀资产未进入专题");
+    const listed = await service.listAssets({ topicId });
+    assert.ok(listed.items.length >= 2, "专题检索不到沉淀知识");
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test("导出再导入保留数据且不删除现有资产", async () => {
   const { dir, service } = await setup();
   try {

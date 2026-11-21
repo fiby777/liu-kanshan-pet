@@ -1201,10 +1201,12 @@
     return result.data;
   }
 
-  async function kbDeposit(taskId) {
+  async function kbDeposit(taskId, options = {}) {
     const id = String(taskId || "").trim();
     if (!/^research_[a-z0-9]{8,40}$/i.test(id)) throw new Error("研究任务 ID 不合法");
-    return kbRequest(`/research/tasks/${id}/deposit`, { method: "POST", body: {} });
+    const body = {};
+    if (Object.prototype.hasOwnProperty.call(options, "topicId")) body.topicId = String(options.topicId || "");
+    return kbRequest(`/research/tasks/${id}/deposit`, { method: "POST", body });
   }
 
   async function learningRequest(path, { method = "GET", body, timeoutMs = 20000 } = {}) {

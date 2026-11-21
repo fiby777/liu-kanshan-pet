@@ -473,7 +473,22 @@ export function createKBService({ store, now = Date.now, logger = console } = {}
     return store.update(async (state) => {
       const taskId = text(task.taskId, 80);
       const existing = state.assets.find((asset) => !asset.deletedAt && asset.type === "research_report" && asset.metadata?.researchTaskId === taskId);
-      if (existing) return { duplicate: true, asset: decorate(existing, state) };
+      if (existing) {
+        const wantedTopic = text(topicId, 80);
+        const linked = state.assets.filter((asset) => !asset.deletedAt && asset.metadata?.researchTaskId === taskId);
+        if (wantedTopic && state.topics.some((topic) => topic.id === wantedTopic)) {
+          for (const asset of linked) {
+            asset.topicIds = Array.from(new Set([...(asset.topicIds || []), wantedTopic]));
+            asset.updatedAt = new Date(now()).toISOString();
+          }
+        } else if (topicId === "") {
+          for (const asset of linked) {
+            asset.topicIds = [];
+            asset.updatedAt = new Date(now()).toISOString();
+          }
+        }
+        return { duplicate: true, updatedTopics: linked.length, asset: decorate(existing, state) };
+      }
       const report = task.report;
       const summary = text(report.abstract || report.summary || report.integrated_analysis || "", 1200);
       const reportMarkdown = researchReportMarkdown(report);
