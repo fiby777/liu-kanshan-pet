@@ -38,6 +38,14 @@ test("学习任务 HTTP 创建、完成与快照", async () => {
     assert.equal(snapshot.data.tasks.length, 1);
     assert.equal(snapshot.data.records.length, 1);
     assert.equal(snapshot.data.stats.minutes, 15);
+    const recordId = snapshot.data.records[0].id;
+    const edited = await fetch(`${base}/learning/records/${recordId}`, json("PATCH", { summary: "编辑后的总结" }));
+    assert.equal(edited.status, 200);
+    assert.equal((await edited.json()).data.record.summary, "编辑后的总结");
+    const removed = await fetch(`${base}/learning/records/${recordId}`, { method: "DELETE" });
+    assert.equal(removed.status, 200);
+    const after = await (await fetch(`${base}/learning/records`)).json();
+    assert.equal(after.data.records.length, 0);
   });
 });
 

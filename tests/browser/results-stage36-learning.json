@@ -3,17 +3,27 @@
     {
       "name": "学习计划草稿可移除任务并确认生成真实任务",
       "status": "PASS",
-      "durationMs": 545
+      "durationMs": 514
     },
     {
       "name": "复习完成后生成下一次复习",
       "status": "PASS",
-      "durationMs": 77
+      "durationMs": 76
     },
     {
       "name": "专注任务选择包含本地任务并可保存记录",
       "status": "PASS",
-      "durationMs": 1125
+      "durationMs": 636
+    },
+    {
+      "name": "学习记录编辑、存入知识库与确认删除",
+      "status": "PASS",
+      "durationMs": 1366
+    },
+    {
+      "name": "任务详情可打开关联知识卡与专题",
+      "status": "PASS",
+      "durationMs": 587
     }
   ],
   "consoleErrors": [],

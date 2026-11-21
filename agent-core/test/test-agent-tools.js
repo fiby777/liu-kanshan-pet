@@ -43,6 +43,8 @@ test("工具注册表：白名单、别名与只读权限", () => {
     "learning_records",
     "learning_reviews",
     "learning_note",
+    "web_search",
+    "web_fetch",
   ]);
   assert.equal(normalizeToolName("zhihu.search"), "zhihu_search");
   assert.equal(normalizeToolName("hot"), "zhihu_hot");

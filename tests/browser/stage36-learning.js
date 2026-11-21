@@ -41,7 +41,7 @@ let api; let mockAgent;
       learningReviews: [],
     });
     mockAgent.seedLearning({
-      tasks: [{ id: "task_seed_backend", title: "整理 Agent 架构笔记", status: "pending", date: today, estimatedMinutes: 30 }],
+      tasks: [{ id: "task_seed_backend", title: "整理 Agent 架构笔记", status: "pending", date: today, estimatedMinutes: 30, kbAssetIds: ["kb_seed_task_note"], topicId: "topic_seed_ai" }],
       plans: [{
         id: "plan_seed_agent",
         name: "AI Agent 入门",
@@ -55,6 +55,10 @@ let api; let mockAgent;
       }],
       reviews: [{ id: "review_seed_1", title: "中值定理条件", dueAt: new Date().toISOString(), status: "pending", reviewCount: 1 }],
       records: [{ id: "record_seed_1", topic: "昨天的专注", minutes: 25, summary: "完成一节", summarySource: "user" }],
+    });
+    mockAgent.seedKB({
+      assets: [{ id: "kb_seed_task_note", type: "note", title: "Agent 架构知识卡", summary: "关联知识测试" }],
+      topics: [{ id: "topic_seed_ai", name: "AI Agent" }],
     });
     await api.reload(1500);
     await api.waitForPet();
@@ -117,6 +121,47 @@ let api; let mockAgent;
       await api.evalPage('document.getElementById("lks-learning-record-list")?.scrollIntoView({ block: "center" })');
       await sleep(250);
       await api.screenshot(path.join(__dirname, "shots", "36-learning-review.png"));
+    });
+
+
+    await test("学习记录编辑、存入知识库与确认删除", async () => {
+      await api.evalPage('document.getElementById("lks-learning-record-list")?.scrollIntoView({ block: "center" })');
+      await sleep(200);
+      const clicked = await api.evalPage(`(() => {
+        const row = document.querySelector("#lks-learning-record-list .lks-learning-record");
+        const btn = row && [...row.querySelectorAll("button")].find((node) => node.textContent === "编辑");
+        if (!btn) return false; btn.click(); return true;
+      })()`);
+      assert(clicked, "没有学习记录编辑按钮");
+      await api.waitFor('document.querySelector("#lks-learning-record-list .lks-learning-record-edit")', 2000);
+      await api.evalPage('(() => { const el = document.querySelector("#lks-learning-record-list .lks-learning-record-edit"); el.value = "更新后的学习总结"; el.dispatchEvent(new Event("input", { bubbles: true })); })()');
+      await api.evalPage('(() => { const row = document.querySelector("#lks-learning-record-list .lks-learning-record"); const btn = [...row.querySelectorAll("button")].find((node) => node.textContent === "保存"); if (btn) btn.click(); })()');
+      await sleep(800);
+      const editDebug = await api.evalPage('({ status: document.getElementById("lks-learning-status")?.innerText || "", text: document.getElementById("lks-learning-record-list")?.innerText || "" })');
+      if (!editDebug.text.includes("更新后的学习总结")) throw new Error("编辑学习记录未生效：" + JSON.stringify(editDebug));
+      await api.evalPage('(() => { const row = document.querySelector("#lks-learning-record-list .lks-learning-record"); const btn = [...row.querySelectorAll("button")].find((node) => node.textContent === "存入知识库"); if (btn) btn.click(); })()');
+      await api.waitFor('document.getElementById("lks-learning-record-list")?.innerText.includes("查看知识卡")', 4000);
+      await api.evalPage('(() => { const row = document.querySelector("#lks-learning-record-list .lks-learning-record"); const btn = [...row.querySelectorAll("button")].find((node) => node.textContent === "删除"); if (btn) btn.click(); })()');
+      await api.waitFor('(() => { const row = document.querySelector("#lks-learning-record-list .lks-learning-record"); return [...row.querySelectorAll("button")].some((node) => node.textContent === "确认删除"); })()', 2000);
+      await api.evalPage('(() => { const row = document.querySelector("#lks-learning-record-list .lks-learning-record"); const btn = [...row.querySelectorAll("button")].find((node) => node.textContent === "确认删除"); if (btn) btn.click(); })()');
+      await api.waitFor('document.getElementById("lks-learning-record-list")?.innerText.includes("更新后的学习总结") === false', 4000);
+      await api.screenshot(path.join(__dirname, "shots", "36-learning-records.png"));
+    });
+
+
+    await test("任务详情可打开关联知识卡与专题", async () => {
+      await api.click("#lks-primary-study");
+      await api.waitFor('document.getElementById("lks-view-study")?.hidden === false', 2000);
+      await api.click('.lks-study-nav [data-study-nav="tasks"]');
+      await api.waitFor('document.querySelector("#lks-view-tasks .lks-task-knowledge-open")', 3000);
+      await api.evalPage('document.querySelector("#lks-view-tasks .lks-task-knowledge-open")?.click()');
+      await api.waitFor('document.querySelector(".lks-task-knowledge-panel")?.innerText.includes("Agent 架构知识卡")', 4000);
+      assert(await api.evalPage('document.querySelector(".lks-task-knowledge-panel")?.innerText.includes("所属专题")'), "专题未展示");
+      await api.screenshot(path.join(__dirname, "shots", "36-task-knowledge.png"));
+      await api.evalPage('document.querySelector(".lks-task-knowledge-asset")?.click()');
+      await api.waitFor('document.getElementById("lks-knowledge-space")?.hidden === false', 4000);
+      await api.waitFor('document.getElementById("lks-knowledge-space")?.innerText.includes("关联知识测试")', 4000);
+      await api.evalPage('document.querySelector("#lks-knowledge-space .lks-kb-close")?.click()');
     });
 
     const failed = RESULTS.filter((item) => item.status === "FAIL");

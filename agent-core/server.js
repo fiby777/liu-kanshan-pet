@@ -524,11 +524,17 @@ export function createApp(options = {}) {
       return null;
     }
   }
+  const agentStore = agentRuntime
+    ? null
+    : createTaskStore({ file: path.resolve(process.cwd(), ".data", "agent", "tasks.json") });
+  if (agentStore) agentStore.load();
   const agent = agentRuntime || createAgentRuntime({
     complete: createAgentCompleter({ modelManager, logger }),
     toolRegistry,
-    store: createTaskStore(),
+    store: agentStore,
     logger,
+    maxConcurrent: Number(process.env.LKS_AGENT_CONCURRENCY || 1),
+    verifyWrites: true,
   });
   if (!agent || typeof agent.run !== "function") {
     throw new AppError("createApp 需要可用的 Agent Runtime", ERROR_CODES.INTERNAL_ERROR);
@@ -1538,10 +1544,12 @@ export function createApp(options = {}) {
             status: step.status,
             summary: step.summary || "",
             error: step.error || "",
+            depends_on: Array.isArray(step.depends_on) ? step.depends_on : [],
             duration_ms: Number.isFinite(step.duration_ms) ? step.duration_ms : null,
           }))
         : [],
       sources: Array.isArray(task.sources) ? task.sources.slice(0, AGENT_LIMITS.maxSources) : [],
+      verification: task.verification || null,
       evaluation: task.evaluation || null,
       reply: task.reply || "",
       provider: task.provider || "",
@@ -2147,6 +2155,14 @@ export function createApp(options = {}) {
     try { return res.status(201).json({ success: true, data: await learning.createRecord(req.body || {}) }); } catch (error) { return learningFailure(res, error); }
   });
 
+  app.patch("/learning/records/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.updateRecord(req.params.id, req.body || {}) }); } catch (error) { return learningFailure(res, error); }
+  });
+
+  app.delete("/learning/records/:id", async (req, res) => {
+    try { return res.json({ success: true, data: await learning.deleteRecord(req.params.id) }); } catch (error) { return learningFailure(res, error); }
+  });
+
   app.get("/learning/reviews", async (req, res) => {
     try { return res.json({ success: true, data: await learning.listReviews(req.query || {}) }); } catch (error) { return learningFailure(res, error); }
   });
@@ -2476,6 +2492,34 @@ export function createApp(options = {}) {
     }
   });
 
+  // 8b-2) 阶段三十八：多任务列表与运行控制。
+  app.get("/agent/tasks", (req, res, next) => {
+    try {
+      const tasks = agent.listTasks().slice(0, 100);
+      res.json({ ok: true, tasks });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  function agentControl(action) {
+    return (req, res, next) => {
+      try {
+        const task = agent[action](String(req.params.id || ""));
+        if (!task) {
+          res.status(404).json({ error: { code: ERROR_CODES.INVALID_REQUEST, message: "Agent 任务不存在" } });
+          return;
+        }
+        res.json({ ok: true, task: publicAgentTask(task) });
+      } catch (error) {
+        next(error);
+      }
+    };
+  }
+
+  app.post("/agent/tasks/:id/pause", agentControl("pause"));
+  app.post("/agent/tasks/:id/resume", agentControl("resume"));
+
   // 8c) 任务状态轮询。
   app.get("/agent/tasks/:id", (req, res, next) => {
     try {
@@ -2491,6 +2535,19 @@ export function createApp(options = {}) {
   });
 
   // 8d) 取消任务；只停止尚未完成的执行。
+  app.post("/agent/tasks/:id/retry", async (req, res, next) => {
+    try {
+      const task = await agent.retry(String(req.params.id || ""));
+      if (!task) {
+        res.status(404).json({ error: { code: ERROR_CODES.INVALID_REQUEST, message: "Agent 任务不存在" } });
+        return;
+      }
+      res.status(202).json({ ok: true, task: publicAgentTask(task) });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   app.post("/agent/tasks/:id/cancel", (req, res, next) => {
     try {
       const task = agent.cancel(String(req.params.id || ""));

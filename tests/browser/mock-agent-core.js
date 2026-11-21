@@ -82,10 +82,10 @@ async function startMockAgentCore(options = {}) {
       summary: "",
       error: "",
     });
-    const planning = status === "planning";
+    const planning = status === "planning" || status === "understanding";
     const failed = status === "failed";
-    const completed = status === "completed";
-    const cancelled = status === "cancelled";
+    const completed = status === "completed" || status === "partial";
+    const cancelled = status === "cancelled" || status === "paused";
     const steps = [
       step(1, "理解任务目标", null, planning ? "running" : "completed"),
       step(2, "搜索知乎相关讨论", "zhihu_search", planning ? "pending" : failed ? "failed" : completed || cancelled ? "completed" : "running"),
@@ -993,6 +993,26 @@ async function startMockAgentCore(options = {}) {
       return;
     }
 
+    if (req.url === "/agent/tasks" && req.method === "GET") {
+      sendJson(200, { ok: true, tasks: Array.from(agentTasks.values()).map((item) => item.task) });
+      return;
+    }
+
+    const controlMatch = req.url.match(/^\/agent\/tasks\/([^/]+)\/(pause|resume|retry|cancel)$/);
+    if (controlMatch && req.method === "POST") {
+      const id = decodeURIComponent(controlMatch[1]);
+      const entry = agentTasks.get(id);
+      if (!entry) {
+        sendJson(404, { error: { code: "TASK_NOT_FOUND", message: "任务不存在。" } });
+        return;
+      }
+      const action = controlMatch[2];
+      const nextStatus = action === "pause" ? "paused" : action === "resume" || action === "retry" ? "queued" : "cancelled";
+      entry.task = buildAgentTask(id, entry.task.goal, nextStatus);
+      sendJson(200, { ok: true, task: entry.task });
+      return;
+    }
+
     if (req.url === "/agent/run" && req.method === "POST") {
       if (agentMode === "error") {
         sendJson(500, { error: { code: "AGENT_UNAVAILABLE", message: "Agent 服务异常（Mock）。" } });
@@ -1109,6 +1129,22 @@ async function startMockAgentCore(options = {}) {
       learningMock.reviews.push(next);
       sendJson(200, { success: true, data: { review, next } });
       return;
+    }
+    const learningRecordMatch = learningUrl.pathname.match(/^\/learning\/records\/([^/]+)$/);
+    if (learningRecordMatch) {
+      const record = learningMock.records.find((item) => item.id === decodeURIComponent(learningRecordMatch[1]));
+      if (!record) { sendJson(404, { success: false, error: { code: "LEARNING_RECORD_NOT_FOUND", message: "学习记录不存在" } }); return; }
+      if (req.method === "PATCH") {
+        if (payload?.summary !== undefined) record.summary = String(payload.summary || "");
+        if (Array.isArray(payload?.kbAssetIds)) record.kbAssetIds = payload.kbAssetIds;
+        sendJson(200, { success: true, data: { record } });
+        return;
+      }
+      if (req.method === "DELETE") {
+        learningMock.records = learningMock.records.filter((item) => item.id !== record.id);
+        sendJson(200, { success: true, data: { record } });
+        return;
+      }
     }
     if (learningUrl.pathname === "/learning/focus/complete" && req.method === "POST") {
       const input = payload && typeof payload === "object" ? payload : {};
@@ -1308,11 +1344,21 @@ async function startMockAgentCore(options = {}) {
     requests,
     seedLearning(input = {}) {
       const today = new Date().toISOString().slice(0, 10);
-      if (Array.isArray(input.tasks)) learningMock.tasks = input.tasks.map((item, index) => ({ id: item.id || `task_seed${index + 1}`, title: item.title || "学习任务", status: item.status || "pending", date: item.date || today, estimatedMinutes: item.estimatedMinutes || 25 }));
+      if (Array.isArray(input.tasks)) learningMock.tasks = input.tasks.map((item, index) => ({ id: item.id || `task_seed${index + 1}`, title: item.title || "学习任务", status: item.status || "pending", date: item.date || today, estimatedMinutes: item.estimatedMinutes || 25, kbAssetIds: Array.isArray(item.kbAssetIds) ? item.kbAssetIds.slice() : [], topicId: item.topicId || "" }));
       if (Array.isArray(input.plans)) learningMock.plans = input.plans.map((item, index) => ({ id: item.id || `plan_seed${index + 1}`, name: item.name || "学习计划", goal: item.goal || "", status: item.status || "draft", draftTasks: item.draftTasks || [], confirmedTaskIds: item.confirmedTaskIds || [] }));
       if (Array.isArray(input.reviews)) learningMock.reviews = input.reviews.map((item, index) => ({ id: item.id || `review_seed${index + 1}`, title: item.title || "复习知识", kbAssetId: item.kbAssetId || "", dueAt: item.dueAt || new Date().toISOString(), status: item.status || "pending", reviewCount: item.reviewCount || 0 }));
       if (Array.isArray(input.records)) learningMock.records = input.records.map((item, index) => ({ id: item.id || `record_seed${index + 1}`, topic: item.topic || "专注学习", minutes: item.minutes || 0, summary: item.summary || "", summarySource: item.summarySource || "user" }));
       if (input.focus) learningMock.focus = { status: input.focus.status || "idle", taskId: input.focus.taskId || "", minutes: input.focus.minutes || 0 };
+    },
+    seedKB(input = {}) {
+      if (Array.isArray(input.assets)) {
+        input.assets.forEach((item, index) => {
+          kb.assets.push({ id: item.id || `kb_seed${index + 1}`, type: item.type || "note", title: item.title || "知识卡", summary: item.summary || "", content: item.content || "", tags: [], topicIds: item.topicIds || [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+        });
+      }
+      if (Array.isArray(input.topics)) {
+        input.topics.forEach((item, index) => kb.topics.push({ id: item.id || `topic_seed${index + 1}`, name: item.name || "专题", parentId: "" }));
+      }
     },
     getMode: () => mode,
     setMode(next) {
@@ -1360,6 +1406,12 @@ async function startMockAgentCore(options = {}) {
       agentMode = next;
     },
     getAgentTasks: () => Array.from(agentTasks.values()).map((item) => item.task),
+    seedAgentTasks(tasks) {
+      for (const task of Array.isArray(tasks) ? tasks : []) {
+        if (!task || !task.id) continue;
+        agentTasks.set(task.id, { task: { ...buildAgentTask(task.id, task.goal || "Mock Agent 任务", task.status || "queued"), ...task }, polls: 0 });
+      }
+    },
     setModelCredentialAvailable(value) {
       modelCredentialAvailable = Boolean(value);
     },

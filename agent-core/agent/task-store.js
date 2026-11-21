@@ -1,14 +1,18 @@
 /**
- * 阶段二十一：内存任务状态存储。
+ * 阶段三十八：Agent 任务存储。
  *
- * 不引入数据库。单个本地 Agent Core 进程内保存最近的任务快照，
- * 供前端轮询和取消。浏览器刷新不会清掉后端任务；后端重启会丢失，
- * 前端会把未完成状态显示为「服务已重启」，而不是假装仍在执行。
+ * 单进程本地持久化到 .data/agent/tasks.json，避免 Agent Core 重启后
+ * 任务凭空消失。写入使用临时文件 + rename，任务数量/保留时间有硬上限。
+ * 运行中的任务在重启后标记 interrupted，绝不伪装完成。
  */
 
 import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 
 import { AGENT_LIMITS, AGENT_TERMINAL_STATUSES } from "./config.js";
+
+const NON_TERMINAL = ["pending", "queued", "planning", "running", "waiting_tool", "observing", "verifying", "paused"];
 
 function trimSources(sources) {
   const seen = new Set();
@@ -23,12 +27,61 @@ function trimSources(sources) {
   return result;
 }
 
+function safeRead(file) {
+  try {
+    if (!file || !fs.existsSync(file)) return [];
+    const raw = fs.readFileSync(file, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed?.tasks) ? parsed.tasks : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeJsonAtomic(file, data) {
+  if (!file) return;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const temp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(temp, JSON.stringify(data), "utf8");
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      fs.renameSync(temp, file);
+      return;
+    } catch (error) {
+      if (!["EPERM", "EACCES", "EBUSY"].includes(error?.code) || attempt === 4) throw error;
+      const until = Date.now() + 40;
+      while (Date.now() < until) { /* bounded spin; local single-process writes only */ }
+    }
+  }
+}
+
 export function createTaskStore(options = {}) {
   const max = options.max || AGENT_LIMITS.maxStoredTasks;
-  const maxAgeMs = options.maxAgeMs || 30 * 60 * 1000;
+  const maxAgeMs = options.maxAgeMs || 24 * 60 * 60 * 1000;
   const now = options.now || (() => Date.now());
+  const file = options.file || "";
   const tasks = new Map();
   const controllers = new Map();
+  let persistTimer = null;
+
+  function persistNow() {
+    if (!file) return;
+    try {
+      writeJsonAtomic(file, { version: 1, tasks: [...tasks.values()] });
+    } catch {
+      // 磁盘写入失败不能阻断对话；下一次 update 会再试。
+    }
+  }
+
+  function persist() {
+    if (!file) return;
+    if (persistTimer) return;
+    persistTimer = setTimeout(() => {
+      persistTimer = null;
+      persistNow();
+    }, 80);
+    persistTimer.unref?.();
+  }
 
   function prune() {
     const cutoff = now() - maxAgeMs;
@@ -48,7 +101,31 @@ export function createTaskStore(options = {}) {
 
   function touch(task, patch = {}) {
     Object.assign(task, patch, { updated_at: new Date(now()).toISOString() });
+    persist();
     return task;
+  }
+
+  function load() {
+    if (!file) return { loaded: 0, interrupted: 0 };
+    const saved = safeRead(file);
+    let interrupted = 0;
+    for (const item of saved) {
+      if (!item || typeof item.id !== "string") continue;
+      const task = {
+        ...item,
+        sources: Array.isArray(item.sources) ? item.sources : [],
+        steps: Array.isArray(item.steps) ? item.steps : [],
+      };
+      if (NON_TERMINAL.includes(task.status)) {
+        task.status = "interrupted";
+        task.error = { code: "AGENT_INTERRUPTED", message: "Agent Core 重启，任务执行已中断" };
+        task.finished_at = new Date(now()).toISOString();
+        interrupted += 1;
+      }
+      tasks.set(task.id, task);
+    }
+    prune();
+    return { loaded: tasks.size, interrupted };
   }
 
   function create(input = {}) {
@@ -58,7 +135,7 @@ export function createTaskStore(options = {}) {
       id: `agent_${randomUUID().replace(/-/g, "").slice(0, 18)}`,
       goal: input.goal || "",
       kind: input.kind || "chat",
-      status: "pending",
+      status: "queued",
       created_at: timestamp,
       updated_at: timestamp,
       finished_at: null,
@@ -68,15 +145,19 @@ export function createTaskStore(options = {}) {
       steps: [],
       sources: [],
       evaluation: null,
+      verification: null,
       reply: "",
       provider: "",
       fallback_level: 0,
       usage: [],
       error: null,
       contextSummary: input.contextSummary || {},
+      budget: input.budget || {},
+      queued_at: timestamp,
     };
     tasks.set(task.id, task);
     prune();
+    persistNow();
     return task;
   }
 
@@ -88,9 +169,7 @@ export function createTaskStore(options = {}) {
     const task = tasks.get(id);
     if (!task) return null;
     touch(task, patch);
-    if (AGENT_TERMINAL_STATUSES.includes(task.status)) {
-      controllers.delete(id);
-    }
+    if (AGENT_TERMINAL_STATUSES.includes(task.status)) controllers.delete(id);
     prune();
     return task;
   }
@@ -132,6 +211,20 @@ export function createTaskStore(options = {}) {
     controllers.delete(id);
   }
 
+  function pause(id) {
+    const task = tasks.get(id);
+    if (!task || AGENT_TERMINAL_STATUSES.includes(task.status)) return task;
+    if (task.status === "paused") return task;
+    task.previous_status = ["queued", "pending"].includes(task.status) ? "queued" : "running";
+    return touch(task, { status: "paused" });
+  }
+
+  function resume(id) {
+    const task = tasks.get(id);
+    if (!task || task.status !== "paused") return task;
+    return touch(task, { status: task.previous_status === "queued" ? "queued" : "running" });
+  }
+
   function cancel(id) {
     const task = tasks.get(id);
     if (!task) return null;
@@ -139,25 +232,38 @@ export function createTaskStore(options = {}) {
     controllers.get(id)?.abort();
     touch(task, { status: "cancelled", finished_at: new Date(now()).toISOString() });
     controllers.delete(id);
+    persistNow();
     return task;
   }
 
   function list() {
-    return [...tasks.values()].map((task) => ({
-      id: task.id,
-      goal: task.goal,
-      kind: task.kind,
-      status: task.status,
-      created_at: task.created_at,
-      updated_at: task.updated_at,
-    }));
+    return [...tasks.values()]
+      .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))
+      .map((task) => ({
+        id: task.id,
+        goal: task.goal,
+        kind: task.kind,
+        status: task.status,
+        created_at: task.created_at,
+        updated_at: task.updated_at,
+        finished_at: task.finished_at,
+        current_step: task.current_step,
+        step_count: Array.isArray(task.steps) ? task.steps.length : 0,
+        completed_steps: Array.isArray(task.steps) ? task.steps.filter((step) => step.status === "completed").length : 0,
+        error: task.error || null,
+        provider: task.provider || "",
+      }));
   }
 
   function clear() {
     for (const controller of controllers.values()) controller.abort();
     controllers.clear();
     tasks.clear();
+    persistNow();
   }
 
-  return { create, get, update, updateStep, addSources, attachController, releaseController, cancel, list, clear, prune };
+  return {
+    load, create, get, update, updateStep, addSources, attachController, releaseController,
+    pause, resume, cancel, list, clear, prune, persistNow,
+  };
 }

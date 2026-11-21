@@ -1088,6 +1088,28 @@ async function handleAgentTask(requestId, payload) {
   return { ok: true, task };
 }
 
+async function handleAgentList(requestId) {
+  const result = await requestAgentCore({ requestId, path: "/agent/tasks", method: "GET", timeoutMs: AGENT_STATUS_TIMEOUT_MS });
+  if (!result.ok) return result;
+  const rows = Array.isArray(result.data?.tasks) ? result.data.tasks : [];
+  return { ok: true, tasks: rows.slice(0, 100).map(normalizeAgentTask).filter(Boolean) };
+}
+
+async function handleAgentControl(requestId, payload, action) {
+  const taskId = typeof payload?.task_id === "string" ? payload.task_id.trim() : "";
+  if (!taskId || taskId.length > 80) return failure("INVALID_PARAMS", "缺少任务 id。");
+  const result = await requestAgentCore({
+    requestId,
+    path: `/agent/tasks/${encodeURIComponent(taskId)}/${action}`,
+    method: "POST",
+    timeoutMs: AGENT_STATUS_TIMEOUT_MS,
+  });
+  if (!result.ok) return result;
+  const task = normalizeAgentTask(result.data?.task);
+  if (!task) return failure("INVALID_RESPONSE", "Agent 任务结构不合法。");
+  return { ok: true, task };
+}
+
 async function handleAgentCancel(requestId, payload) {
   const taskId = typeof payload?.task_id === "string" ? payload.task_id.trim() : "";
   if (!taskId || taskId.length > 80) return failure("INVALID_PARAMS", "缺少任务 id。");
@@ -1592,6 +1614,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.action === "agent-task") {
     handleAgentTask(requestId, message.payload).then(respond);
+    return true;
+  }
+
+  if (message.action === "agent-list") {
+    handleAgentList(requestId).then(respond);
+    return true;
+  }
+
+  if (message.action === "agent-pause" || message.action === "agent-resume" || message.action === "agent-retry") {
+    handleAgentControl(requestId, message.payload, message.action.slice("agent-".length)).then(respond);
     return true;
   }
 

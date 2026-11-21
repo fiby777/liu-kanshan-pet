@@ -226,6 +226,81 @@
       );
       if (record.summary) main.appendChild(element("p", "lks-learning-record-summary", record.summary));
       row.appendChild(main);
+      const actions = element("div", "lks-learning-record-actions");
+      const addAction = (label, handler, className = "") => {
+        const btn = element("button", "lks-learning-link " + className, label);
+        btn.type = "button";
+        btn.addEventListener("click", () => handler(btn));
+        actions.appendChild(btn);
+      };
+      addAction("编辑", async () => {
+        const editor = element("textarea", "lks-learning-record-edit");
+        editor.value = record.summary || "";
+        editor.rows = 2;
+        const save = element("button", "lks-learning-primary", "保存");
+        const cancel = element("button", "lks-learning-link", "取消");
+        const editRow = element("div", "lks-learning-record-edit-row");
+        editRow.append(editor, save, cancel);
+        row.appendChild(editRow);
+        cancel.addEventListener("click", () => editRow.remove());
+        save.addEventListener("click", async () => {
+          save.disabled = true;
+          try {
+            await request(`/learning/records/${encodeURIComponent(record.id)}`, { method: "PATCH", body: { summary: editor.value } });
+            setStatus("学习记录已保存。", "ok");
+            await refresh(true);
+          } catch (error) {
+            save.disabled = false;
+            setStatus(error.message || "学习记录保存失败。", "warn");
+          }
+        });
+      });
+      addAction("删除", async (btn) => {
+        if (btn.dataset.armed !== "1") {
+          btn.dataset.armed = "1";
+          btn.textContent = "确认删除";
+          btn.dataset.tone = "danger";
+          window.setTimeout(() => { if (btn.dataset.armed === "1") { btn.dataset.armed = ""; btn.textContent = "删除"; btn.dataset.tone = ""; } }, 4000);
+          return;
+        }
+        try {
+          await request(`/learning/records/${encodeURIComponent(record.id)}`, { method: "DELETE" });
+          setStatus("学习记录已删除。", "ok");
+          await refresh(true);
+        } catch (error) {
+          setStatus(error.message || "学习记录删除失败。", "warn");
+        }
+      });
+      if (record.kbAssetIds?.length) {
+        addAction("查看知识卡", () => {
+          window.LiuKanshanKnowledgeSpace?.open?.();
+        });
+      } else {
+        addAction("存入知识库", async (btn) => {
+          btn.disabled = true;
+          const space = window.LiuKanshanKnowledgeSpace;
+          if (!space?.saveAsset) { btn.disabled = false; return setStatus("知识库尚未加载。", "warn"); }
+          try {
+            const saved = await space.saveAsset({
+              type: "note",
+              title: record.topic || "学习记录",
+              summary: record.summary || `${record.minutes || 0} 分钟学习记录`,
+              content: record.summary || "",
+              source: { kind: "learning_record", id: record.id },
+              tags: ["学习记录"],
+            });
+            const assetId = saved?.asset?.id;
+            if (!assetId) throw new Error("知识库没有返回资产记录。");
+            await request(`/learning/records/${encodeURIComponent(record.id)}`, { method: "PATCH", body: { kbAssetIds: [...(record.kbAssetIds || []), assetId] } });
+            setStatus("学习记录已存入知识库。", "ok");
+            await refresh(true);
+          } catch (error) {
+            btn.disabled = false;
+            setStatus(error.message || "存入知识库失败。", "warn");
+          }
+        });
+      }
+      if (actions.childNodes.length) row.appendChild(actions);
       refs.recordList.appendChild(row);
     });
   }

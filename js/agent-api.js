@@ -867,6 +867,31 @@
     return { ok: true, task };
   }
 
+  async function listAgentTasks() {
+    const requestId = createRequestId();
+    const result = await sendToBackground(
+      { type: REQUEST_TYPE, requestId, action: "agent-list", payload: {} },
+      AGENT_STATUS_TIMEOUT_MS,
+    );
+    if (result && result.ok === false) return normalizeResult(result, "读取 Agent 任务列表失败。");
+    const tasks = Array.isArray(result?.tasks) ? result.tasks.map(validateAgentTask).filter(Boolean) : [];
+    return { ok: true, tasks };
+  }
+
+  async function controlAgentTask(taskId, action) {
+    const id = typeof taskId === "string" ? taskId.trim() : "";
+    if (!id) return makeError("INVALID_PARAMS", "缺少任务 id。");
+    const requestId = createRequestId();
+    const result = await sendToBackground(
+      { type: REQUEST_TYPE, requestId, action: `agent-${action}`, payload: { task_id: id.slice(0, 80) } },
+      AGENT_STATUS_TIMEOUT_MS,
+    );
+    if (result && result.ok === false) return normalizeResult(result, "Agent 任务操作失败。");
+    const task = validateAgentTask(result?.task);
+    if (!task) return makeError("INVALID_RESPONSE", "Agent Core 返回的任务结构不合法。");
+    return { ok: true, task };
+  }
+
   async function getAgentTask(taskId) {
     const id = typeof taskId === "string" ? taskId.trim() : "";
     if (!id) return makeError("INVALID_PARAMS", "缺少任务 id。");
@@ -1308,6 +1333,8 @@
     deleteResearch,
     updateResearchReport,
     runAgent,
+    listAgentTasks,
+    controlAgentTask,
     getAgentTask,
     cancelAgentTask,
     listModels,

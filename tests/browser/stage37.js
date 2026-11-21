@@ -43,11 +43,11 @@ let mockAgent;
     await api.reload(1500);
     await api.waitForPet();
 
-    await test("探索页入口打开工作台，五个导航可用", async () => {
+    await test("探索页入口打开工作台，六个导航可用", async () => {
       await openWorkspace();
       assert(await api.evalPage('document.getElementById("lks-knowledge-workspace")?.hidden === false'), "工作台未打开");
       const tabs = await api.evalPage('[...document.querySelectorAll("#lks-knowledge-workspace .lks-ws-nav-btn")].map((node) => node.dataset.tab)');
-      assert(JSON.stringify(tabs) === JSON.stringify(["home", "discover", "reports", "kb", "settings"]), "导航不正确：" + JSON.stringify(tabs));
+      assert(JSON.stringify(tabs) === JSON.stringify(["home", "discover", "reports", "agent", "kb", "settings"]), "导航不正确：" + JSON.stringify(tabs));
       assert(await api.evalPage('document.querySelector(\'[data-panel="home"]\')?.hidden === false'), "默认不在工作台");
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-home.png"));
     });

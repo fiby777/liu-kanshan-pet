@@ -1,6 +1,6 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.37.0（阶段三十七「知识探索工作台与完整用户体验」；0.36.2「知乎原文与正式研究报告」；0.36.0「知识学习与桌宠功能整合」；阶段三十五「个人知识库与四入口 UI」；阶段三十四「自主知识探索 Agent」；阶段三十三「知识理解与多观点分析」；阶段三十二「知乎生态」；阶段三十一「统一 Persona」；阶段三十「对话双模式」；阶段二十九「本地数据与密钥安全」）
+> 版本：0.38.0（阶段三十八「自主 Agent Runtime 与任务验证」；阶段三十七「知识探索工作台」；0.36.2「知乎原文与正式研究报告」；0.36.0「知识学习与桌宠功能整合」；阶段三十五「个人知识库与四入口 UI」；阶段三十四「自主知识探索 Agent」；阶段三十三「知识理解与多观点分析」；阶段三十二「知乎生态」；阶段三十一「统一 Persona」；阶段三十「对话双模式」；阶段二十九「本地数据与密钥安全」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
 
@@ -17,6 +17,14 @@
 - 旧九标签的 DOM/事件保留为内部路由与兼容测试，但默认隐藏；UI 层不改变 `/chat`、`/learn`、`/kb`、`/research`、`/learning` 契约、模型调度或工具权限。
 - 样式集中在 `css/navigation.css` 与 `css/learning-center.css`，只使用现有设计 token；小屏 360×640 不横向溢出。
 
+
+## 0.0 自主 Agent Runtime（阶段三十八）
+
+- `agent-core/agent/task-store.js` 持久化 `.data/agent/tasks.json`；启动时非终态任务标 `interrupted`；任务初始 `queued`，支持 pause/resume/retry。
+- `runtime.js` 使用单并发闸门、真实状态 `understanding/planning/running/verifying/completed/partial/failed`；每步等待暂停；工具步骤保存 `result_data`，无成功工具不报完成。
+- `intent.js` 做同义归一、歧义澄清、多目标识别；`verifier.js` 对学习任务/计划/专注写入做读回验证。验证失败时任务为 partial，回复明确未完成。
+- 工具注册 31 个，新增 `web_search`（Bing HTML 主、DDG 备）与 `web_fetch`（协议/DNS/私网/重定向/大小/超时防护）。
+- 工作台新增 Agent tab，复用 `/agent/tasks`；后端 500/500，stage38 2/2。真实 Agent 番茄钟与真实任务 KB 关联仍未完成，详见 `STAGE38_AGENT_TEST_REPORT.md`。
 
 ## 0.1 知识探索工作台（阶段三十七）
 

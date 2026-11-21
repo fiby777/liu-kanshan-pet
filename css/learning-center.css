@@ -218,3 +218,26 @@
   font-size: 10px;
   line-height: 1.45;
 }
+
+#liu-kanshan-pet .lks-learning-record-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+#liu-kanshan-pet .lks-learning-record-edit-row {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+#liu-kanshan-pet .lks-learning-record-edit {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 7px 8px;
+  border: 1px solid var(--lks-line);
+  border-radius: 8px;
+  background: #fffdf8;
+  color: var(--lks-ink);
+  font: inherit;
+  font-size: 11px;
+}

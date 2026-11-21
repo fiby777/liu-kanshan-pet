@@ -349,5 +349,14 @@
     return result;
   }
 
-  window.LiuKanshanKnowledgeSpace = { mount, open, close, deposit, saveAsset };
+  async function openAsset(id) {
+    await open("assets");
+    await showAsset(id);
+  }
+
+  async function openTopic() {
+    await open("topics");
+  }
+
+  window.LiuKanshanKnowledgeSpace = { mount, open, close, deposit, saveAsset, openAsset, openTopic };
 })();

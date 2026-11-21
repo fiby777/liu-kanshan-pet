@@ -145,6 +145,10 @@
     const minutes = Number(item.estimated_minutes);
     const learningId = String(item.learningId == null ? "" : item.learningId).trim().slice(0, 80);
     const learningStatus = String(item.learningStatus == null ? "" : item.learningStatus).trim().slice(0, 24);
+    const learningTopicId = String(item.learningTopicId == null ? "" : item.learningTopicId).trim().slice(0, 80);
+    const learningKbAssetIds = Array.isArray(item.learningKbAssetIds)
+      ? item.learningKbAssetIds.map((id) => String(id || "").trim().slice(0, 80)).filter((id) => /^(kb|asset)_[a-z0-9]{6,60}$/i.test(id)).slice(0, 20)
+      : [];
     if (subject) meta.subject = subject;
     if (topic) meta.topic = topic;
     if (source) meta.source = source;
@@ -153,6 +157,8 @@
     if (["pending", "in_progress", "done", "paused"].includes(learningStatus)) {
       meta.learningStatus = learningStatus;
     }
+    if (learningKbAssetIds.length) meta.learningKbAssetIds = learningKbAssetIds;
+    if (/^(topic|kb_topic)_[a-z0-9]{6,60}$/i.test(learningTopicId)) meta.learningTopicId = learningTopicId;
     if (SEARCH_LEVELS && SEARCH_LEVELS.indexOf(level) >= 0) meta.level = level;
     if (priority === "high" || priority === "normal" || priority === "low") {
       meta.priority = priority;

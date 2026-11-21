@@ -365,6 +365,33 @@ export function createLearningService({ store, now = Date.now, kbService = null,
     return store.update((state) => ({ record: createRecordInState(state, input) }));
   }
 
+  async function updateRecord(id, patch = {}) {
+    const recordId = text(id, 80);
+    return store.update((state) => {
+      const record = state.records.find((item) => item.id === recordId && item.status !== "cancelled");
+      if (!record) throw new LearningError("LEARNING_RECORD_NOT_FOUND", "学习记录不存在", { status: 404 });
+      if (patch.summary !== undefined) record.summary = text(patch.summary, 2000);
+      if (patch.status !== undefined) {
+        if (!["completed", "partial", "cancelled"].includes(patch.status)) throw new LearningError("LEARNING_RECORD_STATUS_INVALID", "学习记录状态不合法", { status: 400 });
+        record.status = patch.status;
+      }
+      if (patch.minutes !== undefined) record.minutes = Math.max(0, Math.min(1440, Number(patch.minutes) || 0));
+      if (patch.kbAssetIds !== undefined) record.kbAssetIds = Array.isArray(patch.kbAssetIds) ? patch.kbAssetIds.map((item) => text(item, 80)).filter(Boolean).slice(0, 20) : record.kbAssetIds;
+      record.updatedAt = nowIso(now);
+      return { record };
+    });
+  }
+
+  async function deleteRecord(id) {
+    const recordId = text(id, 80);
+    return store.update((state) => {
+      const index = state.records.findIndex((item) => item.id === recordId);
+      if (index < 0) throw new LearningError("LEARNING_RECORD_NOT_FOUND", "学习记录不存在", { status: 404 });
+      const [record] = state.records.splice(index, 1);
+      return { record };
+    });
+  }
+
   async function listReviews(query = {}) {
     const state = await read();
     const dueOnly = query.due === true || query.due === "true";
@@ -585,6 +612,8 @@ export function createLearningService({ store, now = Date.now, kbService = null,
     listPlans,
     listRecords,
     createRecord,
+    updateRecord,
+    deleteRecord,
     listReviews,
     createReview,
     completeReview,

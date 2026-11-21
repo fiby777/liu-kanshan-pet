@@ -15,6 +15,8 @@ import path from "node:path";
 
 import { AGENT_LIMITS, AGENT_TOOLS } from "./config.js";
 import { createZhihuService } from "../zhihu/service.js";
+import { fetchPublicPage } from "../web/fetch.js";
+import { webSearch } from "../web/search.js";
 
 const TOOL_DEFS = Object.freeze([
   {
@@ -130,6 +132,8 @@ const TOOL_DEFS = Object.freeze([
   { name: "learning_records", description: "查询或记录学习历史：list 按日期/任务查询，create 写真实学习记录；学习总结需区分用户输入与 AI 生成。", permission: "write", args: { action: "string", date: "string", taskId: "string", topic: "string", minutes: "number", summary: "string" }, timeoutMs: 15000 },
   { name: "learning_reviews", description: "管理复习：list 查询待复习，create 创建复习任务，complete 记录掌握并安排下次复习。", permission: "write", args: { action: "string", id: "string", assetId: "string", taskId: "string", title: "string", dueAt: "string", feedback: "string" }, timeoutMs: 15000 },
   { name: "learning_note", description: "从个人知识库资产或学习任务生成一张简洁知识纸条；只读取已保存内容，不伪造来源。", permission: "read", args: { assetId: "string", taskId: "string" }, timeoutMs: 10000 },
+  { name: "web_search", description: "搜索公开互联网网页，返回标题、URL 和摘要；结果不等于事实，读取正文需再用 web_fetch。", permission: "read", args: { query: "string", limit: "number" }, timeoutMs: 20000 },
+  { name: "web_fetch", description: "读取一个公开 http/https 网页的文本正文；会拒绝私网、内网、文件和超大响应。", permission: "read", args: { url: "string", maxChars: "number" }, timeoutMs: 20000 },
 ]);
 
 const TOOL_ALIASES = new Map([
@@ -241,6 +245,18 @@ function normalizeArgs(toolName, args) {
   }
   if (toolName === "zhihu_hot") {
     return { limit: assertInteger(source.limit, "limit", { min: 1, max: 20, fallback: 10 }) };
+  }
+  if (toolName === "web_search") {
+    return {
+      query: assertString(source.query, "query", { max: 240 }),
+      limit: assertInteger(source.limit, "limit", { min: 1, max: 8, fallback: 5 }),
+    };
+  }
+  if (toolName === "web_fetch") {
+    return {
+      url: assertString(source.url, "url", { max: 1000 }),
+      maxChars: assertInteger(source.maxChars, "maxChars", { min: 500, max: 60000, fallback: 30000 }),
+    };
   }
   if (toolName === "memory_search") {
     return { query: assertString(source.query, "query", { min: 0, max: 120 }) };
@@ -824,15 +840,24 @@ export function createToolRegistry(options = {}) {
       };
     }
     try {
-      const data = name.startsWith("knowledge_") || name === "research_generate_report"
-        ? await invokeKnowledge(name, args, context)
-        : name.startsWith("kb_")
-          ? await invokeKB(name, args, kbService)
-          : name.startsWith("learning_")
-            ? await invokeLearning(name, args, learningService, kbService)
-            : name.startsWith("zhihu_")
-              ? await invokeZhihu(name, args, { signal })
-              : invokeLocal(name, args, context);
+      const data = name === "web_search"
+        ? await webSearch(args.query, { limit: args.limit, signal })
+        : name === "web_fetch"
+          ? await fetchPublicPage(args.url, { maxChars: args.maxChars, signal }).then((page) => ({
+            kind: "content",
+            items: [{ title: page.title, url: page.url, content: page.content, summary: page.content.slice(0, 600), contentType: page.contentType }],
+            total: 1,
+            bytes: page.bytes,
+          }))
+          : name.startsWith("knowledge_") || name === "research_generate_report"
+            ? await invokeKnowledge(name, args, context)
+            : name.startsWith("kb_")
+              ? await invokeKB(name, args, kbService)
+              : name.startsWith("learning_")
+                ? await invokeLearning(name, args, learningService, kbService)
+                : name.startsWith("zhihu_")
+                  ? await invokeZhihu(name, args, { signal })
+                  : invokeLocal(name, args, context);
       const summary = data.kind === "search"
         ? `返回 ${data.items.length} 条结果`
         : data.kind === "hot"

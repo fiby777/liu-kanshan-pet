@@ -6460,6 +6460,15 @@
           item.learningStatus = remote.status;
           changed = true;
         }
+        const kbAssetIds = Array.isArray(remote.kbAssetIds) ? remote.kbAssetIds.slice(0, 20) : [];
+        if (JSON.stringify(item.learningKbAssetIds || []) !== JSON.stringify(kbAssetIds)) {
+          item.learningKbAssetIds = kbAssetIds;
+          changed = true;
+        }
+        if (item.learningTopicId !== (remote.topicId || "")) {
+          item.learningTopicId = remote.topicId || "";
+          changed = true;
+        }
       });
       const before = taskState.items.length;
       taskState.items = taskState.items.filter(
@@ -6476,6 +6485,92 @@
 
     function refreshLearningCenter() {
       window.LiuKanshanLearningCenter?.refresh?.();
+    }
+
+    let taskKnowledgeOverlay = null;
+
+    function closeTaskKnowledge() {
+      if (taskKnowledgeOverlay) taskKnowledgeOverlay.remove();
+      taskKnowledgeOverlay = null;
+    }
+
+    async function openTaskKnowledge(item) {
+      closeTaskKnowledge();
+      const overlay = createElement("div", "lks-task-knowledge");
+      const panel = createElement("section", "lks-task-knowledge-panel");
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-modal", "true");
+      const head = createElement("div", "lks-task-knowledge-head");
+      head.appendChild(createElement("strong", "", "关联知识"));
+      const close = createElement("button", "lks-task-knowledge-close", "×");
+      close.type = "button";
+      close.setAttribute("aria-label", "关闭关联知识");
+      close.addEventListener("click", closeTaskKnowledge);
+      head.appendChild(close);
+      panel.appendChild(head);
+      panel.appendChild(createElement("p", "lks-task-knowledge-title", item.text));
+      const body = createElement("div", "lks-task-knowledge-body");
+      body.appendChild(createElement("p", "lks-task-knowledge-empty", "正在读取关联知识…"));
+      panel.appendChild(body);
+      overlay.appendChild(panel);
+      overlay.addEventListener("click", (event) => {
+        if (event.target === overlay) closeTaskKnowledge();
+      });
+      document.body.appendChild(overlay);
+      taskKnowledgeOverlay = overlay;
+
+      const assets = [];
+      const api = window.LiuKanshanAgent;
+      try {
+        for (const id of item.learningKbAssetIds || []) {
+          const result = await api.kbRequest(`/kb/assets/${encodeURIComponent(id)}`);
+          if (result?.asset) assets.push(result.asset);
+        }
+      } catch (error) {
+        body.textContent = "";
+        body.appendChild(createElement("p", "lks-task-knowledge-empty", "关联知识读取失败：" + (error.message || "未知错误")));
+        return;
+      }
+      let topic = null;
+      if (item.learningTopicId) {
+        try {
+          const result = await api.kbRequest(`/kb/topics/${encodeURIComponent(item.learningTopicId)}`);
+          topic = result?.topic || null;
+        } catch (error) {
+          topic = null;
+        }
+      }
+      body.textContent = "";
+      if (!assets.length && !item.learningTopicId) {
+        body.appendChild(createElement("p", "lks-task-knowledge-empty", "这个学习任务还没有关联知识。学习成果存入知识库后会显示在这里。"));
+        return;
+      }
+      if (assets.length) {
+        body.appendChild(createElement("p", "lks-task-knowledge-label", `知识卡 · ${assets.length}`));
+        assets.forEach((asset) => {
+          const button = createElement("button", "lks-task-knowledge-asset");
+          button.type = "button";
+          button.appendChild(createElement("strong", "", asset.title || "未命名知识"));
+          button.appendChild(createElement("small", "", asset.summary || (asset.content || "").slice(0, 50)));
+          button.addEventListener("click", () => {
+            closeTaskKnowledge();
+            window.LiuKanshanKnowledgeSpace?.openAsset?.(asset.id);
+          });
+          body.appendChild(button);
+        });
+      }
+      if (item.learningTopicId) {
+        body.appendChild(createElement("p", "lks-task-knowledge-label", "所属专题"));
+        const button = createElement("button", "lks-task-knowledge-asset");
+        button.type = "button";
+        button.appendChild(createElement("strong", "", topic?.name || "查看专题列表"));
+        button.appendChild(createElement("small", "", "在学习中心与知识库中保持同一专题。"));
+        button.addEventListener("click", () => {
+          closeTaskKnowledge();
+          window.LiuKanshanKnowledgeSpace?.openTopic?.();
+        });
+        body.appendChild(button);
+      }
     }
 
     async function syncTaskToLearning(item, done) {
@@ -6587,6 +6682,13 @@
           label.appendChild(text);
 
           const actions = createElement("div", "lks-task-actions");
+          if (item.learningId && ((item.learningKbAssetIds || []).length || item.learningTopicId)) {
+            const knowledge = createElement("button", "lks-task-knowledge-open", "知识");
+            knowledge.type = "button";
+            knowledge.setAttribute("aria-label", "查看关联知识：" + item.text);
+            knowledge.addEventListener("click", () => openTaskKnowledge(item));
+            actions.appendChild(knowledge);
+          }
           const edit = createElement("button", "lks-task-edit", "✎");
           edit.type = "button";
           edit.setAttribute("aria-label", "编辑任务：" + item.text);

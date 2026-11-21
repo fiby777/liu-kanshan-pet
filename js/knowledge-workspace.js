@@ -13,6 +13,10 @@
     tab: "home",
     status: null,
     tasks: [],
+    agentTasks: [],
+    agentLoading: false,
+    agentError: "",
+    agentTimer: null,
     focusTask: null,
     loading: false,
     busy: false,
@@ -128,7 +132,7 @@
 
     nav = el("nav", "lks-ws-nav");
     nav.setAttribute("aria-label", "工作台导航");
-    for (const [id, label] of [["home", "工作台"], ["discover", "发现"], ["reports", "报告"], ["kb", "知识库"], ["settings", "设置"]]) {
+    for (const [id, label] of [["home", "工作台"], ["discover", "发现"], ["reports", "报告"], ["agent", "Agent"], ["kb", "知识库"], ["settings", "设置"]]) {
       const btn = el("button", "lks-ws-nav-btn", label);
       btn.type = "button";
       btn.dataset.tab = id;
@@ -138,7 +142,7 @@
     shell.appendChild(nav);
 
     main = el("main", "lks-ws-main");
-    for (const id of ["home", "discover", "reports", "kb", "settings"]) {
+    for (const id of ["home", "discover", "reports", "agent", "kb", "settings"]) {
       const section = el("section", "lks-ws-panel");
       section.dataset.panel = id;
       section.hidden = id !== "home";
@@ -154,6 +158,7 @@
     buildHome();
     buildDiscover();
     buildReports();
+    buildAgent();
     buildKB();
     buildSettings();
     buildOnboarding();
@@ -171,8 +176,9 @@
   }
 
   function switchTab(tab, options = {}) {
-    if (!["home", "discover", "reports", "kb", "settings"].includes(tab)) return;
+    if (!["home", "discover", "reports", "agent", "kb", "settings"].includes(tab)) return;
     state.tab = tab;
+    if (state.agentTimer) { window.clearInterval(state.agentTimer); state.agentTimer = null; }
     for (const btn of nav.querySelectorAll(".lks-ws-nav-btn")) {
       btn.classList.toggle("is-active", btn.dataset.tab === tab);
       btn.setAttribute("aria-current", btn.dataset.tab === tab ? "page" : "false");
@@ -181,6 +187,7 @@
     if (!options.skipLoad) {
       if (tab === "home") { loadStatus(); loadTasks(); }
       if (tab === "reports") loadTasks();
+      if (tab === "agent") loadAgentTasks();
       if (tab === "kb") loadKB();
       if (tab === "settings") loadStatus();
     }
@@ -301,6 +308,125 @@
     detail.id = "lks-ws-report-detail";
     detail.hidden = true;
     panel.appendChild(detail);
+  }
+
+  function agentStatusLabel(status) {
+    return ({
+      queued: "排队中", understanding: "理解目标", planning: "制定计划",
+      awaiting_confirmation: "等待确认", running: "执行中", observing: "观察结果",
+      verifying: "验证结果", retrying: "重试中", paused: "已暂停",
+      completed: "已完成", partial: "部分完成", failed: "失败",
+      cancelled: "已取消", interrupted: "已中断",
+    })[status] || status || "未知";
+  }
+  function agentStatusTone(status) {
+    if (status === "completed") return "ok";
+    if (status === "partial" || status === "interrupted") return "warn";
+    if (status === "failed") return "danger";
+    return "";
+  }
+
+  function buildAgent() {
+    const panel = main.querySelector('[data-panel="agent"]');
+    const head = el("div", "lks-ws-section-head");
+    head.appendChild(el("h3", "", "Agent 任务"));
+    head.appendChild(button("刷新", () => loadAgentTasks(), "lks-ws-link"));
+    panel.appendChild(head);
+    panel.appendChild(el("p", "lks-ws-muted", "这里显示 Agent Core 的真实执行任务；进度、工具和验证状态均来自后端，不使用前端伪造百分比。"));
+    const status = el("p", "lks-ws-status");
+    status.id = "lks-ws-agent-status";
+    panel.appendChild(status);
+    const list = el("div", "lks-ws-agent-list");
+    list.id = "lks-ws-agent-list";
+    panel.appendChild(list);
+  }
+
+  async function loadAgentTasks() {
+    const agent = api();
+    const list = document.getElementById("lks-ws-agent-list");
+    const status = document.getElementById("lks-ws-agent-status");
+    if (!agent || typeof agent.listAgentTasks !== "function") {
+      if (status) status.textContent = "当前扩展版本不支持 Agent 任务列表。";
+      return;
+    }
+    state.agentLoading = true;
+    if (status) status.textContent = "正在读取真实任务…";
+    const result = await agent.listAgentTasks();
+    state.agentLoading = false;
+    if (!result?.ok) {
+      state.agentError = result?.error?.message || "读取 Agent 任务失败。";
+      if (status) status.textContent = state.agentError;
+      if (list) { clear(list); list.appendChild(empty("暂时无法读取 Agent 任务。")); }
+      return;
+    }
+    state.agentError = "";
+    state.agentTasks = result.tasks || [];
+    if (status) status.textContent = state.agentTasks.length ? `共 ${state.agentTasks.length} 个任务` : "还没有 Agent 任务。";
+    renderAgentTasks();
+    const active = state.agentTasks.some((task) => !["completed", "partial", "failed", "cancelled", "interrupted"].includes(task.status));
+    if (state.tab === "agent" && !state.agentTimer) {
+      state.agentTimer = window.setInterval(() => {
+        if (state.tab !== "agent") return;
+        loadAgentTasks();
+      }, active ? 2500 : 8000);
+    }
+  }
+
+  function renderAgentTasks() {
+    const list = document.getElementById("lks-ws-agent-list");
+    if (!list) return;
+    clear(list);
+    if (!state.agentTasks.length) {
+      list.appendChild(empty("还没有 Agent 任务。可以在聊天或工作台发起任务。"));
+      return;
+    }
+    for (const task of state.agentTasks) {
+      const card = el("article", "lks-ws-agent-task");
+      card.dataset.status = task.status;
+      const top = el("div", "lks-ws-agent-top");
+      const title = el("strong", "", task.goal || "未命名任务");
+      top.appendChild(title);
+      top.appendChild(badge(agentStatusLabel(task.status), agentStatusTone(task.status)));
+      card.appendChild(top);
+      const meta = el("p", "lks-ws-agent-meta");
+      const steps = Array.isArray(task.steps) ? task.steps : [];
+      const done = steps.filter((step) => step.status === "completed").length;
+      meta.textContent = `${dateTime(task.updated_at || task.created_at)} · 步骤 ${done}/${steps.length} · 工具调用 ${task.tool_calls ?? 0}`;
+      card.appendChild(meta);
+      if (task.error?.message) card.appendChild(el("p", "lks-ws-agent-error", task.error.message));
+      if (task.status === "awaiting_confirmation" && task.reply) card.appendChild(el("p", "lks-ws-agent-note", task.reply));
+      if (steps.length) {
+        const detail = el("details", "lks-ws-agent-steps");
+        detail.appendChild(el("summary", "", "执行步骤"));
+        for (const step of steps) {
+          const row = el("div", "lks-ws-agent-step");
+          row.dataset.status = step.status;
+          row.appendChild(el("span", "", `${step.status === "completed" ? "✓" : step.status === "failed" ? "×" : "·"} ${step.title || step.description || step.tool || "步骤"}`));
+          if (step.tool) row.appendChild(el("code", "", step.tool));
+          if (step.error?.message) row.appendChild(el("small", "", step.error.message));
+          detail.appendChild(row);
+        }
+        card.appendChild(detail);
+      }
+      const actions = el("div", "lks-ws-agent-actions");
+      const addAction = (label, action, className = "") => {
+        const btn = button(label, async () => {
+          btn.disabled = true;
+          const result = await api().controlAgentTask(task.id, action);
+          btn.disabled = false;
+          if (!result?.ok) return toastMessage(result?.error?.message || "操作失败。", "warn");
+          toastMessage("任务状态已更新。", "ok");
+          loadAgentTasks();
+        }, className);
+        actions.appendChild(btn);
+      };
+      if (["queued", "understanding", "planning", "running", "observing", "verifying", "retrying"].includes(task.status)) addAction("暂停", "pause");
+      if (task.status === "paused") addAction("继续", "resume");
+      if (["failed", "partial", "cancelled", "interrupted"].includes(task.status)) addAction("重试", "retry");
+      if (!["completed", "failed", "cancelled", "interrupted"].includes(task.status)) addAction("取消", "cancel", "lks-ws-danger");
+      if (actions.childNodes.length) card.appendChild(actions);
+      list.appendChild(card);
+    }
   }
 
   function buildKB() {

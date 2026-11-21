@@ -17,10 +17,12 @@ export const AGENT_LIMITS = Object.freeze({
   maxMemoryChars: 220,
   maxPageChars: 6000,
   /** 执行预算。 */
-  maxSteps: 5,
-  maxToolCalls: 4,
-  maxDurationMs: 120_000,
+  maxSteps: 12,
+  maxToolCalls: 10,
+  maxDurationMs: 180_000,
   maxToolTimeoutMs: 25_000,
+  maxConcurrentTasks: 1,
+  maxRetriesPerStep: 1,
   maxToolOutputChars: 6000,
   maxResultItems: 8,
   maxSources: 6,
@@ -66,20 +68,33 @@ export const AGENT_TOOLS = Object.freeze([
   "learning_records",
   "learning_reviews",
   "learning_note",
+  "web_search",
+  "web_fetch",
 ]);
 
 export const AGENT_TERMINAL_STATUSES = Object.freeze([
   "completed",
+  "partial",
   "failed",
   "cancelled",
+  "interrupted",
 ]);
 
 export const AGENT_STATUSES = Object.freeze([
+  "queued",
   "pending",
+  "understanding",
   "planning",
+  "awaiting_confirmation",
   "running",
   "waiting_tool",
+  "observing",
+  "verifying",
+  "retrying",
+  "paused",
   "completed",
+  "partial",
   "failed",
   "cancelled",
+  "interrupted",
 ]);

@@ -141,7 +141,7 @@ test("取消：中止工具并返回 cancelled，不把失败伪装成完成", a
 test("任务状态：创建后可轮询，终态不会重复取消", async () => {
   const store = createTaskStore();
   const task = store.create({ goal: "g" });
-  assert.equal(store.get(task.id).status, "pending");
+  assert.equal(store.get(task.id).status, "queued");
   store.update(task.id, { status: "completed", reply: "done" });
   assert.equal(store.get(task.id).status, "completed");
   assert.equal(store.cancel(task.id).status, "completed");

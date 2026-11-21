@@ -944,6 +944,22 @@ test("POST /agent/run：立即返回任务快照，GET 可轮询，非法 goal 4
       task.status = "cancelled";
       return task;
     },
+    listTasks() { return [task]; },
+    pause(id) {
+      if (id !== task.id) return null;
+      task.status = "paused";
+      return task;
+    },
+    resume(id) {
+      if (id !== task.id) return null;
+      task.status = "queued";
+      return task;
+    },
+    retry(id) {
+      if (id !== task.id) return null;
+      task.status = "queued";
+      return task;
+    },
     listTools() {
       return [{ name: "zhihu_search", permission: "read" }];
     },
@@ -968,6 +984,17 @@ test("POST /agent/run：立即返回任务快照，GET 可轮询，非法 goal 4
     const cancelled = await fetch(`${base}/agent/tasks/agent_test/cancel`, { method: "POST" });
     assert.equal(cancelled.status, 200);
     assert.equal((await cancelled.json()).task.status, "cancelled");
+
+    const listed = await fetch(`${base}/agent/tasks`);
+    assert.equal(listed.status, 200);
+    assert.equal((await listed.json()).tasks.length, 1);
+
+    const paused = await fetch(`${base}/agent/tasks/agent_test/pause`, { method: "POST" });
+    assert.equal((await paused.json()).task.status, "paused");
+    const resumed = await fetch(`${base}/agent/tasks/agent_test/resume`, { method: "POST" });
+    assert.equal((await resumed.json()).task.status, "queued");
+    const retried = await fetch(`${base}/agent/tasks/agent_test/retry`, { method: "POST" });
+    assert.equal((await retried.json()).task.status, "queued");
 
     const missing = await fetch(`${base}/agent/tasks/nope`);
     assert.equal(missing.status, 404);
