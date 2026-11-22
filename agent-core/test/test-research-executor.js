@@ -295,3 +295,44 @@ test("全部来源失败时不生成确定性报告", async () => {
   assert.ok(result.evaluation.failedSources >= 6);
   assert.ok(result.warnings.some((item) => item.includes("所有来源") || item.includes("未生成")));
 });
+
+test("自适应探索会基于知识缺口补充搜索并保留轮次记录", async () => {
+  const task = makeTask();
+  const store = makeStore(task);
+  const base = makeTools({ items: 1 });
+  let searchCalls = 0;
+  const tools = {
+    calls: [],
+    async execute(name, args) {
+      if (name === "zhihu_search") {
+        searchCalls += 1;
+        if (searchCalls === 1) return base.execute(name, args);
+        return { ok: true, data: { items: [{
+          url: "https://www.zhihu.com/answer/99",
+          title: "补充来源",
+          snippet: "补充摘要",
+          content: "",
+          contentStatus: "SUMMARY_ONLY",
+          contentType: "answer",
+        }] } };
+      }
+      return base.execute(name, args);
+    },
+  };
+  const originalExecute = tools.execute.bind(tools);
+  tools.execute = async (name, args) => {
+    const result = await originalExecute(name, args);
+    tools.calls.push({ name, args });
+    return result;
+  };
+  const executor = createResearchExecutor({ store, tools, adaptive: true });
+  const result = await executor.start(task.taskId);
+  assert.equal(result.status, "completed");
+  assert.ok(result.adaptiveRound >= 1);
+  assert.ok(result.adaptiveRounds.length >= 1);
+  assert.ok(result.adaptiveRounds[0].queries.length >= 1);
+  assert.ok(result.adaptiveRounds[0].gapIds.length >= 1);
+  assert.ok(result.viewpoints.length >= 1);
+  assert.ok(result.evidenceChain.length >= 1);
+  assert.ok(result.report.viewpoints);
+});

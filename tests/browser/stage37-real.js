@@ -46,6 +46,14 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>真实工�
     if (!/研究摘要|多观点|来源与引用/.test(detail)) throw new Error("真实报告详情不足：" + detail.slice(0, 300));
     if (/模型返回了非完整 JSON|未能提取结构化结论/.test(detail)) throw new Error("报告仍展示解析失败占位文本");
     await api.screenshot(path.join(__dirname, "shots", "37-workspace-real.png"));
+    if (!/自适应\s*\d+\s*轮/.test(detail)) throw new Error("真实报告未显示自适应轮次");
+    await api.evalPage('document.querySelector(".lks-ws-viewpoints")?.scrollIntoView({ block: "center" })');
+    await sleep(250);
+    await api.screenshot(path.join(__dirname, "shots", "37-workspace-real-exploration.png"));
+    await api.evalPage('document.querySelector(".lks-ws-evidence")?.scrollIntoView({ block: "center" })');
+    await sleep(250);
+    await api.screenshot(path.join(__dirname, "shots", "37-workspace-real-evidence.png"));
+    if (!/证据链/.test(detail)) throw new Error("真实报告未显示证据链");
     const consoleErrors = api.consoleErrors || [];
     fs.writeFileSync(path.join(__dirname, "result-stage37-real.json"), JSON.stringify({
       ok: true,

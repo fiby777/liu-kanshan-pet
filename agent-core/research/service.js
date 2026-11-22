@@ -30,7 +30,7 @@ export function createResearchService({
   planner = createResearchPlanner({ now, logger }),
 } = {}) {
   if (!store) throw new Error("createResearchService 需要 Task Store");
-  const execution = executor || (tools ? createResearchExecutor({ store, tools, contentStore, now, logger }) : null);
+  const execution = executor || (tools ? createResearchExecutor({ store, tools, contentStore, now, logger, adaptive: true }) : null);
   const controllers = new Map();
 
   async function init() {

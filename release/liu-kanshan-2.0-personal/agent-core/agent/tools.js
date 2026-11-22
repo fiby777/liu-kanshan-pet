@@ -107,7 +107,7 @@ const TOOL_DEFS = Object.freeze([
     name: "research_generate_report",
     description: "基于逐篇真实分析生成正式研究报告，包含观点比较、证据矩阵、引用和 13 节结构；不得把摘要当全文。",
     permission: "read",
-    args: { topic: "string", question: "string", sources: "array", analyses: "object", quality: "object", partial: "boolean", summaryOnly: "boolean" },
+    args: { topic: "string", question: "string", sources: "array", analyses: "object", quality: "object", viewpoints: "array", evidence: "array", partial: "boolean", summaryOnly: "boolean" },
     timeoutMs: 125000,
   },
   {

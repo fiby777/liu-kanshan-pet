@@ -1,45 +1,45 @@
 {
-  "testedAt": "2026-11-21T03:02:53.613Z",
+  "testedAt": "2026-11-22T14:00:02.380Z",
   "results": [
     {
       "name": "模型中心入口与默认 GLM 列表",
       "status": "PASS",
-      "durationMs": 333
+      "durationMs": 320
     },
     {
       "name": "添加模型：测试成功后可保存",
       "status": "PASS",
-      "durationMs": 529
+      "durationMs": 563
     },
     {
       "name": "测试已保存模型、设为默认模型",
       "status": "PASS",
-      "durationMs": 341
+      "durationMs": 343
     },
     {
       "name": "编辑时留空 Key 保留凭证，改后需重新测试",
       "status": "PASS",
-      "durationMs": 511
+      "durationMs": 513
     },
     {
       "name": "默认模型不能直接删除，切换回 GLM 后可删除",
       "status": "PASS",
-      "durationMs": 860
+      "durationMs": 868
     },
     {
       "name": "无效 Key 测试失败且不显示连接成功",
       "status": "PASS",
-      "durationMs": 623
+      "durationMs": 630
     },
     {
       "name": "凭证库不可用时禁用新增并显示提示",
       "status": "PASS",
-      "durationMs": 748
+      "durationMs": 767
     },
     {
       "name": "关闭并重新打开模型中心后列表保持",
       "status": "PASS",
-      "durationMs": 389
+      "durationMs": 357
     }
   ]
 }

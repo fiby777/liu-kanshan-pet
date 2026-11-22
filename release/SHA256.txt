@@ -1,3 +1,1 @@
-ec055a862bd9ff4612e728122e893aeed283d901f62c6a43dea6c39fcf7f2faf  LiuKanshan-Setup-0.39.0-x64.exe
-525163c63766575c93eedbdc928fdca4cbaa7f806c98feffb21f769469dc4cb3  LiuKanshan-Extension-0.39.0.zip
-c040d80d6bc14178afb74b49cd0d879baa5010f0ff8e72b680e39b1b6c6ec7a6  liu-kanshan-2.0-personal-release.zip
+d7ca26d3a524db095f1eee2b1d4f175eb74d5e599924c47736c52970bd615442  liu-kanshan-2.0-personal-release.zip

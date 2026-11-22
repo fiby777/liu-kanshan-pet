@@ -1,40 +1,40 @@
 {
-  "at": "2026-11-21T02:57:35.488Z",
+  "at": "2026-11-22T13:54:41.479Z",
   "results": [
     {
       "name": "语义提取：含蓄表达生成候选，确认后写入正式记忆",
       "status": "PASS",
-      "durationMs": 4655,
+      "durationMs": 3903,
       "detail": ""
     },
     {
       "name": "更新检测：替换候选确认后保留旧内容历史",
       "status": "PASS",
-      "durationMs": 6237,
+      "durationMs": 6468,
       "detail": ""
     },
     {
       "name": "冲突候选：保持旧记忆后不修改且不再提示",
       "status": "PASS",
-      "durationMs": 5575,
+      "durationMs": 5485,
       "detail": ""
     },
     {
       "name": "模型失败：保留本地规则候选并标记来源",
       "status": "PASS",
-      "durationMs": 3578,
+      "durationMs": 3580,
       "detail": ""
     },
     {
       "name": "安全过滤：敏感信息不调用语义分析",
       "status": "PASS",
-      "durationMs": 4304,
+      "durationMs": 4271,
       "detail": ""
     },
     {
       "name": "幂等与范围：同文不重复分析，本地任务不触发模型",
       "status": "PASS",
-      "durationMs": 4781,
+      "durationMs": 4814,
       "detail": ""
     }
   ]

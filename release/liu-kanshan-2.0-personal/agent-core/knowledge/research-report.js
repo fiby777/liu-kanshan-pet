@@ -152,7 +152,7 @@ export const RESEARCH_REPORT_SCHEMA = `返回一个 JSON 对象，不要 Markdow
  "references":[{"source_id":"","title":"","url":"","author":"","content_status":"","excerpt":""}]
 }`;
 
-export function researchReportPrompt({ topic, question, sources, analyses, quality, citeMode = "strict" }) {
+export function researchReportPrompt({ topic, question, sources, analyses, quality, viewpoints = [], evidence = [], citeMode = "strict" }) {
   const sourceList = (sources || []).map((source) => [
     `## 来源 ${source.id}`,
     `标题：${source.title || "未提供"}`,
@@ -175,7 +175,10 @@ export function researchReportPrompt({ topic, question, sources, analyses, quali
     sourceList || "无来源",
     "逐篇分析：",
     analysisList || "无逐篇分析",
-    "请生成结构完整的正式研究报告，特别区分全文分析、部分正文分析、摘要级分析。",
+    "已识别观点（只能引用这些观点，不得新增）：",
+    (viewpoints || []).slice(0, 16).map((viewpoint) => `- ${viewpoint.claim}（来源 ${ (viewpoint.sourceIds || []).join(",") || "未标注" }；范围 ${ (viewpoint.scope || []).join("、") || "未标注" }）`).join("\n") || "无",
+    "可追溯证据（引用时保持来源一致）：",
+    (evidence || []).slice(0, 16).map((item) => `- ${item.claim}（${item.status}；来源 ${item.sourceId || "无"}）`).join("\n") || "无",
     RESEARCH_REPORT_SCHEMA,
   ].filter(Boolean).join("\n");
 }

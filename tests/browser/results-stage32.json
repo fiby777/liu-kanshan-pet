@@ -8,17 +8,17 @@
     {
       "name": "搜索知乎并显示类型、来源与原文链接",
       "status": "PASS",
-      "durationMs": 238
+      "durationMs": 208
     },
     {
       "name": "热榜显示排名且可从卡片交给聊天",
       "status": "PASS",
-      "durationMs": 372
+      "durationMs": 356
     },
     {
       "name": "未授权错误明确显示，不伪装成空结果",
       "status": "PASS",
-      "durationMs": 140
+      "durationMs": 780
     }
   ]
 }

@@ -7,6 +7,12 @@
  * - 结果只保存来源摘要与结构化报告，不保存整页正文。
  */
 import { ResearchError } from "./errors.js";
+import { extractViewpoints } from "../exploration/viewpoints.js";
+import { classifyViewpointRelations } from "../exploration/relations.js";
+import { buildEvidenceChain } from "../exploration/evidence.js";
+import { detectGaps } from "../exploration/gaps.js";
+import { classifyResearchType } from "../exploration/research-types.js";
+import { ADAPTIVE_LIMITS, planNextRound } from "../exploration/adaptive.js";
 
 export const RESEARCH_EXECUTION_VERSION = 1;
 
@@ -37,6 +43,7 @@ export function createResearchExecutor({
   maxToolCalls = 64,
   maxSources = 50,
   maxSearchCount = 3,
+  adaptive = false,
 } = {}) {
   if (!store) throw new Error("createResearchExecutor 需要 Task Store");
   if (!tools || typeof tools.execute !== "function") throw new Error("createResearchExecutor 需要工具注册表");
@@ -328,6 +335,98 @@ export function createResearchExecutor({
     };
   }
 
+  function buildExploration(task) {
+    const sources = task.sources || [];
+    const analyses = task.sourceAnalyses || {};
+    const researchType = classifyResearchType(task.originalQuery || task.topic || "");
+    const viewpoints = extractViewpoints({ sources, analyses });
+    const relations = classifyViewpointRelations(viewpoints);
+    const chain = buildEvidenceChain({ sources, analyses, viewpoints, relations });
+    const gaps = detectGaps({ viewpoints, relations, evidence: chain.evidence, researchType });
+    return {
+      researchType,
+      viewpoints,
+      relations,
+      evidenceChain: chain.evidence,
+      evidenceRelations: chain.relations,
+      evidenceGroups: chain.sourceGroups,
+      evidenceStats: chain.stats,
+      gaps,
+    };
+  }
+
+  async function adaptiveExplore(task, signal) {
+    if (!adaptive) return task;
+    let current = task;
+    const history = Array.isArray(current.adaptiveRounds) ? [...current.adaptiveRounds] : [];
+    let round = Number(current.adaptiveRound || 0);
+    while (round < ADAPTIVE_LIMITS.maxRounds && canCall(current)) {
+      const exploration = buildExploration(current);
+      const plan = planNextRound({ round, gaps: exploration.gaps, history });
+      if (plan.action !== "search") {
+        current = await save(current, {
+          adaptiveRound: round,
+          adaptiveRounds: history,
+          adaptiveStopReason: plan.reason,
+          gaps: exploration.gaps,
+          researchType: exploration.researchType,
+        });
+        break;
+      }
+      const record = { round: round + 1, queries: [], searchCount: 0, newSources: 0, newAnalyses: 0, gapIds: plan.gaps.map((gap) => gap.id), reason: plan.reason };
+      for (const query of plan.queries) {
+        if (!canCall(current)) break;
+        try {
+          const data = await callTool(current, "zhihu_search", { query, count: 3 }, signal);
+          const before = new Set((current.sources || []).map((source) => source.url));
+          current = await addSources(current, data.items || [], "");
+          const after = (current.sources || []).filter((source) => !before.has(source.url));
+          record.queries.push(query);
+          record.searchCount += 1;
+          record.newSources += after.length;
+          for (const source of after.slice(0, 4)) {
+            if (!canCall(current)) break;
+            if ((current.sourceAnalyses || {})[source.id]?.status === "done") continue;
+            try {
+              const analysis = await analyzeOneSource(current, source);
+              current.sourceAnalyses = { ...(current.sourceAnalyses || {}), [source.id]: analysis };
+              source.analysisStatus = analysis.status;
+              if (analysis.status === "done") record.newAnalyses += 1;
+              current = await save(current);
+            } catch (error) {
+              current.warnings = [...current.warnings, "补充来源分析失败：" + (error.message || "工具失败")];
+            }
+          }
+        } catch (error) {
+          current.warnings = [...current.warnings, "自适应检索失败：" + (error.message || "工具失败")];
+        }
+      }
+      history.push(record);
+      round += 1;
+      current = await save(current, {
+        adaptiveRound: round,
+        adaptiveRounds: history,
+        gaps: exploration.gaps,
+        researchType: exploration.researchType,
+      });
+      if (!record.newSources || !record.newAnalyses) {
+        current = await save(current, { adaptiveStopReason: record.newSources ? "low_return" : "no_new_sources" });
+        break;
+      }
+    }
+    const exploration = buildExploration(current);
+    return save(current, {
+      researchType: exploration.researchType,
+      viewpoints: exploration.viewpoints,
+      viewpointRelations: exploration.relations,
+      evidenceChain: exploration.evidenceChain,
+      evidenceRelations: exploration.evidenceRelations,
+      evidenceGroups: exploration.evidenceGroups,
+      evidenceStats: exploration.evidenceStats,
+      gaps: exploration.gaps,
+    });
+  }
+
   function qualityOf(task) {
     const sources = task.sources || [];
     const count = (status) => sources.filter((source) => (
@@ -360,7 +459,7 @@ export function createResearchExecutor({
       citationRate,
       evidenceCount,
       summaryOnly: full === 0 && partialText === 0 && summary > 0,
-      partial: failed > 0 || (full + partialText) < total,
+      partial: failed > 0 || full < total,
     };
   }
 
@@ -536,6 +635,7 @@ export function createResearchExecutor({
   async function executeReport(task, step, signal) {
     let current = markStep(task, step.stepId, { status: "running" });
     current = await progress(current, "generating_report", "正在生成正式研究报告", step.stepId);
+    current = await adaptiveExplore(current, signal);
     const sources = uniqueByUrl(current.sources || []).slice(0, 40);
     if (!sources.length) {
       current = markStep(current, step.stepId, { status: "failed" });
@@ -552,6 +652,7 @@ export function createResearchExecutor({
       current.warnings = [...current.warnings, "所有来源均获取失败，未生成确定性报告"];
       return save(current);
     }
+    const preExploration = buildExploration(current);
     const reportSources = sources.map((source) => ({
       id: source.id,
       title: source.title,
@@ -573,6 +674,8 @@ export function createResearchExecutor({
           sources: reportSources,
           analyses: current.sourceAnalyses || {},
           quality,
+          viewpoints: preExploration.viewpoints,
+          evidence: preExploration.evidenceChain,
           partial: quality.partial,
           summaryOnly: quality.summaryOnly,
         }, signal);
@@ -617,9 +720,27 @@ export function createResearchExecutor({
       if (report.evidence.length) report.evidenceDerived = "source_analyses";
     }
     await validateReportCitations(report, sources);
+    const exploration = buildExploration(current);
+    report.viewpoints = exploration.viewpoints;
+    report.viewpointRelations = exploration.relations;
+    report.evidenceChain = exploration.evidenceChain;
+    report.evidenceStats = exploration.evidenceStats;
+    report.gaps = exploration.gaps;
+    report.researchType = exploration.researchType;
+    report.adaptiveRounds = current.adaptiveRounds || [];
+    report.adaptiveStopReason = current.adaptiveStopReason || "";
     current.report = report;
+    current.researchType = exploration.researchType;
+    current.viewpoints = exploration.viewpoints;
+    current.viewpointRelations = exploration.relations;
+    current.evidenceChain = exploration.evidenceChain;
+    current.evidenceStats = exploration.evidenceStats;
+    current.gaps = exploration.gaps;
     current.evidenceMatrix = Array.isArray(report.evidence) ? report.evidence : [];
     current.quality = qualityOf({ ...current, report });
+    current.quality.viewpointCount = exploration.viewpoints.length;
+    current.quality.evidenceCount = exploration.evidenceChain.length;
+    current.quality.rounds = (current.adaptiveRounds || []).length;
     current = markStep(current, step.stepId, { status: "completed" });
     if (quality.summaryOnly) current.warnings = [...current.warnings, "报告仅基于摘要，未获取全文"];
     else if (quality.fullSources === 0) current.warnings = [...current.warnings, "报告基于部分正文，未获取完整全文"];
@@ -694,7 +815,9 @@ export function createResearchExecutor({
       totalSteps: steps.length,
       failedSteps,
       gaps,
-      rounds: task.rounds || 0,
+      viewpointCount: Array.isArray(task.viewpoints) ? task.viewpoints.length : 0,
+      evidenceCount: Array.isArray(task.evidenceChain) ? task.evidenceChain.length : 0,
+      rounds: Array.isArray(task.adaptiveRounds) ? task.adaptiveRounds.length : (task.rounds || 0),
       generatedAt: nowIso(),
     };
   }

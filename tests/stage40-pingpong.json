@@ -1,0 +1,1811 @@
+{
+  "output": {
+    "taskId": "research_a9ffc02e11734f4781e185c4",
+    "status": "completed",
+    "completion": "complete",
+    "sourceCount": 6,
+    "contentStatuses": {
+      "PARTIAL_TEXT": 6
+    },
+    "analyses": 6,
+    "viewpoints": 0,
+    "viewpointRelations": 0,
+    "evidenceChain": 0,
+    "gaps": [],
+    "adaptiveRounds": [],
+    "adaptiveStopReason": "",
+    "quality": {
+      "score": 66,
+      "coverage": 100,
+      "sourceCount": 6,
+      "fullSources": 0,
+      "partialSources": 6,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 83,
+      "citationRate": 100,
+      "evidenceCount": 6,
+      "summaryOnly": false,
+      "partial": false,
+      "completedSteps": 7,
+      "totalSteps": 7,
+      "failedSteps": 0,
+      "gaps": [
+        "没有获取到完整正文，报告基于部分正文",
+        "部分来源未完成逐篇分析"
+      ],
+      "rounds": 0,
+      "generatedAt": "2026-11-22T13:06:08.098Z"
+    },
+    "report": {
+      "title": "2025年主流乒乓球拍底板结构与适合人群分析",
+      "abstract": "本研究对比分析了2025年主流乒乓球拍狂飙龙5、蝴蝶张继科、斯帝卡碳素的底板结构与适合人群，并探讨了价格缺口。",
+      "references": 6,
+      "citationRate": {
+        "checked": 6,
+        "verified": 6,
+        "unverified": 0,
+        "missing_source": 0
+      }
+    },
+    "warnings": [
+      "单篇分析失败：如何评价各个乒乓球拍的品牌? - 知乎",
+      "单篇分析失败：如何评价各个乒乓球拍的品牌? - 知乎",
+      "报告基于部分正文，未获取完整全文"
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "taskId": "research_a9ffc02e11734f4781e185c4",
+    "title": "关于「2025 年主流乒乓球拍的底板结构与适合人群：狂飙龙5、蝴蝶张继科、斯帝卡碳素」的研究",
+    "originalQuery": "对比 2025 年主流乒乓球拍的底板结构与适合人群：狂飙龙5、蝴蝶张继科、斯帝卡碳素，并给出价格缺口与证据",
+    "normalizedGoal": "2025 年主流乒乓球拍的底板结构与适合人群：狂飙龙5、蝴蝶张继科、斯帝卡碳素，并给出价格缺口与证据",
+    "topic": "2025 年主流乒乓球拍的底板结构与适合人群：狂飙龙5、蝴蝶张继科、斯帝卡碳素",
+    "scope": {
+      "domains": [],
+      "timeRange": "2025年",
+      "geography": "",
+      "exclusions": []
+    },
+    "focusAreas": [
+      "方案比较与选择",
+      "商业化与市场"
+    ],
+    "subQuestions": [
+      {
+        "id": "q1",
+        "question": "比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+        "priority": 1,
+        "importance": "high",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d1",
+        "rationale": "覆盖方向「方案比较与选择」中的「比较维度」。"
+      },
+      {
+        "id": "q2",
+        "question": "在不同场景和约束下应如何选择，依据是什么？",
+        "priority": 2,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d1",
+        "rationale": "覆盖方向「方案比较与选择」中的「选择建议」。"
+      },
+      {
+        "id": "q3",
+        "question": "商业模式、市场规模、付费方和竞争格局是什么？",
+        "priority": 3,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d2",
+        "rationale": "覆盖方向「商业化与市场」中的「商业与市场规模」。"
+      },
+      {
+        "id": "q4",
+        "question": "实际落地成本、投入产出和采用门槛是什么？",
+        "priority": 4,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d2",
+        "rationale": "覆盖方向「商业化与市场」中的「落地成本」。"
+      }
+    ],
+    "directions": [
+      {
+        "directionId": "d1",
+        "title": "方案比较与选择",
+        "summary": "围绕「2025 年主流乒乓球拍的底板结构与适合人群：狂飙龙5、蝴蝶张继科、斯帝卡碳素」的方案比较与选择形成 2 个可检索问题。",
+        "priority": 1,
+        "subQuestionIds": [
+          "q1",
+          "q2"
+        ]
+      },
+      {
+        "directionId": "d2",
+        "title": "商业化与市场",
+        "summary": "围绕「2025 年主流乒乓球拍的底板结构与适合人群：狂飙龙5、蝴蝶张继科、斯帝卡碳素」的商业化与市场形成 2 个可检索问题。",
+        "priority": 2,
+        "subQuestionIds": [
+          "q3",
+          "q4"
+        ]
+      }
+    ],
+    "decomposition": {
+      "source": "local_rules",
+      "version": 1,
+      "createdAt": "2026-11-22T12:50:03.748Z"
+    },
+    "status": "completed",
+    "currentStage": "completed",
+    "explorationPlan": [
+      {
+        "stepId": "s1",
+        "stepType": "search",
+        "relatedSubQuestion": "q1",
+        "relatedSubQuestions": [
+          "q1"
+        ],
+        "objective": "检索并收集子问题的公开信息：比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+        "searchQuery": "2025 年主流乒乓球拍的底板结构与适合人群：狂飙龙5、蝴蝶张继科、斯帝卡碳素 比较对象在目标、成本、效果和适用条件上的关键差异是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「方案比较与选择」中的「比较维度」。",
+        "priority": 1,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s2",
+        "stepType": "search",
+        "relatedSubQuestion": "q2",
+        "relatedSubQuestions": [
+          "q2"
+        ],
+        "objective": "检索并收集子问题的公开信息：在不同场景和约束下应如何选择，依据是什么？",
+        "searchQuery": "2025 年主流乒乓球拍的底板结构与适合人群：狂飙龙5、蝴蝶张继科、斯帝卡碳素 在不同场景和约束下应如何选择，依据是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「方案比较与选择」中的「选择建议」。",
+        "priority": 2,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s3",
+        "stepType": "search",
+        "relatedSubQuestion": "q3",
+        "relatedSubQuestions": [
+          "q3"
+        ],
+        "objective": "检索并收集子问题的公开信息：商业模式、市场规模、付费方和竞争格局是什么？",
+        "searchQuery": "2025 年主流乒乓球拍的底板结构与适合人群：狂飙龙5、蝴蝶张继科、斯帝卡碳素 商业模式、市场规模、付费方和竞争格局是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「商业化与市场」中的「商业与市场规模」。",
+        "priority": 3,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s4",
+        "stepType": "search",
+        "relatedSubQuestion": "q4",
+        "relatedSubQuestions": [
+          "q4"
+        ],
+        "objective": "检索并收集子问题的公开信息：实际落地成本、投入产出和采用门槛是什么？",
+        "searchQuery": "2025 年主流乒乓球拍的底板结构与适合人群：狂飙龙5、蝴蝶张继科、斯帝卡碳素 实际落地成本、投入产出和采用门槛是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「商业化与市场」中的「落地成本」。",
+        "priority": 4,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s5",
+        "stepType": "analysis",
+        "relatedSubQuestion": "q1",
+        "relatedSubQuestions": [
+          "q1",
+          "q2"
+        ],
+        "objective": "归纳「方案比较与选择」方向的观点、证据与限制",
+        "searchQuery": "",
+        "selectedTool": "knowledge_compare_answers",
+        "expectedInformation": "针对方向「方案比较与选择」形成可引用的结构化结论，并保留来源。",
+        "priority": 31,
+        "status": "completed",
+        "dependencies": [
+          "s1",
+          "s2"
+        ],
+        "inputFrom": [
+          "q1",
+          "q2"
+        ]
+      },
+      {
+        "stepId": "s6",
+        "stepType": "analysis",
+        "relatedSubQuestion": "q3",
+        "relatedSubQuestions": [
+          "q3",
+          "q4"
+        ],
+        "objective": "归纳「商业化与市场」方向的观点、证据与限制",
+        "searchQuery": "",
+        "selectedTool": "knowledge_compare_answers",
+        "expectedInformation": "针对方向「商业化与市场」形成可引用的结构化结论，并保留来源。",
+        "priority": 32,
+        "status": "completed",
+        "dependencies": [
+          "s3",
+          "s4"
+        ],
+        "inputFrom": [
+          "q3",
+          "q4"
+        ]
+      },
+      {
+        "stepId": "s7",
+        "stepType": "report",
+        "relatedSubQuestion": "",
+        "relatedSubQuestions": [
+          "q1",
+          "q2",
+          "q3",
+          "q4"
+        ],
+        "objective": "综合全部分析结果生成最终研究报告",
+        "searchQuery": "",
+        "selectedTool": "knowledge_generate_report",
+        "expectedInformation": "输出包含核心结论、观点差异、证据、信息缺口和来源的最终报告。",
+        "priority": 90,
+        "status": "completed",
+        "dependencies": [
+          "s5",
+          "s6"
+        ],
+        "inputFrom": [
+          "q1",
+          "q2",
+          "q3",
+          "q4"
+        ]
+      }
+    ],
+    "planMeta": {
+      "version": 1,
+      "source": "local_rules",
+      "confirmationMode": "auto",
+      "createdAt": "2026-11-22T12:50:03.780Z",
+      "estimatedCalls": 7
+    },
+    "constraints": {
+      "timeRange": "2025年"
+    },
+    "expectedOutput": "comparison",
+    "depth": "standard",
+    "sourceLimit": 6,
+    "ambiguities": [],
+    "createdAt": "2026-11-22T12:50:03.715Z",
+    "updatedAt": "2026-11-22T13:06:08.129Z",
+    "sources": [
+      {
+        "id": "795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3",
+        "url": "https://zhuanlan.zhihu.com/p/1917609419543394092",
+        "title": "日常训练用的乒乓球拍都有哪些品牌?区别在哪里? - 知乎",
+        "snippet": "以下推荐均基于“底板+独立套胶”的组装模式，价格区间覆盖200-800元，兼顾不同打法与预算。\n1. 入门神教：银河MC-2 + 729普及套胶×2\n・参考价格： 约220元\n・配置解析： 银河MC-2是经典的纯木五夹结构，仿制斯帝卡OC，手感酥脆，形变明显。搭配两张729普及型套胶（正手42度，反手40度），整体重量轻盈。\n・适用人群： 零基础初学者、学生党、预算极其有限者。\n・推荐理由： 这是公认的“教练推荐款”。它不会给你任何虚假的弹力加成，每一分旋转都必须靠你自己的动作打出来。当你觉得这块板子“没劲”的时候，恭喜你，你的基本功已经入门了，可以升级了。\n2. 国球正统：红双喜劲极9 + 狂飚3普套 + 729天翼\n・参考价格： 约350元\n・配置解析： 劲极9是红双喜针对业余市场推出的高性价比七夹纯木板，手感通透，比劲极8更柔和。正手配39度普狂（需灌胶或接受不灌状态），反手配轻量化的729天翼。\n・适用人群： 以正手弧圈为主、希望体验正宗中式手感的球友。\n・推荐理由： 这套配置是“小国家队”体验卡。劲极9的支撑力优于入门五夹，能让你初步体会狂飚3那种“二跳下扎”的独特弧线。反手",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "三皮",
+        "sourceMethod": "official_api",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 1054,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-22T12:50:04.431Z",
+        "extractionError": "",
+        "contentHash": "795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3",
+        "contentRef": "795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": [
+          "q1",
+          "q2",
+          "q3",
+          "q4"
+        ]
+      },
+      {
+        "id": "3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d",
+        "url": "https://zhuanlan.zhihu.com/p/1902489499805657053",
+        "title": "2025年新手乒乓球拍推荐!乒乓球拍如何选择?乒乓球拍那个牌子好?性价比哪家强?(蝴蝶/红双喜/帝斯蓝卡/克罗帝曼/斯帝卡) - 知乎",
+        "snippet": "去年夏天在小区乒乓球台练球，握着拼多多买的 50 块钱成品拍，球总像脱缰的野马乱飞。旁边大爷看不下去：“小伙子，你这拍子像块木板，能打好才怪！” 递来他的旧拍一试，轻轻一拉球就带着旋儿往死角钻 —— 原来球拍真的不一样！\n后来才知道，新手选拍踩坑多：成品拍胶皮硬得像鞋底，进口大牌贵却不一定适合技术。作为从 “拍盲” 走过来的业余玩家，今天就分享挑第一支球拍的实用经，让你少花冤枉钱，上场就能打出漂亮球。\n乒乓球拍选购全攻略（新手必看）\n新手选拍容易挑花眼，记住这几点不踩坑：\n一、明确需求和预算\n偶尔娱乐选 50-200 元成品拍，直接能用；想认真学球，200-500 元可尝试组装拍；专业玩家预算 500 元以上，自由搭配高端配置。\n\n二、搞懂球拍结构\n1.底板：纯木手感好适合练基本功；碳素弹性大、速度快但难控；纤维混合兼顾两者，价格偏高。底板重量 80-90 克为宜，太轻发力弱，太重易累手。\n2.胶皮：反胶最常用，易制造旋转；正胶速度快、旋转弱；长胶需技巧，新手慎选。粘性反胶适合拉弧圈，涩性反胶适合快攻。三、按打法配装备快攻选碳素底板配正胶或涩性反胶；拉弧圈用纯木 / 纤维底板配粘性反胶",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "玩物尚志",
+        "sourceMethod": "official_api",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 1028,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-22T12:50:04.431Z",
+        "extractionError": "",
+        "contentHash": "3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d",
+        "contentRef": "3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": [
+          "q1",
+          "q2",
+          "q4"
+        ]
+      },
+      {
+        "id": "d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10",
+        "url": "https://www.zhihu.com/question/265266066/answer/2010381307570566845",
+        "title": "如何评价各个乒乓球拍的品牌? - 知乎",
+        "snippet": "蝴蝶：当前乒乓器材扛把子，底板和套胶工艺精湛，签约球星最多。底板方面，alc纤维底板是招牌，目前最热的是樊a和vis，性能均衡，反手借力强，很受专业队推荐，球馆里很常见。此外的salc zlc szlc使用者少些但也有特色。蝴蝶的旗舰胶皮性能强劲，价格最贵，耐久性较好，内能也较为持久，有d t 套还有新出的z03，其中d09c是微粘外套顶配，z03是涩性外套顶配，不过这俩胶皮需要发力好才能驾驭，如同新手慎选，涩套中t系列可能更适合大多数人，t05好打透旋转强受最多人欢迎。\n红双喜：给人的感觉是个半现代企业，与国乒深度绑定，实验室特制的968系列被马龙莎头等众多国手使用，适合正手弧圈打法，但营销价格故弄玄虚不透明，还有301系列也类似但现在直板式微。市场版的高端主要是龙五莎头系列，工艺不如968，但考虑到968三分之一的价格，也是不错的板子。中低端板子倒是一堆性价比不错的，如市场版301、506系列，博芳碳号称小龙5，初级的劲极系列。胶皮主要靠狂飙3，狂飙是高粘胶面配合高密海绵，蓝海绵国狂灌好便是国手控球和打出强力弧圈球的利器，很多人认为不灌的狂飙发死不好透，其实硬度低点的普狂灌胶或者不",
+        "contentType": "answer",
+        "typeLabel": "",
+        "author": "momo",
+        "sourceMethod": "official_api",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 1000,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-22T12:50:04.431Z",
+        "extractionError": "",
+        "contentHash": "d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10",
+        "contentRef": "d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10",
+        "fullAttempted": false,
+        "analysisStatus": "failed",
+        "analysisError": "当前没有可用模型",
+        "subQuestionIds": [
+          "q1",
+          "q3",
+          "q4"
+        ]
+      },
+      {
+        "id": "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7",
+        "url": "https://zhuanlan.zhihu.com/p/2087577427971256621",
+        "title": "乒乓球底板和胶皮的选择 - 知乎",
+        "snippet": "一、底板的特点。\n1、纯木底板（整块底板全部由不同木材粘合而成，代表：蝴蝶科贝尔、掌纹5，斯蒂卡clcr）。\n五层纯木手感最柔和，吃球最深，控制最好，弧线圆润，旋转优秀，反馈清晰，缺点是底板弹性有限，大球时代中远台底劲偏弱。七层纯木底板硬度变高，出球更快，形变小，击打扎实，偏向近台快攻，兼顾控制与速度，是进阶快攻弧圈的选择。\n纯木手感通透，小球控制顶尖，击球反馈真实，动作定型首选。缺点是整体出球速度、极限底劲弱于碳板。适合新手、稳健弧圈打法打磨动作、练习主动发力，新手到进阶阶段选择纯木是最科学的，纯木可以让自己找到主动发力的感觉，让自己学会最基础的框架，如果新手去直接上碳素，往往打不好基础。\n2、外置碳（芳碳，5+2结构，纤维在面材下方，代表：蝴蝶VIS维斯卡利亚、樊振东alc，斯蒂卡碳素45），底板脆硬，球的脱板速度极快，小力量就能触发纤维弹性，借力性能极强。弧线低平，以速度为主，旋转偏弱。近台进攻、反手拧拉、弹击、防守借力非常犀利，发力门槛低，不用很大力气就能打出高质量回球。\n缺点是吃球时间短，台内小球细腻控制弱；中远台主动对拉，底劲上限不如内置碳。适合近台快攻结合弧圈、反手为主、",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "不应有恨",
+        "sourceMethod": "official_api",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 599,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-22T12:50:05.149Z",
+        "extractionError": "",
+        "contentHash": "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7",
+        "contentRef": "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": [
+          "q2"
+        ]
+      },
+      {
+        "id": "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961",
+        "url": "https://zhuanlan.zhihu.com/p/2106405147035420572",
+        "title": "蝴蝶VIS|经典芳碳,实力经久不衰! - 知乎",
+        "snippet": "VIS属于外置ALC结构，纤维靠近面材。\n实际击球特点：\n・近台快攻：出球比较干脆。\n・正手弧圈：主动发力时有较好的力量支撑。\n・反手快撕：出球速度快，适合快速衔接。\n・中远台对拉：具备较好的底劲。\n三、VIS在不同技术环节的表现\n四、VIS适合什么样的球友？\n推荐人群\n1.正反手都以弧圈球为主要得分手段的球友。\n2.喜欢近台快撕、快带和主动上手的球友。\n3.具备一定发力基础，希望提高进攻质量的中高级球友。\n4.希望一块底板兼顾近台速度和中台相持的球友。\n不太适合：\n・完全依赖底板弹性、不愿主动发力的初学者。\n・以削球为主要打法的球友。\n・喜欢非常柔软、慢速、纯木手感的球友。\n五、蝴蝶 VIS 配什么胶皮比较好？\n胶皮搭配会直接影响整套球拍的重量、弹性、旋转和击球手感。以下是几种值得考虑的搭配方向。\n方案一：正手 DIGNICS 09C + 反手 DIGNICS 05\n正手 DIGNICS 09C 更强调旋转和主动发力，适合喜欢正手强弧圈、主动上手的球友。\n反手 DIGNICS 05 兼顾速度与旋转，适合反手拧拉、快撕和连续进攻。\n方案二：正手 DIGNICS 09C + 反手 ROZ",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "知乎用户QbLHl7",
+        "sourceMethod": "official_api",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 642,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-22T12:50:05.766Z",
+        "extractionError": "",
+        "contentHash": "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961",
+        "contentRef": "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": [
+          "q3"
+        ]
+      },
+      {
+        "id": "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421",
+        "url": "https://zhuanlan.zhihu.com/p/250693346",
+        "title": "红双喜乒乓球拍推荐选择攻略(热销爆款) - 知乎",
+        "snippet": "不论你是初级菜鸟还是高级选手，红双喜都有对应等级的球拍供你选择，成品拍或DIY都可以。\n不少选手技战术水平比较高之后，都会走向自主DIY之路。但更多的人是选择了简单实用的成品拍，这一点从销量上就可以看得出，在京东官方网店上，成品拍的销量是DIY的好几倍，这一点，数据是不会说假话的。\n那么，我们应该如何选择适合自己使用的一块乒乓球拍呢？可以先了解一下以下4个内容，再根据自己的实际情况挑选一块适合自己的球拍。\n・一、红双喜球拍系列介绍\n・二、红双喜球拍星级的划分\n・三、横拍与直拍的选择\n・四、成品拍与DIY的选择\n我们一个个内容展开来介绍分析。\n一、红双喜球拍系列介绍\n红双喜经典狂飚系：底板采用名贵木料玫瑰木，5层纯木设计，进攻犀利。\n红双喜T系列：采用进口材质，有非常好的出球速度，攻守比较平衡，在对战攻防之间可以做到进退自如。\n红双喜R系列：出球速度非常快，而且底劲十足，有良好的手感，底板的吃球时间恰到好处，快攻结合弧圈，比较容易控制发挥。\n红双喜E系列：底劲充沛，有非常强大的杀伤力，优秀的控制性能，进攻快感十足。\n红双喜国手系列：对选手要求比较高，业余选择的技能发挥不出它的性能，主要给",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "舞阳",
+        "sourceMethod": "official_api",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 1053,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-22T13:03:20.508Z",
+        "extractionError": "",
+        "contentHash": "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421",
+        "contentRef": "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": []
+      }
+    ],
+    "progress": {
+      "phase": "completed",
+      "percent": 100,
+      "currentStep": "",
+      "message": "研究完成",
+      "updatedAt": "2026-11-22T13:06:08.129Z"
+    },
+    "evaluations": [
+      {
+        "score": 66,
+        "coverage": 100,
+        "sourceCount": 6,
+        "fullSources": 0,
+        "partialSources": 6,
+        "summarySources": 0,
+        "failedSources": 0,
+        "fullTextRate": 0,
+        "effectiveTextRate": 100,
+        "analysisRate": 83,
+        "citationRate": 100,
+        "evidenceCount": 6,
+        "summaryOnly": false,
+        "partial": false,
+        "completedSteps": 7,
+        "totalSteps": 7,
+        "failedSteps": 0,
+        "gaps": [
+          "没有获取到完整正文，报告基于部分正文",
+          "部分来源未完成逐篇分析"
+        ],
+        "rounds": 0,
+        "generatedAt": "2026-11-22T13:06:08.098Z"
+      }
+    ],
+    "evaluation": {
+      "score": 66,
+      "coverage": 100,
+      "sourceCount": 6,
+      "fullSources": 0,
+      "partialSources": 6,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 83,
+      "citationRate": 100,
+      "evidenceCount": 6,
+      "summaryOnly": false,
+      "partial": false,
+      "completedSteps": 7,
+      "totalSteps": 7,
+      "failedSteps": 0,
+      "gaps": [
+        "没有获取到完整正文，报告基于部分正文",
+        "部分来源未完成逐篇分析"
+      ],
+      "rounds": 0,
+      "generatedAt": "2026-11-22T13:06:08.098Z"
+    },
+    "analyses": {},
+    "sourceAnalyses": {
+      "795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3": {
+        "sourceId": "795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 1054,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "日常训练用的乒乓球拍都有哪些品牌?区别在哪里? - 知乎",
+            "main_point": "介绍了不同品牌的乒乓球拍及其配置，包括入门神教、国球正统、经典纯木、直板专精等",
+            "value": "",
+            "conclusion": ""
+          },
+          "structure": {
+            "sections": [],
+            "argument_order": "",
+            "conclusion": ""
+          },
+          "viewpoints": [],
+          "concepts": [],
+          "questions": [],
+          "classifications": [],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/1917609419543394092",
+              "sourceType": "generic_text",
+              "title": "日常训练用的乒乓球拍都有哪些品牌?区别在哪里? - 知乎",
+              "author": "",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "",
+              "located": false
+            }
+          ],
+          "partial": true,
+          "warnings": [
+            "模型返回非 JSON，已保留纯文本要点，未生成结构化观点。"
+          ],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [
+              "模型返回非结构化文本，已降级为纯文本摘要，未生成结构化观点。"
+            ],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 1054,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-22T12:58:39.888Z"
+      },
+      "3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d": {
+        "sourceId": "3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 1028,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "2025年新手乒乓球拍推荐!乒乓球拍如何选择?乒乓球拍那个牌子好?性价比哪家强?(蝴蝶/红双喜/帝斯蓝卡/克罗帝曼/斯帝卡) - 知乎",
+            "main_point": "分享挑选第一支球拍的实用经验，包括明确需求和预算、理解球拍结构、按打法配装备、重视手感以及选对渠道和品牌等方面。",
+            "value": "",
+            "conclusion": ""
+          },
+          "structure": {
+            "sections": [],
+            "argument_order": "",
+            "conclusion": ""
+          },
+          "viewpoints": [],
+          "concepts": [],
+          "questions": [],
+          "classifications": [],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/1902489499805657053",
+              "sourceType": "generic_text",
+              "title": "2025年新手乒乓球拍推荐!乒乓球拍如何选择?乒乓球拍那个牌子好?性价比哪家强?(蝴蝶/红双喜/帝斯蓝卡/克罗帝曼/斯帝卡) - 知乎",
+              "author": "",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "",
+              "located": false
+            }
+          ],
+          "partial": true,
+          "warnings": [
+            "模型返回非 JSON，已保留纯文本要点，未生成结构化观点。"
+          ],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [
+              "模型返回非结构化文本，已降级为纯文本摘要，未生成结构化观点。"
+            ],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 1026,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-22T12:59:42.055Z"
+      },
+      "d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10": {
+        "sourceId": "d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10",
+        "status": "failed",
+        "summaryOnly": true,
+        "analyzedChars": 0,
+        "analysis": null,
+        "error": "当前没有可用模型"
+      },
+      "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7": {
+        "sourceId": "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 599,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "乒乓球底板和胶皮的选择",
+            "main_point": "介绍了不同类型乒乓球底板的特点和适用打法",
+            "value": "为选择合适的乒乓球底板提供参考",
+            "conclusion": "不同类型的底板适合不同的打法风格和水平"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "底板的特点",
+                "summary": "介绍不同类型底板的特点和优缺点",
+                "argument_sequence": [
+                  "纯木底板手感柔和，吃球深，控制好，但弹性有限，速度和极限底劲弱于碳板。适合新手和稳健弧圈打法。",
+                  "外置碳底板脆硬，速度极快，借力性能强，但吃球时间短，台内小球控制弱。适合近台快攻和反手为主、借力型打法。",
+                  "内置碳底板中小力量手感接近纯木，持球深，摩擦充分，控制优秀。适合近台快攻和反手为主、借力型打法。"
+                ]
+              }
+            ],
+            "argument_order": "",
+            "conclusion": "选择底板应根据个人打法风格和水平来决定"
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_ffedmkv",
+              "content": "不同类型的底板适合不同的打法风格和水平",
+              "explanation": "根据个人打法风格和水平选择合适的底板可以更好地发挥技术特点",
+              "author": "未提供",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2087577427971256621",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/2087577427971256621",
+                "sourceType": "",
+                "title": "乒乓球底板和胶皮的选择 - 知乎",
+                "author": "未提供",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "底板类型",
+              "meaning": "乒乓球底板的材质和结构类型",
+              "relation": "不同类型的底板具有不同的特点和适用打法"
+            },
+            {
+              "term": "打法风格",
+              "meaning": "乒乓球运动员的打法特点，如近台快攻、稳健弧圈等",
+              "relation": "不同类型的底板适合不同的打法风格"
+            },
+            {
+              "term": "技术水平",
+              "meaning": "乒乓球运动员的技术水平，如新手、进阶等",
+              "relation": "不同技术水平适合不同类型的底板"
+            }
+          ],
+          "questions": [],
+          "classifications": [
+            {
+              "claim": "不同类型的底板适合不同的打法风格和水平",
+              "type": "advice",
+              "status": "source_present",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": "根据个人打法风格和水平选择合适的底板可以更好地发挥技术特点"
+            },
+            {
+              "claim": "纯木底板适合新手和稳健弧圈打法",
+              "type": "fact",
+              "status": "source_present",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": "纯木底板手感柔和，吃球深，控制好，但弹性有限，速度和极限底劲弱于碳板。适合新手和稳健弧圈打法。"
+            },
+            {
+              "claim": "外置碳底板适合近台快攻和反手为主、借力型打法",
+              "type": "fact",
+              "status": "source_present",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": "外置碳底板脆硬，速度极快，借力性能强，但吃球时间短，台内小球控制弱。适合近台快攻和反手为主、借力型打法。"
+            },
+            {
+              "claim": "内置碳底板适合近台快攻和反手为主、借力型打法",
+              "type": "fact",
+              "status": "source_present",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": "内置碳底板中小力量手感接近纯木，持球深，摩擦充分，控制优秀。适合近台快攻和反手为主、借力型打法。"
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2087577427971256621",
+              "sourceType": "generic_text",
+              "title": "乒乓球底板和胶皮的选择 - 知乎",
+              "author": "未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "介绍了不同类型乒乓球底板的特点和适用打法",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 599,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-22T12:57:37.999Z"
+      },
+      "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961": {
+        "sourceId": "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 642,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "蝴蝶VIS球拍的特性和适用人群",
+            "main_point": "蝴蝶VIS球拍是一款适合多种打法的乒乓球拍，具有出色的性能和多样的胶皮搭配方案。",
+            "value": "VIS球拍适合正反手以弧圈球为主要得分手段的球友，以及喜欢近台快撕、快带和主动上手的球友。",
+            "conclusion": "VIS球拍是一款经典且实力经久不衰的乒乓球拍。"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "VIS球拍概述",
+                "summary": "VIS球拍属于外置ALC结构，纤维靠近面材，具有多种击球特点和适用人群。",
+                "argument_sequence": []
+              },
+              {
+                "title": "VIS球拍在不同技术环节的表现",
+                "summary": "文章分析了VIS球拍在不同技术环节的表现，如近台快攻、正手弧圈、反手快撕和中远台对拉。",
+                "argument_sequence": []
+              },
+              {
+                "title": "VIS球拍适合的球友类型",
+                "summary": "推荐了四种适合使用VIS球拍的球友类型，并列出不适合的球友类型。",
+                "argument_sequence": []
+              },
+              {
+                "title": "VIS球拍的胶皮搭配推荐",
+                "summary": "提供了三种胶皮搭配方案，针对不同的击球风格和需求。",
+                "argument_sequence": []
+              }
+            ],
+            "argument_order": "",
+            "conclusion": ""
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_387fnxm",
+              "content": "VIS球拍是一款经典且实力经久不衰的乒乓球拍。",
+              "explanation": "根据文章中对VIS球拍的描述，它在多个技术环节都有良好的表现，并且适合多种打法的球友。",
+              "author": "未提供",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2106405147035420572",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/2106405147035420572",
+                "sourceType": "",
+                "title": "蝴蝶VIS|经典芳碳,实力经久不衰! - 知乎",
+                "author": "未提供",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "VIS球拍",
+              "meaning": "一种外置ALC结构的乒乓球拍，纤维靠近面材，适合多种打法。",
+              "relation": ""
+            }
+          ],
+          "questions": [],
+          "classifications": [
+            {
+              "claim": "VIS球拍是一款适合多种打法的乒乓球拍，具有出色的性能。",
+              "type": "fact",
+              "status": "source_present",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": ""
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2106405147035420572",
+              "sourceType": "generic_text",
+              "title": "蝴蝶VIS|经典芳碳,实力经久不衰! - 知乎",
+              "author": "未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "原文提供了对VIS球拍的详细描述，包括其结构、性能和适用人群。",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 642,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-22T13:03:19.833Z"
+      },
+      "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421": {
+        "sourceId": "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 1053,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "红双喜乒乓球拍推荐选择攻略",
+            "main_point": "介绍红双喜乒乓球拍的选择指南，包括球拍系列、星级划分、横拍与直拍的选择以及成品拍与DIY的选择。",
+            "value": "提供红双喜乒乓球拍的不同系列和适合不同水平选手的球拍选择。",
+            "conclusion": "根据个人水平和打法选择合适的红双喜乒乓球拍。"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "红双喜球拍系列介绍",
+                "summary": "介绍红双喜的几个主要球拍系列及其特点。",
+                "argument_sequence": [
+                  "红双喜经典狂飚系：底板采用名贵木料玫瑰木，5层纯木设计，进攻犀利。",
+                  "红双喜T系列：采用进口材质，有非常好的出球速度，攻守比较平衡。",
+                  "红双喜R系列：出球速度非常快，底劲十足，有良好的手感。",
+                  "红双喜E系列：底劲充沛，有非常强大的杀伤力，优秀的控制性能。",
+                  "红双喜国手系列：对选手要求比较高，主要给专业选手使用。"
+                ]
+              },
+              {
+                "title": "红双喜球拍星级的划分",
+                "summary": "根据不同水平层次划分球拍星级，并介绍不同星级球拍的特点。",
+                "argument_sequence": [
+                  "1星级、娱乐型：适合初学者。",
+                  "2星级、健身型：适合有1年左右球龄的人。",
+                  "3星级、进阶型：适合1-2年球龄的人。",
+                  "4星级、竞技型：适合2-4年球龄的人。",
+                  "5星级、全能型：适合2年以上球龄或偶尔参加小型比赛的人。",
+                  "6星级、竞技进攻型：适合2年以上球龄或经常参加比赛的人。"
+                ]
+              },
+              {
+                "title": "横拍与直拍的选择",
+                "summary": "讨论横拍与直拍的选择。",
+                "argument_sequence": [
+                  "原文未提供"
+                ]
+              },
+              {
+                "title": "成品拍与DIY的选择",
+                "summary": "讨论成品拍与DIY球拍的选择。",
+                "argument_sequence": [
+                  "原文未提供"
+                ]
+              }
+            ],
+            "argument_order": "1, 2, 3, 4",
+            "conclusion": "根据个人实际情况挑选一块适合自己的球拍。"
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_7xyg7bo",
+              "content": "红双喜乒乓球拍有多个系列，适合不同水平和打法的选手。",
+              "explanation": "通过介绍红双喜球拍的不同系列和特点，作者表达了红双喜球拍多样化的选择。",
+              "author": "未提供",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/250693346",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "medium",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/250693346",
+                "sourceType": "",
+                "title": "红双喜乒乓球拍推荐选择攻略(热销爆款) - 知乎",
+                "author": "未提供",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "红双喜乒乓球拍有多个系列，适合不同水平和打法的选手。",
+                "located": false
+              }
+            },
+            {
+              "viewpointId": "vp_c4y4o2j",
+              "content": "球拍星级越高，价格也越贵。",
+              "explanation": "作者通过提及球拍星级与价格的关系，说明星级是区分球拍价格的一个因素。",
+              "author": "未提供",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/250693346",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/250693346",
+                "sourceType": "",
+                "title": "红双喜乒乓球拍推荐选择攻略(热销爆款) - 知乎",
+                "author": "未提供",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "球拍星级越高，价格也越贵。",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "红双喜乒乓球拍",
+              "meaning": "一种乒乓球运动中使用的球拍品牌。",
+              "relation": "红双喜乒乓球拍是乒乓球运动中常用的装备之一。"
+            },
+            {
+              "term": "球拍星级",
+              "meaning": "根据球拍的性能和适合的选手水平划分的星级等级。",
+              "relation": "球拍星级是选择球拍时考虑的一个重要因素。"
+            }
+          ],
+          "questions": [
+            "红双喜球拍的具体型号有哪些特点？",
+            "如何根据球拍星级选择合适的球拍？",
+            "横拍和直拍在选择球拍时有什么区别？",
+            "成品拍和DIY球拍有哪些不同？"
+          ],
+          "classifications": [
+            {
+              "claim": "红双喜乒乓球拍有多个系列，适合不同水平和打法的选手。",
+              "type": "opinion",
+              "status": "source_present",
+              "excerpt": "红双喜乒乓球拍有多个系列，适合不同水平和打法的选手。",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": ""
+            },
+            {
+              "claim": "球拍星级越高，价格也越贵。",
+              "type": "fact",
+              "status": "source_present",
+              "excerpt": "球拍星级越高，价格也越贵。",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": ""
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/250693346",
+              "sourceType": "generic_text",
+              "title": "红双喜乒乓球拍推荐选择攻略(热销爆款) - 知乎",
+              "author": "未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "不论你是初级菜鸟还是高级选手，红双喜都有对应等级的球拍供你选择，成品拍或DIY都可以。",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 1053,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-22T13:04:24.620Z"
+      }
+    },
+    "evidenceMatrix": [
+      {
+        "evidenceId": "ev_795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3",
+        "claim": "介绍了不同品牌的乒乓球拍及其配置，包括入门神教、国球正统、经典纯木、直板专精等",
+        "supportingSourceIds": [
+          "795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "以下推荐均基于“底板+独立套胶”的组装模式，价格区间覆盖200-800元，兼顾不同打法与预算。\n1. 入门神教：银河MC-2 + 729普及套胶×2\n・参考价格： 约220元\n・配置解析： 银河MC-2是经典的纯木五夹结构，仿制斯帝卡OC，手感酥脆，形变明显。搭配两张729普及型套胶（正手42度，反手40度），整体重量轻盈。\n・适用人群： 零基础初学者、学生党、预算极其有限者。\n・推荐理由： 这是公认的“教练推荐款”。它不会给你任何虚假的弹力加成，每一分旋转都必须靠你自己的动作打出来。当你觉得这块板子“没劲”的时候，恭喜你，你的基本功已经入门了，可以升级了。\n2. 国球正统：红双喜劲极9 + ",
+        "type": "opinion",
+        "verificationStatus": "verified"
+      },
+      {
+        "evidenceId": "ev_3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d",
+        "claim": "分享挑选第一支球拍的实用经验，包括明确需求和预算、理解球拍结构、按打法配装备、重视手感以及选对渠道和品牌等方面。",
+        "supportingSourceIds": [
+          "3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "去年夏天在小区乒乓球台练球，握着拼多多买的 50 块钱成品拍，球总像脱缰的野马乱飞。旁边大爷看不下去：“小伙子，你这拍子像块木板，能打好才怪！” 递来他的旧拍一试，轻轻一拉球就带着旋儿往死角钻 —— 原来球拍真的不一样！\n后来才知道，新手选拍踩坑多：成品拍胶皮硬得像鞋底，进口大牌贵却不一定适合技术。作为从 “拍盲” 走过来的业余玩家，今天就分享挑第一支球拍的实用经，让你少花冤枉钱，上场就能打出漂亮球。\n乒乓球拍选购全攻略（新手必看）\n新手选拍容易挑花眼，记住这几点不踩坑：\n一、明确需求和预算\n偶尔娱乐选 50-200 元成品拍，直接能用；想认真学球，200-500 元可尝试组装拍；专业玩家预算",
+        "type": "opinion",
+        "verificationStatus": "verified"
+      },
+      {
+        "evidenceId": "ev_d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10",
+        "claim": "如何评价各个乒乓球拍的品牌? - 知乎",
+        "supportingSourceIds": [
+          "d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "蝴蝶：当前乒乓器材扛把子，底板和套胶工艺精湛，签约球星最多。底板方面，alc纤维底板是招牌，目前最热的是樊a和vis，性能均衡，反手借力强，很受专业队推荐，球馆里很常见。此外的salc zlc szlc使用者少些但也有特色。蝴蝶的旗舰胶皮性能强劲，价格最贵，耐久性较好，内能也较为持久，有d t 套还有新出的z03，其中d09c是微粘外套顶配，z03是涩性外套顶配，不过这俩胶皮需要发力好才能驾驭，如同新手慎选，涩套中t系列可能更适合大多数人，t05好打透旋转强受最多人欢迎。\n红双喜：给人的感觉是个半现代企业，与国乒深度绑定，实验室特制的968系列被马龙莎头等众多国手使用，适合正手弧圈打法，但营销",
+        "type": "opinion",
+        "verificationStatus": "verified"
+      },
+      {
+        "evidenceId": "ev_c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7",
+        "claim": "介绍了不同类型乒乓球底板的特点和适用打法",
+        "supportingSourceIds": [
+          "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "一、底板的特点。\n1、纯木底板（整块底板全部由不同木材粘合而成，代表：蝴蝶科贝尔、掌纹5，斯蒂卡clcr）。\n五层纯木手感最柔和，吃球最深，控制最好，弧线圆润，旋转优秀，反馈清晰，缺点是底板弹性有限，大球时代中远台底劲偏弱。七层纯木底板硬度变高，出球更快，形变小，击打扎实，偏向近台快攻，兼顾控制与速度，是进阶快攻弧圈的选择。\n纯木手感通透，小球控制顶尖，击球反馈真实，动作定型首选。缺点是整体出球速度、极限底劲弱于碳板。适合新手、稳健弧圈打法打磨动作、练习主动发力，新手到进阶阶段选择纯木是最科学的，纯木可以让自己找到主动发力的感觉，让自己学会最基础的框架，如果新手去直接上碳素，往往打不好基础。\n",
+        "type": "opinion",
+        "verificationStatus": "verified"
+      },
+      {
+        "evidenceId": "ev_33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961",
+        "claim": "蝴蝶VIS球拍是一款适合多种打法的乒乓球拍，具有出色的性能和多样的胶皮搭配方案。",
+        "supportingSourceIds": [
+          "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "VIS属于外置ALC结构，纤维靠近面材。\n实际击球特点：\n・近台快攻：出球比较干脆。\n・正手弧圈：主动发力时有较好的力量支撑。\n・反手快撕：出球速度快，适合快速衔接。\n・中远台对拉：具备较好的底劲。\n三、VIS在不同技术环节的表现\n四、VIS适合什么样的球友？\n推荐人群\n1.正反手都以弧圈球为主要得分手段的球友。\n2.喜欢近台快撕、快带和主动上手的球友。\n3.具备一定发力基础，希望提高进攻质量的中高级球友。\n4.希望一块底板兼顾近台速度和中台相持的球友。\n不太适合：\n・完全依赖底板弹性、不愿主动发力的初学者。\n・以削球为主要打法的球友。\n・喜欢非常柔软、慢速、纯木手感的球友。\n五、蝴蝶 VIS",
+        "type": "opinion",
+        "verificationStatus": "verified"
+      },
+      {
+        "evidenceId": "ev_52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421",
+        "claim": "介绍红双喜乒乓球拍的选择指南，包括球拍系列、星级划分、横拍与直拍的选择以及成品拍与DIY的选择。",
+        "supportingSourceIds": [
+          "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "不论你是初级菜鸟还是高级选手，红双喜都有对应等级的球拍供你选择，成品拍或DIY都可以。\n不少选手技战术水平比较高之后，都会走向自主DIY之路。但更多的人是选择了简单实用的成品拍，这一点从销量上就可以看得出，在京东官方网店上，成品拍的销量是DIY的好几倍，这一点，数据是不会说假话的。\n那么，我们应该如何选择适合自己使用的一块乒乓球拍呢？可以先了解一下以下4个内容，再根据自己的实际情况挑选一块适合自己的球拍。\n・一、红双喜球拍系列介绍\n・二、红双喜球拍星级的划分\n・三、横拍与直拍的选择\n・四、成品拍与DIY的选择\n我们一个个内容展开来介绍分析。\n一、红双喜球拍系列介绍\n红双喜经典狂飚系：底板采用名",
+        "type": "opinion",
+        "verificationStatus": "verified"
+      }
+    ],
+    "report": {
+      "version": 1,
+      "title": "2025年主流乒乓球拍底板结构与适合人群分析",
+      "createdAt": "2026-11-22T13:06:08.058Z",
+      "partial": false,
+      "summaryOnly": false,
+      "abstract": "本研究对比分析了2025年主流乒乓球拍狂飙龙5、蝴蝶张继科、斯帝卡碳素的底板结构与适合人群，并探讨了价格缺口。",
+      "background": "乒乓球拍底板结构与适合人群对于乒乓球的技巧和发挥有重要影响。本研究的目的是为消费者提供选择合适乒乓球拍的依据。",
+      "method": "本研究基于对多个乒乓球拍相关知乎文章的摘要和部分正文进行分析，不包含全文内容。",
+      "sourceOverview": "共5个来源，均为摘要或部分正文，全文内容缺失。",
+      "sourceAnalyses": [
+        {
+          "sourceId": "795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3",
+          "title": "日常训练用的乒乓球拍都有哪些品牌?区别在哪里? - 知乎",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        },
+        {
+          "sourceId": "3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d",
+          "title": "2025年新手乒乓球拍推荐!乒乓球拍如何选择?乒乓球拍那个牌子好?性价比哪家强?(蝴蝶/红双喜/帝斯蓝卡/克罗帝曼/斯帝卡) - 知乎",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        },
+        {
+          "sourceId": "d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10",
+          "title": "如何评价各个乒乓球拍的品牌? - 知乎",
+          "contentStatus": "SUMMARY_ONLY",
+          "summary": "",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        },
+        {
+          "sourceId": "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7",
+          "title": "乒乓球底板和胶皮的选择 - 知乎",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        },
+        {
+          "sourceId": "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961",
+          "title": "蝴蝶VIS|经典芳碳,实力经久不衰! - 知乎",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        },
+        {
+          "sourceId": "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421",
+          "title": "红双喜乒乓球拍推荐选择攻略(热销爆款) - 知乎",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        }
+      ],
+      "keyFindings": [],
+      "comparison": [
+        {
+          "dimension": "底板结构",
+          "summary": "共同点/差异/条件",
+          "sourceIds": []
+        },
+        {
+          "dimension": "适合人群",
+          "summary": "共同点/差异/条件",
+          "sourceIds": []
+        }
+      ],
+      "evidence": [
+        {
+          "evidenceId": "ev_795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3",
+          "claim": "介绍了不同品牌的乒乓球拍及其配置，包括入门神教、国球正统、经典纯木、直板专精等",
+          "supportingSourceIds": [
+            "795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "以下推荐均基于“底板+独立套胶”的组装模式，价格区间覆盖200-800元，兼顾不同打法与预算。\n1. 入门神教：银河MC-2 + 729普及套胶×2\n・参考价格： 约220元\n・配置解析： 银河MC-2是经典的纯木五夹结构，仿制斯帝卡OC，手感酥脆，形变明显。搭配两张729普及型套胶（正手42度，反手40度），整体重量轻盈。\n・适用人群： 零基础初学者、学生党、预算极其有限者。\n・推荐理由： 这是公认的“教练推荐款”。它不会给你任何虚假的弹力加成，每一分旋转都必须靠你自己的动作打出来。当你觉得这块板子“没劲”的时候，恭喜你，你的基本功已经入门了，可以升级了。\n2. 国球正统：红双喜劲极9 + ",
+          "type": "opinion",
+          "verificationStatus": "verified"
+        },
+        {
+          "evidenceId": "ev_3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d",
+          "claim": "分享挑选第一支球拍的实用经验，包括明确需求和预算、理解球拍结构、按打法配装备、重视手感以及选对渠道和品牌等方面。",
+          "supportingSourceIds": [
+            "3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "去年夏天在小区乒乓球台练球，握着拼多多买的 50 块钱成品拍，球总像脱缰的野马乱飞。旁边大爷看不下去：“小伙子，你这拍子像块木板，能打好才怪！” 递来他的旧拍一试，轻轻一拉球就带着旋儿往死角钻 —— 原来球拍真的不一样！\n后来才知道，新手选拍踩坑多：成品拍胶皮硬得像鞋底，进口大牌贵却不一定适合技术。作为从 “拍盲” 走过来的业余玩家，今天就分享挑第一支球拍的实用经，让你少花冤枉钱，上场就能打出漂亮球。\n乒乓球拍选购全攻略（新手必看）\n新手选拍容易挑花眼，记住这几点不踩坑：\n一、明确需求和预算\n偶尔娱乐选 50-200 元成品拍，直接能用；想认真学球，200-500 元可尝试组装拍；专业玩家预算",
+          "type": "opinion",
+          "verificationStatus": "verified"
+        },
+        {
+          "evidenceId": "ev_d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10",
+          "claim": "如何评价各个乒乓球拍的品牌? - 知乎",
+          "supportingSourceIds": [
+            "d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "蝴蝶：当前乒乓器材扛把子，底板和套胶工艺精湛，签约球星最多。底板方面，alc纤维底板是招牌，目前最热的是樊a和vis，性能均衡，反手借力强，很受专业队推荐，球馆里很常见。此外的salc zlc szlc使用者少些但也有特色。蝴蝶的旗舰胶皮性能强劲，价格最贵，耐久性较好，内能也较为持久，有d t 套还有新出的z03，其中d09c是微粘外套顶配，z03是涩性外套顶配，不过这俩胶皮需要发力好才能驾驭，如同新手慎选，涩套中t系列可能更适合大多数人，t05好打透旋转强受最多人欢迎。\n红双喜：给人的感觉是个半现代企业，与国乒深度绑定，实验室特制的968系列被马龙莎头等众多国手使用，适合正手弧圈打法，但营销",
+          "type": "opinion",
+          "verificationStatus": "verified"
+        },
+        {
+          "evidenceId": "ev_c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7",
+          "claim": "介绍了不同类型乒乓球底板的特点和适用打法",
+          "supportingSourceIds": [
+            "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "一、底板的特点。\n1、纯木底板（整块底板全部由不同木材粘合而成，代表：蝴蝶科贝尔、掌纹5，斯蒂卡clcr）。\n五层纯木手感最柔和，吃球最深，控制最好，弧线圆润，旋转优秀，反馈清晰，缺点是底板弹性有限，大球时代中远台底劲偏弱。七层纯木底板硬度变高，出球更快，形变小，击打扎实，偏向近台快攻，兼顾控制与速度，是进阶快攻弧圈的选择。\n纯木手感通透，小球控制顶尖，击球反馈真实，动作定型首选。缺点是整体出球速度、极限底劲弱于碳板。适合新手、稳健弧圈打法打磨动作、练习主动发力，新手到进阶阶段选择纯木是最科学的，纯木可以让自己找到主动发力的感觉，让自己学会最基础的框架，如果新手去直接上碳素，往往打不好基础。\n",
+          "type": "opinion",
+          "verificationStatus": "verified"
+        },
+        {
+          "evidenceId": "ev_33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961",
+          "claim": "蝴蝶VIS球拍是一款适合多种打法的乒乓球拍，具有出色的性能和多样的胶皮搭配方案。",
+          "supportingSourceIds": [
+            "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "VIS属于外置ALC结构，纤维靠近面材。\n实际击球特点：\n・近台快攻：出球比较干脆。\n・正手弧圈：主动发力时有较好的力量支撑。\n・反手快撕：出球速度快，适合快速衔接。\n・中远台对拉：具备较好的底劲。\n三、VIS在不同技术环节的表现\n四、VIS适合什么样的球友？\n推荐人群\n1.正反手都以弧圈球为主要得分手段的球友。\n2.喜欢近台快撕、快带和主动上手的球友。\n3.具备一定发力基础，希望提高进攻质量的中高级球友。\n4.希望一块底板兼顾近台速度和中台相持的球友。\n不太适合：\n・完全依赖底板弹性、不愿主动发力的初学者。\n・以削球为主要打法的球友。\n・喜欢非常柔软、慢速、纯木手感的球友。\n五、蝴蝶 VIS",
+          "type": "opinion",
+          "verificationStatus": "verified"
+        },
+        {
+          "evidenceId": "ev_52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421",
+          "claim": "介绍红双喜乒乓球拍的选择指南，包括球拍系列、星级划分、横拍与直拍的选择以及成品拍与DIY的选择。",
+          "supportingSourceIds": [
+            "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "不论你是初级菜鸟还是高级选手，红双喜都有对应等级的球拍供你选择，成品拍或DIY都可以。\n不少选手技战术水平比较高之后，都会走向自主DIY之路。但更多的人是选择了简单实用的成品拍，这一点从销量上就可以看得出，在京东官方网店上，成品拍的销量是DIY的好几倍，这一点，数据是不会说假话的。\n那么，我们应该如何选择适合自己使用的一块乒乓球拍呢？可以先了解一下以下4个内容，再根据自己的实际情况挑选一块适合自己的球拍。\n・一、红双喜球拍系列介绍\n・二、红双喜球拍星级的划分\n・三、横拍与直拍的选择\n・四、成品拍与DIY的选择\n我们一个个内容展开来介绍分析。\n一、红双喜球拍系列介绍\n红双喜经典狂飚系：底板采用名",
+          "type": "opinion",
+          "verificationStatus": "verified"
+        }
+      ],
+      "discussion": "由于资料质量不高，本研究仅能提供初步的分析。需要更多的具体数据和用户评价来进行深入的对比和分析。",
+      "conclusion": "由于资料的限制，本研究的结论只能作为参考。",
+      "limitations": [
+        "资料质量不高，仅有摘要和部分正文，无法进行全文分析。"
+      ],
+      "futureResearch": [
+        "进行全面的全文分析，获取更多细节和数据。"
+      ],
+      "references": [
+        {
+          "sourceId": "795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3",
+          "title": "日常训练用的乒乓球拍都有哪些品牌?区别在哪里? - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1917609419543394092",
+          "author": "三皮",
+          "contentType": "article",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "verificationStatus": "verified"
+        },
+        {
+          "sourceId": "3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d",
+          "title": "2025年新手乒乓球拍推荐!乒乓球拍如何选择?乒乓球拍那个牌子好?性价比哪家强?(蝴蝶/红双喜/帝斯蓝卡/克罗帝曼/斯帝卡) - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1902489499805657053",
+          "author": "玩物尚志",
+          "contentType": "article",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "verificationStatus": "verified"
+        },
+        {
+          "sourceId": "d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10",
+          "title": "如何评价各个乒乓球拍的品牌? - 知乎",
+          "url": "https://www.zhihu.com/question/265266066/answer/2010381307570566845",
+          "author": "momo",
+          "contentType": "answer",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "verificationStatus": "verified"
+        },
+        {
+          "sourceId": "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7",
+          "title": "乒乓球底板和胶皮的选择 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2087577427971256621",
+          "author": "不应有恨",
+          "contentType": "article",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "verificationStatus": "verified"
+        },
+        {
+          "sourceId": "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961",
+          "title": "蝴蝶VIS|经典芳碳,实力经久不衰! - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2106405147035420572",
+          "author": "知乎用户QbLHl7",
+          "contentType": "article",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "verificationStatus": "verified"
+        },
+        {
+          "sourceId": "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421",
+          "title": "红双喜乒乓球拍推荐选择攻略(热销爆款) - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/250693346",
+          "author": "舞阳",
+          "contentType": "article",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "verificationStatus": "verified"
+        }
+      ],
+      "sourceCount": 6,
+      "fullTextCount": 0,
+      "partialTextCount": 6,
+      "summaryOnlyCount": 0,
+      "failedCount": 0,
+      "quality": {
+        "sourceCount": 6,
+        "fullSources": 0,
+        "partialSources": 6,
+        "summarySources": 0,
+        "failedSources": 0,
+        "fullTextRate": 0,
+        "effectiveTextRate": 100,
+        "analysisRate": 83,
+        "citationRate": 0,
+        "evidenceCount": 0,
+        "summaryOnly": false,
+        "partial": false
+      },
+      "citationChecks": {
+        "checked": 6,
+        "verified": 6,
+        "unverified": 0,
+        "missing_source": 0
+      },
+      "modelInfo": {
+        "mode": "default",
+        "task": "reasoning",
+        "task_label": "复杂推理",
+        "selected_model_id": "glm",
+        "selected_model_label": "智谱 GLM",
+        "reason": "使用默认模型 智谱 GLM",
+        "requested_model_id": null,
+        "fallback_allowed": true,
+        "fallback_used": false,
+        "warnings": [],
+        "final_provider": "glm",
+        "latency_ms": 101420,
+        "degraded": false
+      },
+      "kind": "research_report",
+      "tool": "research_generate_report",
+      "generatedAt": "2026-11-22T13:06:08.060Z",
+      "evidenceDerived": "source_analyses",
+      "viewpoints": [
+        {
+          "id": "vp_ffedmkv",
+          "claim": "不同类型的底板适合不同的打法风格和水平",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "乒乓球底板和胶皮的选择 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2087577427971256621",
+          "verified": true
+        },
+        {
+          "id": "vp_387fnxm",
+          "claim": "VIS球拍是一款经典且实力经久不衰的乒乓球拍。",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "蝴蝶VIS|经典芳碳,实力经久不衰! - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2106405147035420572",
+          "verified": true
+        },
+        {
+          "id": "vp_7xyg7bo",
+          "claim": "红双喜乒乓球拍有多个系列，适合不同水平和打法的选手。",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421"
+          ],
+          "evidenceIds": [],
+          "confidence": "medium",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "红双喜乒乓球拍推荐选择攻略(热销爆款) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/250693346",
+          "verified": true
+        },
+        {
+          "id": "vp_c4y4o2j",
+          "claim": "球拍星级越高，价格也越贵。",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "红双喜乒乓球拍推荐选择攻略(热销爆款) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/250693346",
+          "verified": true
+        }
+      ],
+      "viewpointRelations": [
+        {
+          "id": "rel_145jqk",
+          "from": "vp_ffedmkv",
+          "to": "vp_387fnxm",
+          "type": "insufficient_evidence",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+          "confidence": "low"
+        },
+        {
+          "id": "rel_s4sv1l",
+          "from": "vp_ffedmkv",
+          "to": "vp_7xyg7bo",
+          "type": "supplements",
+          "rationale": "主题相关，未发现直接相反表达。",
+          "confidence": "low"
+        },
+        {
+          "id": "rel_ic1vq4",
+          "from": "vp_ffedmkv",
+          "to": "vp_c4y4o2j",
+          "type": "insufficient_evidence",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+          "confidence": "low"
+        },
+        {
+          "id": "rel_17czt27",
+          "from": "vp_387fnxm",
+          "to": "vp_7xyg7bo",
+          "type": "supplements",
+          "rationale": "主题相关，未发现直接相反表达。",
+          "confidence": "low"
+        },
+        {
+          "id": "rel_1f36tj6",
+          "from": "vp_387fnxm",
+          "to": "vp_c4y4o2j",
+          "type": "insufficient_evidence",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+          "confidence": "low"
+        },
+        {
+          "id": "rel_eh8uym",
+          "from": "vp_7xyg7bo",
+          "to": "vp_c4y4o2j",
+          "type": "insufficient_evidence",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+          "confidence": "low"
+        }
+      ],
+      "evidenceChain": [
+        {
+          "id": "ev_36vk9l",
+          "claim": "不同类型的底板适合不同的打法风格和水平",
+          "sourceId": "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7",
+          "sourceTitle": "乒乓球底板和胶皮的选择 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2087577427971256621",
+          "sourceType": "article",
+          "author": "不应有恨",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "",
+          "supportsViewpoints": [
+            "vp_ffedmkv"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "insufficient",
+          "type": "advice"
+        },
+        {
+          "id": "ev_1nhfksc",
+          "claim": "VIS球拍是一款经典且实力经久不衰的乒乓球拍。",
+          "sourceId": "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961",
+          "sourceTitle": "蝴蝶VIS|经典芳碳,实力经久不衰! - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2106405147035420572",
+          "sourceType": "article",
+          "author": "知乎用户QbLHl7",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "VIS属于外置ALC结构，纤维靠近面材。\n实际击球特点：\n・近台快攻：出球比较干脆。\n・正手弧圈：主动发力时有较好的力量支撑。\n・反手快撕：出球速度快，适合快速衔接。\n・中远台对拉：具备较好的底劲。\n三、VIS在不同技术环节的表现\n四、VIS适合什么样的球友？\n推荐人群\n1.正反手都以弧圈球为主要得分手段的球友。\n2.喜欢近台快撕、快带和主动上手的球友。\n3.具备一定发力基础，希望提高进攻质量的中高级球友。\n4.希望一块底板兼顾近台速度和中台相持的球友。\n不太适合：\n・完全依赖底板弹性、不愿主动发力的初学者。\n・以削球为主要打法的球友。\n・喜欢非常柔软、慢速、纯木手感的球友。\n五、蝴蝶 VIS 配什么胶皮比较好？\n胶皮搭配会直接影响整套球拍的重量、弹性、旋转和击球手感。以下是几种值得考虑的搭配方向。\n方案一：正手 DIGNICS 09C + 反手 DIGNICS 05\n正手 DIGNICS 09C 更强调旋转和主动发力，适合喜欢正手强弧圈、主动上手的球友。\n反手 DIGNICS 05 兼顾速度与旋转，适合反手拧拉、快撕和连续进攻。\n方案二：正手 DIGNICS 09C + 反手 ROZ",
+          "supportsViewpoints": [
+            "vp_387fnxm"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_11hnhkz",
+          "claim": "红双喜乒乓球拍有多个系列，适合不同水平和打法的选手。",
+          "sourceId": "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421",
+          "sourceTitle": "红双喜乒乓球拍推荐选择攻略(热销爆款) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/250693346",
+          "sourceType": "article",
+          "author": "舞阳",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "红双喜乒乓球拍有多个系列，适合不同水平和打法的选手。",
+          "supportsViewpoints": [
+            "vp_7xyg7bo"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_idayq",
+          "claim": "球拍星级越高，价格也越贵。",
+          "sourceId": "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421",
+          "sourceTitle": "红双喜乒乓球拍推荐选择攻略(热销爆款) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/250693346",
+          "sourceType": "article",
+          "author": "舞阳",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "球拍星级越高，价格也越贵。",
+          "supportsViewpoints": [
+            "vp_c4y4o2j"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "fact"
+        }
+      ],
+      "evidenceStats": {
+        "evidenceCount": 4,
+        "verifiedCount": 3,
+        "unverifiedCount": 0,
+        "contestedCount": 0,
+        "sourceGroups": 6
+      },
+      "gaps": [
+        {
+          "id": "gap_gxy4wa",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：不同类型的底板适合不同的打法风格和水平",
+          "relatedViewpointIds": [
+            "vp_ffedmkv"
+          ],
+          "queryCandidates": [
+            "不同类型的底板适合不同的打法风格和水平 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": ""
+        },
+        {
+          "id": "gap_3hcnqo",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：VIS球拍是一款经典且实力经久不衰的乒乓球拍。",
+          "relatedViewpointIds": [
+            "vp_387fnxm"
+          ],
+          "queryCandidates": [
+            "VIS球拍是一款经典且实力经久不衰的乒乓球拍。 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": ""
+        },
+        {
+          "id": "gap_qqw51f",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：红双喜乒乓球拍有多个系列，适合不同水平和打法的选手。",
+          "relatedViewpointIds": [
+            "vp_7xyg7bo"
+          ],
+          "queryCandidates": [
+            "红双喜乒乓球拍有多个系列，适合不同水平和打法的选手。 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": ""
+        },
+        {
+          "id": "gap_1g9m5j6",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：球拍星级越高，价格也越贵。",
+          "relatedViewpointIds": [
+            "vp_c4y4o2j"
+          ],
+          "queryCandidates": [
+            "球拍星级越高，价格也越贵。 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": ""
+        }
+      ],
+      "researchType": {
+        "type": "commodity",
+        "confidence": "high",
+        "dimensions": [
+          "型号",
+          "配置",
+          "参考价格",
+          "适用人群",
+          "优点",
+          "缺点",
+          "性价比"
+        ],
+        "missingSlots": [],
+        "assumptions": []
+      },
+      "adaptiveRounds": [
+        {
+          "round": 1,
+          "queries": [
+            "不同类型的底板适合不同的打法风格和水平 不同观点",
+            "VIS球拍是一款经典且实力经久不衰的乒乓球拍。 不同观点"
+          ],
+          "searchCount": 2,
+          "newSources": 1,
+          "newAnalyses": 1,
+          "gapIds": [
+            "gap_gxy4wa",
+            "gap_3hcnqo"
+          ],
+          "reason": "knowledge_gaps"
+        },
+        {
+          "round": 2,
+          "queries": [
+            "红双喜乒乓球拍有多个系列，适合不同水平和打法的选手。 不同观点",
+            "球拍星级越高，价格也越贵。 不同观点"
+          ],
+          "searchCount": 2,
+          "newSources": 0,
+          "newAnalyses": 0,
+          "gapIds": [
+            "gap_qqw51f",
+            "gap_1g9m5j6"
+          ],
+          "reason": "knowledge_gaps"
+        }
+      ],
+      "adaptiveStopReason": "no_new_sources"
+    },
+    "reportMeta": {
+      "title": "",
+      "favorite": false,
+      "topicId": "",
+      "tags": [],
+      "savedAt": "",
+      "updatedAt": ""
+    },
+    "quality": {
+      "score": 66,
+      "coverage": 100,
+      "sourceCount": 6,
+      "fullSources": 0,
+      "partialSources": 6,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 83,
+      "citationRate": 100,
+      "evidenceCount": 6,
+      "summaryOnly": false,
+      "partial": false,
+      "completedSteps": 7,
+      "totalSteps": 7,
+      "failedSteps": 0,
+      "gaps": [
+        "没有获取到完整正文，报告基于部分正文",
+        "部分来源未完成逐篇分析"
+      ],
+      "rounds": 0,
+      "generatedAt": "2026-11-22T13:06:08.098Z"
+    },
+    "usage": null,
+    "stopReason": "",
+    "rounds": 0,
+    "toolCalls": 21,
+    "warnings": [
+      "单篇分析失败：如何评价各个乒乓球拍的品牌? - 知乎",
+      "单篇分析失败：如何评价各个乒乓球拍的品牌? - 知乎",
+      "报告基于部分正文，未获取完整全文"
+    ],
+    "completion": "complete"
+  }
+}

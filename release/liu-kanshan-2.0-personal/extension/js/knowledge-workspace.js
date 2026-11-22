@@ -1015,7 +1015,28 @@
     });
   }
 
+  function relationLabel(type) {
+    return ({ supports: "支持", opposes: "反对", supplements: "补充", conflicts: "冲突", different_premises: "前提不同", different_scope: "范围不同", different_definitions: "定义不同", insufficient_evidence: "证据不足", unknown: "关系未知" })[type] || type || "关系";
+  }
+
   function viewpointsOf(task) {
+    if (Array.isArray(task?.viewpoints) && task.viewpoints.length) {
+      const sourceMap = new Map((task.sources || []).map((source) => [String(source.id || source.url), source]));
+      return task.viewpoints
+        .filter((viewpoint) => viewpoint?.claim && !isPlaceholderAnalysisText(viewpoint.claim))
+        .map((viewpoint) => {
+          const source = sourceMap.get(String((viewpoint.sourceIds || [])[0] || ""));
+          return {
+            ...viewpoint,
+            content: viewpoint.claim,
+            explanation: (viewpoint.arguments || []).join("；"),
+            premises: viewpoint.premises || [],
+            scope: viewpoint.scope || [],
+            sourceTitle: viewpoint.sourceTitle || source?.title || "来源",
+            sourceUrl: viewpoint.sourceUrl || source?.url || "",
+          };
+        });
+    }
     const analyses = task?.sourceAnalyses && typeof task.sourceAnalyses === "object" ? Object.values(task.sourceAnalyses) : [];
     const items = [];
     for (const analysis of analyses) {
@@ -1032,6 +1053,30 @@
       }
     }
     return items;
+  }
+
+  function renderEvidenceChain(task, detail) {
+    const evidence = Array.isArray(task?.evidenceChain) ? task.evidenceChain : [];
+    if (!evidence.length) return;
+    const stats = task.evidenceStats || {};
+    detail.appendChild(el("h4", "", `证据链（${evidence.length}）`));
+    const summary = el("p", "lks-ws-muted", `已验证 ${stats.verifiedCount || 0} · 争议 ${stats.contestedCount || 0} · 未验证 ${stats.unverifiedCount || 0} · 来源组 ${stats.sourceGroups || 0}`);
+    detail.appendChild(summary);
+    const list = el("div", "lks-ws-evidence");
+    const statusLabelMap = { multiple_sources: "多来源", single_source: "单来源", contested: "有争议", unverified: "未验证", insufficient: "证据不足", source_unavailable: "来源不可用" };
+    for (const row of evidence.slice(0, 12)) {
+      const item = el("div", "lks-ws-evidence-row");
+      item.appendChild(el("strong", "", row.claim || "证据"));
+      item.appendChild(el("span", "lks-ws-muted", `${statusLabelMap[row.status] || row.status || "未知"} · ${row.sourceTitle || ""}`));
+      if (row.excerpt) item.appendChild(el("p", "lks-ws-muted", row.excerpt.slice(0, 220)));
+      if (row.sourceUrl) {
+        const link = el("a", "lks-ws-link", "查看来源");
+        link.href = row.sourceUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
+        item.appendChild(link);
+      }
+      list.appendChild(item);
+    }
+    detail.appendChild(list);
   }
 
   function renderViewpoints(task, detail) {
@@ -1063,6 +1108,17 @@
       card.appendChild(top);
       card.appendChild(el("p", "", item.content));
       if (item.explanation) card.appendChild(el("p", "lks-ws-muted", item.explanation));
+      if (item.premises?.length) card.appendChild(el("p", "lks-ws-muted", `前提：${item.premises.join("；")}`));
+      if (item.scope?.length) card.appendChild(el("p", "lks-ws-muted", `范围：${item.scope.join("；")}`));
+      const relations = (task.viewpointRelations || []).filter((relation) => relation.from === item.id || relation.to === item.id);
+      if (relations.length) {
+        const related = relations.slice(0, 4).map((relation) => {
+          const otherId = relation.from === item.id ? relation.to : relation.from;
+          const other = (task.viewpoints || []).find((viewpoint) => viewpoint.id === otherId);
+          return `${relationLabel(relation.type)}${other?.claim ? "：" + other.claim.slice(0, 30) : ""}`;
+        });
+        card.appendChild(el("p", "lks-ws-muted", related.join(" · ")));
+      }
       const meta = el("div", "lks-ws-viewpoint-meta");
       if (item.confidence) meta.appendChild(el("span", "", `置信度 ${item.confidence}`));
       if (item.sourceUrl) {
@@ -1164,7 +1220,8 @@
     detail.appendChild(el("h2", "", reportTitle(task)));
     const meta = el("p", "lks-ws-muted");
     const topic = state.topics.find((item) => (item.topicId || item.id) === reportMeta(task).topicId);
-    meta.textContent = `${statusLabel(task.status, task.completion)} · ${report.generationMethod === "local_analysis_fallback" ? "本地分析综合（模型超时）" : "模型综合"} · ${task.sources?.length || 0} 个来源${topic ? ` · 专题：${topic.name}` : ""}`;
+    const adaptive = Array.isArray(task.adaptiveRounds) && task.adaptiveRounds.length ? ` · 自适应 ${task.adaptiveRounds.length} 轮` : "";
+    meta.textContent = `${statusLabel(task.status, task.completion)} · ${report.generationMethod === "local_analysis_fallback" ? "本地分析综合（模型超时）" : "模型综合"} · ${task.sources?.length || 0} 个来源${adaptive}${topic ? ` · 专题：${topic.name}` : ""}`;
     detail.appendChild(meta);
     if (report.summaryOnly) detail.appendChild(el("p", "lks-ws-warning", "本报告只基于摘要或有限正文，不能视为全文研究结论。"));
     else if (report.partial) detail.appendChild(el("p", "lks-ws-warning", "本报告基于部分正文与摘要混合资料，来源范围已分别标注。"));
@@ -1197,6 +1254,19 @@
         table.appendChild(item);
       }
       detail.appendChild(table);
+    }
+    renderEvidenceChain(task, detail);
+    if (Array.isArray(task.adaptiveRounds) && task.adaptiveRounds.length) {
+      detail.appendChild(el("h4", "", "自适应探索轮次"));
+      const rounds = el("div", "lks-ws-evidence");
+      for (const round of task.adaptiveRounds.slice(0, 3)) {
+        const row = el("div", "lks-ws-evidence-row");
+        row.appendChild(el("strong", "", `第 ${round.round || 1} 轮`));
+        row.appendChild(el("span", "lks-ws-muted", `新增来源 ${round.newSources || 0} · 新分析 ${round.newAnalyses || 0} · 查询：${(round.queries || []).join(" / ") || "无"}`));
+        rounds.appendChild(row);
+      }
+      if (task.adaptiveStopReason) rounds.appendChild(el("p", "lks-ws-muted", `停止原因：${task.adaptiveStopReason}`));
+      detail.appendChild(rounds);
     }
     if (Array.isArray(report.comparison) && report.comparison.length) {
       detail.appendChild(el("h4", "", "观点比较"));

@@ -306,6 +306,17 @@ export function normalizeResearchTask(raw) {
     : {};
   task.evidenceMatrix = Array.isArray(source.evidenceMatrix) ? source.evidenceMatrix.slice(0, 80) : [];
   task.report = source.report && typeof source.report === "object" ? source.report : null;
+  task.researchType = source.researchType && typeof source.researchType === "object" ? source.researchType : null;
+  task.viewpoints = Array.isArray(source.viewpoints) ? source.viewpoints.slice(0, 80) : [];
+  task.viewpointRelations = Array.isArray(source.viewpointRelations) ? source.viewpointRelations.slice(0, 120) : [];
+  task.evidenceChain = Array.isArray(source.evidenceChain) ? source.evidenceChain.slice(0, 120) : [];
+  task.evidenceRelations = Array.isArray(source.evidenceRelations) ? source.evidenceRelations.slice(0, 120) : [];
+  task.evidenceGroups = Array.isArray(source.evidenceGroups) ? source.evidenceGroups.slice(0, 80) : [];
+  task.evidenceStats = source.evidenceStats && typeof source.evidenceStats === "object" ? source.evidenceStats : null;
+  task.gaps = Array.isArray(source.gaps) ? source.gaps.slice(0, 40) : [];
+  task.adaptiveRounds = Array.isArray(source.adaptiveRounds) ? source.adaptiveRounds.slice(0, 6) : [];
+  task.adaptiveRound = Math.max(0, Math.min(6, Math.round(Number(source.adaptiveRound) || 0)));
+  task.adaptiveStopReason = text(source.adaptiveStopReason, 200);
   task.reportMeta = normalizeReportMeta(source.reportMeta, updatedAt);
   task.quality = source.quality && typeof source.quality === "object" ? source.quality : null;
   task.usage = source.usage && typeof source.usage === "object" ? source.usage : null;

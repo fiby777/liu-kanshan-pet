@@ -7894,6 +7894,12 @@
       if (result.task?.status === "cancelled") {
         activeAgentTaskId = "";
         activeAgentRequestId = 0;
+        appendChatEntry({
+          role: "assistant",
+          text: "已取消当前 Agent 任务。",
+          kind: "text",
+          mode: "agent",
+        });
         setChatStatus("success", "任务已取消。");
         finishSending();
       }

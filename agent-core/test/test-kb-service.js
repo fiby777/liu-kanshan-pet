@@ -102,6 +102,28 @@ test("研究报告归入专题后知识资产进入专题", async () => {
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
+test("研究报告沉淀观点与观点关系", async () => {
+  const { dir, service } = await setup();
+  try {
+    const task = {
+      taskId: "research_viewpoint1234", status: "completed", topic: "乒乓球拍", title: "乒乓球拍观点研究",
+      sources: [{ title: "来源 A", url: "https://example.com/p1" }, { title: "来源 B", url: "https://example.com/p2" }],
+      report: { abstract: "摘要", conclusion: "结论", references: [] },
+      viewpoints: [
+        { id: "vp_a", claim: "VIS 适合弧圈", type: "viewpoint", sourceIds: ["s1"], scope: ["弧圈"], confidence: "high" },
+        { id: "vp_b", claim: "VIS 不适合快攻", type: "viewpoint", sourceIds: ["s2"], scope: ["快攻"], confidence: "medium" },
+      ],
+      viewpointRelations: [{ id: "vpr_a", from: "vp_a", to: "vp_b", type: "conflicts", rationale: "打法范围不同" }],
+    };
+    const first = await service.depositResearch(task);
+    assert.equal(first.duplicate, false);
+    const { state } = await service.getState();
+    const viewpoints = state.assets.filter((asset) => asset.type === "viewpoint");
+    assert.equal(viewpoints.length, 2);
+    assert.ok(state.relations.some((relation) => relation.type === "opposes"));
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test("导出再导入保留数据且不删除现有资产", async () => {
   const { dir, service } = await setup();
   try {

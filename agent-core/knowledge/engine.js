@@ -321,6 +321,8 @@ function createKnowledgeEngine({
         sources,
         analyses,
         quality: input.quality,
+        viewpoints: Array.isArray(input.viewpoints) ? input.viewpoints : [],
+        evidence: Array.isArray(input.evidence) ? input.evidence : [],
       })],
     });
     const report = normalizeResearchReport(result.parsed, {

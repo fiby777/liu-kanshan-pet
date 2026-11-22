@@ -395,6 +395,20 @@ async function startMockAgentCore(options = {}) {
           quality: { score: 72, summaryOnly: true, sourceCount: 1 },
         };
         task.reportMeta = { title: "", favorite: false, topicId: "", tags: [], savedAt: "", updatedAt: "" };
+        task.researchType = { type: "technology", confidence: "high", dimensions: ["架构", "成本", "能力"], missingSlots: [], assumptions: [] };
+        task.viewpoints = [
+          { id: "vp1", claim: "Agent 架构决定成本结构。", subject: "Agent 架构", premises: ["架构是资源分配问题"], arguments: ["不同架构的调用成本不同"], scope: ["通用 Agent"], sourceIds: ["src1"], evidenceIds: [], confidence: "high", limitations: [], viewpointType: "opinion", sourceTitle: "测试来源", sourceUrl: "https://www.zhihu.com/question/1/answer/1" },
+          { id: "vp2", claim: "模型能力仍在快速提升。", subject: "模型能力", premises: [], arguments: ["模型迭代数据"], scope: ["通用模型"], sourceIds: ["src1"], evidenceIds: [], confidence: "medium", limitations: [], viewpointType: "fact", sourceTitle: "另一来源", sourceUrl: "https://www.zhihu.com/question/1/answer/2" },
+        ];
+        task.viewpointRelations = [{ id: "rel1", from: "vp1", to: "vp2", type: "different_scope", rationale: "一个谈架构成本，一个谈模型能力", confidence: "medium" }];
+        task.evidenceChain = [
+          { id: "ev1", claim: "架构决定成本结构", sourceId: "src1", sourceTitle: "测试来源", sourceUrl: "https://www.zhihu.com/question/1/answer/1", excerpt: "测试摘要", supportsViewpoints: ["vp1"], opposesViewpoints: [], status: "single_source", type: "opinion" },
+          { id: "ev2", claim: "模型能力仍在提升", sourceId: "src1", sourceTitle: "另一来源", sourceUrl: "https://www.zhihu.com/question/1/answer/2", excerpt: "", supportsViewpoints: ["vp2"], opposesViewpoints: [], status: "unverified", type: "fact" },
+        ];
+        task.evidenceStats = { evidenceCount: 2, verifiedCount: 1, unverifiedCount: 1, contestedCount: 0, sourceGroups: 1 };
+        task.adaptiveRounds = [{ round: 1, queries: ["Agent 架构 成本 证据"], searchCount: 1, newSources: 1, newAnalyses: 1, gapIds: ["gap1"], reason: "knowledge_gaps" }, { round: 2, queries: ["模型能力 不同观点"], searchCount: 1, newSources: 1, newAnalyses: 1, gapIds: ["gap2"], reason: "knowledge_gaps" }];
+        task.adaptiveStopReason = "conflicts_resolved_or_absent";
+        task.gaps = [{ id: "gap1", type: "single_source", description: "观点只有单一来源支持", queryCandidates: ["Agent 架构 证据"], priority: "medium" }];
       }
       if (req.method === "POST" && action === "pause") task.status = "paused";
       if (req.method === "POST" && action === "resume") task.status = "searching";

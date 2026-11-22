@@ -502,7 +502,7 @@ export function createKBService({ store, now = Date.now, logger = console } = {}
         topicIds: topicId && state.topics.some((topic) => topic.id === topicId) ? [topicId] : [],
         confidence: "medium",
         evidenceStatus: "inferred",
-        metadata: { researchTaskId: taskId, report, partial: Boolean(report.partial), sourceCount: (task.sources || []).length },
+        metadata: { researchTaskId: taskId, report, partial: Boolean(report.partial), sourceCount: (task.sources || []).length, researchType: task.researchType || "", viewpointCount: (task.viewpoints || report.viewpoints || []).length, evidenceCount: (task.evidenceChain || report.evidenceChain || []).length, quality: task.quality || report.quality || null },
       }, now);
       state.assets.push(reportAsset);
       const card = normalizeAsset({
@@ -518,22 +518,33 @@ export function createKBService({ store, now = Date.now, logger = console } = {}
         metadata: { researchTaskId: taskId, generatedFrom: reportAsset.id },
       }, now);
       state.assets.push(card);
-      const viewpoints = Array.isArray(report.viewpoints) ? report.viewpoints.slice(0, 8) : [];
+      const viewpoints = Array.isArray(task.viewpoints) && task.viewpoints.length
+        ? task.viewpoints.slice(0, 16)
+        : Array.isArray(report.viewpoints) ? report.viewpoints.slice(0, 8) : [];
       const viewpointAssets = viewpoints.map((viewpoint, index) => normalizeAsset({
         type: "viewpoint",
-        title: text(viewpoint.title || viewpoint.content || `观点 ${index + 1}`, KB_LIMITS.title),
-        summary: text(viewpoint.content || viewpoint.summary, KB_LIMITS.summary),
-        content: text(viewpoint.content || "", 4000),
+        title: text(viewpoint.claim || viewpoint.title || viewpoint.content || `观点 ${index + 1}`, KB_LIMITS.title),
+        summary: text((viewpoint.arguments || []).join("；") || viewpoint.explanation || viewpoint.content || viewpoint.summary, KB_LIMITS.summary),
+        content: text([viewpoint.claim || viewpoint.content || "", ...(viewpoint.arguments || []), ...(viewpoint.premises || []).map((item) => "前提：" + item), ...(viewpoint.scope || []).map((item) => "范围：" + item)].filter(Boolean).join("\n"), 4000),
         source: { type: "research_report", title: reportAsset.title },
         tags: reportAsset.tags,
         topicIds: reportAsset.topicIds,
         confidence: ["high", "medium", "low"].includes(viewpoint.confidence) ? viewpoint.confidence : "medium",
         evidenceStatus: "inferred",
-        metadata: { researchTaskId: taskId, generatedFrom: reportAsset.id },
+        metadata: { researchTaskId: taskId, generatedFrom: reportAsset.id, sourceIds: viewpoint.sourceIds || [], premiseCount: (viewpoint.premises || []).length, scopeCount: (viewpoint.scope || []).length },
       }, now));
       state.assets.push(...viewpointAssets);
       const relations = [{ fromId: reportAsset.id, toId: card.id, type: "derived_from", description: "研究报告的核心结论卡片", source: "research_deposit", aiGenerated: true, confirmed: autoConfirm, confidence: "medium" }];
       for (const asset of viewpointAssets) relations.push({ fromId: asset.id, toId: reportAsset.id, type: "derived_from", description: "研究报告中提取的观点", source: "research_deposit", aiGenerated: true, confirmed: autoConfirm, confidence: "medium" });
+      const viewpointByOldId = new Map((task.viewpoints || []).map((viewpoint, index) => [viewpoint.id, viewpointAssets[index]]));
+      const relationTypeMap = { supports: "supports", opposes: "opposes", conflicts: "opposes", supplements: "supplements", same_topic: "same_topic" };
+      for (const relation of task.viewpointRelations || []) {
+        const from = viewpointByOldId.get(relation.from);
+        const to = viewpointByOldId.get(relation.to);
+        const type = relationTypeMap[relation.type];
+        if (!from || !to || !type) continue;
+        relations.push({ fromId: from.id, toId: to.id, type, description: relation.rationale || "研究观点关系", source: "research_deposit", aiGenerated: true, confirmed: autoConfirm, confidence: relation.confidence || "medium" });
+      }
       for (const relation of relations) {
         const item = normalizeRelation(relation, now);
         if (item && !state.relations.some((existing) => existing.fromId === item.fromId && existing.toId === item.toId && existing.type === item.type)) state.relations.push(item);
