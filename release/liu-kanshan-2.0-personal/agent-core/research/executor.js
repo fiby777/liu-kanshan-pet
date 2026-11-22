@@ -465,6 +465,11 @@ export function createResearchExecutor({
     return checks;
   }
 
+  function usableAnalysisText(value) {
+    const text = String(value || "");
+    return !/非完整\s*JSON|未能提取结构化结论|没有可用模型|工具没有返回任务\s*ID/i.test(text) ? text : "";
+  }
+
   function localReport(task, quality) {
     const sources = uniqueByUrl(task.sources || []).slice(0, 40);
     const analyses = task.sourceAnalyses || {};
@@ -476,7 +481,7 @@ export function createResearchExecutor({
         sourceId: source.id,
         title: source.title,
         contentStatus: source.contentStatus || "SUMMARY_ONLY",
-        summary: summary.main_point || summary.topic || source.snippet || "",
+        summary: usableAnalysisText(summary.main_point) || usableAnalysisText(summary.topic) || source.snippet || "",
         keyPoints: [],
         evidence: [],
         limitations: record.summaryOnly ? ["仅基于官方摘要"] : [],
@@ -497,7 +502,7 @@ export function createResearchExecutor({
         const summary = analysis.summary || {};
         return {
           evidenceId: `ev_${source.id}`,
-          claim: summary.main_point || summary.topic || source.title || "",
+          claim: usableAnalysisText(summary.main_point) || usableAnalysisText(summary.topic) || source.title || "",
           supportingSourceIds: [source.id],
           opposingSourceIds: [],
           excerpt: String(source.snippet || "").slice(0, 300),

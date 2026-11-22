@@ -337,6 +337,7 @@ export function taskSummary(task) {
     reportTitle: task.reportMeta?.title || task.report?.title || "",
     reportFavorite: Boolean(task.reportMeta?.favorite),
     reportTopicId: task.reportMeta?.topicId || "",
+    reportMeta: task.reportMeta || null,
     createdAt: task.createdAt,
     updatedAt: task.updatedAt,
   };

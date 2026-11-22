@@ -2,13 +2,24 @@
 
 > 在知乎网页右下角陪伴你的刘看山桌宠：统一的刘看山人格、规则优先的智能意图识别、GLM 主模型对话、安全 Markdown 与连续多轮聊天、服务端滚动摘要与动态上下文预算、可跨会话检索的长期记忆与个性化回答策略、手动/默认/自动模型调度、今日任务、番茄钟、知识纸条、情绪签到、可配置的情绪动作联动，面向知乎问答/专栏/想法/视频与选中文字的智能阅读，可讲解、引导、出题批改、整理卡片、规划任务和追踪薄弱点的智能学习助手，可关闭、低频、本地优先的主动提醒与个性化互动，以及可保存位置的自由拖动，以及自然待机、随机小动作、姿态过渡与点击反馈带来的角色生命感，以及可统一收藏、检索、关联和复用研究成果的个人知识空间。
 
-- **版本**：0.38.2（阶段三十八补充开发：真实 DAG 依赖调度；0.38.1 生命周期/性能；Stage38 自主 Agent Runtime、持久化多任务、Bing 搜索与任务验证；阶段三十七知识探索工作台；0.36.2 知乎原文与正式研究报告专项；0.36.0 学习闭环；阶段三十五个人知识库与四入口 UI）
+- **版本**：0.39.0（阶段三十九 Windows 正式安装版：Inno Setup 安装器、随包 Node 20 Runtime、启动/停止/诊断脚本、程序与用户数据分离、扩展手动加载说明；继承 0.38.2 DAG、Stage38 Agent Runtime、阶段三十七知识工作台、0.36.2 知乎原文/研究报告专项等全部能力）
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）；通用模型层默认只注册 GLM，知乎直答保持独立
 - **发布目录**：`release/liu-kanshan-2.0-personal/`；扩展在 `extension/`，后端在 `agent-core/`
 
 > 本项目为非知乎官方产品，仅用于学习和 Hackathon 展示。刘看山相关角色形象及知识产权归原权利人所有。本项目不代表知乎官方立场，不得擅自用于商业用途。
+
+## 阶段三十九：Windows 正式安装版
+
+- **安装包**：`release/LiuKanshan-Setup-0.39.0-x64.exe`；扩展独立包 `release/LiuKanshan-Extension-0.39.0.zip`，校验见 `release/SHA256SUMS.txt`。
+- **形态不变**：MV3 Chrome/Edge 扩展 + 本机 Agent Core；安装器自带 Node.js 20.20.2 Runtime，无需用户全局安装 Node。
+- **启动器**：检查 3210/health；已在运行则不重复启动；`cwd=%LOCALAPPDATA%\LiuKanshan`，`LKS_DATA_DIR=%LOCALAPPDATA%\LiuKanshan\.data`；生成真实状态页；日志在 `%LOCALAPPDATA%\LiuKanshan\logs`。
+- **程序/数据分离**：程序在 `%LOCALAPPDATA%\Programs\LiuKanshan`，用户数据在 `%LOCALAPPDATA%\LiuKanshan`；升级不覆盖数据，卸载默认保留数据。
+- **扩展**：安装器复制扩展文件并打开扩展目录/浏览器扩展页，但不静默安装、不绕过浏览器安全机制；首次需手动“加载已解压的扩展”。
+- **已实测**：Windows 11 静默安装、中文路径、含空格路径、重复启动、停止、升级保留数据、卸载保留数据、安装器/扩展 SHA 校验、stage18 6/6。
+- **限制**：安装包未代码签名，双击可能触发 Windows 安全警告；Chrome、Windows 10、其他机器未验证；扩展只在知乎域名注入。
+- 详见 `README_INSTALL.md`、`STAGE39_TEST_REPORT.md`、`RELEASE_NOTES.md`。
 
 ## 阶段三十八：自主 Agent 执行引擎
 

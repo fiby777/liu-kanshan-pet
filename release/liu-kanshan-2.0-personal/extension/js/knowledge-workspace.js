@@ -884,6 +884,11 @@
     }
   }
 
+  function isPlaceholderAnalysisText(value) {
+    const text = String(value || "");
+    return !text.trim() || /非完整\s*JSON|未能提取结构化结论|没有可用模型|工具没有返回任务\s*ID/i.test(text);
+  }
+
   function reportMeta(task) {
     return task?.reportMeta && typeof task.reportMeta === "object" ? task.reportMeta : {};
   }
@@ -893,6 +898,14 @@
   }
 
   async function patchReportMeta(task, patch) {
+    if (Object.prototype.hasOwnProperty.call(patch, "topicId")) {
+      try {
+        await api()?.kbDeposit?.(task.taskId, { topicId: patch.topicId || "" });
+      } catch (error) {
+        toastMessage(error?.message || "归入知识库专题失败，报告信息未修改。", "warn");
+        return false;
+      }
+    }
     const result = await api()?.updateResearchReport?.({ taskId: task.taskId, report: patch });
     if (result?.ok === false) {
       toastMessage(result.error?.message || "报告信息保存失败。", "warn");
@@ -910,9 +923,23 @@
 
   async function ensureTopics() {
     if (state.topics.length) return state.topics;
-    const result = await api()?.kbRequest?.("/kb/topics?limit=100");
-    if (result?.ok !== false) state.topics = result?.data?.items || result?.data?.topics || [];
+    try {
+      const result = await api()?.kbRequest?.("/kb/topics?limit=100");
+      const items = Array.isArray(result?.items) ? result.items
+        : Array.isArray(result?.topics) ? result.topics
+          : Array.isArray(result?.data?.items) ? result.data.items
+            : Array.isArray(result?.data?.topics) ? result.data.topics : [];
+      state.topics = items;
+    } catch (error) {
+      toastMessage("专题列表加载失败，可直接新建专题。", "warn");
+    }
     return state.topics;
+  }
+
+  function mountReportMetaEditor(detail, bar) {
+    const actions = detail.querySelector(".lks-ws-actions");
+    if (actions) actions.after(bar); else detail.prepend(bar);
+    bar.scrollIntoView({ block: "nearest" });
   }
 
   function openReportMetaEditor(task, mode) {
@@ -933,29 +960,58 @@
         if (await patchReportMeta(task, { title })) bar.remove();
       }, "lks-ws-primary"));
       bar.appendChild(button("取消", () => bar.remove(), "lks-ws-outline"));
-      detail.appendChild(bar);
+      mountReportMetaEditor(detail, bar);
       input.focus();
       return;
     }
+    const select = el("select", "lks-ws-select");
+    select.setAttribute("aria-label", "报告专题");
+    const none = el("option", "", "不归入专题");
+    none.value = "";
+    select.appendChild(none);
+    const input = el("input", "lks-ws-input");
+    input.id = "lks-ws-topic-name";
+    input.maxLength = 60;
+    input.placeholder = "或新建专题名称";
+    input.setAttribute("aria-label", "新建专题名称");
+    const save = button("保存", async () => {
+      if (await patchReportMeta(task, { topicId: select.value })) bar.remove();
+    }, "lks-ws-primary");
+    const create = button("新建并归入", async () => {
+      const name = input.value.trim();
+      if (!name) return toastMessage("请输入专题名称。", "warn");
+      try {
+        const created = await api()?.kbRequest?.("/kb/topics", { method: "POST", body: { name } });
+        const topic = created?.topic || created?.data?.topic || created;
+        const id = topic?.topicId || topic?.id || "";
+        if (!id) throw new Error("专题创建失败");
+        state.topics.push({ id, topicId: id, name });
+        select.appendChild(el("option", "", name)).value = id;
+        select.value = id;
+        input.value = "";
+        toastMessage("专题已创建，正在归入报告。", "ok");
+        if (await patchReportMeta(task, { topicId: id })) bar.remove();
+      } catch (error) {
+        toastMessage(error?.message || "专题创建失败。", "warn");
+      }
+    }, "lks-ws-primary");
+    const cancel = button("取消", () => bar.remove(), "lks-ws-outline");
+    bar.appendChild(select);
+    bar.appendChild(input);
+    bar.appendChild(create);
+    bar.appendChild(save);
+    bar.appendChild(cancel);
+    bar.appendChild(el("span", "lks-ws-muted", "正在加载专题…"));
+    mountReportMetaEditor(detail, bar);
     ensureTopics().then((topics) => {
-      const select = el("select", "lks-ws-select");
-      select.setAttribute("aria-label", "报告专题");
-      const none = el("option", "", "不归入专题");
-      none.value = "";
-      select.appendChild(none);
-      topics.forEach((topic) => {
+      bar.querySelector(".lks-ws-muted")?.remove();
+      for (const topic of topics) {
         const option = el("option", "", topic.name || "未命名专题");
         option.value = topic.topicId || topic.id || "";
         select.appendChild(option);
-      });
+      }
       select.value = reportMeta(task).topicId || "";
-      bar.appendChild(select);
-      bar.appendChild(button("保存", async () => {
-        if (await patchReportMeta(task, { topicId: select.value })) bar.remove();
-      }, "lks-ws-primary"));
-      bar.appendChild(button("取消", () => bar.remove(), "lks-ws-outline"));
-      if (!topics.length) bar.appendChild(el("span", "lks-ws-muted", "还没有专题，可先在知识库创建。"));
-      detail.appendChild(bar);
+      if (!topics.length) bar.appendChild(el("span", "lks-ws-muted", "还没有专题，可输入名称创建。"));
     });
   }
 
@@ -966,7 +1022,7 @@
       const viewpoints = analysis?.analysis?.viewpoints;
       if (!Array.isArray(viewpoints)) continue;
       for (const viewpoint of viewpoints) {
-        if (!viewpoint?.content) continue;
+        if (!viewpoint?.content || isPlaceholderAnalysisText(viewpoint.content)) continue;
         items.push({
           ...viewpoint,
           sourceTitle: viewpoint.source?.title || viewpoint.author || analysis.title || "来源",
@@ -1022,7 +1078,7 @@
     if (!visible.length) grid.appendChild(empty("当前筛选下没有观点。"));
     detail.appendChild(grid);
     const conflicts = Array.isArray(task.report?.evidence)
-      ? task.report.evidence.filter((row) => Array.isArray(row.opposingSourceIds) && row.opposingSourceIds.length)
+      ? task.report.evidence.filter((row) => !isPlaceholderAnalysisText(row.claim) && Array.isArray(row.opposingSourceIds) && row.opposingSourceIds.length)
       : [];
     if (conflicts.length) {
       detail.appendChild(el("h4", "", "已知分歧证据"));
@@ -1052,10 +1108,16 @@
     for (const task of reports) {
       const row = el("button", "lks-ws-report-row");
       row.type = "button";
-      row.appendChild(el("strong", "", `${reportMeta(task).favorite ? "★ " : ""}${reportTitle(task)}`));
+      const titleLine = el("strong", "", reportTitle(task));
+      if (reportMeta(task).favorite) {
+        titleLine.className = "lks-ws-report-title is-favorite";
+        titleLine.prepend(el("span", "lks-ws-favorite-badge", "★ 已收藏"));
+      }
+      row.appendChild(titleLine);
       const meta = el("span", "lks-ws-muted");
       const sourceCount = task.report?.references?.length || task.sources?.length || 0;
-      meta.textContent = `${statusLabel(task.status, task.completion)} · ${dateTime(task.updatedAt)}${sourceCount ? ` · ${sourceCount} 个来源` : ""}`;
+      const topic = state.topics.find((item) => (item.topicId || item.id) === reportMeta(task).topicId);
+      meta.textContent = `${statusLabel(task.status, task.completion)} · ${dateTime(task.updatedAt)}${sourceCount ? ` · ${sourceCount} 个来源` : ""}${topic ? ` · 专题：${topic.name}` : ""}`;
       row.appendChild(meta);
       row.addEventListener("click", async () => {
         const result = await api()?.getResearch?.({ taskId: task.taskId });
@@ -1101,7 +1163,8 @@
 
     detail.appendChild(el("h2", "", reportTitle(task)));
     const meta = el("p", "lks-ws-muted");
-    meta.textContent = `${statusLabel(task.status, task.completion)} · ${report.generationMethod === "local_analysis_fallback" ? "本地分析综合（模型超时）" : "模型综合"} · ${task.sources?.length || 0} 个来源`;
+    const topic = state.topics.find((item) => (item.topicId || item.id) === reportMeta(task).topicId);
+    meta.textContent = `${statusLabel(task.status, task.completion)} · ${report.generationMethod === "local_analysis_fallback" ? "本地分析综合（模型超时）" : "模型综合"} · ${task.sources?.length || 0} 个来源${topic ? ` · 专题：${topic.name}` : ""}`;
     detail.appendChild(meta);
     if (report.summaryOnly) detail.appendChild(el("p", "lks-ws-warning", "本报告只基于摘要或有限正文，不能视为全文研究结论。"));
     else if (report.partial) detail.appendChild(el("p", "lks-ws-warning", "本报告基于部分正文与摘要混合资料，来源范围已分别标注。"));
@@ -1115,17 +1178,19 @@
         detail.appendChild(el("p", "", report[key]));
       }
     }
-    if (Array.isArray(report.keyFindings) && report.keyFindings.length) {
+    const findings = Array.isArray(report.keyFindings) ? report.keyFindings.filter((item) => !isPlaceholderAnalysisText(item)) : [];
+    if (findings.length) {
       detail.appendChild(el("h4", "", "主要发现"));
       const list = el("ul", "lks-ws-list");
-      for (const item of report.keyFindings.slice(0, 12)) list.appendChild(el("li", "", item));
+      for (const item of findings.slice(0, 12)) list.appendChild(el("li", "", item));
       detail.appendChild(list);
     }
     renderViewpoints(task, detail);
-    if (Array.isArray(report.evidence) && report.evidence.length) {
+    const evidenceRows = Array.isArray(report.evidence) ? report.evidence.filter((row) => !isPlaceholderAnalysisText(row.claim || row.summary)) : [];
+    if (evidenceRows.length) {
       detail.appendChild(el("h4", "", "关键证据"));
       const table = el("div", "lks-ws-evidence");
-      for (const row of report.evidence.slice(0, 12)) {
+      for (const row of evidenceRows.slice(0, 12)) {
         const item = el("div", "lks-ws-evidence-row");
         item.appendChild(el("strong", "", row.claim || row.summary || "证据"));
         item.appendChild(el("span", "lks-ws-muted", row.supporting_source_ids?.join("、") || row.sourceId || ""));
@@ -1150,7 +1215,7 @@
         const box = el("details", "lks-ws-analysis");
         const summary = el("summary", "", `${analysis.title || analysis.sourceId || "来源"} · ${analysis.contentStatus || "CONTENT_UNKNOWN"}`);
         box.appendChild(summary);
-        if (analysis.summary) box.appendChild(el("p", "", analysis.summary));
+        if (analysis.summary) box.appendChild(el("p", "", isPlaceholderAnalysisText(analysis.summary) ? "该来源未形成可用的结构化结论。" : analysis.summary));
         if (Array.isArray(analysis.keyPoints) && analysis.keyPoints.length) {
           const list = el("ul", "lks-ws-list");
           for (const point of analysis.keyPoints.slice(0, 8)) list.appendChild(el("li", "", point));
@@ -1193,7 +1258,7 @@
     }
     if (Array.isArray(report.keyFindings)) {
       lines.push("## 主要发现", "");
-      report.keyFindings.forEach((item, index) => lines.push(`${index + 1}. ${item}`));
+      report.keyFindings.filter((item) => !isPlaceholderAnalysisText(item)).forEach((item, index) => lines.push(`${index + 1}. ${item}`));
       lines.push("");
     }
     if (Array.isArray(report.comparison) && report.comparison.length) {
@@ -1203,14 +1268,14 @@
     }
     if (Array.isArray(report.evidence) && report.evidence.length) {
       lines.push("## 关键证据", "");
-      report.evidence.forEach((row) => lines.push(`- ${row.claim || ""}（${row.type || "unknown"}，${row.verificationStatus || "unverified"}）`));
+      report.evidence.filter((row) => !isPlaceholderAnalysisText(row.claim)).forEach((row) => lines.push(`- ${row.claim || ""}（${row.type || "unknown"}，${row.verificationStatus || "unverified"}）`));
       lines.push("");
     }
     if (Array.isArray(report.sourceAnalyses) && report.sourceAnalyses.length) {
       lines.push("## 逐篇分析", "");
       report.sourceAnalyses.forEach((item) => {
         lines.push(`### ${item.title || item.sourceId || "来源"}`, "", `状态：${item.contentStatus || "UNKNOWN"}`, "");
-        if (item.summary) lines.push(item.summary, "");
+        if (item.summary && !isPlaceholderAnalysisText(item.summary)) lines.push(item.summary, "");
         if (Array.isArray(item.keyPoints)) item.keyPoints.forEach((point) => lines.push(`- ${point}`));
         lines.push("");
       });

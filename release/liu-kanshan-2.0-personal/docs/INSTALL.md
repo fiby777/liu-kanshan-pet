@@ -1,15 +1,34 @@
-# 刘看山 2.0 · Windows 安装说明（0.37.0）
+# 刘看山 2.0 · Windows 安装说明（0.39.0）
 
-本文档面向第一次使用本项目的 Windows 用户。按顺序操作即可，不需要 React、Vue 或任何构建工具。
+本文档面向第一次使用本项目的 Windows 用户。正式版优先使用安装器，不需要手动安装 Node。
 
-> 适用版本：**0.37.0**
-> 发布目录：`release/liu-kanshan-2.0-personal/`
+> 适用版本：**0.39.0**
+> 安装器：`release/LiuKanshan-Setup-0.39.0-x64.exe`
+> 扩展 ZIP：`release/LiuKanshan-Extension-0.39.0.zip`
+> 校验：`release/SHA256SUMS.txt`；详细说明：`README_INSTALL.md`
+> 开发者发布目录：`release/liu-kanshan-2.0-personal/`
 > 发布 ZIP：`release/liu-kanshan-2.0-personal-release.zip`；SHA-256 见同目录 `release/SHA256.txt`（避免把哈希写进包内造成自引用）。
 > 扩展目录：发布目录下的 `extension/`，这一层必须直接包含 `manifest.json`。
 
 ---
 
-## 一、准备
+## 一、推荐：运行正式安装器
+
+1. 双击 `LiuKanshan-Setup-0.39.0-x64.exe`。
+2. 未签名版本可能触发 Windows 安全警告；先核对 `release/SHA256SUMS.txt`，确认来源后再运行。
+3. 按向导安装（默认 `%LOCALAPPDATA%\Programs\LiuKanshan`，无需管理员权限）。
+4. 从开始菜单启动“刘看山 AI 桌宠”；启动器会启动 Agent Core 并打开状态页。
+5. 在扩展目录手动加载 `app\extension`（Chrome/Edge 开发者模式），详见 `README_INSTALL.md`。
+
+安装器自带 Node.js 20.20.2 Runtime，无需用户单独安装 Node。升级直接运行新版安装器；卸载默认保留 `%LOCALAPPDATA%\LiuKanshan` 用户数据。
+
+---
+
+## 二、开发者方式（可选）
+
+以下方式适合源码调试；正式用户请使用安装器。
+
+### 1. 准备
 
 需要：
 
@@ -29,7 +48,7 @@ npm -v
 
 ---
 
-## 二、解压发布包
+### 2. 解压发布包
 
 1. 找到 `liu-kanshan-2.0-personal-release.zip`。
 2. 右键 →“全部解压缩”。
@@ -63,7 +82,7 @@ liu-kanshan-2.0-personal/
 
 ---
 
-## 三、配置 Agent Core
+### 3. 配置 Agent Core
 
 打开 PowerShell，进入后端目录：
 
@@ -119,7 +138,7 @@ npm start
 
 ---
 
-## 四、检查后端
+### 4. 检查后端
 
 另开一个 PowerShell 窗口：
 
@@ -145,7 +164,7 @@ True
 
 ---
 
-## 五、加载扩展
+### 5. 加载扩展
 
 ### Edge
 
@@ -174,7 +193,7 @@ D:\LiuKanshan\liu-kanshan-2.0-personal\extension
 
 ---
 
-## 六、第一次自检
+### 6. 第一次自检
 
 1. 知乎页面右下角有桌宠（约 128×128）。
 2. 点击桌宠，面板打开。
@@ -190,7 +209,7 @@ D:\LiuKanshan\liu-kanshan-2.0-personal\extension
 
 ---
 
-## 七、数据与升级（重要）
+### 7. 数据与升级（重要）
 
 扩展数据保存在浏览器的 `chrome.storage.local` 中，与扩展 ID 绑定。
 
@@ -204,7 +223,7 @@ D:\LiuKanshan\liu-kanshan-2.0-personal\extension
 
 ---
 
-## 八、关闭与重启
+### 8. 关闭与重启
 
 关闭 AI：
 
@@ -222,7 +241,7 @@ npm start
 
 ---
 
-## 九、卸载
+### 9. 卸载
 
 1. 在 `edge://extensions/` 或 `chrome://extensions/` 中移除扩展。
 2. 删除发布目录。
@@ -233,7 +252,7 @@ npm start
 更多问题见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)。
 
 
-## 阶段三十七：首次配置
+### 阶段三十七：首次配置
 
 1. 启动 Agent Core，加载扩展并刷新知乎/普通网页。
 2. 桌宠“探索”→“打开知识工作台”。

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>刘看山 AI 桌宠 - 启动状态</title>
+  <style>
+    :root { color-scheme: light; --ink:#2f2c27; --soft:#746d61; --line:#e9e0cf; --accent:#2f6fed; --bg:#fbf8f1; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Segoe UI","Microsoft YaHei",sans-serif; background:linear-gradient(135deg,#f7f1e6,#eef4ff); color:var(--ink); }
+    main { max-width: 920px; margin: 48px auto; padding: 0 24px 48px; }
+    .card { background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:20px; box-shadow:0 18px 50px rgba(74,60,37,.10); overflow:hidden; }
+    header { padding:28px 32px; border-bottom:1px solid var(--line); display:flex; gap:18px; align-items:center; }
+    .mark { width:54px; height:54px; border-radius:16px; background:#f4ecdd; display:grid; place-items:center; font-size:24px; font-weight:700; }
+    h1 { margin:0; font-size:24px; }
+    header p { margin:5px 0 0; color:var(--soft); font-size:13px; }
+    section { padding:24px 32px; border-bottom:1px solid var(--line); }
+    section:last-child { border-bottom:0; }
+    h2 { margin:0 0 12px; font-size:16px; }
+    .status { padding:16px; border-radius:14px; background:#f5f8ff; border:1px solid #dbe6ff; margin-bottom:14px; }
+    .status strong { color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .item { border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:#fffdf8; }
+    .item b { display:block; font-size:12px; color:var(--soft); margin-bottom:5px; }
+    code { word-break:break-all; font-family:Consolas,monospace; font-size:12px; }
+    ol { margin:8px 0 0 20px; padding:0; color:#4b463e; line-height:1.8; }
+    a.button { display:inline-block; margin-top:12px; background:var(--accent); color:#fff; padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:600; }
+    .muted { color:var(--soft); font-size:12px; line-height:1.7; }
+    @media (max-width: 640px) { .grid { grid-template-columns:1fr; } main { margin:18px auto; } section, header { padding:20px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <header>
+      <div class="mark">看</div>
+      <div>
+        <h1>刘看山 AI 桌宠</h1>
+        <p>本地知识探索伙伴 · 启动状态页</p>
+      </div>
+    </header>
+    <section>
+      <div class="status"><strong>@@STATE@@</strong><br>@@MESSAGE@@</div>
+      <div class="grid">
+        <div class="item"><b>Agent Core</b>@@HEALTH@@</div>
+        <div class="item"><b>Node Runtime</b>@@NODE@@</div>
+        <div class="item"><b>浏览器扩展</b>@@EXTENSION@@</div>
+        <div class="item"><b>模型配置</b>@@MODEL@@</div>
+      </div>
+    </section>
+    <section>
+      <h2>第一次使用：加载浏览器扩展</h2>
+      <ol>
+        <li>Chrome 打开 <code>chrome://extensions</code>；Edge 打开 <code>edge://extensions</code>。</li>
+        <li>开启右上角“开发者模式 / 开发人员模式”。</li>
+        <li>点击“加载已解压的扩展”，选择下面目录。</li>
+        <li>打开 <a href="https://www.zhihu.com" target="_blank" rel="noreferrer">知乎</a>，桌宠会出现在页面右侧。</li>
+        <li>首次连接 Agent Core 时按页面提示完成本地配对；模型 Key 在知识工作台的设置中配置。</li>
+      </ol>
+      <div class="item" style="margin-top:14px"><b>扩展目录</b><code>@@EXTENSION_DIR@@</code></div>
+      <p class="muted">浏览器出于安全限制，不允许安装器静默安装扩展，必须手动加载一次。升级安装后请回到扩展页点击“重新加载”。</p>
+      <a class="button" href="https://www.zhihu.com" target="_blank" rel="noreferrer">打开知乎</a>
+    </section>
+    <section>
+      <h2>数据与诊断</h2>
+      <div class="grid">
+        <div class="item"><b>用户数据</b><code>@@DATA@@</code></div>
+        <div class="item"><b>日志目录</b><code>@@LOG@@</code></div>
+      </div>
+      <p class="muted">用户数据与程序分离；升级不会覆盖。卸载默认保留用户数据。遇到启动失败，请运行开始菜单中的“诊断刘看山”。</p>
+      <p class="muted">安装目录：<code>@@APP@@</code></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>
