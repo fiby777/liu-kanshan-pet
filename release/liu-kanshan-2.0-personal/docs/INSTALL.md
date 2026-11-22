@@ -22,6 +22,8 @@
 
 安装器自带 Node.js 20.20.2 Runtime，无需用户单独安装 Node。升级直接运行新版安装器；卸载默认保留 `%LOCALAPPDATA%\LiuKanshan` 用户数据。
 
+升级时启动器会检查数据版本，必要时先把用户数据备份到 `.data\migration-backups`，迁移失败会恢复并拒绝启动。升级前请停止 Agent Core；卸载默认保留用户数据。迁移与回滚说明见 `VERSIONING.md`、`DATA_MIGRATION.md`、`UPGRADE_GUIDE.md`、`ROLLBACK_GUIDE.md`。
+
 ---
 
 ## 二、开发者方式（可选）

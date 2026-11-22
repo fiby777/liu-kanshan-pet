@@ -1,4 +1,4 @@
-# 刘看山 AI 桌宠 - Windows 安装与使用
+﻿# 刘看山 AI 桌宠 - Windows 安装与使用
 
 版本：0.39.0
 
@@ -84,6 +84,19 @@ Edge：
 `%LOCALAPPDATA%\LiuKanshan\.data`
 
 升级后请在浏览器扩展页点击“重新加载”，让新版前端生效。
+
+升级前请先停止 Agent Core。启动器会在启动时检查数据版本；如需要，会在 `.data\migration-backups` 自动备份后迁移，迁移失败会恢复备份并拒绝启动。升级后仍应重新加载浏览器扩展。
+
+可用命令行查看或回滚迁移（路径以实际安装目录为准）：
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\LiuKanshanppuntime
+ode.exe" `
+  "$env:LOCALAPPDATA\Programs\LiuKanshanppgent-core\scripts\migrate-data.js" --status
+& "...\migrate-data.js" --rollback <backupId>
+```
+
+详细说明见安装目录下的 `VERSIONING.md`、`DATA_MIGRATION.md`、`UPGRADE_GUIDE.md`、`ROLLBACK_GUIDE.md`。
 
 ## 7. 卸载
 

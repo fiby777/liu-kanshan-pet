@@ -20,9 +20,13 @@
 | 启动器 | PASS | `/health` ok；重复启动 PID 不变；`stop.ps1` 按 PID 停止 |
 | 数据目录 | PASS | 写入 `%LOCALAPPDATA%\LiuKanshan`，未写入程序目录 |
 | 扩展入口 | PASS | 安装后 `open-extension.ps1` 找到 `app\extension`，打开扩展页 |
-| 中文路径 | PASS | `C:\测试` 安装、启动、停止、卸载 |
-| 含空格路径 | PASS | `C:\LKS Test\App` 安装、启动、停止、卸载 |
-| 升级 | PASS | 用户数据探针 / 数据目录保留，程序目录被替换 |
+| 中文路径 | PASS | `C:\测试` 最终 ec055 安装、启动、停止、卸载 |
+| 含空格路径 | PASS | `C:\LKS Test\App` 安装、启动、停止、卸载（最终 ec055 复测） |
+| 升级 | PASS | 最终构建 67d（旧）→ ec055（最终）覆盖安装；数据探针、模型配置、KB、迁移全部保留 |
+| 数据迁移 CLI | PASS | schema 0→1、二次零改动、backupId 回滚、再 apply |
+| 启动器自动迁移 | PASS | 最终安装包无手工复制 version.json；launcher 自动迁移并启动 /version |
+| 迁移失败保护 | PASS（单测） | `test-migrations` 6/6；真实安装器 UI 注入未测 |
+| 升级中断 | NOT TESTED | 未模拟断电/杀死安装器 |
 | 卸载 | PASS | 程序目录与快捷方式删除，用户数据保留 |
 | stage18 | PASS | 6/6，发布扩展加载、聊天、任务、页面读取、拖动 |
 | 恶意/异常输入 | NOT TESTED | 端口被占、程序目录不可写、系统 Node 缺失未逐一实机注入 |
@@ -36,9 +40,9 @@
 
 | 文件 | 大小 | SHA-256 |
 | --- | ---: | --- |
-| `LiuKanshan-Setup-0.39.0-x64.exe` | 23,009,350 B | `6bfe5679622b48763e0680ebc5d23a365591af068c24ef88b152df0536bec266` |
+| `LiuKanshan-Setup-0.39.0-x64.exe` | 23,014,546 B | `ec055a862bd9ff4612e728122e893aeed283d901f62c6a43dea6c39fcf7f2faf` |
 | `LiuKanshan-Extension-0.39.0.zip` | 2,320,972 B | `525163c63766575c93eedbdc928fdca4cbaa7f806c98feffb21f769469dc4cb3` |
-| `liu-kanshan-2.0-personal-release.zip` | 以 `release/SHA256SUMS.txt` 为准 | 避免包内文档自引用，哈希不写入包内 |
+| `liu-kanshan-2.0-personal-release.zip` | 3,435,176 B | `c040d80d6bc14178afb74b49cd0d879baa5010f0ff8e72b680e39b1b6c6ec7a6` |
 
 - 安装器最终版重新安装/停止/卸载复验 PASS。
 - `stage18` 最终开发者发布包 **6/6 PASS**。

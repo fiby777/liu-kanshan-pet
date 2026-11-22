@@ -1,4 +1,4 @@
-param(
+﻿param(
   [switch]$SkipInstaller,
   [switch]$SkipNpm
 )
@@ -55,9 +55,15 @@ function Assert-NoForbidden([string]$directory) {
 
 $manifest = Get-Content -LiteralPath (Join-Path $Root "manifest.json") -Raw -Encoding UTF8 | ConvertFrom-Json
 $backend = Get-Content -LiteralPath (Join-Path $Root "agent-core\package.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+$versionInfo = Get-Content -LiteralPath (Join-Path $Root "version.json") -Raw -Encoding UTF8 | ConvertFrom-Json
 $version = [string]$manifest.version
 if ($version -ne [string]$backend.version) {
   Fail "Version mismatch: manifest=$($manifest.version), backend=$($backend.version)"
+}
+foreach ($field in @("softwareVersion", "agentCoreVersion", "extensionVersion", "installerVersion")) {
+  if ([string]$versionInfo.$field -ne $version) {
+    Fail "Version mismatch: version.json.$field=$($versionInfo.$field), expected=$version"
+  }
 }
 if (-not (Test-Path -LiteralPath $NodeZip)) {
   Fail "Missing Node archive: $NodeZip"
@@ -102,6 +108,11 @@ Copy-Tree (Join-Path $PSScriptRoot "app\scripts") (Join-Path $Staging "scripts")
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "app\welcome.html") -Destination (Join-Path $Staging "app\welcome.html") -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "app\README_INSTALL.md") -Destination (Join-Path $Staging "README_INSTALL.md") -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "app\README_DATA.txt") -Destination (Join-Path $Staging "README_DATA.txt") -Force
+foreach ($doc in @("VERSIONING.md", "DATA_MIGRATION.md", "UPGRADE_GUIDE.md", "ROLLBACK_GUIDE.md")) {
+  Copy-Item -LiteralPath (Join-Path $Root $doc) -Destination (Join-Path $Staging $doc) -Force
+}
+Copy-Item -LiteralPath (Join-Path $Root "version.json") -Destination (Join-Path $Staging "version.json") -Force
+Copy-Item -LiteralPath (Join-Path $Root "version.json") -Destination (Join-Path (Join-Path $Staging "app") "version.json") -Force
 
 $notices = @(
   "LiuKanshan AI Pet - Third Party Notices",
@@ -167,4 +178,5 @@ Write-Host "Version: $version"
 Write-Host "Installer: $setupRelease"
 Write-Host "Installer bytes: $size"
 Write-Host "Extension ZIP: $extensionZip"
-Write-Host "SHA256: $($hashes -join ' | ')"
+$joinedHashes = $hashes -join ' | '
+Write-Host "SHA256: $joinedHashes"

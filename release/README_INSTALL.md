@@ -1,4 +1,4 @@
-# 刘看山 AI 桌宠 - Windows 安装与使用
+﻿# 刘看山 AI 桌宠 - Windows 安装与使用
 
 版本：0.39.0
 
@@ -77,13 +77,43 @@ Edge：
 
 `%LOCALAPPDATA%\LiuKanshan\logs`
 
-## 6. 升级
+## 6. 升级与数据迁移
 
 直接运行新版本安装包，安装到同一目录即可。安装器只替换程序目录，保留：
 
 `%LOCALAPPDATA%\LiuKanshan\.data`
 
+升级时启动器会先执行数据迁移脚本：
+
+1. 读取 `.data\data-schema.json`；
+2. 只有数据结构版本变化时才迁移；
+3. 迁移前自动备份到 `.data\migration-backups\<id>\`；
+4. 迁移失败则不启动，原数据保留，错误写入 `logs\migration.log`；
+5. 迁移成功后再启动 Agent Core。
+
+可手动查看版本和迁移状态：
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:3210/version
+node "%LOCALAPPDATA%\Programs\LiuKanshanppgent-core\scripts\migrate-data.js" --status
+```
+
+数据回滚、程序回滚的区别和命令见项目文档 `ROLLBACK_GUIDE.md`、`UPGRADE_GUIDE.md`。迁移备份不包含 `credentials.json` 与 `api-token`，API Key 不会被备份覆盖。
+
 升级后请在浏览器扩展页点击“重新加载”，让新版前端生效。
+
+升级前请先停止 Agent Core。启动器会在启动时检查数据版本；如需要，会在 `.data\migration-backups` 自动备份后迁移，迁移失败会恢复备份并拒绝启动。升级后仍应重新加载浏览器扩展。
+
+可用命令行查看或回滚迁移（路径以实际安装目录为准）：
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\LiuKanshanppuntime
+ode.exe" `
+  "$env:LOCALAPPDATA\Programs\LiuKanshanppgent-core\scripts\migrate-data.js" --status
+& "...\migrate-data.js" --rollback <backupId>
+```
+
+详细说明见安装目录下的 `VERSIONING.md`、`DATA_MIGRATION.md`、`UPGRADE_GUIDE.md`、`ROLLBACK_GUIDE.md`。
 
 ## 7. 卸载
 

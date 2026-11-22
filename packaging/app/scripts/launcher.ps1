@@ -119,6 +119,23 @@ $env:PORT = "3210"
 $stdout = Join-Path $LogDir "agent-core.out.log"
 $stderr = Join-Path $LogDir "agent-core.err.log"
 
+$migrationLog = Join-Path $LogDir "migration.log"
+$migrationScript = Join-Path $AppRoot "app\agent-core\scripts\migrate-data.js"
+try {
+  $migrationOutput = & $nodePath "`"$migrationScript`"" --apply 2>&1
+  $migrationCode = $LASTEXITCODE
+  ($migrationOutput | Out-String) | Set-Content -LiteralPath $migrationLog -Encoding UTF8
+  if ($migrationCode -ne 0) {
+    Write-StatusPage "数据迁移失败" "检测到数据结构升级失败，原数据已保留。请查看日志：$migrationLog" $nodeText
+    Open-StatusPage
+    exit 1
+  }
+} catch {
+  Write-StatusPage "数据迁移失败" "无法执行数据迁移：$($_.Exception.Message)" $nodeText
+  Open-StatusPage
+  exit 1
+}
+
 try {
   $process = Start-Process -FilePath $nodePath -ArgumentList @("`"$ServerJs`"") -WorkingDirectory $DataRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
   Set-Content -LiteralPath $PidFile -Value $process.Id -Encoding ASCII

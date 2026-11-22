@@ -75,7 +75,7 @@ export function createLocalAuth(options = {}) {
   }
 
   function middleware(req, res, next) {
-    if (req.path === "/health" || req.path === "/security/pair") return next();
+    if (req.path === "/health" || req.path === "/version" || req.path === "/security/pair") return next();
     const provided = req.headers[AUTH_HEADER] || req.headers["x-lks-token"];
     if (typeof provided === "string" && provided === ensureToken()) return next();
     logger?.warn?.("安全事件：拒绝未配对请求", { method: req.method, path: req.path });

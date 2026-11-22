@@ -80,6 +80,8 @@ import { sanitizeConversationId } from "./context/context-store.js";
 import { estimateTextTokens } from "./context/context-budget.js";
 import { createLocalAuth } from "./security/local-auth.js";
 import { createBackupManager } from "./security/backup-manager.js";
+import { assertVersionConsistency, getVersionInfo } from "./version.js";
+import { migrationStatus, runMigrations } from "./migrations/manager.js";
 import { redactSensitive } from "./security/redact.js";
 import { createAgentRuntime } from "./agent/runtime.js";
 import { createTaskStore } from "./agent/task-store.js";
@@ -759,6 +761,21 @@ export function createApp(options = {}) {
   // 4) 健康检查：不暴露任何环境变量、额度或模型状态。
   app.get("/health", (_req, res) => {
     res.json({ ok: true });
+  });
+
+  app.get("/version", (_req, res) => {
+    const info = getVersionInfo();
+    const migration = migrationStatus({ dataDir: path.resolve(process.cwd(), ".data") });
+    res.json({
+      ok: true,
+      softwareVersion: info.softwareVersion,
+      agentCoreVersion: info.agentCoreVersion,
+      extensionVersion: info.extensionManifestVersion || info.extensionVersion,
+      installerVersion: info.installerVersion,
+      dataSchemaVersion: info.dataSchemaVersion,
+      currentDataSchemaVersion: migration.schemaVersion,
+      pendingMigrations: migration.pending,
+    });
   });
 
   // 5) 调用统计：只读快照。不触发任何模型调用，也不暴露密钥或聊天内容。
@@ -2814,6 +2831,11 @@ function isMainModule() {
 if (isMainModule()) {
   const logger = createLogger();
   try {
+    const versionInfo = assertVersionConsistency();
+    runMigrations({
+      dataDir: path.resolve(process.cwd(), ".data"),
+      appVersion: versionInfo.softwareVersion,
+    });
     const server = startServer({ logger });
     const shutdown = (signal) => {
       logger.info(`收到 ${signal}，正在关闭服务`);
