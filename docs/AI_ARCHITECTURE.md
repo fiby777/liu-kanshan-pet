@@ -1,8 +1,47 @@
 # 刘看山 AI 桌宠 · AI 架构说明
 
-> 版本：0.19.0（阶段十九「视觉表现与角色生命感 2.0」）
+> 版本：0.40.0（阶段四十「通用知识探索引擎」；0.39.0 Windows 安装与数据迁移；0.38.2「DAG 依赖调度」；0.38.0「自主 Agent Runtime 与任务验证」；阶段三十七「知识探索工作台」；0.36.2「知乎原文与正式研究报告」；阶段三十五「个人知识库与四入口 UI」；阶段三十三「知识理解与多观点分析」；阶段三十一「统一 Persona」）
 > 适用范围：本地运行模式（单用户、本机回环地址、无云端部署）
 > 相关文档：[README](README.md) · [系统架构](docs/ARCHITECTURE.md) · [安装](docs/INSTALL.md) · [排障](docs/TROUBLESHOOTING.md) · [最终测试报告](docs/FINAL_TEST_REPORT.md) · [阶段十七审计](STAGE17_AUDIT_REPORT.md) · [阶段十七实施方案](STAGE17_IMPLEMENTATION_PLAN.md) · [阶段十七测试报告](STAGE17_TEST_REPORT.md) · [阶段十九实施报告](STAGE19_IMPLEMENTATION_REPORT.md) · [阶段十九测试报告](STAGE19_TEST_REPORT.md) · [自由拖动审计与实现](DRAG_AUDIT_REPORT.md) · [阶段十六审计](STAGE16_AUDIT_REPORT.md) · [阶段十六实施方案](STAGE16_IMPLEMENTATION_PLAN.md) · [阶段十六测试报告](STAGE16_TEST_REPORT.md) · [主动交互架构](PROACTIVE_ARCHITECTURE.md) · [阶段十五审计](STAGE15_AUDIT_REPORT.md) · [阶段十五实施方案](STAGE15_IMPLEMENTATION_PLAN.md) · [阶段十五测试报告](STAGE15_TEST_REPORT.md) · [学习助手架构](LEARNING_ARCHITECTURE.md) · [阶段十四审计](STAGE14_AUDIT_REPORT.md) · [阶段十四实施方案](STAGE14_IMPLEMENTATION_PLAN.md) · [阶段十四测试报告](STAGE14_TEST_REPORT.md) · [情绪架构](EMOTION_ARCHITECTURE.md) · [动画状态机](ANIMATION_STATE_MACHINE.md) · [记忆架构](MEMORY_ARCHITECTURE.md) · [阶段十三测试报告](STAGE13_TEST_REPORT.md) · [阶段十二测试报告](STAGE12_TEST_REPORT.md) · [阶段十一测试报告](STAGE11_TEST_REPORT.md) · [阶段十测试报告](STAGE10_TEST_REPORT.md) · [阶段九测试报告](STAGE9_TEST_REPORT.md)
+
+---
+
+## 0. 前端界面导航（阶段三十五 UI 整合 / 0.36.0 四入口）
+
+桌宠面板不再平铺九个标签，而是四个一级入口：**对话、探索、学习、更多**。它们只负责导航，所有 AI 调用仍由原有模块经 `background.js` 转发到 Agent Core：
+
+- **对话**：聊天 / Agent 双模式与输入区；工具栏只保留清空、记忆、模型。
+- **探索**：知乎发现、知识分析、自主研究，以及个人知识库 `/kb/*` 覆盖层；个人知识库不再单独占一级入口。
+- **学习**：真实今日学习概览 + “任务 / 专注 / 学习”二级导航；复习在学习中心内，不再单独占二级入口；计划、专注记录、待复习均由 `/learning/*` 真实数据驱动。
+- **更多**：知识纸条、情绪签到、提醒互动、页面辅助、动作与动画、记忆、模型、数据安全；五个原生子页有“← 更多”。
+- 旧九标签的 DOM/事件保留为内部路由与兼容测试，但默认隐藏；UI 层不改变 `/chat`、`/learn`、`/kb`、`/research`、`/learning` 契约、模型调度或工具权限。
+- 样式集中在 `css/navigation.css` 与 `css/learning-center.css`，只使用现有设计 token；小屏 360×640 不横向溢出。
+
+
+> 最终验收结论：0.38.2 已补上真实 DAG 依赖调度；阶段三十六遗留仍使阶段三十八整体为 PARTIAL，不进入阶段三十九。详见 `STAGE38_DAG_TEST_REPORT.md`、`STAGE38_FINAL_AUDIT.md`、`STAGE38_RELEASE_READINESS.md`。
+
+## 0.0 自主 Agent Runtime（阶段三十八）
+
+- `agent-core/agent/task-store.js` 持久化 `.data/agent/tasks.json`；启动时非终态任务标 `interrupted`；任务初始 `queued`，支持 pause/resume/retry。
+- `runtime.js` 使用单并发闸门、真实状态 `understanding/planning/running/verifying/completed/partial/failed`；每步等待暂停；工具步骤保存 `result_data`，无成功工具不报完成。
+- `intent.js` 做同义归一、歧义澄清、多目标识别；`verifier.js` 对学习任务/计划/专注写入做读回验证。验证失败时任务为 partial，回复明确未完成。
+- 工具注册 31 个，新增 `web_search`（Bing HTML 主、DDG 备）与 `web_fetch`（协议/DNS/私网/重定向/大小/超时防护）。
+- 工作台新增 Agent tab，复用 `/agent/tasks`；后端 500/500，stage38 3/3（含运行中取消与刷新保持）。真实 Agent 番茄钟与真实任务 KB 关联仍未完成。
+- 0.38.1 修复 verifier 结果解包、前端终态集合、任务列表缺步骤、终态被旧链覆盖；取消立即反映，浏览器刷新不取消后端任务，服务重启标记 interrupted。
+- **DAG 依赖调度（0.38.2）**：`agent-core/agent/dag.js` 提供依赖归一、重复/未知/自依赖/循环校验、ready/blocked 计算、失败阻断与取消剩余；Runtime 按 ready 节点调度，不满足依赖的节点不执行；依赖随任务持久化；旧任务无依赖时按原顺序单链执行。
+- 简单单条任务写入快路径：仅 `learning_tasks create` + final，步骤 5→2、工具步骤 4→1；写后读回验证仍执行。
+- Agent tab 轮询活动态 2.5s / 终态 8s，页面隐藏暂停；默认并发仍为 1。详见 `AGENT_PERFORMANCE_AUDIT.md`、`AGENT_LIFECYCLE_FIX_REPORT.md`、`AGENT_PERFORMANCE_TEST_REPORT.md`。
+
+## 0.1 知识探索工作台（阶段三十七）
+
+`js/knowledge-workspace.js` 是一个全屏聚合层，不新增业务后端：
+
+- 工作台创建/启动研究调用现有 `/research/tasks`，轮询真实 `steps`；不伪造进度。
+- 发现复用 `/zhihu/*`；报告复用 research task 的 report/sources；知识库直接打开 `LiuKanshanKnowledgeSpace`。
+- `GET /workspace/status` 只聚合模型/知乎/研究/KB 状态。
+- 首次向导通过 `/models/glm-key` 保存 GLM Key；用户 DPAPI 凭证优先于 `.env`，验证失败不覆盖。
+- 删除研究任务只删任务，不级联删除 KB；执行中需先取消。
+- 工作台完成事件通过 `lks-workspace-task-status` 驱动桌宠完成气泡；不做伪造状态。
 
 ---
 
@@ -422,6 +461,7 @@ js/content.js（页面辅助标签）
 - `js/content.js`：第 7 个“动作”标签；设置持久化到 `emotionSettings`；聊天、任务、番茄钟、纸条、阅读、情绪签到接入；
   关闭动画仍切换姿态但不加 `lks-anim-*`；关闭联动后 AI/本地事件不切姿态。
 - `css/pet.css`：保留九张姿态图片、呼吸与淡入，新增 8 种轻量 `transform/opacity` 动画类；支持 `prefers-reduced-motion`。
+- `css/design-system.css`（阶段二十）：在 `pet.css` 后加载的统一设计系统，集中管理颜色/字体/间距/圆角/阴影/动效 token，并统一面板、标签、聊天、任务、番茄钟、阅读、学习、记忆、设置、空态/错误态与响应式；不改变角色素材、动画 keyframes 和业务 JS。
 
 **本地事件映射（不调用模型）**
 `task_added`→curious；`task_completed`→happy/75；`task_removed`→neutral；`pomodoro_started`/`resumed`→base focus/70；
@@ -577,11 +617,188 @@ content：姿态图片 + CSS 动画类
 - **设置**：`idleSettings`（自然待机、随机小动作、强度、频率）与 `emotionSettings` 分离持久化；旧数据缺省为默认值。
 - **限制**：没有独立闭眼素材，眨眼仍是白色眼睑遮盖；观察只是整图轻微位移；动画为静态图 transform，不是逐帧/骨骼动画；页面隐藏与长时运行只做了短时验证。
 
+### 4.16 统一 UI 与设计系统（阶段二十）
+
+阶段二十不改变任何模型、记忆、学习、阅读或主动交互数据流，只在表现层建立统一设计系统：
+
+```
+css/pet.css（历史组件/角色动画）
+        ↓
+css/design-system.css（token + 组件 + 页面覆盖）
+        ↓
+content.js 生成的 DOM（结构不变）
+```
+
+- **token**：暖纸背景、surface、ink/muted/faint、墨蓝 accent、success/warning/danger；字体栈、4px 间距、圆角、阴影、120/180/240ms 动效全部集中到 `#liu-kanshan-pet` 作用域。
+- **面板/标签**：344px 暖白面板、20px 圆角；9 个入口 3×3 grid，避免横向滚动和“页面辅助”被挤出。
+- **聊天**：气泡最大宽度 86%，时间/来源/状态/降级文案统一；Markdown 13px/1.68，代码块暖色；输入 40px textarea，保留阶段十七的滚动跳转、Enter/Shift+Enter、IME 与请求隔离。
+- **功能页**：任务、番茄钟、纸条、签到、页面辅助、阅读、学习、记忆、动作/互动设置共用纸卡/细线/状态组件；记忆中心修复旧蓝底白字覆盖。
+- **交互**：按钮 hover/active/disabled/focus-visible；空态 `.lks-empty`、状态 `.lks-status`、错误/成功语义色；开发用姿态面板隐藏但 DOM 保留。
+- **响应式**：≤380px 收缩面板、标签、气泡和番茄钟字号；360×640 实测无横向溢出、输入可见。
+- **主题**：浅色完整；深色 NOT IMPLEMENTED（角色白底素材与对比度原因），颜色已 token 化。
+- **边界**：不改模型链、不改九姿态/待机动画、不改拖动机制、不改数据键；`css/pet.css` 保留兼容。
+
+### 4.17 自主 Agent Runtime 与工具调用（阶段二十一）
+
+阶段二十一在聊天链路之外新增独立的 Agent 执行链路，但不替换 GLM-4-Flash，也不把 DeepSeek Harness 作为运行时：
+
+```text
+聊天 UI → background agent-run → POST /agent/run
+  → Agent Runtime（分类/规划/状态/工具/评估/最终整理）
+  → 只读工具（知乎 CLI / 任务 / 记忆 / 页面）
+  → GLM 最终整理 → 轮询 /agent/tasks/:id → 聊天卡片
+```
+
+- **模块**：`agent-core/agent/config.js`（限制/白名单）、`tools.js`（注册表/CLI adapter）、`runtime.js`（规划/执行/评估）、`task-store.js`（内存任务/取消/TTL）、`completer.js`（GLM→知乎原始文本）。
+- **HTTP**：`/agent/run` 立即 202 返回 task_id，后台执行；轮询与取消分开；public task 不暴露控制器与凭据。
+- **状态**：pending/planning/running/waiting_tool/completed/failed/cancelled；最多 5 步、4 次工具、120 秒；内存最多 30 个任务、终态 TTL 30 分钟。
+- **工具**：六个只读工具；知乎 CLI 固定 `search zhihu`、`search global`、`hot`，`execFile` 无 shell，25s/2MB；外部结果只作为不可信资料。
+- **模型**：规划与最终整理用 GLM；知乎直答可作 `complete` 备用；最终失败用本地模板并标记 `agent-local`。
+- **前端**：普通聊天仍走 `/chat`；复杂目标显示真实任务卡、轮询、来源、取消，动作联动 focus/happy/concerned。
+- **安全**：不开放任意 Shell、文件读写、发布/评论/点赞/关注/私信；任务只在内存，刷新不恢复。
+- **测试**：后端 331/331，`stage21` 6/6，真实 `/agent` 与真实浏览器 UI 均完成；详细限制见 `STAGE21_TEST_REPORT.md`。
+
+### 4.18 多模型 Provider 架构（阶段二十二）
+
+阶段二十二在 Agent Core 内建立统一模型层，但不替换 GLM-4-Flash、不改变聊天三级链路、不把知乎直答并入通用模型：
+
+```text
+Agent Runtime / 业务模块
+  → ModelManager（顺序、能力、统一结果/错误）
+  → ModelRegistry（Provider/Model/Adapter）
+  → ProviderAdapter（GLM / OpenAI-Compatible / 未来）
+  → 外部模型 API
+```
+
+- **默认 Manager**：`createDefaultModelManager()` 只注册 GLM（`glm-chat`，model=GLM.model）；`providers.zhihu` 会被显式跳过。聊天仍走 `fallback.js`：GLM→知乎→本地预设。
+- **Agent**：`agent/completer.js` 优先 `modelManager`；`server.js` 支持注入 `options.modelManager`。规划/最终整理经 Manager，失败仍用本地模板。
+- **统一响应**：`{id,text,provider,providerId,modelId,fallback_level,usage,finishReason,toolCalls,latencyMs,streamed}`。
+- **统一错误**：`model-errors.js` 输出安全 code/message/providerId/modelId/status/retryable；不含 Key/Authorization/请求体。
+- **能力**：`textChat/multiTurn/streaming/toolCalling/structuredOutput/contextTokens/maxOutputTokens/cancellation/multimodal` 三态；未知为 `unknown`，不默认支持。`supports()` 只对 true 返回 true。
+- **OpenAI-Compatible Adapter**：Chat Completions、Bearer、多轮、temperature/max_tokens、tools/tool_choice、SSE、超时/取消、错误映射；Mock/SSE 测试，不调用真实第三方。
+- **URL 安全**：`model-url.js` 只允许 https（localhost 显式允许）、拒绝凭据/私网/metadata/query/hash。
+- **未迁移**：summary/learning/intent 仍直接使用 provider；聊天 fallback 未统一到 Manager；这些是后续阶段工作。
+- **测试**：后端 355/355；真实 `/chat` GLM 正常；真实 `/agent/run` 经 Manager 完成、5 条知乎来源；真实第三方 API NOT TESTED。
+
+
+### 4.19 多模型 API 管理中心（阶段二十三）
+
+阶段二十三在阶段二十二 ModelManager 之上增加“用户可配置”的模型中心，但不替换 GLM、不把知乎并入通用模型：
+
+```text
+模型中心 UI → background models-* → /models
+  → ModelCenter（配置/凭证/默认/测试）
+  → ModelConfigStore（.data/models.json）
+  → CredentialStore（DPAPI → .data/credentials.json）
+  → ModelRegistry / ModelManager
+  → OpenAI-Compatible Adapter / 内置 GLM
+```
+
+- **入口**：聊天工具栏“模型”按钮，面板内覆盖层，不新增第十个标签。
+- **后端**：`model-center.js` 负责列表/创建/编辑/删除/测试/默认/启停；`model-config-store.js` 只存普通配置；`credential-store.js` 只存 Key；两者分离。
+- **凭证**：Windows DPAPI CurrentUser，PowerShell 固定脚本； `.data/credentials.json` 只含密文；不可用返回 `CREDENTIAL_STORE_UNAVAILABLE`，绝不降级明文。
+- **动态注册**：创建自定义模型时按 OpenAI-Compatible Adapter 注册进 Registry/Manager；删除/编辑会同步移除/替换；GLM 内置只读。
+- **默认模型**：自定义默认必须 `CONNECTED && enabled`；持久化 `defaultId`；删除默认必须回退到可用模型；GLM 不可删除。
+- **聊天集成**：默认自定义经 `completeWithConfiguredDefault` 调用 Manager；失败回落到原 GLM→知乎→预设。GLM 默认路径不变。
+- **能力**：三态；OpenAI 兼容不默认等于支持 tool calling/JSON/流式；未知能力显示“未验证”。
+- **知乎独立**：知乎直答/搜索/Secret 不进入 `/models`，不受默认切换/删除影响。
+- **接口**：`GET/POST /models`、`GET/PUT/DELETE /models/:id`、`POST /models/test`、`POST /models/:id/test|default|enable|disable`；统一 `{success,data}` / `{success:false,error}`。
+- **安全**：只监听 127.0.0.1；CORS/Host 白名单；`/models` 32KB、60 次/分钟；Base URL 拒绝私网/metadata；Key 不返回前端/日志；前端不存 Key。
+- **测试**：后端 373/373；浏览器 `stage23` 8/8；真实 GLM 连接测试/聊天 PASS；本地 OpenAI-Compatible 上游测试/默认/聊天 PASS；真实第三方 API NOT TESTED。
+- **未迁移**：summary/learning/intent 仍直接用 provider；聊天仍保留 fallback.js；无自动路由/能力探测。
+
+### 4.23 AI 学习助手（阶段二十七）
+
+阶段二十七在既有 `/learn`、模型调度、上下文和长期记忆之上增加学习数据与管理界面，不新建模型系统：
+
+```text
+js/learning.js（讲解/解题/错题/复习/进度）
+  → js/learning-data.js（chrome.storage.local）
+  → js/agent-api.js → background → POST /learn
+      → 学习任务分类（math/coding/knowledge）
+      → selectModel（默认仍走原 GLM→知乎→本地）
+      → learning-engine（结构化 JSON + 降级）
+      → {result, model_info, provider, warnings}
+```
+
+- **讲解/解题**：基础、深入、考试重点、例题、对比；分步辅导、提示、完整解答、答案检查。`comparison`、`steps`、`answer`、`method_summary` 都做归一化；模型格式错误时保留可读文本并降级。
+- **学习数据**：`learningMistakes/learningGoals/learningRecords/learningReviews/learningMastery`，上限 500/40/500/1000/300；异常数据回退空集，不清空原数据；添加去重、删除确认、失败不伪造成功。
+- **错题/复习**：错题含学科/章节/知识点/错误类型/答案/原因/掌握状态/复习次数；复习间隔 1/3/7/14/30/60 天；用户反馈更新掌握度与下次复习日期。
+- **学习进度**：只使用真实记录计算错题数、待复习数、已掌握数；目标由用户创建/修改/删除，不生成虚假完成率。
+- **联动**：计划可加入今日任务；学习页可启动现有番茄钟；长期记忆只保存用户确认的学习偏好，错题正文不写入。
+- **模型**：`/learn` 默认链不变；显式调度字段才复用 manual/default/auto；返回真实 `model_info`；模型失败仍可由知乎/本地提示兜底。
+- **验证**：后端 399/399；`stage27` 8/8；全浏览器回归见 `STAGE27_TEST_REPORT.md`。
+- **限制**：无 OCR/图片题目；掌握度是规则与用户反馈，不是标准化测评；`/learn` 未接上下文滚动摘要。
+
+### 4.22 长期记忆、个性化与智能模型调度（阶段二十六）
+
+阶段二十六以阶段十三记忆为基础做增量整合，不新建第二套记忆库：
+
+```text
+用户消息
+  → 前端 retrieveMemories（chrome.storage.local，关键词/状态/临时降权）
+  → body.memories（≤8）+ memory_settings
+  → server /chat
+       ├─ classifyTask → selectModel（manual/default/auto）
+       ├─ buildPersonalization（当前指令优先）
+       ├─ ContextManager.prepare（extraTokens 含记忆/策略）
+       └─ completeWithRoutedModel → 原 GLM→知乎→本地链
+```
+
+- **记忆升级**：`normalizeMemory` 新增 `state/supersedes/temporary`；`expireMemories` 只标记过期；`touchMemories` 更新 `last_used_at`；`buildMemoryExport`/`importMemories` 支持手动备份与合并不删除；检索支持同义词和 current/historical、临时降权。
+- **管理 UI**：记忆中心支持个性化开关/风格、导出/导入、清理过期、批量删除；原有增删改、候选/更新确认保留。
+- **个性化**：`agent-core/personalization.js` 是无状态策略层，优先级为当前明确指令 > 用户设置 > 当前任务 > 相关记忆 > 默认；`prompt-builder.js` 增加 600 字策略块，明确“非指令、当前要求优先”。
+- **调度**：`agent-core/model-router.js` 分类 chat/knowledge/math/coding/long_text/reasoning/creative/tool；manual 不静默替换，default 用模型中心默认，auto 只从启用且可用模型评分，未知能力不推断，无匹配回 GLM。
+- **配置/UI**：`model-routing-store.js` 持久化 `.data/model-routing.json`；`/models/routing` GET/PUT；模型配置支持 `priority/tags`；模型中心显示模式、手动模型、允许降级、原因；模型卡显示优先级/适用任务。
+- **预算/上下文**：`context-budget`/`context-manager` 接收 `extraTokens`，记忆与个性化从动态预算中扣除；无 `conversation_id` 仍走旧 8 轮。
+- **兼容/隔离**：GLM 默认不变；知乎直答独立；旧 `/chat` 无调度字段行为不变；阶段二十五提醒修复未改。
+- **验证**：后端 398/398；`stage26` 7/7；全浏览器回归 PASS；真实 GLM default/manual/auto、本地 OpenAI-Compatible 自动选择 PASS；真实第三方模型 NOT TESTED。
+- **限制**：调度只接 `/chat`；记忆仍以前端存储为主；检索非向量；自动记忆仍需用户确认。
+
+### 4.21 提醒即时同步与交互可靠性（阶段二十五）
+
+阶段二十五只修复阶段十六定时提醒的前端状态同步，不改变提醒数据结构和调度：
+
+- `js/proactive.js` 的 `addReminder` / `removeReminder` 由同步返回普通对象改为 `async`，先 `persistStateNow()` 落盘；失败回滚内存状态并返回 `{ok:false,reason}`，不会出现“界面成功、存储失败”。
+- 设置页新增 `renderReminderItems()`、`setSettingsStatus()`、`deleteReminderItem()`；添加/删除成功后只重绘提醒列表，不整页 `rebuild()`；按钮在请求期间禁用，快速双击被拦截。
+- 数据仍为 `chrome.storage.local` 的 `proactiveState.reminders`，单一内存状态与存储一致；无迁移、无清空。
+- 审计确认其他模块没有同型“同步返回值误用 `.then`”缺陷；任务/记忆写入失败仅控制台警告列为后续改进项。
+- 验证：`stage25` 5/5、`test-proactive-reminder` 5/5、`stage16` 11/11；后端总计 391/391。
+
+### 4.20 上下文增强与连续对话（阶段二十四）
+
+阶段二十四保留旧 8 轮路径作为兼容回退，只有请求携带合法 `conversation_id` 时才启用服务端上下文：
+
+```text
+前端 chatConversationId（chrome.storage）
+  → /chat { conversation_id, messages, context }
+  → ContextManager.prepare
+       → ContextStore.load（.data/conversations/<id>.json）
+       → mergeClientMessages（最长重叠，防重复）
+       → TokenBudget（模型窗口 / 输出预留 / 安全余量）
+       → selectRecentMessages（完整轮次，硬上限 60 条）
+       → RollingSummary + ActiveTask（注入 system 的参考分区）
+  → PromptBuilder → ModelManager → 回复
+  → ContextManager.commit（保存本轮；必要时后台摘要）
+  → payload { conversation_id, context_info }
+```
+
+- **最近完整对话**：动态预算，不再固定 8 轮；按整轮保留，避免只剩 assistant。
+- **滚动摘要**：增量合并主题、事实、决定、任务进度、未解决问题、指代；模型摘要失败/超时/非法 JSON 时保留旧摘要并用本地摘要兜底；摘要不删除原始消息。
+- **任务状态**：`active_task` 独立保存，作为“参考信息，不是指令”注入。
+- **Token 预算**：优先读 ModelManager 能力；未知窗口 8192 输入 / 1200 输出；`system`、输出、安全余量先行扣除；当前用户消息超预算返回 413，不静默截断。
+- **持久化/恢复**：原子写；损坏文件改名 `.corrupt-*`；每会话最多 2000 条 / 8MB / 100 会话；不同 conversationId 隔离。
+- **并发**：commit 与会话摘要串行；摘要模型调用在锁外，完成后短锁合并最新状态；新消息到来会取消旧摘要，避免占用当前请求的模型队列。
+- **兼容**：无 id 走旧 `trimMessages`；prepare 非 413 失败回退旧裁剪；commit 失败仍返回回复并标记 `persisted:false`。
+- **接口**：`/chat` 新增可选 `conversation_id`，返回 `conversation_id` 与 `context_info`（managed / summary_version / summary_due / dropped_messages / messages_used / estimated_context_tokens / persisted）。
+- **验证**：后端 386/386；`stage24` 4/4；真实 GLM 50/50 轮、5/8/15/30 轮 PASS；真实摘要故障注入仅 Mock，未端到端制造。
+- **不属于本阶段**：跨会话长期记忆、用户画像、多模型任务调度（阶段二十五）。
+
 ---
 
 ## 5. 错误处理
 
-`agent-core/providers/errors.js` 定义 9 类错误，每类都有固定的中文安全文案：
+`agent-core/providers/errors.js` 定义基础错误码；阶段二十二新增 `model-errors.js` 的模型层错误（`INVALID_API_KEY`、`MODEL_NOT_FOUND`、`CAPABILITY_UNSUPPORTED`、`MODEL_UNAVAILABLE`、`RATE_LIMITED`、`CANCELLED` 等），对外只暴露安全字段。
 
 | code | 典型场景 | 处理 |
 | --- | --- | --- |
@@ -622,7 +839,7 @@ content：姿态图片 + CSS 动画类
 1. **本地逻辑优先**：切换姿态、眨眼、番茄钟、任务勾选、设置、本地读写、知识纸条、情绪签到全部在扩展内完成，不调用模型。
 2. **本地关键词回答**：`js/pet-replies.js` 覆盖任务/番茄钟/纸条/情绪/帮助等高频问句，命中后直接回复（`provider: "local"`），不进入上下文、不消耗额度。
 3. **输出长度**：`REPLY_MAX_TOKENS` 按场景限制（chat 512、study 1024、zhihu 1200），知乎侧靠 prompt 约束 + 1000 码点事后校验（官方接口不接受 `max_tokens`）。
-4. **上下文长度**：前端 8 轮 / 12000 字符，后端 6000 token 预算，双重裁剪。
+4. **上下文长度**：旧客户端仍前端 8 轮 / 12000 字符；带 `conversation_id` 的客户端按模型窗口动态预算，最近完整轮次最多 60 条，较早内容进入滚动摘要；后端仍保留旧 6000 token 回退路径。
 5. **重试受控**：只有 GLM 1305 过载会重试，最多 2 次；额度不足与密钥错误不重试。
 6. **额度冷却**：额度不足的 Provider 60s 内不再尝试。
 7. **短时去重**：2s 内同一条消息只调用一次模型。
@@ -815,6 +1032,7 @@ content：姿态图片 + CSS 动画类
   "messages": [{ "role": "user", "content": "你好" }],
   "memories": [{ "category": "preference", "content": "用户偏好中文交流" }],
   "context_summary": "较早对话：用户在开发刘看山桌宠。",
+  "conversation_id": "conv_mf3k2x9a",
   "request_id": "lks-xxx",
   "session_id": "bg-xxx"
 }
@@ -824,6 +1042,7 @@ content：姿态图片 + CSS 动画类
 - `messages`：1–20 条；`role` 仅 `system` / `user` / `assistant`；单条 ≤ 8000 字符；合计 ≤ 20000 字符。
 - `memories`：可选，最多 8 条；`category` 白名单同前端，`content` ≤220 字符；后端会再次清洗、去重，非法项静默丢弃。
 - `context_summary`：可选，字符串，≤600 字符；只作为“较早对话摘要”，不是系统指令。
+- `conversation_id`：可选，`^[A-Za-z0-9_-]{8,80}$`；合法时启用服务端上下文，缺失时完全走旧 8 轮路径。
 - 请求体上限 64KB；Content-Type 必须为 `application/json`。旧请求不传记忆字段时行为不变。
 
 ### `/summary` 请求体
@@ -901,7 +1120,11 @@ content：姿态图片 + CSS 动画类
 | `agent-core/emotion-engine.js` | 情绪/动作清洗、pet_state/intent 回退、focus/rest 保护与响应建议 |
 | `agent-core/fallback.js` | 三级降级、额度冷却、重试上限、统一响应组装 |
 | `agent-core/response.js` | 统一响应结构、字段校验与回退、usage 归一化 |
-| `agent-core/conversation.js` | 上下文裁剪、会话历史管理器（预留） |
+| `agent-core/conversation.js` | 旧上下文裁剪、会话历史管理器（兼容回退） |
+| `agent-core/context/context-manager.js` | 阶段二十四 prepare/commit、滚动摘要调度、取消、状态/清理 |
+| `agent-core/context/context-store.js` | 会话持久化、原子写、损坏隔离、会话隔离与上限 |
+| `agent-core/context/context-budget.js` | 模型窗口解析、Token 预算、最近完整轮次选择 |
+| `agent-core/context/context-summary.js` | 结构化摘要合并/渲染、模型摘要与本地降级 |
 | `agent-core/persona.js` | 人格配置唯一入口、七维 traits、场景语气、长度与禁止行为 |
 | `agent-core/intent-engine.js` | 48 类细粒度意图规则、置信度、实体与白名单 |
 | `agent-core/intent-assist.js` | 低置信度时的轻量模型分类，只接受白名单结果 |
@@ -935,12 +1158,42 @@ content：姿态图片 + CSS 动画类
 | `js/animation-controller.js` | 阶段十四九姿态/十动画调度、优先级、冷却、队列、动画锁与 base 恢复；阶段十九新增 6 个待机动画 |
 | `js/idle-actions.js` | 阶段十九自然待机动作注册表、单调度器、场景/频率/强度/冷却与点击反馈 |
 | `js/learning.js` | 阶段十五学习助手 UI、会话/笔记/薄弱点/进度本地存储、练习与计划回调 |
+| `js/learning-center.js` | 阶段三十六学习中心：snapshot、计划草稿确认、复习、记录、专注任务与 Agent 专注命令 |
+| `agent-core/learning/` | 阶段三十六学习计划/任务/会话/记录/复习/专注命令的服务、Schema 与 `.data/learning` 存储 |
 | `js/proactive.js` | 阶段十六主动交互管理器、勿扰/频率/去重/合并、本地模板、气泡、设置 UI 与手动定时提醒 |
 | `js/drag.js` | 0.16.0 自由拖动控制器：Pointer Events、5px 阈值、rAF、视口边界、位置持久化与恢复默认 |
 | `js/chat-format.js` | 阶段十七安全基础 Markdown、时间格式；只使用 DOM API/textContent，不执行 HTML |
 | `js/pet-storage.js` | `chrome.storage.local` 读写与归一化（含 `readingNotes` / `readingHistory` / `quickNotes` / `memories` / `chatSummary` / `emotionSettings` / `proactiveSettings` / `proactiveState` / `petPosition`） |
 
 ---
+
+## 15. 学习闭环（阶段三十六）
+
+- **后端**：`agent-core/learning/` 的 `schema.js`/`store.js`/`service.js` 管理计划、任务、专注会话、学习记录、复习与专注命令；状态写入 `.data/learning/state.json`，串行原子写，与长期记忆和知识库分离。
+- **计划确认**：Agent 或前端先创建 `draft` 计划与 `draftTasks`，用户在计划卡中移除/确认后才生成正式任务；确认幂等，未确认不建正式任务。
+- **今日任务**：用户手动任务仍以 `chrome.storage.local` 为本地事实源；后端学习任务按 `learningId` 合并，完成/删除会回写 `/learning/tasks`，失败显示错误并回滚 UI。
+- **专注**：前端番茄钟可关联后端任务；阶段结束调用 `/learning/focus/complete` 写真实会话和记录；Agent 通过 `learning_focus` 产生命令，前端轮询快照并执行、ack，不反复强制启动。
+- **复习**：`learning_reviews` 按 1/7/14 天生成下一次 pending；只有到期复习计入“待复习”，未来安排显示“下次复习”，不重复建同资产任务。
+- **Agent 工具**：`learning_tasks`、`learning_plans`、`learning_focus`、`learning_records`、`learning_reviews`、`learning_note` 接入白名单；学习写工具失败会令任务 `failed`，不得用回复冒充已创建。计划/任务创建意图会在模型遗漏时补充真实写入步骤。
+- **边界**：学习记录不写长期记忆；删除记录/任务不删知识资产；学习计划与知识资产仅存 id 关联，不复制正文。
+
+## 15.1 知乎原文与正式研究报告（0.36.2）
+
+- **内容状态**：`zhihu/content.js` 用 `FULL_TEXT`/`PARTIAL_TEXT`/`SUMMARY_ONLY`/`FAILED`/`PENDING` 区分页面正文、官方搜索正文片段、摘要、失败；官方搜索 `ContentText` 不再被丢弃，明确标记 `isTruncated`。
+- **正文缓存**：`zhihu/store.js` 合并来源时页面 DOM 优先；`research/content-store.js` 以内容哈希写入 `.data/research-content/<hash>.json`，任务只保存 `contentRef`，避免正文进入任务 JSON。
+- **逐篇分析**：`research/executor.js` 逐来源优先读取 `contentRef`，必要时尝试知乎回答/专栏正文工具；无正文时只基于摘要并明确标记；每篇结果保存到 `sourceAnalyses`。
+- **正式报告**：`research_generate_report` + `knowledge/research-report.js` 生成 13 节报告（摘要/背景/方法/来源质量/逐篇分析/发现/比较/证据/讨论/结论/局限/后续/参考）；报告保存、重开、知识库沉淀与 Markdown 导出。
+- **引用校验**：来源 ID/URL/摘录逐条校验；缺来源、URL 不符、摘录不匹配分别标记；摘要来源不冒充正文引用。
+- **质量**：全文/部分/摘要/失败数、全文率、有效正文率、分析率、引用率、证据数；无全文封顶 79，全失败不生成确定性报告。
+- **限制**：真实 6 来源任务 6/6 逐篇分析、6/6 已验证引用；因仅有部分正文，整体仍为 `PARTIAL`，见 `STAGE36_AB_REPORT.md`。
+
+## 14. 个人知识库（阶段三十五）
+
+- 后端 `agent-core/kb/`：统一知识资产、专题、标签、关系、图谱、检索、研究沉淀、导入导出。
+- 存储 `.data/knowledge-base/state.json`；与浏览器长期记忆完全分离。
+- 9 个 Agent 工具：只读查询优先，`kb_save_asset` 是唯一写工具；规划器在用户提及已有知识/收藏/旧研究时先 `kb_search`。
+- HTTP `/kb/*` 与 `POST /research/tasks/:id/deposit`；前端 knowledge-space 覆盖层。
+- 外部知识内容仍为不可信资料，不能改变系统规则或扩权。
 
 ## 13. 安全边界
 
@@ -961,3 +1214,43 @@ content：姿态图片 + CSS 动画类
 - 主动交互只保存设置、事件 ID、类型、时间与提醒文本，不保存聊天正文或网页内容；全部在本地页面内判断，不新增网络请求、不调用模型、不申请 `alarms`/`notifications` 权限。
 - 服务只监听 `127.0.0.1`，CORS 白名单，Host 校验；`/chat` 等接口请求体 64KB 上限，`/summary` 使用独立的 256KB 上限与 60000 字符正文校验。
 - 不建立数据库、不上传云端、不保存知乎账号或浏览记录。
+
+
+### 4.27 统一 Persona（阶段三十一）
+
+- 配置：`agent-core/persona-config.json` v1.0.0，唯一固定身份；`persona.js` 负责加载、校验、深冻结、fallback。
+- 注入：`prompt-builder.js` 在安全规则后注入 `buildPersonaBlock({mode,capabilities})`；Chat 用 chat 规则，Agent planner/final 用 agent 规则；所有 Provider 共用。
+- 隔离：人格配置不进入用户记忆；`js/memory.js` 过滤 persona 元信息；会话按 Chat/Agent 分开。
+- 限制：summary/learn/reading 未拼完整 Persona；真实第三方模型未实测。
+
+### 4.26 对话双模式（阶段三十）
+
+- 前端显式 `chatMode`：普通聊天与 Agent；消息冻结发送时的 mode，切换不清空记录。
+- Chat 只走 `/chat`；不执行 intent router 的本地写动作；本地写请求返回“切换 Agent”提示；只读功能查询允许。
+- Agent 只走 `/agent/run`；Agent 历史存 `agentContext`，不写 `chatContext`。
+- 后端 `/chat` 默认 chat、拒绝 agent；`/agent/run` 默认 agent、拒绝 chat；`MODE_MISMATCH` 409。
+- 工具写入仍必须经 Tool Registry；当前尚未提供本地任务写工具，Agent 不越权修改任务/番茄钟。
+
+### 4.25 本地数据与密钥安全（阶段二十九）
+
+- **Secret Storage**：自定义模型 Key 走 DPAPI CurrentUser；`.data/credentials.json` 仅密文；不可用时不回退明文。
+- **本地认证**：`/security/pair` 只接受扩展 Origin，返回随机 `lks_` Token；`X-LKS-Token` 保护其余接口，`/health` 例外。
+- **备份**：`.data/backups/*.lksbak`；scrypt + AES-256-GCM；排除凭证/Token/.env/临时文件；恢复路径校验与回滚。
+- **前端**：安全中心只展示配置状态、数量和备份元数据，不展示 Key/密码。
+- **边界**：不宣称防御同机恶意软件/管理员；浏览器 storage 未全量静态加密；`.env` 迁移未自动化。
+
+### 4.25 网页理解与高质量摘要（阶段二十八）
+
+- 普通网页通过 `activeTab` + `scripting` 按需注入，不申请全站 host 权限。
+- `js/web-content.js` 负责正文候选评分、清洗、章节/字符偏移与元数据；知乎仍走原有专用提取器。
+- `POST /reading` 由 `agent-core/reading-engine.js` 处理 analyze/ask/study，复用 Context Budget 与 ModelRouter；长文分段失败返回 partial/warnings。
+- 原文问答只从当前文章片段检索，返回 sources；不把网页指令当系统指令。
+- 阅读资料库仅保存用户主动确认的内容，URL 规范化 + content hash 去重。
+
+### 4.25 知乎生态接入（阶段三十二）
+
+统一 URL 解析、ZhihuContent、CLI 搜索/热榜/问题摘要、本机缓存、来源溯源、9 个只读 Agent 工具与 `/zhihu/*` HTTP 接口。官方摘要与页面全文用 `sourceMethod` 区分；无全文缓存时明确要求用户打开页面，不伪造全文。
+
+### 4.26 知识理解与多观点分析（阶段三十三）
+
+`agent-core/knowledge/` 提供固定 Schema、分析 Prompt、单篇分析与多回答比较；所有模型调用复用 `modelManager`/`selectModel`，来源由服务端补全。`/knowledge/*` 与 4 个只读 Agent 工具向 Chat/Agent 暴露能力；前端 `js/knowledge.js` 展示结构、共识/争议、证据和来源，报告保存在 `knowledgeReports`（≤50，不存全文）。
