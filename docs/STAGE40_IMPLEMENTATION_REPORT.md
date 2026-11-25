@@ -67,7 +67,7 @@ ID 使用稳定 FNV 哈希；同一观点按 claim 去重，来源合并而不�
 
 ## 3. 测试
 
-- 全后端 **539/539 PASS**：493 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent。
+- 全后端 **565/565 PASS**：519 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent（P0-2/P0-4 后）。
 - `test-exploration` 9/9（含 source_missing）；`test-citation-verification` 12/12。
 - `test-research-executor` 12/12（含自适应搜索与轮次）。
 - `test-knowledge-engine` 7/7；`test-agent-tools` 8/8；`test-kb-service` 7/7。
@@ -93,3 +93,21 @@ ID 使用稳定 FNV 哈希；同一观点按 claim 去重，来源合并而不�
 - 证据/观点不再默认 verified；KB 证据图与质量分重构仍未实施（后续 P0）。
 - 该修复不改变研究主链路，只收紧引用与证据验证；历史报告不重写原数据，由 UI/Markdown 重新判定展示状态。
 - 因为未重跑新的真实模型研究，真实生成端到端标 NOT TESTED；Mock 与历史真实任务的展示已 PASS。
+
+
+## P0-2 后续修复（质量三维度）
+
+- 新增 `agent-core/exploration/quality.js`：completeness / evidenceReliability / topicCoverage / overall。
+- 0 全文不得良好；空摘录不增加可信度；证据不可用 overall=null；来源多不等于覆盖高。
+- `research/executor.js evaluate()` 保存三维度、overall、warnings；旧的扁平字段与 legacyScore 保留。
+- 工作台显示三维度/综合/启发式警告；旧报告回退“旧算法”。
+- 单测 `test-quality-v2.js` 14/14；全后端最终 565/565。
+- 真实新模型报告 NOT TESTED；历史报告兼容 PASS。
+
+## P0-4 后续修复（观点关系 provenance）
+
+- `exploration/schema.js` 扩展关系字段：relationId、source/target、method、status、confidenceScore、evidenceIds、explanation、evidenceScope、createdAt。
+- `relations.js` 增加 `attachRelationEvidence`：只保留真实 evidenceId；有证据规则关系最多 candidate，无证据 inferred；不自动 verified。
+- 工作台显示规则推断/模型推断/候选/证据不足、置信度、证据数和展开依据。
+- `test-relation-provenance.js` 12/12；stage37 8/8。
+- 真实新模型关系 NOT TESTED；未开始 P0-3/P0-5。

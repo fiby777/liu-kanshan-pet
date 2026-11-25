@@ -1019,6 +1019,14 @@
     return ({ supports: "支持", opposes: "反对", supplements: "补充", conflicts: "冲突", different_premises: "前提不同", different_scope: "范围不同", different_definitions: "定义不同", insufficient_evidence: "证据不足", unknown: "关系未知" })[type] || type || "关系";
   }
 
+  function relationMethodLabel(method) {
+    return ({ rule: "规则推断", model: "模型推断", manual: "人工确认" })[method] || "推断";
+  }
+
+  function relationStatusLabel(status) {
+    return ({ verified: "已验证", inferred: "推断", candidate: "候选", unsupported: "证据不足", rejected: "已否定" })[status] || "推断";
+  }
+
   function viewpointsOf(task) {
     if (Array.isArray(task?.viewpoints) && task.viewpoints.length) {
       const sourceMap = new Map((task.sources || []).map((source) => [String(source.id || source.url), source]));
@@ -1140,12 +1148,26 @@
       if (item.scope?.length) card.appendChild(el("p", "lks-ws-muted", `范围：${item.scope.join("；")}`));
       const relations = (task.viewpointRelations || []).filter((relation) => relation.from === item.id || relation.to === item.id);
       if (relations.length) {
-        const related = relations.slice(0, 4).map((relation) => {
+        const relationBox = el("div", "lks-ws-relations");
+        for (const relation of relations.slice(0, 4)) {
           const otherId = relation.from === item.id ? relation.to : relation.from;
           const other = (task.viewpoints || []).find((viewpoint) => viewpoint.id === otherId);
-          return `${relationLabel(relation.type)}${other?.claim ? "：" + other.claim.slice(0, 30) : ""}`;
-        });
-        card.appendChild(el("p", "lks-ws-muted", related.join(" · ")));
+          const row = el("div", "lks-ws-relation-row");
+          const head = el("div", "lks-ws-relation-head");
+          head.appendChild(el("strong", "", `${relationLabel(relation.type)}${other?.claim ? "：" + other.claim.slice(0, 28) : ""}`));
+          head.appendChild(el("span", "lks-ws-chip", relationStatusLabel(relation.status)));
+          row.appendChild(head);
+          const confidence = Number.isFinite(relation.confidenceScore) ? ` · 置信度 ${Math.round(relation.confidenceScore * 100)}%` : "";
+          row.appendChild(el("p", "lks-ws-muted", `${relationMethodLabel(relation.method)}${confidence} · 证据 ${Array.isArray(relation.evidenceIds) ? relation.evidenceIds.length : 0} 条`));
+          if (relation.explanation) {
+            const details = el("details", "lks-ws-relation-why");
+            details.appendChild(el("summary", "", "查看依据"));
+            details.appendChild(el("p", "", relation.explanation));
+            row.appendChild(details);
+          }
+          relationBox.appendChild(row);
+        }
+        card.appendChild(relationBox);
       }
       const meta = el("div", "lks-ws-viewpoint-meta");
       if (item.confidence) meta.appendChild(el("span", "", `置信度 ${item.confidence}`));
@@ -1253,6 +1275,40 @@
     detail.appendChild(meta);
     if (report.summaryOnly) detail.appendChild(el("p", "lks-ws-warning", "本报告只基于摘要或有限正文，不能视为全文研究结论。"));
     else if (report.partial) detail.appendChild(el("p", "lks-ws-warning", "本报告基于部分正文与摘要混合资料，来源范围已分别标注。"));
+    const quality = task.quality || task.evaluation || null;
+    if (quality) {
+      const box = el("div", "lks-ws-quality");
+      const title = el("div", "lks-ws-quality-head");
+      title.appendChild(el("strong", "", "研究质量（启发式，不是概率）"));
+      title.appendChild(el("span", "lks-ws-muted", `算法 ${quality.scoreVersion || "legacy"}`));
+      box.appendChild(title);
+      const grid = el("div", "lks-ws-quality-grid");
+      const dimensions = [
+        ["内容完整度", quality.completeness],
+        ["证据可信度", quality.evidenceReliability],
+        ["主题覆盖度", quality.topicCoverage],
+      ];
+      for (const [label, dimension] of dimensions) {
+        const item = el("div", "lks-ws-quality-item");
+        item.appendChild(el("span", "lks-ws-muted", label));
+        item.appendChild(el("strong", "", dimension?.label || (dimension?.score == null ? "无法评估" : `${dimension.score} 分`)));
+        item.appendChild(el("span", "lks-ws-muted", dimension?.score == null ? "没有足够数据" : `${dimension.score} / 100`));
+        grid.appendChild(item);
+      }
+      box.appendChild(grid);
+      const overall = quality.overall || { label: quality.qualityLabel, score: quality.score, status: "legacy" };
+      const overallLine = el("p", "lks-ws-quality-overall");
+      overallLine.textContent = `综合质量：${overall.label || (overall.score == null ? "无法评估" : `${overall.score} 分`)}${overall.score != null ? `（${overall.score}/100）` : ""}`;
+      box.appendChild(overallLine);
+      const warnings = [...(quality.completeness?.reasons || []), ...(quality.evidenceReliability?.reasons || []), ...(quality.topicCoverage?.reasons || []), ...(quality.warnings || [])];
+      const uniqueWarnings = [...new Set(warnings)];
+      if (uniqueWarnings.length) {
+        const list = el("ul", "lks-ws-quality-warnings");
+        for (const line of uniqueWarnings.slice(0, 6)) list.appendChild(el("li", "", line));
+        box.appendChild(list);
+      }
+      detail.appendChild(box);
+    }
 
     for (const [key, label] of [
       ["abstract", "研究摘要"], ["background", "研究背景"], ["method", "研究方法"],

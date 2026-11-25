@@ -129,6 +129,12 @@ let mockAgent;
       assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("多观点对比（2 条）")'), "报告缺少多观点");
       assert(!(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("非完整 JSON")')), "解析失败文本被当成报告证据");
       assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("无摘录")'), "空摘录未标记无摘录");
+      for (const label of ["内容完整度", "证据可信度", "主题覆盖度", "启发式，不是概率"]) {
+        assert(await api.evalPage(`document.getElementById("lks-ws-report-detail")?.innerText.includes(${JSON.stringify(label)})`), "缺少质量维度：" + label);
+      }
+      await api.evalPage('document.querySelector(".lks-ws-quality")?.scrollIntoView({ block: "center" })');
+      await sleep(200);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-quality.png"));
       await api.evalPage('document.querySelector(".lks-ws-filter[data-vp-filter=\\"fact\\"]").click()');
       await api.waitFor('document.querySelectorAll("#lks-ws-report-detail .lks-ws-viewpoint").length === 1', 2000);
       assert(await api.evalPage('document.querySelector("#lks-ws-report-detail")?.innerText.includes("模型能力仍在快速提升")'), "事实筛选未生效");
@@ -136,6 +142,9 @@ let mockAgent;
       await api.waitFor('document.querySelectorAll("#lks-ws-report-detail .lks-ws-viewpoint").length === 2', 2000);
             await api.evalPage('[...document.querySelectorAll("#lks-ws-report-detail h4")].find((node) => node.textContent.includes("多观点"))?.scrollIntoView({ block: "center" })');
       await sleep(200);
+      const viewpointText = await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText || ""');
+      for (const label of ["规则推断", "证据 1 条"]) assert(viewpointText.includes(label), "缺少关系 provenance：" + label);
+      await api.evalPage('document.querySelector(".lks-ws-relation-why")?.setAttribute("open", "")');
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-exploration.png"));
       await api.evalPage('[...document.querySelectorAll("#lks-ws-report-detail h4")].find((node) => node.textContent.includes("证据链"))?.scrollIntoView({ block: "center" })');
       await sleep(200);

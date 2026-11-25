@@ -110,15 +110,40 @@ export function normalizeEvidence(raw = {}, source = {}) {
   };
 }
 
+export const RELATION_METHODS = Object.freeze(["rule", "model", "manual"]);
+export const RELATION_STATUSES = Object.freeze(["verified", "inferred", "candidate", "unsupported", "rejected"]);
+const CONFIDENCE_SCORE = Object.freeze({ high: 0.72, medium: 0.52, low: 0.32 });
+
 export function normalizeViewpointRelation(raw = {}) {
   const item = raw && typeof raw === "object" ? raw : {};
+  const id = text(item.id || item.relationId, 80) || hashId("rel", `${item.from || ""}|${item.to || ""}|${item.type || ""}`);
+  const relationType = VIEWPOINT_RELATIONS.includes(item.relationType || item.type) ? (item.relationType || item.type) : "unknown";
+  const confidence = ["high", "medium", "low", "unknown"].includes(item.confidence) ? item.confidence : "unknown";
+  const evidenceIds = sourceIds(item.evidenceIds);
+  let status = RELATION_STATUSES.includes(item.status) ? item.status : "inferred";
+  if (status === "verified" && !evidenceIds.length) status = "unsupported";
+  const confidenceScore = Number.isFinite(item.confidenceScore)
+    ? Math.round(Math.max(0, Math.min(1, item.confidenceScore)) * 100) / 100
+    : (CONFIDENCE_SCORE[confidence] ?? null);
   return {
-    id: text(item.id, 80) || hashId("rel", `${item.from || ""}|${item.to || ""}|${item.type || ""}`),
-    from: text(item.from, 80),
-    to: text(item.to, 80),
-    type: VIEWPOINT_RELATIONS.includes(item.type) ? item.type : "unknown",
-    rationale: text(item.rationale, 500),
-    confidence: ["high", "medium", "low", "unknown"].includes(item.confidence) ? item.confidence : "unknown",
+    id,
+    relationId: id,
+    from: text(item.sourceViewpointId || item.from, 80),
+    to: text(item.targetViewpointId || item.to, 80),
+    sourceViewpointId: text(item.sourceViewpointId || item.from, 80),
+    targetViewpointId: text(item.targetViewpointId || item.to, 80),
+    type: relationType,
+    relationType,
+    method: RELATION_METHODS.includes(item.method) ? item.method : "rule",
+    status,
+    confidence,
+    confidenceScore,
+    confidenceHeuristic: true,
+    evidenceIds,
+    evidenceScope: text(item.evidenceScope, 40) || "relation",
+    rationale: text(item.explanation || item.rationale, 500),
+    explanation: text(item.explanation || item.rationale, 500),
+    createdAt: text(item.createdAt, 40),
   };
 }
 

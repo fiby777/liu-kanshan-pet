@@ -165,7 +165,22 @@
     if (task.evaluation) {
       const ev = el("section", "lks-research-section");
       ev.appendChild(el("h4", "", "质量与缺口"));
-      ev.appendChild(el("p", "", `质量分 ${task.evaluation.score ?? "—"} · 全文 ${task.evaluation.fullSources ?? 0} · 部分正文 ${task.evaluation.partialSources ?? 0} · 摘要 ${task.evaluation.summarySources ?? 0} · 失败 ${task.evaluation.failedSources ?? 0}`));
+      if (task.evaluation.completeness) {
+        const dims = [
+          ["内容完整度", task.evaluation.completeness],
+          ["证据可信度", task.evaluation.evidenceReliability],
+          ["主题覆盖度", task.evaluation.topicCoverage],
+        ];
+        const dimList = el("ul", "lks-research-list");
+        for (const [label, dim] of dims) {
+          dimList.appendChild(el("li", "", `${label}：${dim?.label || "无法评估"}${dim?.score == null ? "" : `（${dim.score}/100）`}`));
+        }
+        ev.appendChild(dimList);
+        ev.appendChild(el("p", "", `综合质量：${task.evaluation.overall?.label || task.evaluation.qualityLabel || "无法评估"}${task.evaluation.score == null ? "" : `（${task.evaluation.score}/100，启发式）`}`));
+      } else {
+        ev.appendChild(el("p", "", `质量分 ${task.evaluation.score ?? "—"}（旧算法）`));
+      }
+      ev.appendChild(el("p", "", `全文 ${task.evaluation.fullSources ?? 0} · 部分正文 ${task.evaluation.partialSources ?? 0} · 摘要 ${task.evaluation.summarySources ?? 0} · 失败 ${task.evaluation.failedSources ?? 0}`));
       ev.appendChild(el("p", "", `全文率 ${task.evaluation.fullTextRate ?? 0}% · 有效正文率 ${task.evaluation.effectiveTextRate ?? 0}% · 分析完成率 ${task.evaluation.analysisRate ?? 0}% · 已验证引用率 ${task.evaluation.citationRate ?? 0}%`));
       if (task.evaluation.gaps?.length) {
         const list = el("ul", "lks-research-list");

@@ -111,3 +111,42 @@ export function classifyViewpointRelations(viewpoints = []) {
   }
   return output;
 }
+
+
+/** Attach provenance to rule-derived relations. It never upgrades a relation to
+ * verified: evidence IDs support the two viewpoints' claims, not the relation
+ * itself, so the best non-manual status is "candidate". */
+export function attachRelationEvidence(relations = [], viewpoints = [], evidence = []) {
+  const evidenceIds = new Set(evidence.map((row) => String(row.id || row.evidenceId || "")).filter(Boolean));
+  const byViewpoint = new Map();
+  for (const row of evidence) {
+    const id = String(row.id || row.evidenceId || "");
+    if (!id) continue;
+    for (const viewpointId of [...(row.supportsViewpoints || []), ...(row.opposesViewpoints || [])]) {
+      const key = String(viewpointId);
+      if (!byViewpoint.has(key)) byViewpoint.set(key, new Set());
+      byViewpoint.get(key).add(id);
+    }
+  }
+  return relations.map((relation) => {
+    const from = String(relation.from || relation.sourceViewpointId || "");
+    const to = String(relation.to || relation.targetViewpointId || "");
+    const ids = [...new Set([...(byViewpoint.get(from) || []), ...(byViewpoint.get(to) || [])])]
+      .filter((id) => evidenceIds.has(id));
+    const status = relation.status === "unsupported" || relation.status === "rejected"
+      ? relation.status
+      : ids.length ? "candidate" : "inferred";
+    const base = relation.rationale || relation.explanation || "";
+    const explanation = ids.length
+      ? `${base} 关联证据仅支持相关观点主张，尚未证明关系本身。`
+      : `${base} 暂无关联证据，关系仅为推断。`;
+    return normalizeViewpointRelation({
+      ...relation,
+      evidenceIds: ids,
+      evidenceScope: "viewpoint_claims",
+      status,
+      explanation,
+      rationale: explanation,
+    });
+  });
+}

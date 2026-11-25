@@ -8,11 +8,12 @@
  */
 import { ResearchError } from "./errors.js";
 import { extractViewpoints } from "../exploration/viewpoints.js";
-import { classifyViewpointRelations } from "../exploration/relations.js";
+import { classifyViewpointRelations, attachRelationEvidence } from "../exploration/relations.js";
 import { buildEvidenceChain } from "../exploration/evidence.js";
 import { detectGaps } from "../exploration/gaps.js";
 import { classifyResearchType } from "../exploration/research-types.js";
 import { ADAPTIVE_LIMITS, planNextRound } from "../exploration/adaptive.js";
+import { buildQuality } from "../exploration/quality.js";
 
 export const RESEARCH_EXECUTION_VERSION = 1;
 
@@ -340,8 +341,9 @@ export function createResearchExecutor({
     const analyses = task.sourceAnalyses || {};
     const researchType = classifyResearchType(task.originalQuery || task.topic || "");
     const viewpoints = extractViewpoints({ sources, analyses });
-    const relations = classifyViewpointRelations(viewpoints);
-    const chain = buildEvidenceChain({ sources, analyses, viewpoints, relations });
+    const rawRelations = classifyViewpointRelations(viewpoints);
+    const chain = buildEvidenceChain({ sources, analyses, viewpoints, relations: rawRelations });
+    const relations = attachRelationEvidence(rawRelations, viewpoints, chain.evidence);
     const gaps = detectGaps({ viewpoints, relations, evidence: chain.evidence, researchType });
     return {
       researchType,
@@ -884,42 +886,26 @@ export function createResearchExecutor({
     const steps = task.explorationPlan || [];
     const completedSteps = steps.filter((step) => step.status === "completed").length;
     const failedSteps = steps.filter((step) => step.status === "failed").length;
-    const quality = qualityOf(task);
-    const answered = new Set();
-    for (const source of task.sources || []) {
-      for (const id of source.subQuestionIds || []) answered.add(id);
-    }
-    const coverage = task.subQuestions.length
-      ? Math.round((answered.size / task.subQuestions.length) * 100)
-      : 0;
-    const gaps = [];
+    const quality = buildQuality(task);
+    const coverage = quality.topicCoverage.score == null ? 0 : quality.topicCoverage.score;
+    const gaps = Array.isArray(quality.warnings) ? [...quality.warnings] : [];
     if (!quality.sourceCount) gaps.push("没有获得可用来源");
     if (quality.sourceCount > 0 && quality.sourceCount < 3) gaps.push("来源数量偏少");
-    if (quality.fullSources === 0) {
-      gaps.push(quality.summarySources > 0 && quality.partialSources === 0
-        ? "没有获取到完整正文，报告只能达到摘要级"
-        : "没有获取到完整正文，报告基于部分正文");
-    } else if (quality.partialSources > 0) {
-      gaps.push("部分来源仅取得部分正文");
-    }
     if (failedSteps) gaps.push(`有 ${failedSteps} 个研究步骤未完成`);
-    if (quality.analysisRate < 100) gaps.push("部分来源未完成逐篇分析");
-    if (quality.citationRate < 100) gaps.push("部分结论缺少可验证引用");
-    const scoreBase = quality.sourceCount
-      ? 20 + quality.fullTextRate * 0.3 + quality.effectiveTextRate * 0.15 + quality.analysisRate * 0.25 + quality.citationRate * 0.1
-      : 0;
-    const score = Math.max(0, Math.min(100, Math.round(scoreBase - (failedSteps ? 8 : 0))));
-    const capped = quality.fullSources === 0 ? Math.min(score, 79) : score;
+    if (quality.completeness.failedAnalyses) gaps.push("部分来源未完成逐篇分析");
+    if (quality.evidenceReliability.status === "unavailable") gaps.push("没有可核验引用或证据，证据可信度无法评估");
+    if (quality.evidenceReliability.missingExcerpt) gaps.push("部分引用缺少可核验摘录");
+    const partial = quality.partial || failedSteps > 0 || Boolean(task.report && task.report.partial);
     return {
-      score: capped,
-      coverage,
       ...quality,
+      score: quality.overall.score,
+      coverage,
       summaryOnly: quality.summaryOnly || Boolean(task.report && task.report.summaryOnly),
-      partial: quality.partial || failedSteps > 0 || Boolean(task.report && task.report.partial),
+      partial,
       completedSteps,
       totalSteps: steps.length,
       failedSteps,
-      gaps,
+      gaps: [...new Set(gaps)],
       viewpointCount: Array.isArray(task.viewpoints) ? task.viewpoints.length : 0,
       evidenceCount: Array.isArray(task.evidenceChain) ? task.evidenceChain.length : 0,
       rounds: Array.isArray(task.adaptiveRounds) ? task.adaptiveRounds.length : (task.rounds || 0),

@@ -357,10 +357,19 @@ async function startMockAgentCore(options = {}) {
           fullTextRate: 0,
           effectiveTextRate: 0,
           analysisRate: 100,
-          citationRate: 100,
+          citationRate: 0,
           evidenceCount: 1,
-          score: 72,
+          score: 42,
+          legacyScore: 72,
+          scoreVersion: "2.0",
+          scoreHeuristic: true,
+          qualityLabel: "证据不足",
           summaryOnly: true,
+          completeness: { score: 25, status: "low", label: "低", full: 0, partial: 0, summary: 1, failed: 0, total: 1, reasons: ["没有获取到完整正文"] },
+          evidenceReliability: { score: 38, status: "low", label: "证据不足", checkedRefs: 2, verifiedRefs: 0, checkedEvidence: 2, verifiedEvidence: 0, reasons: ["2 条引用缺少摘录"] },
+          topicCoverage: { score: 50, status: "partial", label: "部分完成", questions: 2, covered: 1, reasons: ["1 个子问题没有分析或证据"] },
+          overall: { score: 42, status: "low", label: "证据不足", reasons: ["证据可信度低"] },
+          warnings: ["本报告只基于摘要或有限正文，不能视为全文研究结论。"],
         };
         task.evaluation = { ...task.quality, score: 72, coverage: 80, gaps: ["只有摘要，未获取完整正文"] };
         task.report = {
@@ -400,7 +409,13 @@ async function startMockAgentCore(options = {}) {
           { id: "vp1", claim: "Agent 架构决定成本结构。", subject: "Agent 架构", premises: ["架构是资源分配问题"], arguments: ["不同架构的调用成本不同"], scope: ["通用 Agent"], sourceIds: ["src1"], evidenceIds: [], confidence: "high", limitations: [], viewpointType: "opinion", sourceTitle: "测试来源", sourceUrl: "https://www.zhihu.com/question/1/answer/1" },
           { id: "vp2", claim: "模型能力仍在快速提升。", subject: "模型能力", premises: [], arguments: ["模型迭代数据"], scope: ["通用模型"], sourceIds: ["src1"], evidenceIds: [], confidence: "medium", limitations: [], viewpointType: "fact", sourceTitle: "另一来源", sourceUrl: "https://www.zhihu.com/question/1/answer/2" },
         ];
-        task.viewpointRelations = [{ id: "rel1", from: "vp1", to: "vp2", type: "different_scope", rationale: "一个谈架构成本，一个谈模型能力", confidence: "medium" }];
+        task.viewpointRelations = [{
+          id: "rel1", relationId: "rel1", from: "vp1", to: "vp2", sourceViewpointId: "vp1", targetViewpointId: "vp2",
+          type: "different_scope", relationType: "different_scope", method: "rule", status: "inferred",
+          confidence: "medium", confidenceScore: 0.52, confidenceHeuristic: true, evidenceIds: ["ev1"],
+          evidenceScope: "viewpoint_claims", rationale: "一个谈架构成本，一个谈模型能力；关联证据仅支持观点主张。",
+          explanation: "一个谈架构成本，一个谈模型能力；关联证据仅支持观点主张。", createdAt: "2025-01-01T00:00:00.000Z",
+        }];
         task.evidenceChain = [
           { id: "ev1", claim: "架构决定成本结构", sourceId: "src1", sourceTitle: "测试来源", sourceUrl: "https://www.zhihu.com/question/1/answer/1", excerpt: "测试摘要", supportsViewpoints: ["vp1"], opposesViewpoints: [], status: "single_source", type: "opinion" },
           { id: "ev2", claim: "模型能力仍在提升", sourceId: "src1", sourceTitle: "另一来源", sourceUrl: "https://www.zhihu.com/question/1/answer/2", excerpt: "", supportsViewpoints: ["vp2"], opposesViewpoints: [], status: "unverified", type: "fact" },
