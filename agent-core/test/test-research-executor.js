@@ -244,7 +244,9 @@ test("报告模型失败时生成基于逐篇分析的本地综合报告", async
   assert.equal(result.report.references.length, 2);
   assert.equal(result.report.evidence.length, 2);
   assert.equal(result.report.summaryOnly, false);
-  assert.ok(result.quality.citationRate > 0);
+  assert.equal(result.quality.citationRate, 0);
+  assert.ok(result.report.references.every((ref) => ref.verificationStatus === "unverified"));
+  assert.ok(result.report.references.every((ref) => ref.verificationReason === "missing_excerpt"));
 });
 
 test("全文与摘要混合时分别标记", async () => {

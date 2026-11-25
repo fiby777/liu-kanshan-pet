@@ -67,8 +67,8 @@ ID 使用稳定 FNV 哈希；同一观点按 claim 去重，来源合并而不�
 
 ## 3. 测试
 
-- 全后端 **518/518 PASS**：472 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent。
-- `test-exploration` 8/8。
+- 全后端 **539/539 PASS**：493 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent。
+- `test-exploration` 9/9（含 source_missing）；`test-citation-verification` 12/12。
 - `test-research-executor` 12/12（含自适应搜索与轮次）。
 - `test-knowledge-engine` 7/7；`test-agent-tools` 8/8；`test-kb-service` 7/7。
 - stage37 8/8；stage37-real 1/1；stage38 3/3；stage34 3/3；stage35 6/6；stage36-learning 5/5；functional 28/28。
@@ -85,4 +85,11 @@ ID 使用稳定 FNV 哈希；同一观点按 claim 去重，来源合并而不�
 
 ## 5. 结论
 
-阶段四十达到可演示的通用知识探索能力：能识别研究类型、抽取多观点、区分前提/范围/冲突、发现缺口并有限轮次补充、生成带证据链和引用校验的报告、沉淀到 KB，并在工作台展示真实数据。整体为 PASS（受外部全文和价格限制的部分明确标 PARTIAL/BLOCKED）。
+阶段四十达到可演示的通用知识探索能力，但 P0-1 修复后需更严格看待引用：空摘录不得冒充 verified。研究主链路为 PASS，证据完整性/真实全文为 PARTIAL，历史报告引用需降级展示。
+
+## P0-1 后续修复
+
+- 引用真实性已从“空摘录即 verified”改为“必须有真实 sourceId、有效 URL、非空摘录且正文包含”；空摘录/无正文/不匹配分别有明确原因。
+- 证据/观点不再默认 verified；KB 证据图与质量分重构仍未实施（后续 P0）。
+- 该修复不改变研究主链路，只收紧引用与证据验证；历史报告不重写原数据，由 UI/Markdown 重新判定展示状态。
+- 因为未重跑新的真实模型研究，真实生成端到端标 NOT TESTED；Mock 与历史真实任务的展示已 PASS。

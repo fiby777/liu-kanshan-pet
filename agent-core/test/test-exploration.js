@@ -65,6 +65,17 @@ test("证据链标记 single/contested 与来源分组", () => {
   assert(chain.evidence.some((item) => item.sourceUrl === sources[0].url));
 });
 
+
+test("证据来源缺少 sourceId 时标记 source_missing", () => {
+  const noIdSources = [{ url: "https://example.com/no-id", title: "无 ID 来源", snippet: "有摘录但没有稳定 ID" }];
+  const views = [normalizeViewpoint({ claim: "没有来源 ID 的观点", sourceUrl: noIdSources[0].url }, noIdSources[0])];
+  const chain = buildEvidenceChain({ sources: noIdSources, analyses: {}, viewpoints: views });
+  assert(chain.evidence.length >= 1);
+  assert.equal(chain.evidence[0].status, "source_missing");
+  assert.equal(chain.stats.sourceMissingCount, 1);
+  assert.equal(chain.stats.verifiedCount, 0);
+});
+
 test("通用研究类型和维度", () => {
   assert.equal(classifyResearchType("帮我研究知乎上关于乒乓球拍的推荐").type, "commodity");
   assert.equal(classifyResearchType("研究本地 AI Agent 技术架构").type, "technology");

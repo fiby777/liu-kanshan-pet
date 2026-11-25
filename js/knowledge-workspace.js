@@ -1055,19 +1055,47 @@
     return items;
   }
 
+  function citationCheckOf(ref) {
+    const status = String(ref?.verificationStatus || "");
+    const excerpt = String(ref?.excerpt || "").trim();
+    if (status === "missing_source" || !ref?.sourceId) {
+      return { key: "missing_source", label: "来源缺失", reason: ref?.verificationReason || "source_id_missing", tone: "warn" };
+    }
+    if (!excerpt) return { key: "missing_excerpt", label: "无摘录", reason: "missing_excerpt", tone: "warn" };
+    if (status === "verified") return { key: "verified", label: "已验证", reason: ref?.verificationReason || "exact_excerpt", tone: "ok" };
+    const labels = {
+      content_unavailable: "无法核验原文",
+      excerpt_mismatch: "摘录不匹配",
+      url_mismatch: "URL 不匹配",
+      missing_excerpt: "无摘录",
+      not_checked: "未核验",
+    };
+    return { key: status || "unverified", label: labels[status] || "未验证", reason: ref?.verificationReason || status || "unverified", tone: "warn" };
+  }
+
+  function evidenceCheckOf(row) {
+    if (!row?.sourceId) return { label: "来源缺失", tone: "warn" };
+    if (!String(row?.excerpt || "").trim()) return { label: "无摘录", tone: "warn" };
+    const labels = { multiple_sources: "多来源", single_source: "单来源", contested: "有争议", unverified: "未验证", insufficient: "证据不足", source_unavailable: "来源不可用", source_missing: "来源缺失" };
+    return { label: labels[row.status] || row.status || "未验证", tone: row.status === "contested" ? "warn" : "" };
+  }
+
   function renderEvidenceChain(task, detail) {
     const evidence = Array.isArray(task?.evidenceChain) ? task.evidenceChain : [];
     if (!evidence.length) return;
     const stats = task.evidenceStats || {};
     detail.appendChild(el("h4", "", `证据链（${evidence.length}）`));
-    const summary = el("p", "lks-ws-muted", `已验证 ${stats.verifiedCount || 0} · 争议 ${stats.contestedCount || 0} · 未验证 ${stats.unverifiedCount || 0} · 来源组 ${stats.sourceGroups || 0}`);
+    const sourceBacked = evidence.filter((row) => row.sourceId && String(row.excerpt || "").trim() && ["multiple_sources", "single_source", "contested"].includes(row.status)).length;
+    const unsupported = evidence.filter((row) => !row.sourceId || !String(row.excerpt || "").trim() || ["unverified", "insufficient", "source_unavailable", "source_missing"].includes(row.status)).length;
+    const summary = el("p", "lks-ws-muted", `来源明确 ${sourceBacked} · 争议 ${stats.contestedCount || 0} · 待核验 ${unsupported} · 来源组 ${stats.sourceGroups || 0}`);
     detail.appendChild(summary);
     const list = el("div", "lks-ws-evidence");
-    const statusLabelMap = { multiple_sources: "多来源", single_source: "单来源", contested: "有争议", unverified: "未验证", insufficient: "证据不足", source_unavailable: "来源不可用" };
     for (const row of evidence.slice(0, 12)) {
       const item = el("div", "lks-ws-evidence-row");
       item.appendChild(el("strong", "", row.claim || "证据"));
-      item.appendChild(el("span", "lks-ws-muted", `${statusLabelMap[row.status] || row.status || "未知"} · ${row.sourceTitle || ""}`));
+      const control = evidenceCheckOf(row);
+      item.appendChild(badge(control.label, control.tone));
+      item.appendChild(el("span", "lks-ws-muted", row.sourceTitle || ""));
       if (row.excerpt) item.appendChild(el("p", "lks-ws-muted", row.excerpt.slice(0, 220)));
       if (row.sourceUrl) {
         const link = el("a", "lks-ws-link", "查看来源");
@@ -1296,12 +1324,19 @@
     }
     if (Array.isArray(report.references) && report.references.length) {
       detail.appendChild(el("h4", "", "来源与引用"));
+      const checks = report.references.map(citationCheckOf);
+      const counts = { verified: 0, missing_source: 0, missing_excerpt: 0, unverified: 0 };
+      for (const check of checks) counts[check.key] = (counts[check.key] || 0) + 1;
+      detail.appendChild(el("p", "lks-ws-muted", `已验证 ${counts.verified} · 无摘录 ${counts.missing_excerpt} · 来源缺失 ${counts.missing_source} · 未通过 ${report.references.length - counts.verified}`));
       const list = el("div", "lks-ws-references");
-      for (const ref of report.references.slice(0, 30)) {
+      for (let index = 0; index < report.references.length; index += 1) {
+        const ref = report.references[index];
+        const check = checks[index];
         const item = el("div", "lks-ws-reference");
         item.appendChild(el("strong", "", ref.title || ref.sourceId || "来源"));
         item.appendChild(el("span", "lks-ws-muted", ref.url || ""));
-        if (ref.verificationStatus) item.appendChild(badge(ref.verificationStatus === "verified" ? "已验证" : ref.verificationStatus === "unverified" ? "待核验" : ref.verificationStatus, ref.verificationStatus === "verified" ? "ok" : "warn"));
+        item.appendChild(badge(check.label, check.key === "verified" ? "ok" : "warn"));
+        item.appendChild(el("span", "lks-ws-muted", `摘录 ${ref.excerptLength ?? String(ref.excerpt || "").trim().length} 字 · ${check.reason}`));
         list.appendChild(item);
       }
       detail.appendChild(list);
@@ -1363,8 +1398,10 @@
     if (Array.isArray(report.references)) {
       lines.push("## 来源", "");
       report.references.forEach((ref) => {
-        const check = ref.verificationStatus ? `（${ref.verificationStatus}）` : "";
-        lines.push(`- ${ref.title || ref.sourceId || "来源"}: ${ref.url || ""} ${check}`);
+        const check = citationCheckOf(ref);
+        const excerpt = String(ref.excerpt || "").trim();
+        lines.push(`- ${ref.title || ref.sourceId || "来源"}: ${ref.url || ""}（${check.label}；${check.reason}；摘录 ${excerpt.length} 字）`);
+        if (excerpt) lines.push(`  > ${excerpt.slice(0, 300)}`);
       });
       lines.push("");
     }

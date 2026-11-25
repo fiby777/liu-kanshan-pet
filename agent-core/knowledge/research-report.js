@@ -26,6 +26,10 @@ function normalizeReference(raw, sourceMap) {
   const item = raw && typeof raw === "object" ? raw : {};
   const sourceId = text(item.sourceId || item.source_id || item.sourceContentId, 120);
   const source = sourceMap.get(sourceId) || {};
+  const excerpt = text(item.excerpt, 300);
+  const verificationStatus = VERIFICATION.has(item.verificationStatus || item.verification_status)
+    ? item.verificationStatus || item.verification_status
+    : "unverified";
   return {
     sourceId,
     title: text(item.title || source.title, 240),
@@ -33,7 +37,13 @@ function normalizeReference(raw, sourceMap) {
     author: text(item.author || source.author, 120),
     contentType: text(item.contentType || source.contentType, 40),
     contentStatus: sourceStatus(item.contentStatus || source.contentStatus),
-    excerpt: text(item.excerpt, 300),
+    excerpt,
+    excerptLength: Number.isFinite(Number(item.excerptLength ?? item.excerpt_length))
+      ? Math.max(0, Number(item.excerptLength ?? item.excerpt_length))
+      : excerpt.length,
+    verificationStatus,
+    verificationReason: text(item.verificationReason || item.verification_reason, 80),
+    verifiedAgainst: text(item.verifiedAgainst || item.verified_against, 40),
   };
 }
 
@@ -74,10 +84,15 @@ export function normalizeResearchReport(raw = {}, meta = {}) {
       supportingSourceIds: supporting,
       opposingSourceIds: opposing,
       excerpt: text(value.excerpt, 400),
+      excerptLength: Number.isFinite(Number(value.excerptLength ?? value.excerpt_length))
+        ? Math.max(0, Number(value.excerptLength ?? value.excerpt_length))
+        : text(value.excerpt, 400).length,
       type: text(value.type, 40) || "unknown",
       verificationStatus: VERIFICATION.has(value.verification_status || value.verificationStatus)
         ? value.verification_status || value.verificationStatus
         : "unverified",
+      verificationReason: text(value.verificationReason || value.verification_reason, 80),
+      verifiedAgainst: text(value.verifiedAgainst || value.verified_against, 40),
     };
   }).filter((entry) => entry.claim);
   return {

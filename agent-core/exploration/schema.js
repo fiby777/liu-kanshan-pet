@@ -24,6 +24,7 @@ export const EVIDENCE_STATUSES = Object.freeze([
   "insufficient",
   "unverified",
   "source_unavailable",
+  "source_missing",
 ]);
 
 export const RESEARCH_TYPES = Object.freeze([

@@ -56,6 +56,7 @@ export function buildEvidenceChain({ sources = [], analyses = {}, viewpoints = [
         if (!excerpt) status = "insufficient";
         if (!source.url) status = "unverified";
         if (["FAILED", "PENDING"].includes(source.contentStatus)) status = "source_unavailable";
+        if (!source.id) status = "source_missing";
         evidence.push(normalizeEvidence({
           claim: item.claim || viewpoint.claim,
           sourceId: source.id,
@@ -100,6 +101,7 @@ export function buildEvidenceChain({ sources = [], analyses = {}, viewpoints = [
       verifiedCount: evidence.filter((item) => ["multiple_sources", "single_source"].includes(item.status)).length,
       unverifiedCount: evidence.filter((item) => item.status === "unverified").length,
       contestedCount: evidence.filter((item) => item.status === "contested").length,
+      sourceMissingCount: evidence.filter((item) => item.status === "source_missing").length,
       sourceGroups: groups.size,
     },
   };

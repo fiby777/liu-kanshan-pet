@@ -17,12 +17,13 @@
 
 | 项 | 结果 | 说明 |
 | --- | --- | --- |
-| test-exploration | PASS 8/8 | 观点规范化/提取、关系、缺口、证据链、研究类型、预算与停止 |
+| test-exploration | PASS 9/9 | 观点规范化/提取、关系、缺口、证据链、研究类型、预算与停止 |
+| test-citation-verification | PASS 12/12 | 空摘录/空格/缺 sourceId/URL/正文/历史/多引用 |
 | test-research-executor | PASS 12/12 | 含自适应补充搜索、轮次保存、无来源/全失败、摘要回退 |
 | test-knowledge-engine | PASS 7/7 | 13 节报告、引用、模型非 JSON 降级 |
 | test-agent-tools | PASS 8/8 | 31 工具白名单、research_generate_report 参数 |
 | test-kb-service | PASS 7/7 | 含观点资产与 conflicts→opposes 关系 |
-| 全后端 `npm test` | PASS 518/518 | 473 主 + 7 knowledge + 4 HTTP + 9 KB + 25 learning/agent（最终复跑） |
+| 全后端 `npm test` | PASS 539/539 | 493 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent（最终复跑） |
 | stage37 UI | PASS 8/8 | 多观点、证据链、自适应轮次、报告操作 |
 | stage37-real | PASS 1/1 | 真实工作台、真实报告详情，含自适应轮次/多观点/证据链断言 |
 | stage38 | PASS 3/3 | Agent 列表/步骤/暂停/重试/取消 |
@@ -41,7 +42,7 @@
   - 自适应：2 轮，累计新增 1 个来源、1 条分析；第 2 轮无新来源后停止，`no_new_sources`。
   - 研究类型：`commodity`（商品），维度包含型号/材质/参考价格/适用人群/优点/缺点/性价比。
   - 观点 4 条、观点关系 6 条、证据链 4 条（已验证 3、争议 0、未验证 0、来源组 6）。
-  - 正式报告存在；6 条引用全部 verified；整体 `completion=partial`。
+  - 正式报告存在；历史数据中 6 条引用字段为 verified，但 P0-1 复核发现 6 条 excerpt 均为空；当前 validator/UI 不再认可，标 unverified/missing_excerpt，整体 `completion=partial`。
   - 质量 score 66；`fullTextRate=0`、`effectiveTextRate=100`、`analysisRate=83`、`citationRate=100`。
   - 价格：没有电商价格 API；不把讨论中的价格当实时报价，价格结论标 BLOCKED/待核验。
 - 真实 UI 截图：`tests/browser/shots/37-workspace-real.png`、`37-workspace-real-exploration.png`、`37-workspace-real-evidence.png`。
@@ -62,3 +63,12 @@
 - 37.3 多观点、37.4 证据链、37.5 自适应探索、37.6 通用主题研究已达到可演示水平。
 - 乒乓球拍 Demo 可真实运行并展示观点/证据/缺口/轮次。
 - 价格与全文能力受外部限制，必须按 BLOCKED/PARTIAL 展示，不能宣称已获取完整数据。
+
+## P0-1 引用真实性修复测试
+
+- `test/test-citation-verification.js`：12/12 PASS（空摘录、空格、匹配、不匹配、缺 sourceId、URL 不匹配、无正文、无 contentRef、证据无 sourceIds、证据 source 无效、历史空摘录、多条引用独立验证）。
+- `test/test-exploration.js`：新增 source_missing 用例；合并 21/21 PASS。
+- `test/test-research-executor.js`：12/12 PASS；本地综合报告的空摘录引用现在正确计为未验证（citationRate 0），不改写历史。
+- `stage37`：8/8 PASS；Mock 历史空摘录显示“无摘录”，引用区显示“已验证 0 · 无摘录 1 · 来源缺失 0 · 未通过 2”。
+- `stage37-real`：1/1 PASS；真实历史报告中的空摘录不再显示绿色“已验证”，降级为“无摘录”。
+- 后续执行完整 `npm test`；新真实模型报告生成未重跑，标 NOT TESTED。

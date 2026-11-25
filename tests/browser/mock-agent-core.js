@@ -388,7 +388,7 @@ async function startMockAgentCore(options = {}) {
           conclusion: "测试结论。",
           limitations: ["只有摘要"],
           futureResearch: ["获取全文"],
-          references: [{ sourceId: "src1", title: "测试来源", url: "https://www.zhihu.com/question/1/answer/1", excerpt: "测试摘要", verificationStatus: "unverified" }],
+          references: [{ sourceId: "src1", title: "测试来源", url: "https://www.zhihu.com/question/1/answer/1", excerpt: "测试摘要", verificationStatus: "unverified" }, { sourceId: "src1", title: "历史空摘录来源", url: "https://www.zhihu.com/question/1/answer/1", excerpt: "", verificationStatus: "verified" }],
           partial: true,
           summaryOnly: true,
           citationChecks: { checked: 1, verified: 0, unverified: 1, missingSource: 0 },
