@@ -157,6 +157,12 @@ export function normalizeGap(raw = {}) {
     queryCandidates: strings(item.queryCandidates, 5, 200),
     priority: ["high", "medium", "low"].includes(item.priority) ? item.priority : "medium",
     blockedReason: text(item.blockedReason, 300),
+    preferredSource: ["zhihu", "web", "mixed", "any", "blocked"].includes(item.preferredSource)
+      ? item.preferredSource
+      : "any",
+    sourceReason: text(item.sourceReason, 300),
+    status: ["open", "searching", "resolved", "blocked"].includes(item.status) ? item.status : "open",
+    relatedQuestion: text(item.relatedQuestion, 300),
   };
 }
 

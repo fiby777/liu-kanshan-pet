@@ -1,0 +1,690 @@
+{
+  "output": {
+    "taskId": "research_950131bc82534f9389eeae13",
+    "status": "cancelled",
+    "completion": "complete",
+    "sourceCount": 3,
+    "providers": {
+      "zhihu": 3
+    },
+    "sourceTypes": {
+      "community": 3
+    },
+    "contentStatuses": {
+      "PARTIAL_TEXT": 3
+    },
+    "analyses": 1,
+    "adaptiveRounds": [],
+    "adaptiveStopReason": "",
+    "gaps": [],
+    "quality": null,
+    "report": null,
+    "warnings": []
+  },
+  "task": {
+    "schemaVersion": 1,
+    "taskId": "research_950131bc82534f9389eeae13",
+    "title": "关于「AI Agent 技术路线的主要争议与官方技术规格对比」的研究",
+    "originalQuery": "AI Agent 技术路线的主要争议与官方技术规格对比",
+    "normalizedGoal": "AI Agent 技术路线的主要争议与官方技术规格对比",
+    "topic": "AI Agent 技术路线的主要争议与官方技术规格对比",
+    "scope": {
+      "domains": [],
+      "timeRange": "",
+      "geography": "",
+      "exclusions": []
+    },
+    "focusAreas": [
+      "技术路线与核心机制",
+      "当前问题与限制",
+      "方案比较与选择",
+      "争议与官方技术规格对比"
+    ],
+    "subQuestions": [
+      {
+        "id": "q1",
+        "question": "当前主流技术路线和架构由哪些部分组成？",
+        "priority": 1,
+        "importance": "high",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d1",
+        "rationale": "覆盖方向「技术路线与核心机制」中的「主流技术路线」。"
+      },
+      {
+        "id": "q2",
+        "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+        "priority": 2,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d1",
+        "rationale": "覆盖方向「技术路线与核心机制」中的「关键运行机制」。"
+      },
+      {
+        "id": "q3",
+        "question": "实际工程实现中的关键技术约束和取舍是什么？",
+        "priority": 3,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d1",
+        "rationale": "覆盖方向「技术路线与核心机制」中的「工程约束」。"
+      },
+      {
+        "id": "q4",
+        "question": "当前最主要的问题、失败模式和争议是什么？",
+        "priority": 4,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d2",
+        "rationale": "覆盖方向「当前问题与限制」中的「主要问题」。"
+      },
+      {
+        "id": "q5",
+        "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+        "priority": 5,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d2",
+        "rationale": "覆盖方向「当前问题与限制」中的「成本与可靠性」。"
+      },
+      {
+        "id": "q6",
+        "question": "隐私、安全、权限和合规风险如何体现？",
+        "priority": 6,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d2",
+        "rationale": "覆盖方向「当前问题与限制」中的「隐私与安全」。"
+      },
+      {
+        "id": "q7",
+        "question": "比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+        "priority": 7,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d3",
+        "rationale": "覆盖方向「方案比较与选择」中的「比较维度」。"
+      },
+      {
+        "id": "q8",
+        "question": "在不同场景和约束下应如何选择，依据是什么？",
+        "priority": 8,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d3",
+        "rationale": "覆盖方向「方案比较与选择」中的「选择建议」。"
+      }
+    ],
+    "directions": [
+      {
+        "directionId": "d1",
+        "title": "技术路线与核心机制",
+        "summary": "围绕「AI Agent 技术路线的主要争议与官方技术规格对比」的技术路线与核心机制形成 3 个可检索问题。",
+        "priority": 1,
+        "subQuestionIds": [
+          "q1",
+          "q2",
+          "q3"
+        ]
+      },
+      {
+        "directionId": "d2",
+        "title": "当前问题与限制",
+        "summary": "围绕「AI Agent 技术路线的主要争议与官方技术规格对比」的当前问题与限制形成 3 个可检索问题。",
+        "priority": 2,
+        "subQuestionIds": [
+          "q4",
+          "q5",
+          "q6"
+        ]
+      },
+      {
+        "directionId": "d3",
+        "title": "方案比较与选择",
+        "summary": "围绕「AI Agent 技术路线的主要争议与官方技术规格对比」的方案比较与选择形成 2 个可检索问题。",
+        "priority": 3,
+        "subQuestionIds": [
+          "q7",
+          "q8"
+        ]
+      }
+    ],
+    "decomposition": {
+      "source": "local_rules",
+      "version": 1,
+      "createdAt": "2026-11-25T16:34:54.212Z"
+    },
+    "status": "cancelled",
+    "currentStage": "cancelled",
+    "explorationPlan": [
+      {
+        "stepId": "s1",
+        "stepType": "search",
+        "relatedSubQuestion": "q1",
+        "relatedSubQuestions": [
+          "q1"
+        ],
+        "objective": "检索并收集子问题的公开信息：当前主流技术路线和架构由哪些部分组成？",
+        "searchQuery": "AI Agent 技术路线的主要争议与官方技术规格对比 当前主流技术路线和架构由哪些部分组成",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「技术路线与核心机制」中的「主流技术路线」。",
+        "priority": 1,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s2",
+        "stepType": "search",
+        "relatedSubQuestion": "q2",
+        "relatedSubQuestions": [
+          "q2"
+        ],
+        "objective": "检索并收集子问题的公开信息：工具调用、记忆、规划或执行机制分别如何工作？",
+        "searchQuery": "AI Agent 技术路线的主要争议与官方技术规格对比 工具调用、记忆、规划或执行机制分别如何工作",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「技术路线与核心机制」中的「关键运行机制」。",
+        "priority": 2,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s3",
+        "stepType": "search",
+        "relatedSubQuestion": "q3",
+        "relatedSubQuestions": [
+          "q3"
+        ],
+        "objective": "检索并收集子问题的公开信息：实际工程实现中的关键技术约束和取舍是什么？",
+        "searchQuery": "AI Agent 技术路线的主要争议与官方技术规格对比 实际工程实现中的关键技术约束和取舍是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「技术路线与核心机制」中的「工程约束」。",
+        "priority": 3,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s4",
+        "stepType": "search",
+        "relatedSubQuestion": "q4",
+        "relatedSubQuestions": [
+          "q4"
+        ],
+        "objective": "检索并收集子问题的公开信息：当前最主要的问题、失败模式和争议是什么？",
+        "searchQuery": "AI Agent 技术路线的主要争议与官方技术规格对比 当前最主要的问题、失败模式和争议是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「当前问题与限制」中的「主要问题」。",
+        "priority": 4,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s5",
+        "stepType": "search",
+        "relatedSubQuestion": "q5",
+        "relatedSubQuestions": [
+          "q5"
+        ],
+        "objective": "检索并收集子问题的公开信息：成本、可靠性、延迟和运维方面有哪些限制？",
+        "searchQuery": "AI Agent 技术路线的主要争议与官方技术规格对比 成本、可靠性、延迟和运维方面有哪些限制",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「当前问题与限制」中的「成本与可靠性」。",
+        "priority": 5,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s6",
+        "stepType": "search",
+        "relatedSubQuestion": "q6",
+        "relatedSubQuestions": [
+          "q6"
+        ],
+        "objective": "检索并收集子问题的公开信息：隐私、安全、权限和合规风险如何体现？",
+        "searchQuery": "AI Agent 技术路线的主要争议与官方技术规格对比 隐私、安全、权限和合规风险如何体现",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「当前问题与限制」中的「隐私与安全」。",
+        "priority": 6,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s7",
+        "stepType": "search",
+        "relatedSubQuestion": "q7",
+        "relatedSubQuestions": [
+          "q7"
+        ],
+        "objective": "检索并收集子问题的公开信息：比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+        "searchQuery": "AI Agent 技术路线的主要争议与官方技术规格对比 比较对象在目标、成本、效果和适用条件上的关键差异是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「方案比较与选择」中的「比较维度」。",
+        "priority": 7,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s8",
+        "stepType": "search",
+        "relatedSubQuestion": "q8",
+        "relatedSubQuestions": [
+          "q8"
+        ],
+        "objective": "检索并收集子问题的公开信息：在不同场景和约束下应如何选择，依据是什么？",
+        "searchQuery": "AI Agent 技术路线的主要争议与官方技术规格对比 在不同场景和约束下应如何选择，依据是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「方案比较与选择」中的「选择建议」。",
+        "priority": 8,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s9",
+        "stepType": "analysis",
+        "relatedSubQuestion": "q1",
+        "relatedSubQuestions": [
+          "q1",
+          "q2",
+          "q3"
+        ],
+        "objective": "归纳「技术路线与核心机制」方向的观点、证据与限制",
+        "searchQuery": "",
+        "selectedTool": "knowledge_compare_answers",
+        "expectedInformation": "针对方向「技术路线与核心机制」形成可引用的结构化结论，并保留来源。",
+        "priority": 31,
+        "status": "running",
+        "dependencies": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "inputFrom": [
+          "q1",
+          "q2",
+          "q3"
+        ]
+      },
+      {
+        "stepId": "s10",
+        "stepType": "analysis",
+        "relatedSubQuestion": "q4",
+        "relatedSubQuestions": [
+          "q4",
+          "q5",
+          "q6"
+        ],
+        "objective": "归纳「当前问题与限制」方向的观点、证据与限制",
+        "searchQuery": "",
+        "selectedTool": "knowledge_compare_answers",
+        "expectedInformation": "针对方向「当前问题与限制」形成可引用的结构化结论，并保留来源。",
+        "priority": 32,
+        "status": "pending",
+        "dependencies": [
+          "s4",
+          "s5",
+          "s6"
+        ],
+        "inputFrom": [
+          "q4",
+          "q5",
+          "q6"
+        ]
+      },
+      {
+        "stepId": "s11",
+        "stepType": "analysis",
+        "relatedSubQuestion": "q7",
+        "relatedSubQuestions": [
+          "q7",
+          "q8"
+        ],
+        "objective": "归纳「方案比较与选择」方向的观点、证据与限制",
+        "searchQuery": "",
+        "selectedTool": "knowledge_compare_answers",
+        "expectedInformation": "针对方向「方案比较与选择」形成可引用的结构化结论，并保留来源。",
+        "priority": 33,
+        "status": "pending",
+        "dependencies": [
+          "s7",
+          "s8"
+        ],
+        "inputFrom": [
+          "q7",
+          "q8"
+        ]
+      },
+      {
+        "stepId": "s12",
+        "stepType": "report",
+        "relatedSubQuestion": "",
+        "relatedSubQuestions": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7",
+          "q8"
+        ],
+        "objective": "综合全部分析结果生成最终研究报告",
+        "searchQuery": "",
+        "selectedTool": "knowledge_generate_report",
+        "expectedInformation": "输出包含核心结论、观点差异、证据、信息缺口和来源的最终报告。",
+        "priority": 90,
+        "status": "pending",
+        "dependencies": [
+          "s9",
+          "s10",
+          "s11"
+        ],
+        "inputFrom": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7",
+          "q8"
+        ]
+      }
+    ],
+    "planMeta": {
+      "version": 1,
+      "source": "local_rules",
+      "confirmationMode": "auto",
+      "createdAt": "2026-11-25T16:34:54.232Z",
+      "estimatedCalls": 12
+    },
+    "constraints": {},
+    "expectedOutput": "comparison",
+    "depth": "standard",
+    "sourceLimit": 3,
+    "ambiguities": [],
+    "createdAt": "2026-11-25T16:34:54.172Z",
+    "updatedAt": "2026-11-25T16:38:10.471Z",
+    "sources": [
+      {
+        "id": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+        "url": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+        "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+        "snippet": "・建立基准测试。收集一组真实任务，覆盖正常路径、边界情况以及必须遵守的业务规则。即使最初只有 10 个高质量样例，也比凭感觉判断更可靠。\n・比较任务完成质量。不要只看最终答案是否正确，还要检查哪些任务在架构调整后从成功变成失败，或者从失败变成成功。\n・记录成本与延迟。比较 Token 消耗、端到端耗时、失败率以及工具调用次数，避免为了减少 Agent 数量而牺牲任务质量。\n・一次只调整一部分架构。先把调用频繁、共享上下文多、经常连续执行的专业 Agent 合并，再观察结果。不要一次性推翻整个系统。\n・反复运行评测。Agent 具有随机性，单次成功不足以证明架构有效。对于重要任务，应多次运行，并检查那些可能被平均分掩盖的失败案例。\n例如，一个客服系统最初有订单查询 Agent、物流 Agent 和退款 Agent。如果订单查询与物流查询经常连续发生，而且共享大量数据，那么可以尝试把它们合并为一个具备相关 Skills 和 Tools 的主 Agent。\n但如果退款操作需要独立权限和严格审批，就不应该为了追求架构简单而取消这道边界。\n这也揭示了一个重要区别：应该合并的是不必要的上下文边界，",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "bigwhite",
+        "sourceMethod": "official_api",
+        "sourceProvider": "zhihu",
+        "sourceType": "community",
+        "sourceTypeLabel": "社区讨论",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 1102,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-25T16:34:54.790Z",
+        "extractionError": "",
+        "contentHash": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+        "contentRef": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": [
+          "q1"
+        ]
+      },
+      {
+        "id": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+        "url": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+        "title": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+        "snippet": "更新时间：2026 年 8 月 18 日\n适合读者：建议先读上篇 AI 智能体（一）：从“会聊天”到“可运行的智能系统”，建立 Model、Agent、Harness、Environment、Verifier 等基础概念；已经熟悉 Agent 的读者也可以直接阅读本篇。\n本篇重点：围绕后训练、Harness、上下文、工具与执行环境、评测和安全等主线，整理近一年的 Agent 技术进展，并分析当前系统的主要能力边界与工程瓶颈。（本文使用 AI 辅助完成，仅针对通用人工智能，不涉及各专业领域的AI技术）\n一、Agent 能力的扩展\n近一年的 AI 进展很难再用“模型更大、上下文更长、榜单分数更高”概括。模型仍然是能力基础，但真正决定 Agent 是否可用的因素已经扩展到后训练、运行框架、工具、状态、执行环境和验证机制。\n现代 Agent 系统可以概括为 Model + Harness + Context + Tools + Environment + Verifier。\nModel 提供理解与推理能力；Harness 负责组织任务、管理状态、调度工具和控制权限；Context 决定当前推理",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "妲己",
+        "sourceMethod": "official_api",
+        "sourceProvider": "zhihu",
+        "sourceType": "community",
+        "sourceTypeLabel": "社区讨论",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 1033,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-25T16:34:54.790Z",
+        "extractionError": "",
+        "contentHash": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+        "contentRef": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": [
+          "q1"
+        ]
+      },
+      {
+        "id": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+        "url": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+        "title": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?对比 AiPy、Open Interpreter 与 Manus - 知乎",
+        "snippet": "这种架构特别适合一个特点明显的任务类别：需求可以用自然语言描述，执行过程可以用程序表达，结果也可以通过规则或数据进行验证。\n不过，这里的“自动修正”应该理解为框架支持模型利用执行反馈继续尝试，而不是保证所有错误都能被修好。模型可能反复生成不正确的代码，也可能没能识别数据背后的业务问题。涉及金额、库存、合同或财务报告时，仍然需要独立的校验逻辑。\n另外，Python-Use 是一种执行范式，而不是对所有 Agent 工程问题的完整解决方案。任务调度、持久化状态、权限隔离、长时间运行、可观测性和故障恢复，仍然需要根据产品和部署方式进行设计。\n三、三个项目的执行思路，有什么本质区别？\n对比维度 知道创宇 AiPy / Python-Use Open Interpreter Manus Desktop「我的电脑」\n核心执行入口 将 Python 解释环境提供给模型，通过生成和执行代码完成任务 当前公开主仓库已转向基于 Rust 的 Codex 风格编码 Agent，支持命令执行、项目修改与工作流恢复 Agent 通过本地终端执行 CLI 命令，使用已授权目录、工具和应用\n执行方式 Task →",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "量子芯途",
+        "sourceMethod": "official_api",
+        "sourceProvider": "zhihu",
+        "sourceType": "community",
+        "sourceTypeLabel": "社区讨论",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 1034,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-25T16:34:54.790Z",
+        "extractionError": "",
+        "contentHash": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+        "contentRef": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": [
+          "q1"
+        ]
+      }
+    ],
+    "progress": {
+      "phase": "analyzing",
+      "percent": 67,
+      "currentStep": "s9",
+      "message": "正在分析：归纳「技术路线与核心机制」方向的观点、证据与限制",
+      "updatedAt": "2026-11-25T16:34:58.798Z"
+    },
+    "evaluations": [],
+    "evaluation": null,
+    "analyses": {},
+    "sourceAnalyses": {
+      "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b": {
+        "sourceId": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 1102,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "AI Agent 架构的优化和选择",
+            "main_point": "AI Agent 架构的发展正走向两条路径：Single Agent 和 Agent Swarm，关键在于如何优化信息流动和协调成本",
+            "value": "不要崇拜 Agent 数量，要优化信息流动，架构应服务于任务而不是让任务迁就架构",
+            "conclusion": "Single Agent、Subagent 和 Agent Swarm 是构建高效 AI 系统时可以灵活组合的工程工具"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "建立基准测试",
+                "summary": "通过收集高质量样例和多次运行评测来评估架构的有效性",
+                "argument_sequence": [
+                  "建立基准测试。收集一组真实任务，覆盖正常路径、边界情况以及必须遵守的业务规则。即使最初只有 10 个高质量样例，也比凭感觉判断更可靠。",
+                  "比较任务完成质量。不要只看最终答案是否正确，还要检查哪些任务在架构调整后从成功变成失败，或者从失败变成成功。",
+                  "记录成本与延迟。比较 Token 消耗、端到端耗时、失败率以及工具调用次数，避免为了减少 Agent 数量而牺牲任务质量。",
+                  "一次只调整一部分架构。先把调用频繁、共享上下文多、经常连续执行的专业 Agent 合并，再观察结果。不要一次性推翻整个系统。",
+                  "反复运行评测。Agent 具有随机性，单次成功不足以证明架构有效。对于重要任务，应多次运行，并检查那些可能被平均分掩盖的失败案例。"
+                ]
+              }
+            ],
+            "argument_order": "",
+            "conclusion": "架构应该服务于任务，而不是让任务迁就架构"
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_dli34n1",
+              "content": "AI Agent 架构的发展正走向两条路径：Single Agent 和 Agent Swarm，关键在于如何优化信息流动和协调成本。",
+              "explanation": "通过比较多个Agent的协作方式和Single Agent的执行效率，分析哪种架构在特定任务中更优。",
+              "author": "",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+                "sourceType": "",
+                "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+                "author": "",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "AI Agent 架构的发展正走向两条路径：Single Agent 和 Agent Swarm，关键在于如何优化信息流动和协调成本。",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "Single Agent",
+              "meaning": "一种 AI Agent 架构，其中所有任务都由单个 Agent 完成，无需与其他 Agent 协作。",
+              "relation": "与 Agent Swarm 相对应，适用于处理复杂任务，但可能存在上下文损失和维护成本。"
+            },
+            {
+              "term": "Agent Swarm",
+              "meaning": "一种 AI Agent 架构，由多个 Agent 组成，它们可以相互协作完成复杂任务。",
+              "relation": "适用于处理复杂任务，但可能需要更多的协调和维护。"
+            },
+            {
+              "term": "架构优化",
+              "meaning": "根据任务需求，对 AI Agent 架构进行调整，以优化信息流动和协调成本。",
+              "relation": "是 Single Agent 和 Agent Swarm 选择的基础，关键在于如何平衡任务复杂性和协调成本。"
+            }
+          ],
+          "questions": [],
+          "classifications": [
+            {
+              "claim": "AI Agent 架构的优化和选择是一个复杂的问题，需要根据具体任务需求进行分析。",
+              "type": "opinion",
+              "status": "logical_argument",
+              "excerpt": "AI Agent 架构的优化和选择是一个复杂的问题，需要根据具体任务需求进行分析。",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": ""
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+              "sourceType": "generic_text",
+              "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+              "author": "",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "原文未提供",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 1102,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-25T16:37:49.183Z"
+      }
+    },
+    "evidenceMatrix": [],
+    "report": null,
+    "researchType": null,
+    "viewpoints": [],
+    "viewpointRelations": [],
+    "evidenceChain": [],
+    "evidenceRelations": [],
+    "evidenceGroups": [],
+    "evidenceStats": null,
+    "gaps": [],
+    "adaptiveRounds": [],
+    "adaptiveRound": 0,
+    "adaptiveStopReason": "",
+    "reportMeta": {
+      "title": "",
+      "favorite": false,
+      "topicId": "",
+      "tags": [],
+      "savedAt": "",
+      "updatedAt": ""
+    },
+    "quality": null,
+    "usage": null,
+    "stopReason": "用户取消",
+    "rounds": 0,
+    "toolCalls": 10,
+    "warnings": [],
+    "completion": "complete"
+  }
+}

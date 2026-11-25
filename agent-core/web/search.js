@@ -7,15 +7,27 @@
 
 import { fetchPublicPage, WebError } from "./fetch.js";
 
+const NAMED_ENTITIES = {
+  amp: "&", quot: '"', apos: "'", lt: "<", gt: ">",
+  nbsp: " ", ensp: " ", emsp: " ", thinsp: " ",
+  hellip: "…", mdash: "—", ndash: "–", middot: "·",
+  ldquo: "“", rdquo: "”", lsquo: "‘", rsquo: "’",
+};
+
 function decode(value) {
   return String(value || "")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const code = Number.parseInt(hex, 16);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : " ";
+    })
+    .replace(/&#([0-9]+);/g, (_, dec) => {
+      const code = Number.parseInt(dec, 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : " ";
+    })
+    .replace(/&([a-z]+);/gi, (match, name) => NAMED_ENTITIES[name.toLowerCase()] ?? match)
     .replace(/\s+/g, " ")
+    .replace(/\s*阅读更多\s*$/i, "")
     .trim();
 }
 

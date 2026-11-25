@@ -338,3 +338,58 @@ test("自适应探索会基于知识缺口补充搜索并保留轮次记录", as
   assert.ok(result.evidenceChain.length >= 1);
   assert.ok(result.report.viewpoints);
 });
+
+test("跨来源自适应按 queryPlan 调用 web_search 与 web_fetch", async () => {
+  const task = makeTask();
+  const store = makeStore(task);
+  const base = makeTools({ items: 1 });
+  const calls = [];
+  const webItem = {
+    title: "官方规格",
+    url: "https://example.com/spec",
+    snippet: "网页摘要",
+  };
+  const tools = {
+    calls,
+    async execute(name, args) {
+      calls.push({ name, args });
+      if (name === "knowledge_analyze_content") {
+        return { ok: true, data: { items: [{
+          overview: "官方规格参数",
+          summary: { main_point: "官方规格参数需要核实", conclusion: "结论" },
+          key_points: ["参数"],
+          viewpoints: [{ content: "官方规格参数" }],
+          classifications: [{ claim: "规格", type: "fact", status: "verified" }],
+        }] } };
+      }
+      if (name === "web_search") {
+        return { ok: true, data: { items: [webItem] } };
+      }
+      if (name === "web_fetch") {
+        return {
+          ok: true,
+          data: {
+            bytes: 120,
+            items: [{
+              title: "官方规格",
+              url: webItem.url,
+              content: "这是公开网页的正文，用于验证跨来源正文抓取。",
+              summary: "网页正文",
+              contentType: "text/html",
+            }],
+          },
+        };
+      }
+      return base.execute(name, args);
+    },
+  };
+  const executor = createResearchExecutor({ store, tools, adaptive: true });
+  const result = await executor.start(task.taskId);
+  assert.ok(calls.some((item) => item.name === "web_search"), "未调用 web_search");
+  assert.ok(calls.some((item) => item.name === "web_fetch"), "未调用 web_fetch");
+  const webSource = (result.sources || []).find((source) => source.url === webItem.url);
+  assert.ok(webSource, "Web 来源未进入统一来源列表");
+  assert.equal(webSource.sourceProvider, "web");
+  assert.ok(webSource.sourceType);
+  assert.ok(result.adaptiveRounds.some((round) => (round.webSearches || 0) > 0));
+});

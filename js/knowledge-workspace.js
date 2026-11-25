@@ -1027,6 +1027,26 @@
     return ({ verified: "已验证", inferred: "推断", candidate: "候选", unsupported: "证据不足", rejected: "已否定" })[status] || "推断";
   }
 
+  function sourceTypeLabelZh(type) {
+    return ({ official: "官方", academic: "学术", community: "社区", user_experience: "用户经验", news: "新闻", commercial: "商业", unknown: "未知" })[type] || type || "未知";
+  }
+
+  function preferredSourceLabel(value) {
+    return ({ zhihu: "知乎", web: "Web", mixed: "混合", any: "不限", blocked: "受限" })[value] || value || "不限";
+  }
+
+  function gapStatusLabel(value) {
+    return ({ open: "待补充", searching: "检索中", resolved: "已解决", blocked: "受限" })[value] || value || "待补充";
+  }
+
+  function contentStatusLabel(value) {
+    return ({ FULL_TEXT: "全文", PARTIAL_TEXT: "部分正文", SUMMARY_ONLY: "仅摘要", FAILED: "获取失败", PENDING: "待处理" })[value] || value || "未知";
+  }
+
+  function stopReasonLabel(value) {
+    return ({ no_new_sources: "无新增来源", low_return: "新增信息过少", max_rounds: "达到探索轮次上限", search_budget: "达到搜索预算", no_new_queries: "没有新的检索问题", only_blocked_gaps: "剩余缺口均受限" })[value] || value || "未知";
+  }
+
   function viewpointsOf(task) {
     if (Array.isArray(task?.viewpoints) && task.viewpoints.length) {
       const sourceMap = new Map((task.sources || []).map((source) => [String(source.id || source.url), source]));
@@ -1346,11 +1366,31 @@
       for (const round of task.adaptiveRounds.slice(0, 3)) {
         const row = el("div", "lks-ws-evidence-row");
         row.appendChild(el("strong", "", `第 ${round.round || 1} 轮`));
-        row.appendChild(el("span", "lks-ws-muted", `新增来源 ${round.newSources || 0} · 新分析 ${round.newAnalyses || 0} · 查询：${(round.queries || []).join(" / ") || "无"}`));
+        const counts = `知乎搜索 ${round.zhihuSearches || 0} · Web 搜索 ${round.webSearches || 0} · 失败 ${round.failedSearches || 0} · 新增来源 ${round.newSources || 0} · 新分析 ${round.newAnalyses || 0}`;
+        const plan = Array.isArray(round.queryPlan) && round.queryPlan.length
+          ? round.queryPlan.map((item) => `[${item.provider === "web" ? "Web" : "知乎"}] ${item.query}`).join(" / ")
+          : (round.queries || []).join(" / ");
+        row.appendChild(el("span", "lks-ws-muted", `${counts}${plan ? ` · 查询：${plan}` : ""}`));
+        const types = round.sourceTypes && Object.keys(round.sourceTypes).length
+          ? `来源类型：${Object.entries(round.sourceTypes).map(([type, count]) => `${sourceTypeLabelZh(type)} ${count}`).join(" · ")}`
+          : "";
+        if (types) row.appendChild(el("span", "lks-ws-muted", types));
         rounds.appendChild(row);
       }
-      if (task.adaptiveStopReason) rounds.appendChild(el("p", "lks-ws-muted", `停止原因：${task.adaptiveStopReason}`));
+      if (task.adaptiveStopReason) rounds.appendChild(el("p", "lks-ws-muted", `停止原因：${stopReasonLabel(task.adaptiveStopReason)}`));
       detail.appendChild(rounds);
+      const openGaps = (Array.isArray(task.gaps) ? task.gaps : []).filter((gap) => !gap.status || gap.status === "open" || gap.status === "searching");
+      if (openGaps.length) {
+        detail.appendChild(el("h4", "", "未解决的知识缺口"));
+        const box = el("div", "lks-ws-evidence");
+        for (const gap of openGaps.slice(0, 8)) {
+          const row = el("div", "lks-ws-evidence-row");
+          row.appendChild(el("strong", "", gap.description || gap.type || "知识缺口"));
+          row.appendChild(el("span", "lks-ws-muted", `偏好来源：${preferredSourceLabel(gap.preferredSource)} · 状态：${gapStatusLabel(gap.status)}${gap.sourceReason ? ` · ${gap.sourceReason}` : ""}`));
+          box.appendChild(row);
+        }
+        detail.appendChild(box);
+      }
     }
     if (Array.isArray(report.comparison) && report.comparison.length) {
       detail.appendChild(el("h4", "", "观点比较"));
@@ -1367,7 +1407,7 @@
       detail.appendChild(el("h4", "", "逐篇观点与证据"));
       for (const analysis of report.sourceAnalyses.slice(0, 10)) {
         const box = el("details", "lks-ws-analysis");
-        const summary = el("summary", "", `${analysis.title || analysis.sourceId || "来源"} · ${analysis.contentStatus || "CONTENT_UNKNOWN"}`);
+        const summary = el("summary", "", `${analysis.title || analysis.sourceId || "来源"} · ${contentStatusLabel(analysis.contentStatus)}`);
         box.appendChild(summary);
         if (analysis.summary) box.appendChild(el("p", "", isPlaceholderAnalysisText(analysis.summary) ? "该来源未形成可用的结构化结论。" : analysis.summary));
         if (Array.isArray(analysis.keyPoints) && analysis.keyPoints.length) {
@@ -1435,7 +1475,7 @@
     if (Array.isArray(report.sourceAnalyses) && report.sourceAnalyses.length) {
       lines.push("## 逐篇分析", "");
       report.sourceAnalyses.forEach((item) => {
-        lines.push(`### ${item.title || item.sourceId || "来源"}`, "", `状态：${item.contentStatus || "UNKNOWN"}`, "");
+        lines.push(`### ${item.title || item.sourceId || "来源"}`, "", `状态：${contentStatusLabel(item.contentStatus)}`, "");
         if (item.summary && !isPlaceholderAnalysisText(item.summary)) lines.push(item.summary, "");
         if (Array.isArray(item.keyPoints)) item.keyPoints.forEach((point) => lines.push(`- ${point}`));
         lines.push("");

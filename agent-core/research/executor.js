@@ -12,8 +12,9 @@ import { classifyViewpointRelations, attachRelationEvidence } from "../explorati
 import { buildEvidenceChain } from "../exploration/evidence.js";
 import { detectGaps } from "../exploration/gaps.js";
 import { classifyResearchType } from "../exploration/research-types.js";
-import { ADAPTIVE_LIMITS, planNextRound } from "../exploration/adaptive.js";
+import { ADAPTIVE_LIMITS } from "../exploration/adaptive.js";
 import { buildQuality } from "../exploration/quality.js";
+import { classifySourceType, sourceTypeLabel, sourcePreferenceForGap, planSourceRound, summarizeSourceStats } from "../exploration/sources.js";
 
 export const RESEARCH_EXECUTION_VERSION = 1;
 
@@ -127,7 +128,7 @@ export function createResearchExecutor({
     };
   }
 
-  async function addSources(task, items, subQuestionId) {
+  async function addSources(task, items, subQuestionId, provider = "zhihu") {
     const next = [...(task.sources || [])];
     const sourceLimit = Math.min(maxSources, Math.max(3, Number(task.sourceLimit) || 40));
     for (const item of items) {
@@ -135,6 +136,9 @@ export function createResearchExecutor({
       const url = String(item?.url || "").trim();
       if (!url) continue;
       const status = contentStatusOf(item);
+      const resolvedProvider = item.sourceProvider || provider;
+      const resolvedType = item.sourceType || classifySourceType({ url, provider: resolvedProvider, contentType: item.contentType });
+      const resolvedLabel = item.sourceTypeLabel || sourceTypeLabel(resolvedType);
       const persisted = await persistSourceContent(item, status);
       const contentHash = String(item.contentHash || persisted.contentHash || "");
       const existing = next.find((source) => source.url === url);
@@ -156,6 +160,9 @@ export function createResearchExecutor({
           existing.contentHash = contentHash;
           existing.contentRef = persisted.contentRef || existing.contentRef || "";
         }
+        existing.sourceProvider = existing.sourceProvider || resolvedProvider;
+        existing.sourceType = existing.sourceType || resolvedType;
+        existing.sourceTypeLabel = existing.sourceTypeLabel || resolvedLabel;
         continue;
       }
       next.push({
@@ -166,7 +173,10 @@ export function createResearchExecutor({
         contentType: String(item.contentType || ""),
         typeLabel: String(item.typeLabel || ""),
         author: String(item.author || "").slice(0, 80),
-        sourceMethod: String(item.sourceMethod || item.contentOrigin || "official_api"),
+        sourceProvider: resolvedProvider,
+        sourceType: resolvedType,
+        sourceTypeLabel: resolvedLabel,
+        sourceMethod: String(item.sourceMethod || item.contentOrigin || (resolvedProvider === "web" ? "web_search" : "official_api")),
         availability: status === "FULL_TEXT" ? "full" : status === "FAILED" ? "unavailable" : "summary",
         contentStatus: status,
         contentOrigin: String(item.contentOrigin || item.sourceMethod || "official_api"),
@@ -275,6 +285,29 @@ export function createResearchExecutor({
       }
     }
     if (!source.url) return { body: "", origin: "" };
+    if (source.sourceProvider === "web") {
+      try {
+        const data = await callTool(current, "web_fetch", { url: source.url });
+        const item = data.items && data.items[0] ? data.items[0] : data;
+        const body = String(item && (item.content || item.summary) || "").trim();
+        if (!body) return { body: "", origin: "" };
+        const status = "PARTIAL_TEXT";
+        const persisted = await persistSourceContent({ ...item, url: source.url, title: source.title, contentOrigin: "web_fetch" }, status);
+        source.contentStatus = status;
+        source.availability = "summary";
+        source.contentOrigin = "web_fetch";
+        source.contentLength = body.length;
+        source.contentRef = persisted.contentRef || "";
+        source.contentHash = persisted.contentHash || "";
+        source.isTruncated = item.isTruncated === true || data.bytes >= 2 * 1024 * 1024;
+        source.fullAttempted = true;
+        return { body, origin: "web_fetch" };
+      } catch (error) {
+        source.fullAttempted = true;
+        source.analysisError = error.message || "Web 正文读取失败";
+        return { body: "", origin: "" };
+      }
+    }
     const type = String(source.contentType || "").toLowerCase();
     const tool = type === "article" ? "zhihu_get_article" : type === "answer" ? "zhihu_get_answer" : "";
     if (!tool) return { body: "", origin: "" };
@@ -344,7 +377,16 @@ export function createResearchExecutor({
     const rawRelations = classifyViewpointRelations(viewpoints);
     const chain = buildEvidenceChain({ sources, analyses, viewpoints, relations: rawRelations });
     const relations = attachRelationEvidence(rawRelations, viewpoints, chain.evidence);
-    const gaps = detectGaps({ viewpoints, relations, evidence: chain.evidence, researchType });
+    const gaps = detectGaps({ viewpoints, relations, evidence: chain.evidence, researchType }).map((gap) => {
+      const preference = sourcePreferenceForGap(gap, researchType);
+      return {
+        ...gap,
+        preferredSource: preference.preferredSource,
+        sourceReason: preference.reason,
+        status: gap.status || (preference.preferredSource === "blocked" ? "blocked" : "open"),
+        relatedQuestion: gap.relatedQuestion || gap.description || "",
+      };
+    });
     return {
       researchType,
       viewpoints,
@@ -364,7 +406,13 @@ export function createResearchExecutor({
     let round = Number(current.adaptiveRound || 0);
     while (round < ADAPTIVE_LIMITS.maxRounds && canCall(current)) {
       const exploration = buildExploration(current);
-      const plan = planNextRound({ round, gaps: exploration.gaps, history });
+      const plan = planSourceRound({
+        round,
+        gaps: exploration.gaps,
+        history,
+        researchType: exploration.researchType,
+        limits: ADAPTIVE_LIMITS,
+      });
       if (plan.action !== "search") {
         current = await save(current, {
           adaptiveRound: round,
@@ -375,17 +423,41 @@ export function createResearchExecutor({
         });
         break;
       }
-      const record = { round: round + 1, queries: [], searchCount: 0, newSources: 0, newAnalyses: 0, gapIds: plan.gaps.map((gap) => gap.id), reason: plan.reason };
-      for (const query of plan.queries) {
+      const record = {
+        round: round + 1,
+        queries: [],
+        queryPlan: [],
+        searchCount: 0,
+        zhihuSearches: 0,
+        webSearches: 0,
+        failedSearches: 0,
+        newSources: 0,
+        newAnalyses: 0,
+        sourceTypes: {},
+        gapIds: plan.gaps.map((gap) => gap.id),
+        reason: plan.reason,
+      };
+      for (const entry of plan.queryPlan || []) {
         if (!canCall(current)) break;
+        const query = entry.query;
+        const provider = entry.provider === "web" ? "web" : "zhihu";
+        record.searchCount += 1;
+        if (provider === "web") record.webSearches += 1;
+        else record.zhihuSearches += 1;
+        record.queries.push(query);
+        record.queryPlan.push({ query, provider, gapId: entry.gapId || "", reason: entry.reason || "" });
         try {
-          const data = await callTool(current, "zhihu_search", { query, count: 3 }, signal);
+          const data = provider === "web"
+            ? await callTool(current, "web_search", { query, count: 3 }, signal)
+            : await callTool(current, "zhihu_search", { query, count: 3 }, signal);
           const before = new Set((current.sources || []).map((source) => source.url));
-          current = await addSources(current, data.items || [], "");
+          const items = (data.items || []).map((item) => ({ ...item, sourceProvider: provider }));
+          current = await addSources(current, items, "", provider);
           const after = (current.sources || []).filter((source) => !before.has(source.url));
-          record.queries.push(query);
-          record.searchCount += 1;
           record.newSources += after.length;
+          for (const source of after) {
+            record.sourceTypes[source.sourceType || "unknown"] = (record.sourceTypes[source.sourceType || "unknown"] || 0) + 1;
+          }
           for (const source of after.slice(0, 4)) {
             if (!canCall(current)) break;
             if ((current.sourceAnalyses || {})[source.id]?.status === "done") continue;
@@ -400,10 +472,12 @@ export function createResearchExecutor({
             }
           }
         } catch (error) {
-          current.warnings = [...current.warnings, "自适应检索失败：" + (error.message || "工具失败")];
+          record.failedSearches += 1;
+          current.warnings = [...current.warnings, `${provider === "web" ? "Web" : "知乎"}自适应检索失败：` + (error.message || "工具失败")];
         }
       }
       history.push(record);
+      record.sourceStats = summarizeSourceStats(history);
       round += 1;
       current = await save(current, {
         adaptiveRound: round,

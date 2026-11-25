@@ -421,9 +421,15 @@ async function startMockAgentCore(options = {}) {
           { id: "ev2", claim: "模型能力仍在提升", sourceId: "src1", sourceTitle: "另一来源", sourceUrl: "https://www.zhihu.com/question/1/answer/2", excerpt: "", supportsViewpoints: ["vp2"], opposesViewpoints: [], status: "unverified", type: "fact" },
         ];
         task.evidenceStats = { evidenceCount: 2, verifiedCount: 1, unverifiedCount: 1, contestedCount: 0, sourceGroups: 1 };
-        task.adaptiveRounds = [{ round: 1, queries: ["Agent 架构 成本 证据"], searchCount: 1, newSources: 1, newAnalyses: 1, gapIds: ["gap1"], reason: "knowledge_gaps" }, { round: 2, queries: ["模型能力 不同观点"], searchCount: 1, newSources: 1, newAnalyses: 1, gapIds: ["gap2"], reason: "knowledge_gaps" }];
-        task.adaptiveStopReason = "conflicts_resolved_or_absent";
-        task.gaps = [{ id: "gap1", type: "single_source", description: "观点只有单一来源支持", queryCandidates: ["Agent 架构 证据"], priority: "medium" }];
+        task.adaptiveRounds = [
+          { round: 1, queries: ["Agent 架构 成本 证据"], queryPlan: [{ query: "Agent 架构 成本 证据", provider: "zhihu", gapId: "gap1", reason: "体验" }], searchCount: 2, zhihuSearches: 1, webSearches: 1, failedSearches: 0, newSources: 1, newAnalyses: 1, gapIds: ["gap1"], reason: "knowledge_gaps", sourceTypes: { user_experience: 1, official: 1 } },
+          { round: 2, queries: ["模型能力 不同观点"], queryPlan: [{ query: "模型能力 不同观点", provider: "web", gapId: "gap2", reason: "官方" }], searchCount: 1, zhihuSearches: 0, webSearches: 1, failedSearches: 0, newSources: 0, newAnalyses: 1, gapIds: ["gap2"], reason: "knowledge_gaps", sourceTypes: { official: 1 } },
+        ];
+        task.adaptiveStopReason = "no_new_sources";
+        task.gaps = [
+          { id: "gap1", type: "single_source", description: "观点只有单一来源支持", queryCandidates: ["Agent 架构 证据"], priority: "medium", preferredSource: "mixed", sourceReason: "证据不足时需要扩展不同来源", status: "open" },
+          { id: "gap2", type: "missing_price", description: "缺少实时价格", priority: "high", preferredSource: "blocked", sourceReason: "价格需要实时电商接口", status: "blocked" },
+        ];
       }
       if (req.method === "POST" && action === "pause") task.status = "paused";
       if (req.method === "POST" && action === "resume") task.status = "searching";
