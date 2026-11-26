@@ -272,6 +272,18 @@ export function createResearchExecutor({
     if (stopped) return stopped;
     const items = Array.isArray(data.items) ? data.items : [];
     current = await addSources(current, items, step.relatedSubQuestion);
+    if (adaptive && !current.sources.some((source) => source.sourceProvider === "web")) {
+      const preference = sourcePreferenceForGap({ description: step.objective, queryCandidates: [step.searchQuery] }, current.researchType || {});
+      if (["web", "mixed", "any"].includes(preference.preferredSource)) {
+        try {
+          const web = await callTool(current, "web_search", { query: step.searchQuery, limit: maxSearchCount });
+          const webItems = Array.isArray(web.items) ? web.items : [];
+          current = await addSources(current, webItems, step.relatedSubQuestion, "web");
+        } catch (error) {
+          current.warnings = [...current.warnings, "Web 初始检索失败：" + (error.message || "工具失败")];
+        }
+      }
+    }
     current = markStep(current, step.stepId, { status: "completed" });
     if (!items.length) current.warnings = [...current.warnings, "检索无结果：" + step.searchQuery.slice(0, 80)];
     return save(current);
@@ -353,8 +365,9 @@ export function createResearchExecutor({
         error: source.analysisError || "没有可分析的正文或摘要",
       };
     }
+    const input = body.slice(0, 12000);
     const data = await callTool(current, "knowledge_analyze_content", {
-      content: body.slice(0, 20000),
+      content: input,
       title: source.title,
       url: source.url,
     });
@@ -362,7 +375,8 @@ export function createResearchExecutor({
       sourceId: source.id,
       status: "done",
       summaryOnly,
-      analyzedChars: body.length,
+      analyzedChars: input.length,
+      truncated: body.length > input.length,
       analysis: data.items && data.items[0] ? data.items[0] : null,
       contentOrigin: summaryOnly ? "official_api" : loaded.origin,
       analyzedAt: nowIso(),
@@ -581,6 +595,8 @@ export function createResearchExecutor({
       source.analysisStatus = record.status;
       source.analysisError = record.error || "";
       if (record.status === "done") done += 1;
+      const stopped = await stopIfRequested(current);
+      if (stopped) return stopped;
       current.sourceAnalyses = { ...analyses };
       current = await save(current);
     }

@@ -52,15 +52,15 @@
 
 ## 3. 全后端
 
-`npm test`：**585/585 PASS**
+`npm test`：**588/588 PASS**
 
-- 主 539
+- 主 542
 - knowledge 7
 - HTTP 4
 - KB 10
 - learning/agent 25
 
-日志：`tests/backend-p0-3-final.log`
+日志：`tests/backend-p0-3-final3.log`
 
 ## 4. 浏览器
 
@@ -87,6 +87,9 @@
 - 任务 1 `research_a346eb1ce219432fb5a82b14`：6 个知乎来源（PARTIAL_TEXT、community），3 篇分析后模型连续 `TIMEOUT`，取消；未进入自适应轮次。
 - 任务 2 `research_950131bc82534f9389eeae13`：3 个知乎来源，模型 `TIMEOUT`，长时间 0 分析后取消。
 - 两次均未产生 Web 来源，不能把 Mock 跨来源测试当成真实跨来源 PASS。
+- 修复初始 Web 检索后新增真实任务 `research_5d47054dd4734d659e3f0ada`：6 个来源 = 3 知乎 + 3 Web（`ai-bot.cn`、IBM、Google Developers），证明 Web 来源已进入主流程；`/models/glm/test` 返回 `MODEL_UNAVAILABLE`，仅完成 3 篇分析后取消，无报告。
+- 该任务的 Web 类型在新增官方域名规则前是 `unknown`；规则已补 IBM/Google/Microsoft/AWS 等官方域名。
+- 规则重载后任务 `research_544b9a9bed0f415781bf6ebd`：6 来源 = 3 知乎 community + ai-bot.cn commercial + IBM official + Google Developers official；验证了 Web 初始来源与官方域名分类。模型连接测试曾返回 CONNECTED，但单篇分析仍长时间无返回，0 篇完成后取消，无报告。
 - 真实 `webSearch` 已返回 5 条 Bing 结果；真实 `fetchPublicPage("https://example.com")` 返回 577 bytes 正文，说明 Web 搜索/抓取适配器本身可用。
 - **真实跨来源研究：BLOCKED / NOT TESTED**（GLM 连续超时），不是“Web 搜索不可用”。
 

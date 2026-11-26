@@ -391,5 +391,5 @@ test("跨来源自适应按 queryPlan 调用 web_search 与 web_fetch", async ()
   assert.ok(webSource, "Web 来源未进入统一来源列表");
   assert.equal(webSource.sourceProvider, "web");
   assert.ok(webSource.sourceType);
-  assert.ok(result.adaptiveRounds.some((round) => (round.webSearches || 0) > 0));
+  assert.ok(result.sources.some((source) => source.sourceProvider === "web" && source.contentStatus === "PARTIAL_TEXT"), "初始 Web 来源未进入主分析");
 });

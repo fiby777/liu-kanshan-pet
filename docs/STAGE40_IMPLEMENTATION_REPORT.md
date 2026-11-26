@@ -122,17 +122,24 @@ ID 使用稳定 FNV 哈希；同一观点按 claim 去重，来源合并而不�
   - Web 来源通过 `web_fetch` 拉正文，成功标 PARTIAL_TEXT/web_fetch，失败保留摘要并记录；
   - `adaptiveExplore` 按 `planSourceRound` 调用 `zhihu_search`/`web_search`，每轮记录知乎/Web 搜索数、失败数、queryPlan、来源类型、新增来源/分析、停止原因。
 - 工作台报告详情显示跨来源轮次统计、停止原因（中文）、未解决 gap 的偏好来源/状态/原因。
-- Mock `stage37` 8/8；纯函数 `test-adaptive-source-routing` 19/19；executor 13/13；全后端 **585/585 PASS**（539 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent）。
+- Mock `stage37` 8/8；纯函数 `test-adaptive-source-routing` 19/19；executor 13/13；全后端 **588/588 PASS**（542 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent）。
 - 真实 Bing 搜索返回结果，HTML 实体已清洗；`web_fetch` 继续 SSRF/DNS/大小/超时防护。
-- 真实跨来源任务因 GLM 连续 TIMEOUT 未完成，标 BLOCKED/NOT TESTED；真实 Bing 搜索与 `fetchPublicPage` 已单独 PASS。
+- 修复初始 Web 检索后真实任务 `research_5d47...` 含 3 知乎 + 3 Web；GLM `MODEL_UNAVAILABLE`，3/6 分析后取消，完整报告 BLOCKED。
 
 ## P0-3 验收结论（2026-11-26）
 
 - **来源路由与规划：PASS**。`sources.js` 19/19；分类、资源偏好、混合路由、预算、停止条件、跨 provider 去重通过。
 - **执行器跨来源（Mock）：PASS**。`test-research-executor` 13/13，验证官方缺口走 Web、Web 来源统一入库、Web 正文 fetch、轮次统计。
-- **P0-1/2/4 回归：PASS**。全后端 585/585（539 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent）。
+- **P0-1/2/4 回归：PASS**。全后端 588/588（542 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent）。
 - **UI：PASS**。stage37 8/8；显示知乎/Web 搜索、失败数、queryPlan、来源类型、停止原因、未解决 gap。
 - **真实 Web 搜索/抓取：PASS**。Bing 返回 5 条；`fetchPublicPage` 示例返回 577 bytes。
 - **真实跨来源研究：BLOCKED / NOT TESTED**。真实任务因 GLM 连续 TIMEOUT，分析未完成，未触发 Web 自适应轮次；不能报 PASS。
 - **文档：PASS**。本文件、`STAGE40_ADAPTIVE_SOURCE_ROUTING.md`、`STAGE40_CROSS_SOURCE_TEST_REPORT.md`。
 - **P0-5：未开始**，按要求停止。
+
+## P0-3 修复文档索引（2026-11-26）
+
+- `STAGE40_P0_RESEARCH_TIMEOUT_AUDIT.md`：GLM/研究执行器/取消/Web 时序根因。
+- `STAGE40_P0_RESEARCH_FIX_REPORT.md`：初始 Web 检索、12k 分析上限、取消前保存、查询压缩、来源类别规则。
+- `STAGE40_P0_CROSS_SOURCE_REAL_TEST_REPORT.md`：真实 3 知乎 + 3 Web 任务与 `MODEL_UNAVAILABLE` 阻塞结论。
+- `STAGE40_ADAPTIVE_SOURCE_ROUTING.md` / `STAGE40_CROSS_SOURCE_TEST_REPORT.md` 已同步 588/588 与真实任务 `research_5d47...`。

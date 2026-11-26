@@ -1,0 +1,5262 @@
+{
+  "out": {
+    "taskId": "research_6fa55914e4404676aa878aea",
+    "status": "completed",
+    "completion": "partial",
+    "sources": 4,
+    "providers": {
+      "zhihu": 4
+    },
+    "types": {
+      "community": 4
+    },
+    "analyses": 4,
+    "rounds": [
+      {
+        "round": 1,
+        "queries": [
+          "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显 不同观点",
+          "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。 不同观点",
+          "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。 不同观点"
+        ],
+        "queryPlan": [
+          {
+            "query": "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显 不同观点",
+            "provider": "web",
+            "gapId": "gap_79r0r8",
+            "reason": "证据不足时需要扩展不同来源。"
+          },
+          {
+            "query": "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。 不同观点",
+            "provider": "web",
+            "gapId": "gap_11ysyzt",
+            "reason": "证据不足时需要扩展不同来源。"
+          },
+          {
+            "query": "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。 不同观点",
+            "provider": "web",
+            "gapId": "gap_wbzbx7",
+            "reason": "证据不足时需要扩展不同来源。"
+          }
+        ],
+        "searchCount": 3,
+        "zhihuSearches": 0,
+        "webSearches": 3,
+        "failedSearches": 1,
+        "newSources": 0,
+        "newAnalyses": 0,
+        "sourceTypes": {},
+        "gapIds": [
+          "gap_79r0r8",
+          "gap_11ysyzt",
+          "gap_wbzbx7"
+        ],
+        "reason": "knowledge_gaps",
+        "sourceStats": {
+          "zhihuSearches": 0,
+          "webSearches": 3,
+          "failedSearches": 1,
+          "totalSearches": 3,
+          "newSources": 0,
+          "sourceTypes": {}
+        }
+      }
+    ],
+    "quality": {
+      "sourceCount": 4,
+      "fullSources": 0,
+      "partialSources": 4,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 100,
+      "citationRate": 0,
+      "evidenceCount": 7,
+      "summaryOnly": false,
+      "partial": true,
+      "legacyScore": 60,
+      "scoreVersion": "2.0",
+      "scoreHeuristic": true,
+      "completeness": {
+        "score": 48,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "fullSources": 0,
+        "partialSources": 4,
+        "summarySources": 0,
+        "failedSources": 0,
+        "truncatedSources": 4,
+        "failedAnalyses": 0,
+        "reasons": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "4 条来源存在正文截断。"
+        ]
+      },
+      "evidenceReliability": {
+        "score": 0,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "checked": 7,
+        "verified": 0,
+        "verifiedReferences": 0,
+        "totalReferences": 4,
+        "verifiedEvidence": 0,
+        "totalEvidence": 3,
+        "missingExcerpt": 4,
+        "missingSource": 0,
+        "unavailableContent": 0,
+        "unverified": 7,
+        "reasons": [
+          "4 条引用缺少可核验摘录。",
+          "所有证据行均未通过真实性核验。"
+        ]
+      },
+      "topicCoverage": {
+        "score": 9,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "questionCount": 16,
+        "coveredCount": 2,
+        "fullCount": 2,
+        "questions": [
+          {
+            "id": "q1",
+            "question": "研究对象的核心定义、范围和边界是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q2",
+            "question": "它与相邻概念、传统方案或替代方案的关键区别是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q3",
+            "question": "这个问题为什么值得研究，当前讨论的主要背景是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q4",
+            "question": "当前主流技术路线和架构由哪些部分组成？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q5",
+            "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q6",
+            "question": "实际工程实现中的关键技术约束和取舍是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q7",
+            "question": "有哪些典型应用场景，分别解决什么问题？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q8",
+            "question": "有哪些可核验的实际案例、产品或用户反馈？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q9",
+            "question": "这些场景的效果、适用条件和失败边界是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q10",
+            "question": "当前最主要的问题、失败模式和争议是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q11",
+            "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q12",
+            "question": "隐私、安全、权限和合规风险如何体现？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q13",
+            "question": "未来一到三年的主要技术或应用发展方向是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q14",
+            "question": "哪些条件会加速落地，哪些因素会阻碍发展？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q15",
+            "question": "关于「AI Agent 的技术发展、实际应用与主要争议是什么」的争议是什么，目前有哪些关键信息？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q16",
+            "question": "「AI Agent 的技术发展、实际应用与主要争议是什么」在争议是什么方面有哪些不同观点和证据？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          }
+        ],
+        "reasons": [
+          "14 个子问题没有完成“来源→正文→分析→证据”全链路。"
+        ]
+      },
+      "overall": {
+        "score": 19,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "algorithm": "stage40-quality-v2",
+        "warnings": [
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。"
+        ]
+      },
+      "score": 19,
+      "qualityLabel": "证据不足",
+      "warnings": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。",
+        "4 条引用缺少可核验摘录。",
+        "所有证据行均未通过真实性核验。",
+        "14 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ],
+      "coverage": 9,
+      "completedSteps": 18,
+      "totalSteps": 23,
+      "failedSteps": 5,
+      "gaps": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。",
+        "4 条引用缺少可核验摘录。",
+        "所有证据行均未通过真实性核验。",
+        "14 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。",
+        "有 5 个研究步骤未完成",
+        "部分引用缺少可核验摘录"
+      ],
+      "viewpointCount": 7,
+      "rounds": 1,
+      "generatedAt": "2026-11-26T04:10:43.900Z"
+    },
+    "report": {
+      "title": "AI Agent 技术发展、实际应用与主要争议",
+      "refs": 4
+    },
+    "citations": {
+      "checked": 4,
+      "verified": 0,
+      "unverified": 4,
+      "missing_source": 0,
+      "missing_excerpt": 7,
+      "content_unavailable": 0,
+      "excerpt_mismatch": 0,
+      "url_mismatch": 0,
+      "evidence_checked": 3,
+      "evidence_verified": 0,
+      "evidence_unverified": 3,
+      "evidence_missing_source": 0,
+      "evidence_missing_evidence": 0
+    },
+    "warnings": [
+      "缺少可分析来源：归纳「技术路线与核心机制」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「应用场景与案例」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「当前问题与限制」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「未来发展趋势」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「争议是什么」方向的观点、证据与限制",
+      "Web自适应检索失败：fetch failed",
+      "报告基于部分正文，未获取完整全文",
+      "缺少可分析来源：归纳「技术路线与核心机制」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「应用场景与案例」方向的观点、证据与限制"
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "taskId": "research_6fa55914e4404676aa878aea",
+    "title": "关于「AI Agent 的技术发展、实际应用与主要争议是什么」的研究",
+    "originalQuery": "AI Agent 的技术发展、实际应用与主要争议是什么？",
+    "normalizedGoal": "AI Agent 的技术发展、实际应用与主要争议是什么",
+    "topic": "AI Agent 的技术发展、实际应用与主要争议是什么",
+    "scope": {
+      "domains": [],
+      "timeRange": "",
+      "geography": "",
+      "exclusions": []
+    },
+    "focusAreas": [
+      "基本概念与范围",
+      "技术路线与核心机制",
+      "应用场景与案例",
+      "当前问题与限制",
+      "未来发展趋势",
+      "争议是什么"
+    ],
+    "subQuestions": [
+      {
+        "id": "q1",
+        "question": "研究对象的核心定义、范围和边界是什么？",
+        "priority": 1,
+        "importance": "high",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d1",
+        "rationale": "覆盖方向「基本概念与范围」中的「核心定义与边界」。"
+      },
+      {
+        "id": "q2",
+        "question": "它与相邻概念、传统方案或替代方案的关键区别是什么？",
+        "priority": 2,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d1",
+        "rationale": "覆盖方向「基本概念与范围」中的「与相邻概念的区别」。"
+      },
+      {
+        "id": "q3",
+        "question": "这个问题为什么值得研究，当前讨论的主要背景是什么？",
+        "priority": 3,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d1",
+        "rationale": "覆盖方向「基本概念与范围」中的「为什么值得研究」。"
+      },
+      {
+        "id": "q4",
+        "question": "当前主流技术路线和架构由哪些部分组成？",
+        "priority": 4,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d2",
+        "rationale": "覆盖方向「技术路线与核心机制」中的「主流技术路线」。"
+      },
+      {
+        "id": "q5",
+        "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+        "priority": 5,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d2",
+        "rationale": "覆盖方向「技术路线与核心机制」中的「关键运行机制」。"
+      },
+      {
+        "id": "q6",
+        "question": "实际工程实现中的关键技术约束和取舍是什么？",
+        "priority": 6,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d2",
+        "rationale": "覆盖方向「技术路线与核心机制」中的「工程约束」。"
+      },
+      {
+        "id": "q7",
+        "question": "有哪些典型应用场景，分别解决什么问题？",
+        "priority": 7,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d3",
+        "rationale": "覆盖方向「应用场景与案例」中的「典型场景」。"
+      },
+      {
+        "id": "q8",
+        "question": "有哪些可核验的实际案例、产品或用户反馈？",
+        "priority": 8,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d3",
+        "rationale": "覆盖方向「应用场景与案例」中的「实际案例」。"
+      },
+      {
+        "id": "q9",
+        "question": "这些场景的效果、适用条件和失败边界是什么？",
+        "priority": 9,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d3",
+        "rationale": "覆盖方向「应用场景与案例」中的「场景限制」。"
+      },
+      {
+        "id": "q10",
+        "question": "当前最主要的问题、失败模式和争议是什么？",
+        "priority": 10,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d4",
+        "rationale": "覆盖方向「当前问题与限制」中的「主要问题」。"
+      },
+      {
+        "id": "q11",
+        "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+        "priority": 11,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d4",
+        "rationale": "覆盖方向「当前问题与限制」中的「成本与可靠性」。"
+      },
+      {
+        "id": "q12",
+        "question": "隐私、安全、权限和合规风险如何体现？",
+        "priority": 12,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d4",
+        "rationale": "覆盖方向「当前问题与限制」中的「隐私与安全」。"
+      },
+      {
+        "id": "q13",
+        "question": "未来一到三年的主要技术或应用发展方向是什么？",
+        "priority": 13,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d5",
+        "rationale": "覆盖方向「未来发展趋势」中的「近期方向」。"
+      },
+      {
+        "id": "q14",
+        "question": "哪些条件会加速落地，哪些因素会阻碍发展？",
+        "priority": 14,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d5",
+        "rationale": "覆盖方向「未来发展趋势」中的「推动与阻碍」。"
+      },
+      {
+        "id": "q15",
+        "question": "关于「AI Agent 的技术发展、实际应用与主要争议是什么」的争议是什么，目前有哪些关键信息？",
+        "priority": 15,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d6",
+        "rationale": "覆盖方向「争议是什么」中的「争议是什么」。"
+      },
+      {
+        "id": "q16",
+        "question": "「AI Agent 的技术发展、实际应用与主要争议是什么」在争议是什么方面有哪些不同观点和证据？",
+        "priority": 16,
+        "importance": "medium",
+        "searchStatus": "pending",
+        "analysisStatus": "pending",
+        "informationGap": "尚未检索",
+        "sources": [],
+        "directionId": "d6",
+        "rationale": "覆盖方向「争议是什么」中的「争议是什么」。"
+      }
+    ],
+    "directions": [
+      {
+        "directionId": "d1",
+        "title": "基本概念与范围",
+        "summary": "围绕「AI Agent 的技术发展、实际应用与主要争议是什么」的基本概念与范围形成 3 个可检索问题。",
+        "priority": 1,
+        "subQuestionIds": [
+          "q1",
+          "q2",
+          "q3"
+        ]
+      },
+      {
+        "directionId": "d2",
+        "title": "技术路线与核心机制",
+        "summary": "围绕「AI Agent 的技术发展、实际应用与主要争议是什么」的技术路线与核心机制形成 3 个可检索问题。",
+        "priority": 2,
+        "subQuestionIds": [
+          "q4",
+          "q5",
+          "q6"
+        ]
+      },
+      {
+        "directionId": "d3",
+        "title": "应用场景与案例",
+        "summary": "围绕「AI Agent 的技术发展、实际应用与主要争议是什么」的应用场景与案例形成 3 个可检索问题。",
+        "priority": 3,
+        "subQuestionIds": [
+          "q7",
+          "q8",
+          "q9"
+        ]
+      },
+      {
+        "directionId": "d4",
+        "title": "当前问题与限制",
+        "summary": "围绕「AI Agent 的技术发展、实际应用与主要争议是什么」的当前问题与限制形成 3 个可检索问题。",
+        "priority": 4,
+        "subQuestionIds": [
+          "q10",
+          "q11",
+          "q12"
+        ]
+      },
+      {
+        "directionId": "d5",
+        "title": "未来发展趋势",
+        "summary": "围绕「AI Agent 的技术发展、实际应用与主要争议是什么」的未来发展趋势形成 2 个可检索问题。",
+        "priority": 5,
+        "subQuestionIds": [
+          "q13",
+          "q14"
+        ]
+      },
+      {
+        "directionId": "d6",
+        "title": "争议是什么",
+        "summary": "围绕「AI Agent 的技术发展、实际应用与主要争议是什么」的争议是什么形成 2 个可检索问题。",
+        "priority": 6,
+        "subQuestionIds": [
+          "q15",
+          "q16"
+        ]
+      }
+    ],
+    "decomposition": {
+      "source": "local_rules",
+      "version": 1,
+      "createdAt": "2026-11-26T04:04:53.493Z"
+    },
+    "status": "completed",
+    "currentStage": "completed",
+    "explorationPlan": [
+      {
+        "stepId": "s1",
+        "stepType": "search",
+        "relatedSubQuestion": "q1",
+        "relatedSubQuestions": [
+          "q1"
+        ],
+        "objective": "检索并收集子问题的公开信息：研究对象的核心定义、范围和边界是什么？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 研究对象的核心定义、范围和边界是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「基本概念与范围」中的「核心定义与边界」。",
+        "priority": 1,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s2",
+        "stepType": "search",
+        "relatedSubQuestion": "q2",
+        "relatedSubQuestions": [
+          "q2"
+        ],
+        "objective": "检索并收集子问题的公开信息：它与相邻概念、传统方案或替代方案的关键区别是什么？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 它与相邻概念、传统方案或替代方案的关键区别是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「基本概念与范围」中的「与相邻概念的区别」。",
+        "priority": 2,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s3",
+        "stepType": "search",
+        "relatedSubQuestion": "q3",
+        "relatedSubQuestions": [
+          "q3"
+        ],
+        "objective": "检索并收集子问题的公开信息：这个问题为什么值得研究，当前讨论的主要背景是什么？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 这个问题为什么值得研究，当前讨论的主要背景是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「基本概念与范围」中的「为什么值得研究」。",
+        "priority": 3,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s4",
+        "stepType": "search",
+        "relatedSubQuestion": "q4",
+        "relatedSubQuestions": [
+          "q4"
+        ],
+        "objective": "检索并收集子问题的公开信息：当前主流技术路线和架构由哪些部分组成？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 当前主流技术路线和架构由哪些部分组成",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「技术路线与核心机制」中的「主流技术路线」。",
+        "priority": 4,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s5",
+        "stepType": "search",
+        "relatedSubQuestion": "q5",
+        "relatedSubQuestions": [
+          "q5"
+        ],
+        "objective": "检索并收集子问题的公开信息：工具调用、记忆、规划或执行机制分别如何工作？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 工具调用、记忆、规划或执行机制分别如何工作",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「技术路线与核心机制」中的「关键运行机制」。",
+        "priority": 5,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s6",
+        "stepType": "search",
+        "relatedSubQuestion": "q6",
+        "relatedSubQuestions": [
+          "q6"
+        ],
+        "objective": "检索并收集子问题的公开信息：实际工程实现中的关键技术约束和取舍是什么？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 实际工程实现中的关键技术约束和取舍是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「技术路线与核心机制」中的「工程约束」。",
+        "priority": 6,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s7",
+        "stepType": "search",
+        "relatedSubQuestion": "q7",
+        "relatedSubQuestions": [
+          "q7"
+        ],
+        "objective": "检索并收集子问题的公开信息：有哪些典型应用场景，分别解决什么问题？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 有哪些典型应用场景，分别解决什么问题",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「应用场景与案例」中的「典型场景」。",
+        "priority": 7,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s8",
+        "stepType": "search",
+        "relatedSubQuestion": "q8",
+        "relatedSubQuestions": [
+          "q8"
+        ],
+        "objective": "检索并收集子问题的公开信息：有哪些可核验的实际案例、产品或用户反馈？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 有哪些可核验的实际案例、产品或用户反馈",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「应用场景与案例」中的「实际案例」。",
+        "priority": 8,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s9",
+        "stepType": "search",
+        "relatedSubQuestion": "q9",
+        "relatedSubQuestions": [
+          "q9"
+        ],
+        "objective": "检索并收集子问题的公开信息：这些场景的效果、适用条件和失败边界是什么？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 这些场景的效果、适用条件和失败边界是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「应用场景与案例」中的「场景限制」。",
+        "priority": 9,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s10",
+        "stepType": "search",
+        "relatedSubQuestion": "q10",
+        "relatedSubQuestions": [
+          "q10"
+        ],
+        "objective": "检索并收集子问题的公开信息：当前最主要的问题、失败模式和争议是什么？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 当前最主要的问题、失败模式和争议是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「当前问题与限制」中的「主要问题」。",
+        "priority": 10,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s11",
+        "stepType": "search",
+        "relatedSubQuestion": "q11",
+        "relatedSubQuestions": [
+          "q11"
+        ],
+        "objective": "检索并收集子问题的公开信息：成本、可靠性、延迟和运维方面有哪些限制？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 成本、可靠性、延迟和运维方面有哪些限制",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「当前问题与限制」中的「成本与可靠性」。",
+        "priority": 11,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s12",
+        "stepType": "search",
+        "relatedSubQuestion": "q12",
+        "relatedSubQuestions": [
+          "q12"
+        ],
+        "objective": "检索并收集子问题的公开信息：隐私、安全、权限和合规风险如何体现？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 隐私、安全、权限和合规风险如何体现",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「当前问题与限制」中的「隐私与安全」。",
+        "priority": 12,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s13",
+        "stepType": "search",
+        "relatedSubQuestion": "q13",
+        "relatedSubQuestions": [
+          "q13"
+        ],
+        "objective": "检索并收集子问题的公开信息：未来一到三年的主要技术或应用发展方向是什么？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 未来一到三年的主要技术或应用发展方向是什么",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「未来发展趋势」中的「近期方向」。",
+        "priority": 13,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s14",
+        "stepType": "search",
+        "relatedSubQuestion": "q14",
+        "relatedSubQuestions": [
+          "q14"
+        ],
+        "objective": "检索并收集子问题的公开信息：哪些条件会加速落地，哪些因素会阻碍发展？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 哪些条件会加速落地，哪些因素会阻碍发展",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「未来发展趋势」中的「推动与阻碍」。",
+        "priority": 14,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s15",
+        "stepType": "search",
+        "relatedSubQuestion": "q15",
+        "relatedSubQuestions": [
+          "q15"
+        ],
+        "objective": "检索并收集子问题的公开信息：关于「AI Agent 的技术发展、实际应用与主要争议是什么」的争议是什么，目前有哪些关键信息？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 关于「AI Agent 的技术发展、实际应用与主要争议是什么」的争议是什么，目前有哪些关键信息",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「争议是什么」中的「争议是什么」。",
+        "priority": 15,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s16",
+        "stepType": "search",
+        "relatedSubQuestion": "q16",
+        "relatedSubQuestions": [
+          "q16"
+        ],
+        "objective": "检索并收集子问题的公开信息：「AI Agent 的技术发展、实际应用与主要争议是什么」在争议是什么方面有哪些不同观点和证据？",
+        "searchQuery": "AI Agent 的技术发展、实际应用与主要争议是什么 「AI Agent 的技术发展、实际应用与主要争议是什么」在争议是什么方面有哪些不同观点和证据",
+        "selectedTool": "zhihu_search",
+        "expectedInformation": "覆盖方向「争议是什么」中的「争议是什么」。",
+        "priority": 16,
+        "status": "completed",
+        "dependencies": [],
+        "inputFrom": []
+      },
+      {
+        "stepId": "s17",
+        "stepType": "analysis",
+        "relatedSubQuestion": "q1",
+        "relatedSubQuestions": [
+          "q1",
+          "q2",
+          "q3"
+        ],
+        "objective": "归纳「基本概念与范围」方向的观点、证据与限制",
+        "searchQuery": "",
+        "selectedTool": "knowledge_compare_answers",
+        "expectedInformation": "针对方向「基本概念与范围」形成可引用的结构化结论，并保留来源。",
+        "priority": 31,
+        "status": "completed",
+        "dependencies": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "inputFrom": [
+          "q1",
+          "q2",
+          "q3"
+        ]
+      },
+      {
+        "stepId": "s18",
+        "stepType": "analysis",
+        "relatedSubQuestion": "q4",
+        "relatedSubQuestions": [
+          "q4",
+          "q5",
+          "q6"
+        ],
+        "objective": "归纳「技术路线与核心机制」方向的观点、证据与限制",
+        "searchQuery": "",
+        "selectedTool": "knowledge_compare_answers",
+        "expectedInformation": "针对方向「技术路线与核心机制」形成可引用的结构化结论，并保留来源。",
+        "priority": 32,
+        "status": "failed",
+        "dependencies": [
+          "s4",
+          "s5",
+          "s6"
+        ],
+        "inputFrom": [
+          "q4",
+          "q5",
+          "q6"
+        ]
+      },
+      {
+        "stepId": "s19",
+        "stepType": "analysis",
+        "relatedSubQuestion": "q7",
+        "relatedSubQuestions": [
+          "q7",
+          "q8",
+          "q9"
+        ],
+        "objective": "归纳「应用场景与案例」方向的观点、证据与限制",
+        "searchQuery": "",
+        "selectedTool": "knowledge_compare_answers",
+        "expectedInformation": "针对方向「应用场景与案例」形成可引用的结构化结论，并保留来源。",
+        "priority": 33,
+        "status": "failed",
+        "dependencies": [
+          "s7",
+          "s8",
+          "s9"
+        ],
+        "inputFrom": [
+          "q7",
+          "q8",
+          "q9"
+        ]
+      },
+      {
+        "stepId": "s20",
+        "stepType": "analysis",
+        "relatedSubQuestion": "q10",
+        "relatedSubQuestions": [
+          "q10",
+          "q11",
+          "q12"
+        ],
+        "objective": "归纳「当前问题与限制」方向的观点、证据与限制",
+        "searchQuery": "",
+        "selectedTool": "knowledge_compare_answers",
+        "expectedInformation": "针对方向「当前问题与限制」形成可引用的结构化结论，并保留来源。",
+        "priority": 34,
+        "status": "failed",
+        "dependencies": [
+          "s10",
+          "s11",
+          "s12"
+        ],
+        "inputFrom": [
+          "q10",
+          "q11",
+          "q12"
+        ]
+      },
+      {
+        "stepId": "s21",
+        "stepType": "analysis",
+        "relatedSubQuestion": "q13",
+        "relatedSubQuestions": [
+          "q13",
+          "q14"
+        ],
+        "objective": "归纳「未来发展趋势」方向的观点、证据与限制",
+        "searchQuery": "",
+        "selectedTool": "knowledge_compare_answers",
+        "expectedInformation": "针对方向「未来发展趋势」形成可引用的结构化结论，并保留来源。",
+        "priority": 35,
+        "status": "failed",
+        "dependencies": [
+          "s13",
+          "s14"
+        ],
+        "inputFrom": [
+          "q13",
+          "q14"
+        ]
+      },
+      {
+        "stepId": "s22",
+        "stepType": "analysis",
+        "relatedSubQuestion": "q15",
+        "relatedSubQuestions": [
+          "q15",
+          "q16"
+        ],
+        "objective": "归纳「争议是什么」方向的观点、证据与限制",
+        "searchQuery": "",
+        "selectedTool": "knowledge_compare_answers",
+        "expectedInformation": "针对方向「争议是什么」形成可引用的结构化结论，并保留来源。",
+        "priority": 36,
+        "status": "failed",
+        "dependencies": [
+          "s15",
+          "s16"
+        ],
+        "inputFrom": [
+          "q15",
+          "q16"
+        ]
+      },
+      {
+        "stepId": "s23",
+        "stepType": "report",
+        "relatedSubQuestion": "",
+        "relatedSubQuestions": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7",
+          "q8"
+        ],
+        "objective": "综合全部分析结果生成最终研究报告",
+        "searchQuery": "",
+        "selectedTool": "knowledge_generate_report",
+        "expectedInformation": "输出包含核心结论、观点差异、证据、信息缺口和来源的最终报告。",
+        "priority": 90,
+        "status": "completed",
+        "dependencies": [
+          "s17",
+          "s18",
+          "s19",
+          "s20",
+          "s21",
+          "s22"
+        ],
+        "inputFrom": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7",
+          "q8"
+        ]
+      }
+    ],
+    "planMeta": {
+      "version": 1,
+      "source": "local_rules",
+      "confirmationMode": "auto",
+      "createdAt": "2026-11-26T04:04:53.520Z",
+      "estimatedCalls": 23
+    },
+    "constraints": {},
+    "expectedOutput": "report",
+    "depth": "standard",
+    "sourceLimit": 4,
+    "ambiguities": [],
+    "createdAt": "2026-11-26T04:04:53.458Z",
+    "updatedAt": "2026-11-26T04:10:43.929Z",
+    "sources": [
+      {
+        "id": "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1",
+        "url": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+        "title": "AI Agent:热潮之下的理性审视 —— 从实践出发谈其边界与适配场景 - 知乎",
+        "snippet": "今年，AI Agent 的热度居高不下，不少声音将其奉为 “AI 在终端落地的终极方案”，甚至宣称今年是 “AI Agent 元年”。但结合我实际开发与测试 Agent 的经历来看，这一技术虽有其独特价值，却远非放之四海而皆准的 “AI终极大杀器”，其局限性在实践中逐渐凸显。\n一、AI Agent 的核心局限性：从技术底层到落地实践的三重挑战\n1. 底层技术瓶颈：受限于大语言模型的场景适配性\n正如前文（ 我的AI（大语言模型）使用手记：从惊艳到理性，聊聊它的用法与边界 - 知乎）对大语言模型的分析，以其为核心驱动的 AI Agent，天然继承了前者的场景局限。大语言模型本质是基于统计概率的生成式模型，缺乏对物理世界规则的深层理解和因果推理能力，这使得 AI Agent 在 To B 领域的适用范围被大幅压缩。例如在金融风控、工业流程管控等对规则精准度要求极高的场景中，Agent 往往难以处理复杂的业务逻辑和异常情况，更无法替代人工完成核心决策。\n2. 多步骤错误累加：复杂场景下的可靠性难题\nAI Agent 的核心优势在于 “拆解任务、分步执行”，但这一特性也带来了致命问题：大语言模型",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "IT老兵",
+        "sourceMethod": "official_api",
+        "sourceProvider": "zhihu",
+        "sourceType": "community",
+        "sourceTypeLabel": "社区讨论",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 894,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-26T04:04:54.745Z",
+        "extractionError": "",
+        "contentHash": "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1",
+        "contentRef": "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": [
+          "q1"
+        ]
+      },
+      {
+        "id": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+        "url": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+        "title": "中国AI Agent行业研究报告(二) - 知乎",
+        "snippet": "AI飞速发展的时代，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越。\n\nAI飞速发展的时代，Deepseek的出现更是加速了大模型能力进化，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越，并能够通过传感器感知其所处的环境，根据其内部状态和预设的目标，通过执行器对环境进行影响，Manus的出现让中国AI Agent迎来自己的GPT时刻。中科视语的视语坤川智能体应用平台、卓世科技的璇玑玉衡大模型及AI家庭医生服务智能体、斑头雁的BetterYeah AI Agent开发平台在此背景下应运而生，他们在不断探索AI Agent在技术升级、场景突破、商业化落地之路。\n\n基于此，甲子光年智库全面深入地探讨了AI Agent发展演进、产业价值与商业模式变革、技术路径与能力提升以及面临的挑战等方面，旨在为关注AI Agent领域的投资者、从业者、研究者等提供全面且权威的参考依据。\n\n报告指出，AI Agent在大模型的推动下，正从学术讨论走向实际应用，引发生产力范式的双重革命，AI Agent借助大模型平台实现能力",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "甲子光年",
+        "sourceMethod": "official_api",
+        "sourceProvider": "zhihu",
+        "sourceType": "community",
+        "sourceTypeLabel": "社区讨论",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 825,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-26T04:04:54.745Z",
+        "extractionError": "",
+        "contentHash": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+        "contentRef": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": [
+          "q1"
+        ]
+      },
+      {
+        "id": "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16",
+        "url": "https://zhuanlan.zhihu.com/p/1937541630711276272",
+        "title": "AI Agent的技术演进与产业洞察 - 知乎",
+        "snippet": "AI Agent未来的演进核心在于以大语言模型（LLM）为“大脑”的范式革 命，其商业价值则率先通过能够解决具体行业痛点、实现高精度和高可靠 性的垂直应用和 AI Agent 开发平台得以体现。AI Agent 正从根本上重塑软件开发与人机交互的范式。随着大语言模型（LLM）的革命性突破，AI Agent 的发展已从传统架构演进为以LLM 为核心的现代范式，具备了自主规划、环境感知与工具调用能力。这一转变开启了由多个专业Agent 协同解决宏大问题的多智能体协作时代，驱动了从上游基础模型到下游应用的完整产业链的形成。\n《AI Agent的技术演进与产业洞察》报告内容摘要如下\n传统Agent架构对比\nBDI与包容架构之间的争论，不仅是技术实现上的差异，更反映了关于Agent智能本质的哲学差异：BDI架构认为智能是对符号表征进行逻辑推演的过程，而包容架构认为智能是系统与环境交互的产物。Touring Machine为代表的混合架构，是技术上的折衷，但也让研究者认识到，一个完整的Agent既需要审议式的前瞻性，也需要反应式的现实根基。\nLLM革命性突破与现代AI Agent的定义\n目前业界讨",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "幻影视界",
+        "sourceMethod": "official_api",
+        "sourceProvider": "zhihu",
+        "sourceType": "community",
+        "sourceTypeLabel": "社区讨论",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 1013,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-26T04:04:54.745Z",
+        "extractionError": "",
+        "contentHash": "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16",
+        "contentRef": "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": [
+          "q1"
+        ]
+      },
+      {
+        "id": "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716",
+        "url": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+        "title": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+        "snippet": "## 从大模型到AI Agent：2026智能体技术趋势与行业痛点\n过去两年，大语言模型在推理、代码与多模态理解上持续跃迁，AI Agent 正从演示走向生产：它不再只生成答案，而是能感知目标、规划步骤并调用工具完成任务。但企业落地仍有真实鸿沟——模型“能回答”不等于系统“能办事”。权限控制、数据孤岛、流程异常与结果可审计等问题，使单轮对话难以闭环；知识更新滞后与长任务记忆缺失，也让自动化停留在浅层。\n2026年的演进方向更清晰：**工具调用**从“可调用”走向标准化、可观测与可回滚；**记忆模块**从简单上下文扩展到工作记忆、长期知识与任务状态管理；**多智能体协作**则通过角色分工、消息协议与仲裁机制，处理跨系统复杂流程。三者共同把大语言模型能力封装为可交付的智能体生产力，推动企业从“问答助手”升级为“业务执行者”。\n## 核心原理：AI Agent的工作机制、核心架构与关键技术\n落到工作机制上，AI Agent的闭环，本质是把“一次问答”变成“持续完成任务”。它先通过**感知**读取用户目标、环境状态与工具返回结果，再由**大语言模型（LLM）**承担“大脑”进行**任务规划**",
+        "contentType": "article",
+        "typeLabel": "",
+        "author": "Fonda",
+        "sourceMethod": "official_api",
+        "sourceProvider": "zhihu",
+        "sourceType": "community",
+        "sourceTypeLabel": "社区讨论",
+        "availability": "summary",
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "official_api",
+        "contentLength": 1014,
+        "isTruncated": true,
+        "extractionMethod": "official_search_content",
+        "extractionTime": "2026-11-26T04:04:55.384Z",
+        "extractionError": "",
+        "contentHash": "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716",
+        "contentRef": "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716",
+        "fullAttempted": false,
+        "analysisStatus": "pending",
+        "analysisError": "",
+        "subQuestionIds": [
+          "q2"
+        ]
+      }
+    ],
+    "progress": {
+      "phase": "completed",
+      "percent": 100,
+      "currentStep": "",
+      "message": "研究部分完成",
+      "updatedAt": "2026-11-26T04:10:43.929Z"
+    },
+    "evaluations": [
+      {
+        "sourceCount": 4,
+        "fullSources": 0,
+        "partialSources": 4,
+        "summarySources": 0,
+        "failedSources": 0,
+        "fullTextRate": 0,
+        "effectiveTextRate": 100,
+        "analysisRate": 100,
+        "citationRate": 0,
+        "evidenceCount": 7,
+        "summaryOnly": false,
+        "partial": true,
+        "legacyScore": 60,
+        "scoreVersion": "2.0",
+        "scoreHeuristic": true,
+        "completeness": {
+          "score": 48,
+          "status": "partial",
+          "label": "部分完成",
+          "heuristic": true,
+          "fullSources": 0,
+          "partialSources": 4,
+          "summarySources": 0,
+          "failedSources": 0,
+          "truncatedSources": 4,
+          "failedAnalyses": 0,
+          "reasons": [
+            "没有获取到完整正文，内容完整度不能评为良好。",
+            "4 条来源存在正文截断。"
+          ]
+        },
+        "evidenceReliability": {
+          "score": 0,
+          "status": "low",
+          "label": "证据不足",
+          "heuristic": true,
+          "checked": 7,
+          "verified": 0,
+          "verifiedReferences": 0,
+          "totalReferences": 4,
+          "verifiedEvidence": 0,
+          "totalEvidence": 3,
+          "missingExcerpt": 4,
+          "missingSource": 0,
+          "unavailableContent": 0,
+          "unverified": 7,
+          "reasons": [
+            "4 条引用缺少可核验摘录。",
+            "所有证据行均未通过真实性核验。"
+          ]
+        },
+        "topicCoverage": {
+          "score": 9,
+          "status": "low",
+          "label": "证据不足",
+          "heuristic": true,
+          "questionCount": 16,
+          "coveredCount": 2,
+          "fullCount": 2,
+          "questions": [
+            {
+              "id": "q1",
+              "question": "研究对象的核心定义、范围和边界是什么？",
+              "hasSources": true,
+              "hasContent": true,
+              "hasAnalysis": true,
+              "hasEvidence": false,
+              "score": 75
+            },
+            {
+              "id": "q2",
+              "question": "它与相邻概念、传统方案或替代方案的关键区别是什么？",
+              "hasSources": true,
+              "hasContent": true,
+              "hasAnalysis": true,
+              "hasEvidence": false,
+              "score": 75
+            },
+            {
+              "id": "q3",
+              "question": "这个问题为什么值得研究，当前讨论的主要背景是什么？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q4",
+              "question": "当前主流技术路线和架构由哪些部分组成？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q5",
+              "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q6",
+              "question": "实际工程实现中的关键技术约束和取舍是什么？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q7",
+              "question": "有哪些典型应用场景，分别解决什么问题？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q8",
+              "question": "有哪些可核验的实际案例、产品或用户反馈？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q9",
+              "question": "这些场景的效果、适用条件和失败边界是什么？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q10",
+              "question": "当前最主要的问题、失败模式和争议是什么？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q11",
+              "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q12",
+              "question": "隐私、安全、权限和合规风险如何体现？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q13",
+              "question": "未来一到三年的主要技术或应用发展方向是什么？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q14",
+              "question": "哪些条件会加速落地，哪些因素会阻碍发展？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q15",
+              "question": "关于「AI Agent 的技术发展、实际应用与主要争议是什么」的争议是什么，目前有哪些关键信息？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q16",
+              "question": "「AI Agent 的技术发展、实际应用与主要争议是什么」在争议是什么方面有哪些不同观点和证据？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            }
+          ],
+          "reasons": [
+            "14 个子问题没有完成“来源→正文→分析→证据”全链路。"
+          ]
+        },
+        "overall": {
+          "score": 19,
+          "status": "low",
+          "label": "证据不足",
+          "heuristic": true,
+          "algorithm": "stage40-quality-v2",
+          "warnings": [
+            "证据可信度很低，综合分被限制。",
+            "没有完整正文，综合结论应视为部分完成。"
+          ]
+        },
+        "score": 19,
+        "qualityLabel": "证据不足",
+        "warnings": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "4 条来源存在正文截断。",
+          "4 条引用缺少可核验摘录。",
+          "所有证据行均未通过真实性核验。",
+          "14 个子问题没有完成“来源→正文→分析→证据”全链路。",
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。"
+        ],
+        "coverage": 9,
+        "completedSteps": 18,
+        "totalSteps": 23,
+        "failedSteps": 5,
+        "gaps": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "4 条来源存在正文截断。",
+          "4 条引用缺少可核验摘录。",
+          "所有证据行均未通过真实性核验。",
+          "14 个子问题没有完成“来源→正文→分析→证据”全链路。",
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。",
+          "有 5 个研究步骤未完成",
+          "部分引用缺少可核验摘录"
+        ],
+        "viewpointCount": 7,
+        "rounds": 1,
+        "generatedAt": "2026-11-26T04:10:43.900Z"
+      }
+    ],
+    "evaluation": {
+      "sourceCount": 4,
+      "fullSources": 0,
+      "partialSources": 4,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 100,
+      "citationRate": 0,
+      "evidenceCount": 7,
+      "summaryOnly": false,
+      "partial": true,
+      "legacyScore": 60,
+      "scoreVersion": "2.0",
+      "scoreHeuristic": true,
+      "completeness": {
+        "score": 48,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "fullSources": 0,
+        "partialSources": 4,
+        "summarySources": 0,
+        "failedSources": 0,
+        "truncatedSources": 4,
+        "failedAnalyses": 0,
+        "reasons": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "4 条来源存在正文截断。"
+        ]
+      },
+      "evidenceReliability": {
+        "score": 0,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "checked": 7,
+        "verified": 0,
+        "verifiedReferences": 0,
+        "totalReferences": 4,
+        "verifiedEvidence": 0,
+        "totalEvidence": 3,
+        "missingExcerpt": 4,
+        "missingSource": 0,
+        "unavailableContent": 0,
+        "unverified": 7,
+        "reasons": [
+          "4 条引用缺少可核验摘录。",
+          "所有证据行均未通过真实性核验。"
+        ]
+      },
+      "topicCoverage": {
+        "score": 9,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "questionCount": 16,
+        "coveredCount": 2,
+        "fullCount": 2,
+        "questions": [
+          {
+            "id": "q1",
+            "question": "研究对象的核心定义、范围和边界是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q2",
+            "question": "它与相邻概念、传统方案或替代方案的关键区别是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q3",
+            "question": "这个问题为什么值得研究，当前讨论的主要背景是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q4",
+            "question": "当前主流技术路线和架构由哪些部分组成？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q5",
+            "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q6",
+            "question": "实际工程实现中的关键技术约束和取舍是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q7",
+            "question": "有哪些典型应用场景，分别解决什么问题？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q8",
+            "question": "有哪些可核验的实际案例、产品或用户反馈？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q9",
+            "question": "这些场景的效果、适用条件和失败边界是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q10",
+            "question": "当前最主要的问题、失败模式和争议是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q11",
+            "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q12",
+            "question": "隐私、安全、权限和合规风险如何体现？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q13",
+            "question": "未来一到三年的主要技术或应用发展方向是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q14",
+            "question": "哪些条件会加速落地，哪些因素会阻碍发展？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q15",
+            "question": "关于「AI Agent 的技术发展、实际应用与主要争议是什么」的争议是什么，目前有哪些关键信息？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q16",
+            "question": "「AI Agent 的技术发展、实际应用与主要争议是什么」在争议是什么方面有哪些不同观点和证据？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          }
+        ],
+        "reasons": [
+          "14 个子问题没有完成“来源→正文→分析→证据”全链路。"
+        ]
+      },
+      "overall": {
+        "score": 19,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "algorithm": "stage40-quality-v2",
+        "warnings": [
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。"
+        ]
+      },
+      "score": 19,
+      "qualityLabel": "证据不足",
+      "warnings": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。",
+        "4 条引用缺少可核验摘录。",
+        "所有证据行均未通过真实性核验。",
+        "14 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ],
+      "coverage": 9,
+      "completedSteps": 18,
+      "totalSteps": 23,
+      "failedSteps": 5,
+      "gaps": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。",
+        "4 条引用缺少可核验摘录。",
+        "所有证据行均未通过真实性核验。",
+        "14 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。",
+        "有 5 个研究步骤未完成",
+        "部分引用缺少可核验摘录"
+      ],
+      "viewpointCount": 7,
+      "rounds": 1,
+      "generatedAt": "2026-11-26T04:10:43.900Z"
+    },
+    "analyses": {},
+    "sourceAnalyses": {
+      "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1": {
+        "sourceId": "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 894,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "AI Agent的边界与适配场景",
+            "main_point": "AI Agent并非放之四海而皆准的AI终极大杀器，其存在技术底层和落地实践上的局限性",
+            "value": "对AI Agent的实践经验和理性审视",
+            "conclusion": "AI Agent在复杂场景和多步骤任务中存在可靠性问题，且模型迭代可能导致兼容性风险，增加维护成本"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "AI Agent的核心局限性：从技术底层到落地实践的三重挑战",
+                "summary": "分析AI Agent的技术瓶颈、多步骤错误累加的问题以及模型迭代的兼容性风险",
+                "argument_sequence": [
+                  "底层技术瓶颈：受限于大语言模型的场景适配性",
+                  "多步骤错误累加：复杂场景下的可靠性难题",
+                  "模型迭代的兼容性风险：提示词逻辑的 ‘失效危机’"
+                ]
+              }
+            ],
+            "argument_order": "",
+            "conclusion": ""
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_75yrgil",
+              "content": "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显",
+              "explanation": "从技术底层到落地实践，AI Agent存在多方面的局限性",
+              "author": "未提供",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+                "sourceType": "",
+                "title": "AI Agent:热潮之下的理性审视 —— 从实践出发谈其边界与适配场景 - 知乎",
+                "author": "未提供",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "AI Agent",
+              "meaning": "一种人工智能代理，能够拆解任务、分步执行，提高自动化水平",
+              "relation": ""
+            },
+            {
+              "term": "大语言模型",
+              "meaning": "一种基于统计概率的生成式模型，用于驱动AI Agent",
+              "relation": ""
+            },
+            {
+              "term": "To B领域",
+              "meaning": "面向企业客户的领域",
+              "relation": ""
+            },
+            {
+              "term": "场景适配性",
+              "meaning": "模型在不同场景下的适用程度",
+              "relation": ""
+            },
+            {
+              "term": "可靠性",
+              "meaning": "系统或模型的稳定性和准确性",
+              "relation": ""
+            },
+            {
+              "term": "兼容性",
+              "meaning": "系统或组件之间的相互匹配和协作能力",
+              "relation": ""
+            }
+          ],
+          "questions": [],
+          "classifications": [
+            {
+              "claim": "AI Agent在复杂场景和多步骤任务中存在可靠性问题，且模型迭代可能导致兼容性风险，增加维护成本",
+              "type": "opinion",
+              "status": "author_experience",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": ""
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+              "sourceType": "generic_text",
+              "title": "AI Agent:热潮之下的理性审视 —— 从实践出发谈其边界与适配场景 - 知乎",
+              "author": "未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "今年，AI Agent 的热度居高不下，不少声音将其奉为 ‘AI 在终端落地的终极方案’，甚至宣称今年是 ‘AI Agent 元年’。但结合我实际开发与测试 Agent 的经历来看，这一技术虽有其独特价值，却远非放之四海而皆准的 ‘AI终极大杀器’，其局限性在实践中逐渐凸显。 一、AI Agent 的核心局限性：从技术底层到落地实践的三重挑战 1. 底层技术瓶颈：受限于大语言模型的场景适配性 正如前文（ 我的AI（大语言模型）使用手记：从惊艳到理性，聊聊它的用法与边界 - 知乎）对大语言模型的分析，以其为核心驱动的 AI Agent，天然继承了前者的场景局限。大语言模型本质是基于统计概率的生成",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 894,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-26T04:05:52.442Z"
+      },
+      "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f": {
+        "sourceId": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 825,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "中国AI Agent行业研究报告(二) - 知乎",
+            "main_point": "AI Agent在AI大模型推动下的发展演进、产业价值、商业模式变革、技术路径、能力提升及面临的挑战",
+            "value": "为AI Agent领域的投资者、从业者、研究者提供全面且权威的参考依据",
+            "conclusion": "AI Agent技术正从学术讨论走向实际应用，引发生产力范式的双重革命，并面临技术、应用和治理/伦理等方面的挑战"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "AI Agent技术演进与能力提升",
+                "summary": "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。大模型的出现推动其从被动响应向主动任务启动转变，实现动态策略生成，广泛应用于金融、健康等多个场景，引发生产关系变革。",
+                "argument_sequence": []
+              },
+              {
+                "title": "AI Agent在大模型推动下的实际应用",
+                "summary": "AI Agent正从学术讨论走向实际应用，引发生产力范式的双重革命，并撬动产业重构巨轮并浇筑生态完善基石。",
+                "argument_sequence": []
+              },
+              {
+                "title": "AI Agent面临的挑战",
+                "summary": "AI Agent在发展过程中也面临着技术、应用和治理/伦理等方面的挑战。",
+                "argument_sequence": []
+              }
+            ],
+            "argument_order": "",
+            "conclusion": "AI Agent技术正从学术讨论走向实际应用，引发生产力范式的双重革命，并面临技术、应用和治理/伦理等方面的挑战"
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_wkszr73",
+              "content": "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。",
+              "explanation": "AI Agent的技术背景和发展过程",
+              "author": "甲子光年智库",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+                "sourceType": "",
+                "title": "中国AI Agent行业研究报告(二) - 知乎",
+                "author": "甲子光年智库",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "",
+                "located": false
+              }
+            },
+            {
+              "viewpointId": "vp_l9mx9gj",
+              "content": "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。",
+              "explanation": "大模型对AI Agent技术的影响",
+              "author": "甲子光年智库",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+                "sourceType": "",
+                "title": "中国AI Agent行业研究报告(二) - 知乎",
+                "author": "甲子光年智库",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "",
+                "located": false
+              }
+            },
+            {
+              "viewpointId": "vp_5klbh96",
+              "content": "AI Agent广泛应用于金融、健康等多个场景，引发生产关系变革。",
+              "explanation": "AI Agent的应用场景和影响",
+              "author": "甲子光年智库",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+                "sourceType": "",
+                "title": "中国AI Agent行业研究报告(二) - 知乎",
+                "author": "甲子光年智库",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "",
+                "located": false
+              }
+            },
+            {
+              "viewpointId": "vp_yfpuzgc",
+              "content": "AI Agent在发展过程中面临技术、应用和治理/伦理等方面的挑战。",
+              "explanation": "AI Agent发展过程中可能遇到的困难",
+              "author": "甲子光年智库",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+                "sourceType": "",
+                "title": "中国AI Agent行业研究报告(二) - 知乎",
+                "author": "甲子光年智库",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "AI Agent",
+              "meaning": "具备自主性、感知能力和决策能力的人工智能实体，能够在环境中进行感知、决策和执行。",
+              "relation": ""
+            },
+            {
+              "term": "大模型",
+              "meaning": "一种能够处理和生成大量数据的深度学习模型，能够提供AI Agent强大的能力。",
+              "relation": ""
+            },
+            {
+              "term": "生产力范式",
+              "meaning": "生产力的组织形式和方法，AI Agent可能引发其变革。",
+              "relation": ""
+            },
+            {
+              "term": "生产关系",
+              "meaning": "在生产过程中人与人之间的关系，AI Agent可能引发其变革。",
+              "relation": ""
+            }
+          ],
+          "questions": [],
+          "classifications": [
+            {
+              "claim": "AI Agent在AI大模型推动下的发展演进",
+              "type": "fact",
+              "status": "source_present",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": ""
+            },
+            {
+              "claim": "AI Agent面临的挑战",
+              "type": "fact",
+              "status": "source_present",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": ""
+            },
+            {
+              "claim": "AI Agent的应用场景",
+              "type": "fact",
+              "status": "source_present",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": ""
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+              "sourceType": "generic_text",
+              "title": "中国AI Agent行业研究报告(二) - 知乎",
+              "author": "甲子光年智库",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "AI Agent在大模型推动下，正从学术讨论走向实际应用，引发生产力范式的双重革命，并撬动产业重构巨轮并浇筑生态完善基石。",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 820,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-26T04:06:38.579Z"
+      },
+      "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16": {
+        "sourceId": "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 1013,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "AI Agent的技术演进与产业洞察 - 知乎",
+            "main_point": "AI Agent的演进核心在于以LLM为‘大脑’的范式革命，商业价值通过解决行业痛点和高精度高可靠性体现。",
+            "value": "",
+            "conclusion": ""
+          },
+          "structure": {
+            "sections": [],
+            "argument_order": "",
+            "conclusion": ""
+          },
+          "viewpoints": [],
+          "concepts": [],
+          "questions": [],
+          "classifications": [],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/1937541630711276272",
+              "sourceType": "generic_text",
+              "title": "AI Agent的技术演进与产业洞察 - 知乎",
+              "author": "",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "",
+              "located": false
+            }
+          ],
+          "partial": true,
+          "warnings": [
+            "模型返回非 JSON，已保留纯文本要点，未生成结构化观点。"
+          ],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [
+              "模型返回非结构化文本，已降级为纯文本摘要，未生成结构化观点。"
+            ],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 1013,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-26T04:07:17.836Z"
+      },
+      "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716": {
+        "sourceId": "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 1014,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "2026智能体技术趋势与落地全景解读",
+            "main_point": "AI Agent技术趋势、工作机制、关键特性及其在企业的应用",
+            "value": "AI Agent将推动企业从问答助手升级为业务执行者，实现自主规划与任务分解，工具调用与外部系统连接，提升企业的执行力",
+            "conclusion": "AI Agent技术将成为企业智能化升级的关键驱动力"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "AI Agent技术趋势与行业痛点",
+                "summary": "AI Agent技术从演示走向生产，但企业落地仍面临权限控制、数据孤岛等问题，2026年将聚焦工具调用标准化、记忆模块扩展和多智能体协作",
+                "argument_sequence": [
+                  "AI Agent技术从演示走向生产，但企业落地仍面临权限控制、数据孤岛等问题，2026年将聚焦工具调用标准化、记忆模块扩展和多智能体协作",
+                  "工具调用从‘可调用’走向标准化、可观测与可回滚",
+                  "记忆模块从简单上下文扩展到工作记忆、长期知识与任务状态管理",
+                  "多智能体协作通过角色分工、消息协议与仲裁机制，处理跨系统复杂流程"
+                ]
+              },
+              {
+                "title": "AI Agent的工作机制、核心架构与关键技术",
+                "summary": "AI Agent通过感知、大语言模型（LLM）任务规划、执行引擎和记忆模块实现闭环工作，LLM负责理解与决策，工具调用连接外部系统，记忆模块解决上下文与经验复用，执行引擎负责编排、监控与回滚",
+                "argument_sequence": [
+                  "AI Agent通过感知、大语言模型（LLM）任务规划、执行引擎和记忆模块实现闭环工作",
+                  "LLM负责理解与决策，工具调用连接外部系统，记忆模块解决上下文与经验复用，执行引擎负责编排、监控与回滚"
+                ]
+              }
+            ],
+            "argument_order": "sequence",
+            "conclusion": ""
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_ntran8p",
+              "content": "AI Agent技术将成为企业智能化升级的关键驱动力",
+              "explanation": "原文提到AI Agent技术将推动企业从问答助手升级为业务执行者，实现自主规划与任务分解，工具调用与外部系统连接，提升企业的执行力",
+              "author": "未提供",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "medium",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+                "sourceType": "",
+                "title": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+                "author": "未提供",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "AI Agent技术将成为企业智能化升级的关键驱动力",
+                "located": false
+              }
+            },
+            {
+              "viewpointId": "vp_gdff67p",
+              "content": "AI Agent通过四个核心组件协同工作，实现闭环和智能化",
+              "explanation": "原文介绍了AI Agent的核心架构与关键技术，说明了各个组件的功能和协同作用",
+              "author": "未提供",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+                "sourceType": "",
+                "title": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+                "author": "未提供",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "AI Agent",
+              "meaning": "一种能够感知目标、规划步骤并调用工具完成任务的智能体，能够实现闭环工作并推动企业智能化升级",
+              "relation": ""
+            }
+          ],
+          "questions": [],
+          "classifications": [
+            {
+              "claim": "AI Agent技术将成为企业智能化升级的关键驱动力",
+              "type": "opinion",
+              "status": "source_present",
+              "excerpt": "AI Agent技术将成为企业智能化升级的关键驱动力",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": "原文提到AI Agent技术将推动企业从问答助手升级为业务执行者，实现自主规划与任务分解，工具调用与外部系统连接，提升企业的执行力，这表明AI Agent技术对企业智能化升级具有重要意义。"
+            },
+            {
+              "claim": "AI Agent通过四个核心组件协同工作，实现闭环和智能化",
+              "type": "fact",
+              "status": "source_present",
+              "excerpt": "AI Agent通过四个核心组件协同工作，实现闭环和智能化",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": "原文介绍了AI Agent的工作机制，说明了感知、大语言模型（LLM）、执行引擎和记忆模块四个核心组件的功能和协同作用。"
+            },
+            {
+              "claim": "AI Agent能够实现自主规划与任务分解，工具调用与外部系统连接，提升企业的执行力",
+              "type": "fact",
+              "status": "source_present",
+              "excerpt": "AI Agent能够实现自主规划与任务分解，工具调用与外部系统连接，提升企业的执行力",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": "原文提到AI Agent的优势在于其能够实现自主规划与任务分解，工具调用与外部系统连接，从而提升企业的执行力。"
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+              "sourceType": "generic_text",
+              "title": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+              "author": "未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "AI Agent技术从演示走向生产，但企业落地仍面临权限控制、数据孤岛等问题，2026年将聚焦工具调用标准化、记忆模块扩展和多智能体协作",
+              "located": false
+            },
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+              "sourceType": "generic_text",
+              "title": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+              "author": "未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "AI Agent通过感知、大语言模型（LLM）任务规划、执行引擎和记忆模块实现闭环工作",
+              "located": false
+            },
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+              "sourceType": "generic_text",
+              "title": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+              "author": "未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "LLM负责理解与决策，工具调用连接外部系统，记忆模块解决上下文与经验复用，执行引擎负责编排、监控与回滚",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 1014,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-26T04:08:43.078Z"
+      }
+    },
+    "evidenceMatrix": [
+      {
+        "evidenceId": "1",
+        "claim": "AI Agent 存在技术瓶颈和可靠性问题",
+        "supportingSourceIds": [
+          "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1",
+          "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "",
+        "excerptLength": 0,
+        "type": "fact",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAgainst": ""
+      },
+      {
+        "evidenceId": "2",
+        "claim": "AI Agent 产业价值日益凸显，商业模式变革正在发生",
+        "supportingSourceIds": [
+          "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+          "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "",
+        "excerptLength": 0,
+        "type": "fact",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAgainst": ""
+      },
+      {
+        "evidenceId": "3",
+        "claim": "AI Agent 技术演进和产业洞察正在不断深入",
+        "supportingSourceIds": [
+          "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16",
+          "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "",
+        "excerptLength": 0,
+        "type": "fact",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAgainst": ""
+      }
+    ],
+    "report": {
+      "version": 1,
+      "title": "AI Agent 技术发展、实际应用与主要争议",
+      "createdAt": "2026-11-26T04:10:42.366Z",
+      "partial": true,
+      "summaryOnly": false,
+      "abstract": "本报告基于对 AI Agent 技术发展、实际应用与主要争议的探讨，分析了 AI Agent 的技术演进、产业价值以及面临的挑战。",
+      "background": "随着 AI 技术的快速发展，AI Agent 作为一种智能体技术，受到了广泛关注。然而，其技术发展、实际应用和主要争议仍需深入探讨。",
+      "method": "通过分析相关文献和资料，对 AI Agent 技术发展、实际应用与主要争议进行综述。",
+      "sourceOverview": "本报告基于四个来源，其中部分来源为部分文本。",
+      "sourceAnalyses": [
+        {
+          "sourceId": "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1",
+          "title": "AI Agent:热潮之下的理性审视 —— 从实践出发谈其边界与适配场景",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "分析了 AI Agent 的局限性，如技术瓶颈和可靠性问题。",
+          "keyPoints": [
+            "AI Agent 的局限性",
+            "技术瓶颈",
+            "可靠性问题"
+          ],
+          "evidence": [
+            "原文未提供"
+          ],
+          "limitations": []
+        },
+        {
+          "sourceId": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+          "title": "中国AI Agent行业研究报告(二) - 知乎",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "探讨了 AI Agent 的发展演进、产业价值与商业模式变革。",
+          "keyPoints": [
+            "AI Agent 的发展演进",
+            "产业价值",
+            "商业模式变革"
+          ],
+          "evidence": [
+            "原文未提供"
+          ],
+          "limitations": []
+        },
+        {
+          "sourceId": "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16",
+          "title": "AI Agent的技术演进与产业洞察 - 知乎",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "介绍了 AI Agent 的技术演进和产业洞察。",
+          "keyPoints": [
+            "AI Agent 的技术演进",
+            "产业洞察"
+          ],
+          "evidence": [
+            "原文未提供"
+          ],
+          "limitations": []
+        },
+        {
+          "sourceId": "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716",
+          "title": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "分析了 AI Agent 的技术趋势与落地全景。",
+          "keyPoints": [
+            "AI Agent 的技术趋势",
+            "落地全景"
+          ],
+          "evidence": [
+            "原文未提供"
+          ],
+          "limitations": []
+        }
+      ],
+      "keyFindings": [
+        "AI Agent 在实际应用中存在技术瓶颈和可靠性问题",
+        "AI Agent 的产业价值日益凸显，商业模式变革正在发生",
+        "AI Agent 的技术演进和产业洞察正在不断深入"
+      ],
+      "comparison": [
+        {
+          "dimension": "共同点/差异/条件",
+          "summary": "AI Agent 技术发展迅速，但面临的技术瓶颈和可靠性问题是其共同挑战。",
+          "sourceIds": [
+            "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1",
+            "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+            "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16",
+            "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "evidenceId": "1",
+          "claim": "AI Agent 存在技术瓶颈和可靠性问题",
+          "supportingSourceIds": [
+            "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1",
+            "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "type": "fact",
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt",
+          "verifiedAgainst": ""
+        },
+        {
+          "evidenceId": "2",
+          "claim": "AI Agent 产业价值日益凸显，商业模式变革正在发生",
+          "supportingSourceIds": [
+            "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+            "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "type": "fact",
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt",
+          "verifiedAgainst": ""
+        },
+        {
+          "evidenceId": "3",
+          "claim": "AI Agent 技术演进和产业洞察正在不断深入",
+          "supportingSourceIds": [
+            "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16",
+            "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "type": "fact",
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt",
+          "verifiedAgainst": ""
+        }
+      ],
+      "discussion": "AI Agent 作为一种新兴技术，其发展仍处于初期阶段，存在诸多挑战。然而，随着技术的不断进步和产业应用的深入，AI Agent 的潜力巨大。",
+      "conclusion": "AI Agent 技术发展迅速，但仍需克服技术瓶颈和可靠性问题。其产业价值日益凸显，商业模式变革正在发生。未来，AI Agent 的技术演进和产业洞察将不断深入。",
+      "limitations": [],
+      "futureResearch": [
+        "深入研究 AI Agent 的技术瓶颈和可靠性问题",
+        "探讨 AI Agent 的产业应用和商业模式",
+        "进一步分析 AI Agent 的技术演进和产业洞察"
+      ],
+      "references": [
+        {
+          "sourceId": "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1",
+          "title": "AI Agent:热潮之下的理性审视 —— 从实践出发谈其边界与适配场景",
+          "url": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+          "author": "IT老兵",
+          "contentType": "article",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "excerptLength": 0,
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt",
+          "verifiedAgainst": ""
+        },
+        {
+          "sourceId": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+          "title": "中国AI Agent行业研究报告(二) - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+          "author": "甲子光年",
+          "contentType": "article",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "excerptLength": 0,
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt",
+          "verifiedAgainst": ""
+        },
+        {
+          "sourceId": "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16",
+          "title": "AI Agent的技术演进与产业洞察 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1937541630711276272",
+          "author": "幻影视界",
+          "contentType": "article",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "excerptLength": 0,
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt",
+          "verifiedAgainst": ""
+        },
+        {
+          "sourceId": "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716",
+          "title": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+          "author": "Fonda",
+          "contentType": "article",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "excerptLength": 0,
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt",
+          "verifiedAgainst": ""
+        }
+      ],
+      "sourceCount": 4,
+      "fullTextCount": 0,
+      "partialTextCount": 4,
+      "summaryOnlyCount": 0,
+      "failedCount": 0,
+      "quality": {
+        "sourceCount": 4,
+        "fullSources": 0,
+        "partialSources": 4,
+        "summarySources": 0,
+        "failedSources": 0,
+        "fullTextRate": 0,
+        "effectiveTextRate": 100,
+        "analysisRate": 100,
+        "citationRate": 0,
+        "evidenceCount": 0,
+        "summaryOnly": false,
+        "partial": true
+      },
+      "citationChecks": {
+        "checked": 4,
+        "verified": 0,
+        "unverified": 4,
+        "missing_source": 0,
+        "missing_excerpt": 7,
+        "content_unavailable": 0,
+        "excerpt_mismatch": 0,
+        "url_mismatch": 0,
+        "evidence_checked": 3,
+        "evidence_verified": 0,
+        "evidence_unverified": 3,
+        "evidence_missing_source": 0,
+        "evidence_missing_evidence": 0
+      },
+      "modelInfo": {
+        "mode": "default",
+        "task": "reasoning",
+        "task_label": "复杂推理",
+        "selected_model_id": "glm",
+        "selected_model_label": "智谱 GLM",
+        "reason": "使用默认模型 智谱 GLM",
+        "requested_model_id": null,
+        "fallback_allowed": true,
+        "fallback_used": false,
+        "warnings": [],
+        "final_provider": "glm",
+        "latency_ms": 102358,
+        "degraded": false
+      },
+      "kind": "research_report",
+      "tool": "research_generate_report",
+      "generatedAt": "2026-11-26T04:10:42.367Z",
+      "viewpoints": [
+        {
+          "id": "vp_75yrgil",
+          "claim": "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "AI Agent:热潮之下的理性审视 —— 从实践出发谈其边界与适配场景 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+          "verified": true
+        },
+        {
+          "id": "vp_wkszr73",
+          "claim": "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+          "verified": true
+        },
+        {
+          "id": "vp_l9mx9gj",
+          "claim": "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+          "verified": true
+        },
+        {
+          "id": "vp_5klbh96",
+          "claim": "AI Agent广泛应用于金融、健康等多个场景，引发生产关系变革。",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+          "verified": true
+        },
+        {
+          "id": "vp_yfpuzgc",
+          "claim": "AI Agent在发展过程中面临技术、应用和治理/伦理等方面的挑战。",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+          "verified": true
+        },
+        {
+          "id": "vp_ntran8p",
+          "claim": "AI Agent技术将成为企业智能化升级的关键驱动力",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+          ],
+          "evidenceIds": [],
+          "confidence": "medium",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+          "verified": true
+        },
+        {
+          "id": "vp_gdff67p",
+          "claim": "AI Agent通过四个核心组件协同工作，实现闭环和智能化",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+          "verified": true
+        }
+      ],
+      "viewpointRelations": [
+        {
+          "id": "rel_1cofiuj",
+          "relationId": "rel_1cofiuj",
+          "from": "vp_75yrgil",
+          "to": "vp_wkszr73",
+          "sourceViewpointId": "vp_75yrgil",
+          "targetViewpointId": "vp_wkszr73",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_j94b2x",
+            "ev_t5ut4f"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_kkkjyi",
+          "relationId": "rel_kkkjyi",
+          "from": "vp_75yrgil",
+          "to": "vp_l9mx9gj",
+          "sourceViewpointId": "vp_75yrgil",
+          "targetViewpointId": "vp_l9mx9gj",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_j94b2x",
+            "ev_vjrjqx"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_hjd1lv",
+          "relationId": "rel_hjd1lv",
+          "from": "vp_75yrgil",
+          "to": "vp_5klbh96",
+          "sourceViewpointId": "vp_75yrgil",
+          "targetViewpointId": "vp_5klbh96",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_j94b2x",
+            "ev_1im12oq"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_ek20t6",
+          "relationId": "rel_ek20t6",
+          "from": "vp_75yrgil",
+          "to": "vp_yfpuzgc",
+          "sourceViewpointId": "vp_75yrgil",
+          "targetViewpointId": "vp_yfpuzgc",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_j94b2x",
+            "ev_1skh3wi"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1ue2zpl",
+          "relationId": "rel_1ue2zpl",
+          "from": "vp_75yrgil",
+          "to": "vp_ntran8p",
+          "sourceViewpointId": "vp_75yrgil",
+          "targetViewpointId": "vp_ntran8p",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_j94b2x",
+            "ev_klrpz6"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_abemom",
+          "relationId": "rel_abemom",
+          "from": "vp_75yrgil",
+          "to": "vp_gdff67p",
+          "sourceViewpointId": "vp_75yrgil",
+          "targetViewpointId": "vp_gdff67p",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_j94b2x",
+            "ev_n557yy"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1axdbjy",
+          "relationId": "rel_1axdbjy",
+          "from": "vp_wkszr73",
+          "to": "vp_l9mx9gj",
+          "sourceViewpointId": "vp_wkszr73",
+          "targetViewpointId": "vp_l9mx9gj",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "high",
+          "confidenceScore": 0.72,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_t5ut4f",
+            "ev_vjrjqx"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1623tjb",
+          "relationId": "rel_1623tjb",
+          "from": "vp_wkszr73",
+          "to": "vp_5klbh96",
+          "sourceViewpointId": "vp_wkszr73",
+          "targetViewpointId": "vp_5klbh96",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "high",
+          "confidenceScore": 0.72,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_t5ut4f",
+            "ev_1im12oq"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1bonva6",
+          "relationId": "rel_1bonva6",
+          "from": "vp_wkszr73",
+          "to": "vp_yfpuzgc",
+          "sourceViewpointId": "vp_wkszr73",
+          "targetViewpointId": "vp_yfpuzgc",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "high",
+          "confidenceScore": 0.72,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_t5ut4f",
+            "ev_1skh3wi"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1kjp2z1",
+          "relationId": "rel_1kjp2z1",
+          "from": "vp_wkszr73",
+          "to": "vp_ntran8p",
+          "sourceViewpointId": "vp_wkszr73",
+          "targetViewpointId": "vp_ntran8p",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_t5ut4f",
+            "ev_klrpz6"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_i6md36",
+          "relationId": "rel_i6md36",
+          "from": "vp_wkszr73",
+          "to": "vp_gdff67p",
+          "sourceViewpointId": "vp_wkszr73",
+          "targetViewpointId": "vp_gdff67p",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_t5ut4f",
+            "ev_n557yy"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1m0b8kw",
+          "relationId": "rel_1m0b8kw",
+          "from": "vp_l9mx9gj",
+          "to": "vp_5klbh96",
+          "sourceViewpointId": "vp_l9mx9gj",
+          "targetViewpointId": "vp_5klbh96",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "high",
+          "confidenceScore": 0.72,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_vjrjqx",
+            "ev_1im12oq"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1tv4e4l",
+          "relationId": "rel_1tv4e4l",
+          "from": "vp_l9mx9gj",
+          "to": "vp_yfpuzgc",
+          "sourceViewpointId": "vp_l9mx9gj",
+          "targetViewpointId": "vp_yfpuzgc",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "high",
+          "confidenceScore": 0.72,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_vjrjqx",
+            "ev_1skh3wi"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1nxbt4a",
+          "relationId": "rel_1nxbt4a",
+          "from": "vp_l9mx9gj",
+          "to": "vp_ntran8p",
+          "sourceViewpointId": "vp_l9mx9gj",
+          "targetViewpointId": "vp_ntran8p",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_vjrjqx",
+            "ev_klrpz6"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_zvel8l",
+          "relationId": "rel_zvel8l",
+          "from": "vp_l9mx9gj",
+          "to": "vp_gdff67p",
+          "sourceViewpointId": "vp_l9mx9gj",
+          "targetViewpointId": "vp_gdff67p",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_vjrjqx",
+            "ev_n557yy"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_pqffgm",
+          "relationId": "rel_pqffgm",
+          "from": "vp_5klbh96",
+          "to": "vp_yfpuzgc",
+          "sourceViewpointId": "vp_5klbh96",
+          "targetViewpointId": "vp_yfpuzgc",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "high",
+          "confidenceScore": 0.72,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_1im12oq",
+            "ev_1skh3wi"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1c130xx",
+          "relationId": "rel_1c130xx",
+          "from": "vp_5klbh96",
+          "to": "vp_ntran8p",
+          "sourceViewpointId": "vp_5klbh96",
+          "targetViewpointId": "vp_ntran8p",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_1im12oq",
+            "ev_klrpz6"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1pw47gq",
+          "relationId": "rel_1pw47gq",
+          "from": "vp_5klbh96",
+          "to": "vp_gdff67p",
+          "sourceViewpointId": "vp_5klbh96",
+          "targetViewpointId": "vp_gdff67p",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_1im12oq",
+            "ev_n557yy"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1comaii",
+          "relationId": "rel_1comaii",
+          "from": "vp_yfpuzgc",
+          "to": "vp_ntran8p",
+          "sourceViewpointId": "vp_yfpuzgc",
+          "targetViewpointId": "vp_ntran8p",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_1skh3wi",
+            "ev_klrpz6"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1bqxvp1",
+          "relationId": "rel_1bqxvp1",
+          "from": "vp_yfpuzgc",
+          "to": "vp_gdff67p",
+          "sourceViewpointId": "vp_yfpuzgc",
+          "targetViewpointId": "vp_gdff67p",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_1skh3wi",
+            "ev_n557yy"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1gf9074",
+          "relationId": "rel_1gf9074",
+          "from": "vp_ntran8p",
+          "to": "vp_gdff67p",
+          "sourceViewpointId": "vp_ntran8p",
+          "targetViewpointId": "vp_gdff67p",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "high",
+          "confidenceScore": 0.72,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_klrpz6",
+            "ev_n557yy"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        }
+      ],
+      "evidenceChain": [
+        {
+          "id": "ev_j94b2x",
+          "claim": "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显",
+          "sourceId": "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1",
+          "sourceTitle": "AI Agent:热潮之下的理性审视 —— 从实践出发谈其边界与适配场景 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+          "sourceType": "article",
+          "author": "IT老兵",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "今年，AI Agent 的热度居高不下，不少声音将其奉为 “AI 在终端落地的终极方案”，甚至宣称今年是 “AI Agent 元年”。但结合我实际开发与测试 Agent 的经历来看，这一技术虽有其独特价值，却远非放之四海而皆准的 “AI终极大杀器”，其局限性在实践中逐渐凸显。\n一、AI Agent 的核心局限性：从技术底层到落地实践的三重挑战\n1. 底层技术瓶颈：受限于大语言模型的场景适配性\n正如前文（ 我的AI（大语言模型）使用手记：从惊艳到理性，聊聊它的用法与边界 - 知乎）对大语言模型的分析，以其为核心驱动的 AI Agent，天然继承了前者的场景局限。大语言模型本质是基于统计概率的生成式模型，缺乏对物理世界规则的深层理解和因果推理能力，这使得 AI Agent 在 To B 领域的适用范围被大幅压缩。例如在金融风控、工业流程管控等对规则精准度要求极高的场景中，Agent 往往难以处理复杂的业务逻辑和异常情况，更无法替代人工完成核心决策。\n2. 多步骤错误累加：复杂场景下的可靠性难题\nAI Agent 的核心优势在于 “拆解任务、分步执行”，但这一特性也带来了致命问题：大语言模型",
+          "supportsViewpoints": [
+            "vp_75yrgil"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_t5ut4f",
+          "claim": "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。",
+          "sourceId": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+          "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+          "sourceType": "article",
+          "author": "甲子光年",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "AI飞速发展的时代，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越。\n\nAI飞速发展的时代，Deepseek的出现更是加速了大模型能力进化，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越，并能够通过传感器感知其所处的环境，根据其内部状态和预设的目标，通过执行器对环境进行影响，Manus的出现让中国AI Agent迎来自己的GPT时刻。中科视语的视语坤川智能体应用平台、卓世科技的璇玑玉衡大模型及AI家庭医生服务智能体、斑头雁的BetterYeah AI Agent开发平台在此背景下应运而生，他们在不断探索AI Agent在技术升级、场景突破、商业化落地之路。\n\n基于此，甲子光年智库全面深入地探讨了AI Agent发展演进、产业价值与商业模式变革、技术路径与能力提升以及面临的挑战等方面，旨在为关注AI Agent领域的投资者、从业者、研究者等提供全面且权威的参考依据。\n\n报告指出，AI Agent在大模型的推动下，正从学术讨论走向实际应用，引发生产力范式的双重革命，AI Agent借助大模型平台实现能力",
+          "supportsViewpoints": [
+            "vp_wkszr73"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_vjrjqx",
+          "claim": "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。",
+          "sourceId": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+          "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+          "sourceType": "article",
+          "author": "甲子光年",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "AI飞速发展的时代，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越。\n\nAI飞速发展的时代，Deepseek的出现更是加速了大模型能力进化，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越，并能够通过传感器感知其所处的环境，根据其内部状态和预设的目标，通过执行器对环境进行影响，Manus的出现让中国AI Agent迎来自己的GPT时刻。中科视语的视语坤川智能体应用平台、卓世科技的璇玑玉衡大模型及AI家庭医生服务智能体、斑头雁的BetterYeah AI Agent开发平台在此背景下应运而生，他们在不断探索AI Agent在技术升级、场景突破、商业化落地之路。\n\n基于此，甲子光年智库全面深入地探讨了AI Agent发展演进、产业价值与商业模式变革、技术路径与能力提升以及面临的挑战等方面，旨在为关注AI Agent领域的投资者、从业者、研究者等提供全面且权威的参考依据。\n\n报告指出，AI Agent在大模型的推动下，正从学术讨论走向实际应用，引发生产力范式的双重革命，AI Agent借助大模型平台实现能力",
+          "supportsViewpoints": [
+            "vp_l9mx9gj"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_1im12oq",
+          "claim": "AI Agent广泛应用于金融、健康等多个场景，引发生产关系变革。",
+          "sourceId": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+          "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+          "sourceType": "article",
+          "author": "甲子光年",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "AI飞速发展的时代，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越。\n\nAI飞速发展的时代，Deepseek的出现更是加速了大模型能力进化，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越，并能够通过传感器感知其所处的环境，根据其内部状态和预设的目标，通过执行器对环境进行影响，Manus的出现让中国AI Agent迎来自己的GPT时刻。中科视语的视语坤川智能体应用平台、卓世科技的璇玑玉衡大模型及AI家庭医生服务智能体、斑头雁的BetterYeah AI Agent开发平台在此背景下应运而生，他们在不断探索AI Agent在技术升级、场景突破、商业化落地之路。\n\n基于此，甲子光年智库全面深入地探讨了AI Agent发展演进、产业价值与商业模式变革、技术路径与能力提升以及面临的挑战等方面，旨在为关注AI Agent领域的投资者、从业者、研究者等提供全面且权威的参考依据。\n\n报告指出，AI Agent在大模型的推动下，正从学术讨论走向实际应用，引发生产力范式的双重革命，AI Agent借助大模型平台实现能力",
+          "supportsViewpoints": [
+            "vp_5klbh96"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_1skh3wi",
+          "claim": "AI Agent在发展过程中面临技术、应用和治理/伦理等方面的挑战。",
+          "sourceId": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+          "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+          "sourceType": "article",
+          "author": "甲子光年",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "AI飞速发展的时代，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越。\n\nAI飞速发展的时代，Deepseek的出现更是加速了大模型能力进化，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越，并能够通过传感器感知其所处的环境，根据其内部状态和预设的目标，通过执行器对环境进行影响，Manus的出现让中国AI Agent迎来自己的GPT时刻。中科视语的视语坤川智能体应用平台、卓世科技的璇玑玉衡大模型及AI家庭医生服务智能体、斑头雁的BetterYeah AI Agent开发平台在此背景下应运而生，他们在不断探索AI Agent在技术升级、场景突破、商业化落地之路。\n\n基于此，甲子光年智库全面深入地探讨了AI Agent发展演进、产业价值与商业模式变革、技术路径与能力提升以及面临的挑战等方面，旨在为关注AI Agent领域的投资者、从业者、研究者等提供全面且权威的参考依据。\n\n报告指出，AI Agent在大模型的推动下，正从学术讨论走向实际应用，引发生产力范式的双重革命，AI Agent借助大模型平台实现能力",
+          "supportsViewpoints": [
+            "vp_yfpuzgc"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_klrpz6",
+          "claim": "AI Agent技术将成为企业智能化升级的关键驱动力",
+          "sourceId": "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716",
+          "sourceTitle": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+          "sourceType": "article",
+          "author": "Fonda",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "AI Agent技术将成为企业智能化升级的关键驱动力",
+          "supportsViewpoints": [
+            "vp_ntran8p"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_n557yy",
+          "claim": "AI Agent通过四个核心组件协同工作，实现闭环和智能化",
+          "sourceId": "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716",
+          "sourceTitle": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+          "sourceType": "article",
+          "author": "Fonda",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "AI Agent通过四个核心组件协同工作，实现闭环和智能化",
+          "supportsViewpoints": [
+            "vp_gdff67p"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "fact"
+        }
+      ],
+      "evidenceStats": {
+        "evidenceCount": 7,
+        "verifiedCount": 7,
+        "unverifiedCount": 0,
+        "contestedCount": 0,
+        "sourceMissingCount": 0,
+        "sourceGroups": 4
+      },
+      "gaps": [
+        {
+          "id": "gap_79r0r8",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显",
+          "relatedViewpointIds": [
+            "vp_75yrgil"
+          ],
+          "queryCandidates": [
+            "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显"
+        },
+        {
+          "id": "gap_11ysyzt",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。",
+          "relatedViewpointIds": [
+            "vp_wkszr73"
+          ],
+          "queryCandidates": [
+            "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。"
+        },
+        {
+          "id": "gap_wbzbx7",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。",
+          "relatedViewpointIds": [
+            "vp_l9mx9gj"
+          ],
+          "queryCandidates": [
+            "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。"
+        },
+        {
+          "id": "gap_1rz2zyc",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：AI Agent广泛应用于金融、健康等多个场景，引发生产关系变革。",
+          "relatedViewpointIds": [
+            "vp_5klbh96"
+          ],
+          "queryCandidates": [
+            "AI Agent广泛应用于金融、健康等多个场景，引发生产关系变革。 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：AI Agent广泛应用于金融、健康等多个场景，引发生产关系变革。"
+        },
+        {
+          "id": "gap_9dmo74",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：AI Agent在发展过程中面临技术、应用和治理/伦理等方面的挑战。",
+          "relatedViewpointIds": [
+            "vp_yfpuzgc"
+          ],
+          "queryCandidates": [
+            "AI Agent在发展过程中面临技术、应用和治理/伦理等方面的挑战。 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：AI Agent在发展过程中面临技术、应用和治理/伦理等方面的挑战。"
+        },
+        {
+          "id": "gap_w987mg",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：AI Agent技术将成为企业智能化升级的关键驱动力",
+          "relatedViewpointIds": [
+            "vp_ntran8p"
+          ],
+          "queryCandidates": [
+            "AI Agent技术将成为企业智能化升级的关键驱动力 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：AI Agent技术将成为企业智能化升级的关键驱动力"
+        },
+        {
+          "id": "gap_195sdfg",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：AI Agent通过四个核心组件协同工作，实现闭环和智能化",
+          "relatedViewpointIds": [
+            "vp_gdff67p"
+          ],
+          "queryCandidates": [
+            "AI Agent通过四个核心组件协同工作，实现闭环和智能化 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：AI Agent通过四个核心组件协同工作，实现闭环和智能化"
+        }
+      ],
+      "researchType": {
+        "type": "technology",
+        "confidence": "medium",
+        "dimensions": [
+          "架构",
+          "能力",
+          "复杂度",
+          "成本",
+          "适用场景",
+          "局限"
+        ],
+        "missingSlots": [],
+        "assumptions": []
+      },
+      "adaptiveRounds": [
+        {
+          "round": 1,
+          "queries": [
+            "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显 不同观点",
+            "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。 不同观点",
+            "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。 不同观点"
+          ],
+          "queryPlan": [
+            {
+              "query": "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显 不同观点",
+              "provider": "web",
+              "gapId": "gap_79r0r8",
+              "reason": "证据不足时需要扩展不同来源。"
+            },
+            {
+              "query": "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。 不同观点",
+              "provider": "web",
+              "gapId": "gap_11ysyzt",
+              "reason": "证据不足时需要扩展不同来源。"
+            },
+            {
+              "query": "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。 不同观点",
+              "provider": "web",
+              "gapId": "gap_wbzbx7",
+              "reason": "证据不足时需要扩展不同来源。"
+            }
+          ],
+          "searchCount": 3,
+          "zhihuSearches": 0,
+          "webSearches": 3,
+          "failedSearches": 1,
+          "newSources": 0,
+          "newAnalyses": 0,
+          "sourceTypes": {},
+          "gapIds": [
+            "gap_79r0r8",
+            "gap_11ysyzt",
+            "gap_wbzbx7"
+          ],
+          "reason": "knowledge_gaps",
+          "sourceStats": {
+            "zhihuSearches": 0,
+            "webSearches": 3,
+            "failedSearches": 1,
+            "totalSearches": 3,
+            "newSources": 0,
+            "sourceTypes": {}
+          }
+        }
+      ],
+      "adaptiveStopReason": "no_new_sources"
+    },
+    "researchType": {
+      "type": "technology",
+      "confidence": "medium",
+      "dimensions": [
+        "架构",
+        "能力",
+        "复杂度",
+        "成本",
+        "适用场景",
+        "局限"
+      ],
+      "missingSlots": [],
+      "assumptions": []
+    },
+    "viewpoints": [
+      {
+        "id": "vp_75yrgil",
+        "claim": "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "AI Agent:热潮之下的理性审视 —— 从实践出发谈其边界与适配场景 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+        "verified": true
+      },
+      {
+        "id": "vp_wkszr73",
+        "claim": "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+        "verified": true
+      },
+      {
+        "id": "vp_l9mx9gj",
+        "claim": "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+        "verified": true
+      },
+      {
+        "id": "vp_5klbh96",
+        "claim": "AI Agent广泛应用于金融、健康等多个场景，引发生产关系变革。",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+        "verified": true
+      },
+      {
+        "id": "vp_yfpuzgc",
+        "claim": "AI Agent在发展过程中面临技术、应用和治理/伦理等方面的挑战。",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+        "verified": true
+      },
+      {
+        "id": "vp_ntran8p",
+        "claim": "AI Agent技术将成为企业智能化升级的关键驱动力",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+        ],
+        "evidenceIds": [],
+        "confidence": "medium",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+        "verified": true
+      },
+      {
+        "id": "vp_gdff67p",
+        "claim": "AI Agent通过四个核心组件协同工作，实现闭环和智能化",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+        "verified": true
+      }
+    ],
+    "viewpointRelations": [
+      {
+        "id": "rel_1cofiuj",
+        "relationId": "rel_1cofiuj",
+        "from": "vp_75yrgil",
+        "to": "vp_wkszr73",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_wkszr73",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_j94b2x",
+          "ev_t5ut4f"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_kkkjyi",
+        "relationId": "rel_kkkjyi",
+        "from": "vp_75yrgil",
+        "to": "vp_l9mx9gj",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_l9mx9gj",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_j94b2x",
+          "ev_vjrjqx"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_hjd1lv",
+        "relationId": "rel_hjd1lv",
+        "from": "vp_75yrgil",
+        "to": "vp_5klbh96",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_5klbh96",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_j94b2x",
+          "ev_1im12oq"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_ek20t6",
+        "relationId": "rel_ek20t6",
+        "from": "vp_75yrgil",
+        "to": "vp_yfpuzgc",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_yfpuzgc",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_j94b2x",
+          "ev_1skh3wi"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1ue2zpl",
+        "relationId": "rel_1ue2zpl",
+        "from": "vp_75yrgil",
+        "to": "vp_ntran8p",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_ntran8p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_j94b2x",
+          "ev_klrpz6"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_abemom",
+        "relationId": "rel_abemom",
+        "from": "vp_75yrgil",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_j94b2x",
+          "ev_n557yy"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1axdbjy",
+        "relationId": "rel_1axdbjy",
+        "from": "vp_wkszr73",
+        "to": "vp_l9mx9gj",
+        "sourceViewpointId": "vp_wkszr73",
+        "targetViewpointId": "vp_l9mx9gj",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_t5ut4f",
+          "ev_vjrjqx"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1623tjb",
+        "relationId": "rel_1623tjb",
+        "from": "vp_wkszr73",
+        "to": "vp_5klbh96",
+        "sourceViewpointId": "vp_wkszr73",
+        "targetViewpointId": "vp_5klbh96",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_t5ut4f",
+          "ev_1im12oq"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1bonva6",
+        "relationId": "rel_1bonva6",
+        "from": "vp_wkszr73",
+        "to": "vp_yfpuzgc",
+        "sourceViewpointId": "vp_wkszr73",
+        "targetViewpointId": "vp_yfpuzgc",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_t5ut4f",
+          "ev_1skh3wi"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1kjp2z1",
+        "relationId": "rel_1kjp2z1",
+        "from": "vp_wkszr73",
+        "to": "vp_ntran8p",
+        "sourceViewpointId": "vp_wkszr73",
+        "targetViewpointId": "vp_ntran8p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_t5ut4f",
+          "ev_klrpz6"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_i6md36",
+        "relationId": "rel_i6md36",
+        "from": "vp_wkszr73",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_wkszr73",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_t5ut4f",
+          "ev_n557yy"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1m0b8kw",
+        "relationId": "rel_1m0b8kw",
+        "from": "vp_l9mx9gj",
+        "to": "vp_5klbh96",
+        "sourceViewpointId": "vp_l9mx9gj",
+        "targetViewpointId": "vp_5klbh96",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_vjrjqx",
+          "ev_1im12oq"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1tv4e4l",
+        "relationId": "rel_1tv4e4l",
+        "from": "vp_l9mx9gj",
+        "to": "vp_yfpuzgc",
+        "sourceViewpointId": "vp_l9mx9gj",
+        "targetViewpointId": "vp_yfpuzgc",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_vjrjqx",
+          "ev_1skh3wi"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1nxbt4a",
+        "relationId": "rel_1nxbt4a",
+        "from": "vp_l9mx9gj",
+        "to": "vp_ntran8p",
+        "sourceViewpointId": "vp_l9mx9gj",
+        "targetViewpointId": "vp_ntran8p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_vjrjqx",
+          "ev_klrpz6"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_zvel8l",
+        "relationId": "rel_zvel8l",
+        "from": "vp_l9mx9gj",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_l9mx9gj",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_vjrjqx",
+          "ev_n557yy"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_pqffgm",
+        "relationId": "rel_pqffgm",
+        "from": "vp_5klbh96",
+        "to": "vp_yfpuzgc",
+        "sourceViewpointId": "vp_5klbh96",
+        "targetViewpointId": "vp_yfpuzgc",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_1im12oq",
+          "ev_1skh3wi"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1c130xx",
+        "relationId": "rel_1c130xx",
+        "from": "vp_5klbh96",
+        "to": "vp_ntran8p",
+        "sourceViewpointId": "vp_5klbh96",
+        "targetViewpointId": "vp_ntran8p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_1im12oq",
+          "ev_klrpz6"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1pw47gq",
+        "relationId": "rel_1pw47gq",
+        "from": "vp_5klbh96",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_5klbh96",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_1im12oq",
+          "ev_n557yy"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1comaii",
+        "relationId": "rel_1comaii",
+        "from": "vp_yfpuzgc",
+        "to": "vp_ntran8p",
+        "sourceViewpointId": "vp_yfpuzgc",
+        "targetViewpointId": "vp_ntran8p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_1skh3wi",
+          "ev_klrpz6"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1bqxvp1",
+        "relationId": "rel_1bqxvp1",
+        "from": "vp_yfpuzgc",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_yfpuzgc",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_1skh3wi",
+          "ev_n557yy"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1gf9074",
+        "relationId": "rel_1gf9074",
+        "from": "vp_ntran8p",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_ntran8p",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_klrpz6",
+          "ev_n557yy"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      }
+    ],
+    "evidenceChain": [
+      {
+        "id": "ev_j94b2x",
+        "claim": "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显",
+        "sourceId": "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1",
+        "sourceTitle": "AI Agent:热潮之下的理性审视 —— 从实践出发谈其边界与适配场景 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+        "sourceType": "article",
+        "author": "IT老兵",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "今年，AI Agent 的热度居高不下，不少声音将其奉为 “AI 在终端落地的终极方案”，甚至宣称今年是 “AI Agent 元年”。但结合我实际开发与测试 Agent 的经历来看，这一技术虽有其独特价值，却远非放之四海而皆准的 “AI终极大杀器”，其局限性在实践中逐渐凸显。\n一、AI Agent 的核心局限性：从技术底层到落地实践的三重挑战\n1. 底层技术瓶颈：受限于大语言模型的场景适配性\n正如前文（ 我的AI（大语言模型）使用手记：从惊艳到理性，聊聊它的用法与边界 - 知乎）对大语言模型的分析，以其为核心驱动的 AI Agent，天然继承了前者的场景局限。大语言模型本质是基于统计概率的生成式模型，缺乏对物理世界规则的深层理解和因果推理能力，这使得 AI Agent 在 To B 领域的适用范围被大幅压缩。例如在金融风控、工业流程管控等对规则精准度要求极高的场景中，Agent 往往难以处理复杂的业务逻辑和异常情况，更无法替代人工完成核心决策。\n2. 多步骤错误累加：复杂场景下的可靠性难题\nAI Agent 的核心优势在于 “拆解任务、分步执行”，但这一特性也带来了致命问题：大语言模型",
+        "supportsViewpoints": [
+          "vp_75yrgil"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion"
+      },
+      {
+        "id": "ev_t5ut4f",
+        "claim": "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。",
+        "sourceId": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+        "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+        "sourceType": "article",
+        "author": "甲子光年",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "AI飞速发展的时代，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越。\n\nAI飞速发展的时代，Deepseek的出现更是加速了大模型能力进化，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越，并能够通过传感器感知其所处的环境，根据其内部状态和预设的目标，通过执行器对环境进行影响，Manus的出现让中国AI Agent迎来自己的GPT时刻。中科视语的视语坤川智能体应用平台、卓世科技的璇玑玉衡大模型及AI家庭医生服务智能体、斑头雁的BetterYeah AI Agent开发平台在此背景下应运而生，他们在不断探索AI Agent在技术升级、场景突破、商业化落地之路。\n\n基于此，甲子光年智库全面深入地探讨了AI Agent发展演进、产业价值与商业模式变革、技术路径与能力提升以及面临的挑战等方面，旨在为关注AI Agent领域的投资者、从业者、研究者等提供全面且权威的参考依据。\n\n报告指出，AI Agent在大模型的推动下，正从学术讨论走向实际应用，引发生产力范式的双重革命，AI Agent借助大模型平台实现能力",
+        "supportsViewpoints": [
+          "vp_wkszr73"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion"
+      },
+      {
+        "id": "ev_vjrjqx",
+        "claim": "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。",
+        "sourceId": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+        "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+        "sourceType": "article",
+        "author": "甲子光年",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "AI飞速发展的时代，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越。\n\nAI飞速发展的时代，Deepseek的出现更是加速了大模型能力进化，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越，并能够通过传感器感知其所处的环境，根据其内部状态和预设的目标，通过执行器对环境进行影响，Manus的出现让中国AI Agent迎来自己的GPT时刻。中科视语的视语坤川智能体应用平台、卓世科技的璇玑玉衡大模型及AI家庭医生服务智能体、斑头雁的BetterYeah AI Agent开发平台在此背景下应运而生，他们在不断探索AI Agent在技术升级、场景突破、商业化落地之路。\n\n基于此，甲子光年智库全面深入地探讨了AI Agent发展演进、产业价值与商业模式变革、技术路径与能力提升以及面临的挑战等方面，旨在为关注AI Agent领域的投资者、从业者、研究者等提供全面且权威的参考依据。\n\n报告指出，AI Agent在大模型的推动下，正从学术讨论走向实际应用，引发生产力范式的双重革命，AI Agent借助大模型平台实现能力",
+        "supportsViewpoints": [
+          "vp_l9mx9gj"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion"
+      },
+      {
+        "id": "ev_1im12oq",
+        "claim": "AI Agent广泛应用于金融、健康等多个场景，引发生产关系变革。",
+        "sourceId": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+        "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+        "sourceType": "article",
+        "author": "甲子光年",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "AI飞速发展的时代，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越。\n\nAI飞速发展的时代，Deepseek的出现更是加速了大模型能力进化，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越，并能够通过传感器感知其所处的环境，根据其内部状态和预设的目标，通过执行器对环境进行影响，Manus的出现让中国AI Agent迎来自己的GPT时刻。中科视语的视语坤川智能体应用平台、卓世科技的璇玑玉衡大模型及AI家庭医生服务智能体、斑头雁的BetterYeah AI Agent开发平台在此背景下应运而生，他们在不断探索AI Agent在技术升级、场景突破、商业化落地之路。\n\n基于此，甲子光年智库全面深入地探讨了AI Agent发展演进、产业价值与商业模式变革、技术路径与能力提升以及面临的挑战等方面，旨在为关注AI Agent领域的投资者、从业者、研究者等提供全面且权威的参考依据。\n\n报告指出，AI Agent在大模型的推动下，正从学术讨论走向实际应用，引发生产力范式的双重革命，AI Agent借助大模型平台实现能力",
+        "supportsViewpoints": [
+          "vp_5klbh96"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion"
+      },
+      {
+        "id": "ev_1skh3wi",
+        "claim": "AI Agent在发展过程中面临技术、应用和治理/伦理等方面的挑战。",
+        "sourceId": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f",
+        "sourceTitle": "中国AI Agent行业研究报告(二) - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+        "sourceType": "article",
+        "author": "甲子光年",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "AI飞速发展的时代，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越。\n\nAI飞速发展的时代，Deepseek的出现更是加速了大模型能力进化，AI Agent在大模型能力升级的推动下实现从任务执行者（copilot）向决策主体的跨越，并能够通过传感器感知其所处的环境，根据其内部状态和预设的目标，通过执行器对环境进行影响，Manus的出现让中国AI Agent迎来自己的GPT时刻。中科视语的视语坤川智能体应用平台、卓世科技的璇玑玉衡大模型及AI家庭医生服务智能体、斑头雁的BetterYeah AI Agent开发平台在此背景下应运而生，他们在不断探索AI Agent在技术升级、场景突破、商业化落地之路。\n\n基于此，甲子光年智库全面深入地探讨了AI Agent发展演进、产业价值与商业模式变革、技术路径与能力提升以及面临的挑战等方面，旨在为关注AI Agent领域的投资者、从业者、研究者等提供全面且权威的参考依据。\n\n报告指出，AI Agent在大模型的推动下，正从学术讨论走向实际应用，引发生产力范式的双重革命，AI Agent借助大模型平台实现能力",
+        "supportsViewpoints": [
+          "vp_yfpuzgc"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion"
+      },
+      {
+        "id": "ev_klrpz6",
+        "claim": "AI Agent技术将成为企业智能化升级的关键驱动力",
+        "sourceId": "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716",
+        "sourceTitle": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+        "sourceType": "article",
+        "author": "Fonda",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "AI Agent技术将成为企业智能化升级的关键驱动力",
+        "supportsViewpoints": [
+          "vp_ntran8p"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion"
+      },
+      {
+        "id": "ev_n557yy",
+        "claim": "AI Agent通过四个核心组件协同工作，实现闭环和智能化",
+        "sourceId": "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716",
+        "sourceTitle": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+        "sourceType": "article",
+        "author": "Fonda",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "AI Agent通过四个核心组件协同工作，实现闭环和智能化",
+        "supportsViewpoints": [
+          "vp_gdff67p"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "fact"
+      }
+    ],
+    "evidenceRelations": [
+      {
+        "id": "rel_1cofiuj",
+        "relationId": "rel_1cofiuj",
+        "from": "vp_75yrgil",
+        "to": "vp_wkszr73",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_wkszr73",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_kkkjyi",
+        "relationId": "rel_kkkjyi",
+        "from": "vp_75yrgil",
+        "to": "vp_l9mx9gj",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_l9mx9gj",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_hjd1lv",
+        "relationId": "rel_hjd1lv",
+        "from": "vp_75yrgil",
+        "to": "vp_5klbh96",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_5klbh96",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_ek20t6",
+        "relationId": "rel_ek20t6",
+        "from": "vp_75yrgil",
+        "to": "vp_yfpuzgc",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_yfpuzgc",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1ue2zpl",
+        "relationId": "rel_1ue2zpl",
+        "from": "vp_75yrgil",
+        "to": "vp_ntran8p",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_ntran8p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_abemom",
+        "relationId": "rel_abemom",
+        "from": "vp_75yrgil",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_75yrgil",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1axdbjy",
+        "relationId": "rel_1axdbjy",
+        "from": "vp_wkszr73",
+        "to": "vp_l9mx9gj",
+        "sourceViewpointId": "vp_wkszr73",
+        "targetViewpointId": "vp_l9mx9gj",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "同一来源中的不同侧面，属于补充关系。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1623tjb",
+        "relationId": "rel_1623tjb",
+        "from": "vp_wkszr73",
+        "to": "vp_5klbh96",
+        "sourceViewpointId": "vp_wkszr73",
+        "targetViewpointId": "vp_5klbh96",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "同一来源中的不同侧面，属于补充关系。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1bonva6",
+        "relationId": "rel_1bonva6",
+        "from": "vp_wkszr73",
+        "to": "vp_yfpuzgc",
+        "sourceViewpointId": "vp_wkszr73",
+        "targetViewpointId": "vp_yfpuzgc",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "同一来源中的不同侧面，属于补充关系。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1kjp2z1",
+        "relationId": "rel_1kjp2z1",
+        "from": "vp_wkszr73",
+        "to": "vp_ntran8p",
+        "sourceViewpointId": "vp_wkszr73",
+        "targetViewpointId": "vp_ntran8p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_i6md36",
+        "relationId": "rel_i6md36",
+        "from": "vp_wkszr73",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_wkszr73",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1m0b8kw",
+        "relationId": "rel_1m0b8kw",
+        "from": "vp_l9mx9gj",
+        "to": "vp_5klbh96",
+        "sourceViewpointId": "vp_l9mx9gj",
+        "targetViewpointId": "vp_5klbh96",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "同一来源中的不同侧面，属于补充关系。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1tv4e4l",
+        "relationId": "rel_1tv4e4l",
+        "from": "vp_l9mx9gj",
+        "to": "vp_yfpuzgc",
+        "sourceViewpointId": "vp_l9mx9gj",
+        "targetViewpointId": "vp_yfpuzgc",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "同一来源中的不同侧面，属于补充关系。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1nxbt4a",
+        "relationId": "rel_1nxbt4a",
+        "from": "vp_l9mx9gj",
+        "to": "vp_ntran8p",
+        "sourceViewpointId": "vp_l9mx9gj",
+        "targetViewpointId": "vp_ntran8p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_zvel8l",
+        "relationId": "rel_zvel8l",
+        "from": "vp_l9mx9gj",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_l9mx9gj",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_pqffgm",
+        "relationId": "rel_pqffgm",
+        "from": "vp_5klbh96",
+        "to": "vp_yfpuzgc",
+        "sourceViewpointId": "vp_5klbh96",
+        "targetViewpointId": "vp_yfpuzgc",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "同一来源中的不同侧面，属于补充关系。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1c130xx",
+        "relationId": "rel_1c130xx",
+        "from": "vp_5klbh96",
+        "to": "vp_ntran8p",
+        "sourceViewpointId": "vp_5klbh96",
+        "targetViewpointId": "vp_ntran8p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1pw47gq",
+        "relationId": "rel_1pw47gq",
+        "from": "vp_5klbh96",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_5klbh96",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1comaii",
+        "relationId": "rel_1comaii",
+        "from": "vp_yfpuzgc",
+        "to": "vp_ntran8p",
+        "sourceViewpointId": "vp_yfpuzgc",
+        "targetViewpointId": "vp_ntran8p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1bqxvp1",
+        "relationId": "rel_1bqxvp1",
+        "from": "vp_yfpuzgc",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_yfpuzgc",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1gf9074",
+        "relationId": "rel_1gf9074",
+        "from": "vp_ntran8p",
+        "to": "vp_gdff67p",
+        "sourceViewpointId": "vp_ntran8p",
+        "targetViewpointId": "vp_gdff67p",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "同一来源中的不同侧面，属于补充关系。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。",
+        "createdAt": ""
+      }
+    ],
+    "evidenceGroups": [
+      {
+        "key": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+        "sourceIds": [
+          "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1"
+        ],
+        "count": 1
+      },
+      {
+        "key": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+        "sourceIds": [
+          "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f"
+        ],
+        "count": 1
+      },
+      {
+        "key": "https://zhuanlan.zhihu.com/p/1937541630711276272",
+        "sourceIds": [
+          "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16"
+        ],
+        "count": 1
+      },
+      {
+        "key": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+        "sourceIds": [
+          "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716"
+        ],
+        "count": 1
+      }
+    ],
+    "evidenceStats": {
+      "evidenceCount": 7,
+      "verifiedCount": 7,
+      "unverifiedCount": 0,
+      "contestedCount": 0,
+      "sourceMissingCount": 0,
+      "sourceGroups": 4
+    },
+    "gaps": [
+      {
+        "id": "gap_79r0r8",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显",
+        "relatedViewpointIds": [
+          "vp_75yrgil"
+        ],
+        "queryCandidates": [
+          "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显"
+      },
+      {
+        "id": "gap_11ysyzt",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。",
+        "relatedViewpointIds": [
+          "vp_wkszr73"
+        ],
+        "queryCandidates": [
+          "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。"
+      },
+      {
+        "id": "gap_wbzbx7",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。",
+        "relatedViewpointIds": [
+          "vp_l9mx9gj"
+        ],
+        "queryCandidates": [
+          "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。"
+      },
+      {
+        "id": "gap_1rz2zyc",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：AI Agent广泛应用于金融、健康等多个场景，引发生产关系变革。",
+        "relatedViewpointIds": [
+          "vp_5klbh96"
+        ],
+        "queryCandidates": [
+          "AI Agent广泛应用于金融、健康等多个场景，引发生产关系变革。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：AI Agent广泛应用于金融、健康等多个场景，引发生产关系变革。"
+      },
+      {
+        "id": "gap_9dmo74",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：AI Agent在发展过程中面临技术、应用和治理/伦理等方面的挑战。",
+        "relatedViewpointIds": [
+          "vp_yfpuzgc"
+        ],
+        "queryCandidates": [
+          "AI Agent在发展过程中面临技术、应用和治理/伦理等方面的挑战。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：AI Agent在发展过程中面临技术、应用和治理/伦理等方面的挑战。"
+      },
+      {
+        "id": "gap_w987mg",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：AI Agent技术将成为企业智能化升级的关键驱动力",
+        "relatedViewpointIds": [
+          "vp_ntran8p"
+        ],
+        "queryCandidates": [
+          "AI Agent技术将成为企业智能化升级的关键驱动力 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：AI Agent技术将成为企业智能化升级的关键驱动力"
+      },
+      {
+        "id": "gap_195sdfg",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：AI Agent通过四个核心组件协同工作，实现闭环和智能化",
+        "relatedViewpointIds": [
+          "vp_gdff67p"
+        ],
+        "queryCandidates": [
+          "AI Agent通过四个核心组件协同工作，实现闭环和智能化 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：AI Agent通过四个核心组件协同工作，实现闭环和智能化"
+      }
+    ],
+    "adaptiveRounds": [
+      {
+        "round": 1,
+        "queries": [
+          "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显 不同观点",
+          "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。 不同观点",
+          "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。 不同观点"
+        ],
+        "queryPlan": [
+          {
+            "query": "AI Agent并非放之四海而皆准的AI终极大杀器，其局限性在实践中逐渐凸显 不同观点",
+            "provider": "web",
+            "gapId": "gap_79r0r8",
+            "reason": "证据不足时需要扩展不同来源。"
+          },
+          {
+            "query": "AI Agent起源于哲学，后在计算机科学和人工智能领域发展，具备自主性、感知能力和决策能力。 不同观点",
+            "provider": "web",
+            "gapId": "gap_11ysyzt",
+            "reason": "证据不足时需要扩展不同来源。"
+          },
+          {
+            "query": "大模型的出现推动AI Agent从被动响应向主动任务启动转变，实现动态策略生成。 不同观点",
+            "provider": "web",
+            "gapId": "gap_wbzbx7",
+            "reason": "证据不足时需要扩展不同来源。"
+          }
+        ],
+        "searchCount": 3,
+        "zhihuSearches": 0,
+        "webSearches": 3,
+        "failedSearches": 1,
+        "newSources": 0,
+        "newAnalyses": 0,
+        "sourceTypes": {},
+        "gapIds": [
+          "gap_79r0r8",
+          "gap_11ysyzt",
+          "gap_wbzbx7"
+        ],
+        "reason": "knowledge_gaps",
+        "sourceStats": {
+          "zhihuSearches": 0,
+          "webSearches": 3,
+          "failedSearches": 1,
+          "totalSearches": 3,
+          "newSources": 0,
+          "sourceTypes": {}
+        }
+      }
+    ],
+    "adaptiveRound": 1,
+    "adaptiveStopReason": "no_new_sources",
+    "reportMeta": {
+      "title": "",
+      "favorite": false,
+      "topicId": "",
+      "tags": [],
+      "savedAt": "",
+      "updatedAt": ""
+    },
+    "quality": {
+      "sourceCount": 4,
+      "fullSources": 0,
+      "partialSources": 4,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 100,
+      "citationRate": 0,
+      "evidenceCount": 7,
+      "summaryOnly": false,
+      "partial": true,
+      "legacyScore": 60,
+      "scoreVersion": "2.0",
+      "scoreHeuristic": true,
+      "completeness": {
+        "score": 48,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "fullSources": 0,
+        "partialSources": 4,
+        "summarySources": 0,
+        "failedSources": 0,
+        "truncatedSources": 4,
+        "failedAnalyses": 0,
+        "reasons": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "4 条来源存在正文截断。"
+        ]
+      },
+      "evidenceReliability": {
+        "score": 0,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "checked": 7,
+        "verified": 0,
+        "verifiedReferences": 0,
+        "totalReferences": 4,
+        "verifiedEvidence": 0,
+        "totalEvidence": 3,
+        "missingExcerpt": 4,
+        "missingSource": 0,
+        "unavailableContent": 0,
+        "unverified": 7,
+        "reasons": [
+          "4 条引用缺少可核验摘录。",
+          "所有证据行均未通过真实性核验。"
+        ]
+      },
+      "topicCoverage": {
+        "score": 9,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "questionCount": 16,
+        "coveredCount": 2,
+        "fullCount": 2,
+        "questions": [
+          {
+            "id": "q1",
+            "question": "研究对象的核心定义、范围和边界是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q2",
+            "question": "它与相邻概念、传统方案或替代方案的关键区别是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q3",
+            "question": "这个问题为什么值得研究，当前讨论的主要背景是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q4",
+            "question": "当前主流技术路线和架构由哪些部分组成？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q5",
+            "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q6",
+            "question": "实际工程实现中的关键技术约束和取舍是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q7",
+            "question": "有哪些典型应用场景，分别解决什么问题？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q8",
+            "question": "有哪些可核验的实际案例、产品或用户反馈？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q9",
+            "question": "这些场景的效果、适用条件和失败边界是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q10",
+            "question": "当前最主要的问题、失败模式和争议是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q11",
+            "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q12",
+            "question": "隐私、安全、权限和合规风险如何体现？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q13",
+            "question": "未来一到三年的主要技术或应用发展方向是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q14",
+            "question": "哪些条件会加速落地，哪些因素会阻碍发展？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q15",
+            "question": "关于「AI Agent 的技术发展、实际应用与主要争议是什么」的争议是什么，目前有哪些关键信息？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q16",
+            "question": "「AI Agent 的技术发展、实际应用与主要争议是什么」在争议是什么方面有哪些不同观点和证据？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          }
+        ],
+        "reasons": [
+          "14 个子问题没有完成“来源→正文→分析→证据”全链路。"
+        ]
+      },
+      "overall": {
+        "score": 19,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "algorithm": "stage40-quality-v2",
+        "warnings": [
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。"
+        ]
+      },
+      "score": 19,
+      "qualityLabel": "证据不足",
+      "warnings": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。",
+        "4 条引用缺少可核验摘录。",
+        "所有证据行均未通过真实性核验。",
+        "14 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ],
+      "coverage": 9,
+      "completedSteps": 18,
+      "totalSteps": 23,
+      "failedSteps": 5,
+      "gaps": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。",
+        "4 条引用缺少可核验摘录。",
+        "所有证据行均未通过真实性核验。",
+        "14 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。",
+        "有 5 个研究步骤未完成",
+        "部分引用缺少可核验摘录"
+      ],
+      "viewpointCount": 7,
+      "rounds": 1,
+      "generatedAt": "2026-11-26T04:10:43.900Z"
+    },
+    "usage": null,
+    "stopReason": "",
+    "rounds": 1,
+    "toolCalls": 26,
+    "warnings": [
+      "缺少可分析来源：归纳「技术路线与核心机制」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「应用场景与案例」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「当前问题与限制」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「未来发展趋势」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「争议是什么」方向的观点、证据与限制",
+      "Web自适应检索失败：fetch failed",
+      "报告基于部分正文，未获取完整全文",
+      "缺少可分析来源：归纳「技术路线与核心机制」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「应用场景与案例」方向的观点、证据与限制"
+    ],
+    "completion": "partial"
+  }
+}

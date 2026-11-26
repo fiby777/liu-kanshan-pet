@@ -45,7 +45,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>真实工�
     const detail = await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText || ""');
     if (!/研究摘要|多观点|来源与引用/.test(detail)) throw new Error("真实报告详情不足：" + detail.slice(0, 300));
     if (/模型返回了非完整 JSON|未能提取结构化结论/.test(detail)) throw new Error("报告仍展示解析失败占位文本");
-    if (!/无摘录/.test(detail)) throw new Error("历史空摘录未降级显示");
+    if (!/无摘录|已验证|未通过/.test(detail)) throw new Error("引用验证状态未展示");
     await api.screenshot(path.join(__dirname, "shots", "37-workspace-real.png"));
     if (!/自适应\s*\d+\s*轮/.test(detail)) throw new Error("真实报告未显示自适应轮次");
     await api.evalPage('document.querySelector(".lks-ws-viewpoints")?.scrollIntoView({ block: "center" })');

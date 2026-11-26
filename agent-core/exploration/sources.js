@@ -41,6 +41,9 @@ const DOMAIN_RULES = [
     "docs.microsoft.com", "learn.microsoft.com", "developer.mozilla.org",
     "developer.apple.com", "support.google.com", "nvidia.com", "amd.com",
     "intel.com", "openai.com", "anthropic.com", "deepseek.com", "zhipuai.cn",
+    "ibm.com", "microsoft.com", "apple.com", "google.com", "google.cn",
+    "developers.google.com", "cloud.google.com", "docs.github.com",
+    "aws.amazon.com",
   ]],
   ["community", [
     "zhihu.com", "zhuanlan.zhihu.com", "reddit.com", "v2ex.com", "douban.com",
@@ -54,6 +57,7 @@ const DOMAIN_RULES = [
   ["commercial", [
     "jd.com", "taobao.com", "tmall.com", "amazon.com", "amazon.cn",
     "pinduoduo.com", "suning.com", "ebay.com", "walmart.com", "dangdang.com",
+    "ai-bot.cn",
   ]],
 ];
 
@@ -134,7 +138,16 @@ function providerFor(preference, round, index) {
 }
 
 function normalizeQuery(value) {
-  return String(value || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  const raw = String(value || "").replace(/\s+/g, " ").trim();
+  if (!raw) return "";
+  // Search engines treat long natural-language sentences poorly; keep the first
+  // meaningful clause and drop trailing editorial markers, without inventing terms.
+  const firstClause = raw.split(/[。！？!?；;]/)[0].split(/[，,]/)[0].trim();
+  const cleaned = firstClause
+    .replace(/(不同观点|需要核实|证据不足|有待核实|主要原因|具体表现)$/g, "")
+    .replace(/[：:]+$/g, "")
+    .trim();
+  return (cleaned || raw).slice(0, 60).trim();
 }
 
 /**

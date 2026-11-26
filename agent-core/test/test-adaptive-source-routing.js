@@ -13,6 +13,8 @@ import { isPrivateAddress } from "../web/fetch.js";
 
 test("来源分类：官方、学术、社区、经验、新闻、商业、未知", () => {
   assert.equal(classifySourceType({ url: "https://learn.microsoft.com/en-us/azure/" }), "official");
+  assert.equal(classifySourceType({ url: "https://www.ibm.com/think/topics/artificial-intelligence" }), "official");
+  assert.equal(classifySourceType({ url: "https://developers.google.com/ai" }), "official");
   assert.equal(classifySourceType({ url: "https://arxiv.org/abs/2401.00001" }), "academic");
   assert.equal(classifySourceType({ url: "https://www.v2ex.com/t/1" }), "community");
   assert.equal(classifySourceType({ url: "https://www.zhihu.com/question/1/answer/2", contentType: "answer" }), "user_experience");

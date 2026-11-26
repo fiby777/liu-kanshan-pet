@@ -17,7 +17,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const created = await call("/research/tasks", {
   method: "POST",
-  body: JSON.stringify({ query, maxSources: 2 }),
+  body: JSON.stringify({ query, maxSources: 6 }),
 });
 const id = created.task.taskId;
 console.log("TASK", id);
