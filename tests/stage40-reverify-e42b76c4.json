@@ -1,0 +1,161 @@
+{
+  "taskId": "research_e42b76c42aab4013a8080e1d",
+  "algorithmVersion": "ev-verify-1.0",
+  "originalUnchanged": true,
+  "taskFileHash": "f407e930150b06587784d4181d7f3086ff9037c783c4bc827cab2e90fdac4f76",
+  "before": {
+    "references": {
+      "verified/exact_excerpt": 2,
+      "unverified/excerpt_mismatch": 1
+    },
+    "evidence": {
+      "verified/exact_excerpt": 2,
+      "unverified/excerpt_mismatch": 1
+    },
+    "citationChecks": {
+      "checked": 3,
+      "verified": 2,
+      "unverified": 1,
+      "missing_source": 0,
+      "missing_excerpt": 0,
+      "content_unavailable": 0,
+      "excerpt_mismatch": 1,
+      "url_mismatch": 0,
+      "evidence_checked": 3,
+      "evidence_verified": 2,
+      "evidence_unverified": 1,
+      "evidence_missing_source": 0,
+      "evidence_missing_evidence": 0
+    },
+    "referenceIds": [
+      "ev_9051346166be598c",
+      "ev_caaec5cb369258a9",
+      "ev_ddb6bfbaa4f47ff5"
+    ],
+    "evidenceIds": [
+      "ev_9051346166be598c",
+      "ev_caaec5cb369258a9",
+      "ev_ddb6bfbaa4f47ff5"
+    ],
+    "evidenceChainIds": [
+      "ev_1i9gq1d",
+      "ev_e2on18",
+      "ev_duyksq",
+      "ev_ljxcbb"
+    ],
+    "relationEvidenceIds": [
+      "ev_a7ec6324ff43612d",
+      "ev_9e6c181a3c5db70e",
+      "ev_35f0f181e73affd4",
+      "ev_3117aef3c29b5220"
+    ]
+  },
+  "after": {
+    "references": {
+      "verified/exact_excerpt": 2,
+      "unverified/excerpt_mismatch": 1
+    },
+    "evidence": {
+      "verified/exact_excerpt": 2,
+      "unverified/excerpt_mismatch": 1
+    },
+    "checks": {
+      "checked": 3,
+      "verified": 2,
+      "unverified": 1,
+      "missing_source": 0,
+      "missing_excerpt": 0,
+      "content_unavailable": 0,
+      "excerpt_mismatch": 1,
+      "url_mismatch": 0,
+      "evidence_checked": 3,
+      "evidence_verified": 2,
+      "evidence_unverified": 1,
+      "evidence_missing_source": 0,
+      "evidence_missing_evidence": 0
+    },
+    "referenceIds": [
+      "ev_9051346166be598c",
+      "ev_caaec5cb369258a9",
+      "ev_ddb6bfbaa4f47ff5"
+    ],
+    "evidenceIds": [
+      "ev_9051346166be598c",
+      "ev_caaec5cb369258a9",
+      "ev_ddb6bfbaa4f47ff5"
+    ],
+    "algorithmVersion": "ev-verify-1.0",
+    "verifiedAt": "2026-11-26T08:47:39.575Z",
+    "indexSize": 3
+  },
+  "consistency": [
+    {
+      "ok": true,
+      "evidenceId": "ev_9051346166be598c",
+      "reference": "verified",
+      "record": "verified"
+    },
+    {
+      "ok": true,
+      "evidenceId": "ev_caaec5cb369258a9",
+      "reference": "unverified",
+      "record": "unverified"
+    },
+    {
+      "ok": true,
+      "evidenceId": "ev_ddb6bfbaa4f47ff5",
+      "reference": "verified",
+      "record": "verified"
+    }
+  ],
+  "consistencyAllOk": true,
+  "kbComparison": {
+    "nodeCount": 3,
+    "rows": [
+      {
+        "evidenceId": "ev_9051346166be598c",
+        "report": {
+          "status": "verified",
+          "reason": "exact_excerpt"
+        },
+        "kb": {
+          "status": "verified",
+          "reason": "exact_excerpt",
+          "algorithmVersion": "ev-verify-1.0",
+          "verifiedAt": "2026-11-26T08:47:39.572Z"
+        },
+        "ok": true
+      },
+      {
+        "evidenceId": "ev_caaec5cb369258a9",
+        "report": {
+          "status": "unverified",
+          "reason": "excerpt_mismatch"
+        },
+        "kb": {
+          "status": "unverified",
+          "reason": "excerpt_mismatch",
+          "algorithmVersion": "ev-verify-1.0",
+          "verifiedAt": "2026-11-26T08:47:39.574Z"
+        },
+        "ok": true
+      },
+      {
+        "evidenceId": "ev_ddb6bfbaa4f47ff5",
+        "report": {
+          "status": "verified",
+          "reason": "exact_excerpt"
+        },
+        "kb": {
+          "status": "verified",
+          "reason": "exact_excerpt",
+          "algorithmVersion": "ev-verify-1.0",
+          "verifiedAt": "2026-11-26T08:47:39.575Z"
+        },
+        "ok": true
+      }
+    ],
+    "allConsistent": true
+  },
+  "note": "原始任务文件只读；本文件为重新验证结果，不覆盖 reports。/ 不写入线上知识库。"
+}

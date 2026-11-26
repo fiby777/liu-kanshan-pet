@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 
 import { KBError } from "./errors.js";
 import { researchReportMarkdown } from "../knowledge/research-report.js";
+import { canonicalEvidenceId, EVIDENCE_ALGORITHM_VERSION, isCanonicalEvidenceId } from "../research/evidence-verify.js";
 
 function nowIso(now) { return new Date(now()).toISOString(); }
 function text(value, max = 4000) { return String(value == null ? "" : value).replace(/\r\n?/g, "\n").trim().slice(0, max); }
@@ -607,7 +608,7 @@ function usageCounts(state) {
           topicIds,
           confidence: "medium",
           evidenceStatus: "inferred",
-          metadata: { researchTaskId: taskId, report, partial: Boolean(report.partial), sourceCount: (task.sources || []).length, researchType: task.researchType || "", viewpointCount: (task.viewpoints || report.viewpoints || []).length, evidenceCount: (report.evidence || []).length, quality: task.quality || report.quality || null },
+          metadata: { researchTaskId: taskId, report, partial: Boolean(report.partial), sourceCount: (task.sources || []).length, researchType: task.researchType || "", viewpointCount: (task.viewpoints || report.viewpoints || []).length, evidenceCount: (report.evidence || []).length, verificationAlgorithm: text(report.verificationAlgorithm, 40) || EVIDENCE_ALGORITHM_VERSION, evidenceIndex: report.evidenceIndex && typeof report.evidenceIndex === "object" ? report.evidenceIndex : null, quality: task.quality || report.quality || null },
         }, now);
         state.assets.push(reportAsset);
       }
@@ -688,16 +689,28 @@ function usageCounts(state) {
       for (const evidence of (report.evidence || []).slice(0, 60)) {
         const claimText = text(evidence.claim || evidence.claimText || "证据", 300);
         const excerpt = text(evidence.excerpt || "", 2000);
-        const key = evidence.evidenceId || graphId("ev", claimText + "|" + excerpt);
-        const id = graphId("kb", `evidence|${taskId}|${key}`);
         const sourceIds = [...(evidence.supportingSourceIds || []), ...(evidence.opposingSourceIds || [])].map(String);
+        // 统一 evidenceId：优先用报告层的稳定 ID；旧报告缺 ID 时按同一算法重算，保证跨任务对齐。
+        const reportedId = text(evidence.evidenceId || evidence.evidence_id, 80);
+        const key = isCanonicalEvidenceId(reportedId) ? reportedId : canonicalEvidenceId({ sourceIds, excerpt, claim: claimText });
+        const id = graphId("kb", `evidence|${key}`);
         const sourceNodeIds = sourceIds.map((sourceId) => sourceNodes.get(sourceId)?.id).filter(Boolean);
-        let node = state.assets.find((asset) => asset.id === id || (!asset.deletedAt && asset.type === "evidence" && asset.metadata?.graphKey === `evidence|${taskId}|${key}`));
-        const rawVerification = text(evidence.verificationStatus || evidence.status || "unverified", 40);
+        // 兼容早期沉淀：先按全局 evidenceId，再按旧 graphKey，最后认领同任务同摘录的旧节点，避免重复。
+        let node = state.assets.find((asset) => !asset.deletedAt && asset.type === "evidence" && asset.metadata?.evidenceId === key);
+        if (!node) node = state.assets.find((asset) => asset.id === id || (!asset.deletedAt && asset.type === "evidence" && asset.metadata?.graphKey === `evidence|${taskId}|${key}`));
+        if (!node) {
+          node = state.assets.find((asset) => !asset.deletedAt && asset.type === "evidence"
+            && asset.metadata?.researchTaskId === taskId
+            && String(asset.metadata?.excerpt || "") === excerpt
+            && String(asset.title || "") === claimText);
+        }
+        const reportedStatus = text(evidence.verificationStatus, 40);
+        const rawVerification = reportedStatus || "unverified";
+        // 不复算：只接受报告层结论；verified 但没有摘录必须降级，空证据不得冒充已核验。
         const verificationStatus = rawVerification === "verified" && !excerpt ? "unverified" : rawVerification;
-        const verificationReason = !excerpt && rawVerification === "verified"
-          ? "missing_excerpt"
-          : text(evidence.reason || evidence.verificationReason || "", 600);
+        const verificationReason = !excerpt
+          ? (text(evidence.verificationReason || evidence.reason, 600) || "missing_excerpt")
+          : text(evidence.verificationReason || evidence.reason || (reportedStatus ? "" : "not_checked"), 600);
         const payload = {
           id: node?.id || id,
           type: "evidence",
@@ -709,7 +722,7 @@ function usageCounts(state) {
           topicIds: reportAsset.topicIds,
           confidence: verificationStatus === "verified" ? "high" : "low",
           evidenceStatus: verificationStatus === "verified" ? "verified" : verificationStatus === "unverified" ? "inferred" : "cited",
-          metadata: { researchTaskId: taskId, graphKey: `evidence|${taskId}|${key}`, evidenceId: key, claim: claimText, excerpt, excerptLength: excerpt.length, verificationStatus, reason: verificationReason, sourceIds, sourceNodeIds, type: evidence.type || "", createdAt: evidence.createdAt || nowIso(now) },
+          metadata: { researchTaskId: taskId, graphKey: `evidence|${key}`, evidenceId: key, legacyEvidenceId: reportedId && reportedId !== key ? reportedId : text(evidence.legacyEvidenceId, 80), claim: claimText, excerpt, excerptLength: excerpt.length, verificationStatus, reason: verificationReason, verifiedAt: text(evidence.verifiedAt, 40), algorithmVersion: text(evidence.algorithmVersion, 40) || EVIDENCE_ALGORITHM_VERSION, verificationSource: "report", sourceIds, sourceNodeIds, type: evidence.type || "", createdAt: evidence.createdAt || nowIso(now) },
         };
         node = normalizeAsset(payload, now);
         if (!state.assets.some((asset) => asset.id === node.id)) state.assets.push(node);

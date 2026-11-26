@@ -95,13 +95,18 @@ function buildCompleteness(task, counts) {
 }
 
 function buildEvidenceReliability(task, references, evidence) {
-  const verifiedReferences = references.filter((row) => row.verificationStatus === "verified").length;
   const refVerified = references.filter((row) => row.verificationStatus === "verified").length;
+  const verifiedReferences = refVerified;
+  const legacyReferences = references.filter((row) => row && row.verificationStatus === undefined).length;
   const refMissingExcerpt = references.filter((row) => row.verificationStatus === "unverified" && row.verificationReason === "missing_excerpt").length;
   const refMissingSource = references.filter((row) => row.verificationStatus === "missing_source").length;
   const refUnavailable = references.filter((row) => row.verificationStatus === "unverified" && ["content_unavailable", "excerpt_mismatch", "url_mismatch"].includes(row.verificationReason)).length;
 
-  const evidenceVerified = evidence.filter((row) => row.verificationStatus === "verified" || ["multiple_sources", "single_source"].includes(row.status)).length;
+  // 只认统一验证服务的结论；旧数据（无 verificationStatus 且带 status 词表）一律按未验证处理，
+  // 不允许 single_source/multiple_sources 这类“数量标签”冒充已验证。
+  const isVerified = (row) => row && row.verificationStatus === "verified";
+  const evidenceVerified = evidence.filter(isVerified).length;
+  const legacyEvidence = evidence.filter((row) => row && row.verificationStatus === undefined && row.status).length;
   const evidenceUnverified = evidence.length - evidenceVerified;
   const refChecked = references.length;
   const evidenceChecked = evidence.length;
@@ -132,10 +137,12 @@ function buildEvidenceReliability(task, references, evidence) {
   if (refUnavailable) reasons.push(`${refUnavailable} 条引用因原文不可用或不匹配而无法验证。`);
   if (!evidenceChecked) reasons.push("没有可评估的证据行。");
   if (evidenceChecked && evidenceVerified === 0) reasons.push("所有证据行均未通过真实性核验。");
+  if (legacyEvidence) reasons.push(`${legacyEvidence} 条历史证据缺少统一验证记录，按未验证处理。`);
   return {
     score, status, label: labelOf(status), heuristic: true,
     checked, verified: refVerified + evidenceVerified,
     verifiedReferences, totalReferences: refChecked, verifiedEvidence: evidenceVerified, totalEvidence: evidenceChecked,
+    legacyReferences, legacyEvidence, algorithmVersion: "ev-verify-1.0",
     missingExcerpt: refMissingExcerpt, missingSource: refMissingSource, unavailableContent: refUnavailable,
     unverified: Math.max(0, checked - refVerified - evidenceVerified), reasons,
   };

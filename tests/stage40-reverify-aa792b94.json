@@ -1,0 +1,233 @@
+{
+  "taskId": "research_aa792b9471b04bd9b4375fc5",
+  "algorithmVersion": "ev-verify-1.0",
+  "originalUnchanged": true,
+  "taskFileHash": "c74438f4165f24406710336c53b1b6369ce70179a67ce21eb03c7609df7de9f0",
+  "before": {
+    "references": {
+      "unverified/missing_excerpt": 6
+    },
+    "evidence": {
+      "verified/exact_excerpt": 3,
+      "unverified/excerpt_mismatch": 3
+    },
+    "citationChecks": {
+      "checked": 6,
+      "verified": 0,
+      "unverified": 6,
+      "missing_source": 0,
+      "missing_excerpt": 6,
+      "content_unavailable": 0,
+      "excerpt_mismatch": 3,
+      "url_mismatch": 0,
+      "evidence_checked": 6,
+      "evidence_verified": 3,
+      "evidence_unverified": 3,
+      "evidence_missing_source": 0,
+      "evidence_missing_evidence": 0
+    },
+    "referenceIds": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidenceIds": [
+      "ev_ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+      "ev_085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+      "ev_11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+      "ev_https://ai-bot.cn/",
+      "ev_https://www.ibm.com/think/topics/artificial-intelligence",
+      "ev_https://developers.google.cn/ai/"
+    ],
+    "evidenceChainIds": [
+      "ev_12z8o80",
+      "ev_596y2p",
+      "ev_1fv2x0k",
+      "ev_7qz3tn",
+      "ev_1ro043f"
+    ],
+    "relationEvidenceIds": [
+      "ev_12z8o80",
+      "ev_596y2p",
+      "ev_1fv2x0k",
+      "ev_7qz3tn",
+      "ev_1ro043f"
+    ]
+  },
+  "after": {
+    "references": {
+      "unverified/missing_excerpt": 6
+    },
+    "evidence": {
+      "verified/exact_excerpt": 3,
+      "unverified/excerpt_mismatch": 3
+    },
+    "checks": {
+      "checked": 6,
+      "verified": 0,
+      "unverified": 6,
+      "missing_source": 0,
+      "missing_excerpt": 6,
+      "content_unavailable": 0,
+      "excerpt_mismatch": 0,
+      "url_mismatch": 0,
+      "evidence_checked": 6,
+      "evidence_verified": 3,
+      "evidence_unverified": 3,
+      "evidence_missing_source": 0,
+      "evidence_missing_evidence": 0
+    },
+    "referenceIds": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "evidenceIds": [
+      "ev_6549fa60874fae73",
+      "ev_35c7aebfe381128b",
+      "ev_33db7d43616f0d35",
+      "ev_1fbc0d7e8780dc04",
+      "ev_1cb86a969c448c0f",
+      "ev_a3ad316c243f2774"
+    ],
+    "algorithmVersion": "ev-verify-1.0",
+    "verifiedAt": "2026-11-26T08:47:39.370Z",
+    "indexSize": 6
+  },
+  "consistency": [
+    {
+      "ok": true,
+      "note": "引用无摘录，未绑定证据",
+      "sourceId": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+      "status": "unverified"
+    },
+    {
+      "ok": true,
+      "note": "引用无摘录，未绑定证据",
+      "sourceId": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+      "status": "unverified"
+    },
+    {
+      "ok": true,
+      "note": "引用无摘录，未绑定证据",
+      "sourceId": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+      "status": "unverified"
+    },
+    {
+      "ok": true,
+      "note": "引用无摘录，未绑定证据",
+      "sourceId": "https://ai-bot.cn/",
+      "status": "unverified"
+    },
+    {
+      "ok": true,
+      "note": "引用无摘录，未绑定证据",
+      "sourceId": "https://www.ibm.com/think/topics/artificial-intelligence",
+      "status": "unverified"
+    },
+    {
+      "ok": true,
+      "note": "引用无摘录，未绑定证据",
+      "sourceId": "https://developers.google.cn/ai/",
+      "status": "unverified"
+    }
+  ],
+  "consistencyAllOk": true,
+  "kbComparison": {
+    "nodeCount": 6,
+    "rows": [
+      {
+        "evidenceId": "ev_6549fa60874fae73",
+        "report": {
+          "status": "verified",
+          "reason": "exact_excerpt"
+        },
+        "kb": {
+          "status": "verified",
+          "reason": "exact_excerpt",
+          "algorithmVersion": "ev-verify-1.0",
+          "verifiedAt": "2026-11-26T08:47:39.363Z"
+        },
+        "ok": true
+      },
+      {
+        "evidenceId": "ev_35c7aebfe381128b",
+        "report": {
+          "status": "verified",
+          "reason": "exact_excerpt"
+        },
+        "kb": {
+          "status": "verified",
+          "reason": "exact_excerpt",
+          "algorithmVersion": "ev-verify-1.0",
+          "verifiedAt": "2026-11-26T08:47:39.366Z"
+        },
+        "ok": true
+      },
+      {
+        "evidenceId": "ev_33db7d43616f0d35",
+        "report": {
+          "status": "verified",
+          "reason": "exact_excerpt"
+        },
+        "kb": {
+          "status": "verified",
+          "reason": "exact_excerpt",
+          "algorithmVersion": "ev-verify-1.0",
+          "verifiedAt": "2026-11-26T08:47:39.367Z"
+        },
+        "ok": true
+      },
+      {
+        "evidenceId": "ev_1fbc0d7e8780dc04",
+        "report": {
+          "status": "unverified",
+          "reason": "excerpt_mismatch"
+        },
+        "kb": {
+          "status": "unverified",
+          "reason": "excerpt_mismatch",
+          "algorithmVersion": "ev-verify-1.0",
+          "verifiedAt": "2026-11-26T08:47:39.368Z"
+        },
+        "ok": true
+      },
+      {
+        "evidenceId": "ev_1cb86a969c448c0f",
+        "report": {
+          "status": "unverified",
+          "reason": "excerpt_mismatch"
+        },
+        "kb": {
+          "status": "unverified",
+          "reason": "excerpt_mismatch",
+          "algorithmVersion": "ev-verify-1.0",
+          "verifiedAt": "2026-11-26T08:47:39.369Z"
+        },
+        "ok": true
+      },
+      {
+        "evidenceId": "ev_a3ad316c243f2774",
+        "report": {
+          "status": "unverified",
+          "reason": "excerpt_mismatch"
+        },
+        "kb": {
+          "status": "unverified",
+          "reason": "excerpt_mismatch",
+          "algorithmVersion": "ev-verify-1.0",
+          "verifiedAt": "2026-11-26T08:47:39.370Z"
+        },
+        "ok": true
+      }
+    ],
+    "allConsistent": true
+  },
+  "note": "原始任务文件只读；本文件为重新验证结果，不覆盖 reports。/ 不写入线上知识库。"
+}

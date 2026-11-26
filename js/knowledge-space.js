@@ -99,6 +99,9 @@
       line.appendChild(badge(VERIFICATION_LABELS[verification] || verification, `lks-kb-badge-${verification}`));
       if (edge?.type === "evidence_against") line.appendChild(badge("反对", "lks-kb-badge-against"));
       else line.appendChild(badge("支持", "lks-kb-badge-for"));
+      const evidenceId = String(node.metadata?.evidenceId || "");
+      if (/^ev_[0-9a-f]{16}$/.test(evidenceId)) line.appendChild(el("small", "lks-kb-badge-id", `证据 ${evidenceId.slice(3, 11)}`));
+      if (node.metadata?.algorithmVersion) line.appendChild(el("small", "lks-kb-muted", node.metadata.algorithmVersion));
       if (edge?.method) line.appendChild(el("small", "lks-kb-muted", METHOD_LABELS[edge.method] || edge.method));
       if (edge?.confidence) line.appendChild(el("small", "lks-kb-muted", `置信度 ${CONFIDENCE_LABELS[edge.confidence] || edge.confidence}`));
       row.appendChild(line);

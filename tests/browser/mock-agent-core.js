@@ -390,17 +390,19 @@ async function startMockAgentCore(options = {}) {
           keyFindings: ["关键结论", "模型返回了非完整 JSON，未能提取结构化结论。"],
           comparison: [{ dimension: "观点", summary: "仅单一来源", sourceIds: ["src1"] }],
           evidence: [
-            { evidenceId: "ev0", claim: "模型返回了非完整 JSON，未能提取结构化结论。", supportingSourceIds: ["src1"], opposingSourceIds: [], excerpt: "", type: "opinion", verificationStatus: "unverified" },
-            { evidenceId: "ev1", claim: "关键结论", supportingSourceIds: ["src1"], opposingSourceIds: [], excerpt: "测试摘要", type: "opinion", verificationStatus: "unverified" },
+            { evidenceId: "ev_0123456789abcdef", claim: "关键结论", supportingSourceIds: ["src1"], opposingSourceIds: [], excerpt: "测试摘要", type: "opinion", verificationStatus: "verified", verificationReason: "exact_excerpt", algorithmVersion: "ev-verify-1.0", verifiedAt: "2026-11-26T08:00:00.000Z" },
+            { evidenceId: "ev_89abcdef01234567", claim: "模型返回了非完整 JSON，未能提取结构化结论。", supportingSourceIds: ["src1"], opposingSourceIds: [], excerpt: "", type: "opinion", verificationStatus: "unverified", verificationReason: "missing_excerpt", algorithmVersion: "ev-verify-1.0", verifiedAt: "2026-11-26T08:00:00.000Z" },
           ],
           discussion: "测试讨论。",
           conclusion: "测试结论。",
           limitations: ["只有摘要"],
           futureResearch: ["获取全文"],
-          references: [{ sourceId: "src1", title: "测试来源", url: "https://www.zhihu.com/question/1/answer/1", excerpt: "测试摘要", verificationStatus: "unverified" }, { sourceId: "src1", title: "历史空摘录来源", url: "https://www.zhihu.com/question/1/answer/1", excerpt: "", verificationStatus: "verified" }],
+          references: [{ sourceId: "src1", title: "测试来源", url: "https://www.zhihu.com/question/1/answer/1", excerpt: "测试摘要", verificationStatus: "verified", verificationReason: "exact_excerpt", evidenceId: "ev_0123456789abcdef", algorithmVersion: "ev-verify-1.0" }, { sourceId: "src1", title: "历史空摘录来源", url: "https://www.zhihu.com/question/1/answer/1", excerpt: "", verificationStatus: "unverified", verificationReason: "missing_excerpt", evidenceId: null, legacyVerificationStatus: "verified" }],
+          verificationAlgorithm: "ev-verify-1.0",
+          evidenceIndex: { ev_0123456789abcdef: { evidenceId: "ev_0123456789abcdef", verificationStatus: "verified", verificationReason: "exact_excerpt" } },
           partial: true,
           summaryOnly: true,
-          citationChecks: { checked: 1, verified: 0, unverified: 1, missingSource: 0 },
+          citationChecks: { checked: 2, verified: 1, unverified: 1, missing_excerpt: 1 },
           quality: { score: 72, summaryOnly: true, sourceCount: 1 },
         };
         task.reportMeta = { title: "", favorite: false, topicId: "", tags: [], savedAt: "", updatedAt: "" };

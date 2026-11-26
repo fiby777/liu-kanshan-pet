@@ -158,6 +158,11 @@ let mockAgent;
       await sleep(200);
       assert(await api.evalPage('document.querySelector("#lks-ws-report-detail")?.innerText.includes("无摘录")'), "引用区未标记无摘录");
       assert(await api.evalPage('document.querySelector("#lks-ws-report-detail")?.innerText.includes("未通过")'), "引用区未统计未通过");
+      // 统一验证：同一 evidenceId 在引用行显示同一短码，历史空摘录的 verified 必须被重判。
+      const citationText = await api.evalPage('document.querySelector("#lks-ws-references")?.innerText || document.querySelector("#lks-ws-report-detail")?.innerText || ""');
+      assert(citationText.includes("证据 01234567"), "引用行缺少统一 evidenceId：" + citationText.slice(0, 300));
+      assert(citationText.includes("历史标记 verified"), "历史 verified 未提示已重判");
+      assert(citationText.includes("已验证 1"), "引用区未统计统一核验通过数");
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-citations.png"));
 await api.screenshot(path.join(__dirname, "shots", "37-workspace-report.png"));
       await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent.includes("多观点"))?.scrollIntoView({ block: "center" })');
@@ -174,7 +179,12 @@ await api.screenshot(path.join(__dirname, "shots", "37-workspace-report.png"));
       await api.waitFor('document.getElementById("lks-ws-topic-name")', 3000);
       await api.evalPage('document.getElementById("lks-ws-topic-name").value = "测试专题"');
       await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail .lks-ws-inline-edit button")).find((b) => b.textContent === "新建并归入").click()');
-      await api.waitFor('document.querySelector("#lks-ws-report-detail")?.innerText.includes("专题：测试专题")', 4000);
+      try {
+        await api.waitFor('document.querySelector("#lks-ws-report-detail")?.innerText.includes("专题：测试专题")', 4000);
+      } catch (error) {
+        const debug = await api.evalPage('JSON.stringify({ toast: document.querySelector(".lks-ws-toast")?.innerText || "", detail: (document.querySelector("#lks-ws-report-detail")?.innerText || "").slice(-600), options: [...document.querySelectorAll("#lks-ws-topic-select option")].map((o) => o.textContent) })');
+        throw new Error("专题归入失败：" + debug);
+      }
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-report-topic.png"));
       await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail .lks-ws-actions button")).find((b) => b.textContent === "重命名").click()');
       await api.waitFor('document.querySelector("#lks-ws-report-detail .lks-ws-inline-edit input")', 2000);

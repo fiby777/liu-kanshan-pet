@@ -154,3 +154,15 @@ test("历史扁平 quality 字段仍保留，新维度兼容旧报告", () => {
   assert.equal(legacy.citationRate, 100);
   assert.equal(legacy.scoreVersion, "2.0");
 });
+
+test("历史 single_source/multiple_sources 标签不再被当作已验证", () => {
+  const legacyEvidence = [
+    { evidenceId: "ev_12z8o80", sourceId: "s1", status: "single_source", excerpt: "原文摘录" },
+    { evidenceId: "ev_596y2p", sourceId: "s1", status: "multiple_sources", excerpt: "另一段摘录" },
+  ];
+  const q = buildQuality(task({ report: { references: [], evidence: legacyEvidence } }));
+  assert.equal(q.evidenceReliability.verifiedEvidence, 0);
+  assert.equal(q.evidenceReliability.legacyEvidence, 2);
+  assert.equal(q.evidenceReliability.status, "low");
+  assert.ok(q.evidenceReliability.reasons.some((line) => line.includes("历史证据缺少统一验证记录")));
+});

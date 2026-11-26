@@ -246,7 +246,15 @@ test("报告模型失败时生成基于逐篇分析的本地综合报告", async
   assert.equal(result.report.summaryOnly, false);
   assert.equal(result.quality.citationRate, 0);
   assert.ok(result.report.references.every((ref) => ref.verificationStatus === "unverified"));
-  assert.ok(result.report.references.every((ref) => ref.verificationReason === "missing_excerpt"));
+  // 引用与证据共用同一段真实摘录：同一个 evidenceId 必须得到同一个结论。
+  const evidenceById = new Map(result.report.evidence.map((row) => [row.evidenceId, row]));
+  for (const ref of result.report.references) {
+    assert.ok(ref.evidenceId, "引用应关联统一 evidenceId");
+    const row = evidenceById.get(ref.evidenceId);
+    assert.ok(row, "引用指向的证据必须存在");
+    assert.equal(ref.verificationStatus, row.verificationStatus);
+    assert.equal(ref.verificationReason, row.verificationReason);
+  }
 });
 
 test("全文与摘要混合时分别标记", async () => {

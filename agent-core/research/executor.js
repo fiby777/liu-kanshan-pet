@@ -15,6 +15,7 @@ import { classifyResearchType } from "../exploration/research-types.js";
 import { ADAPTIVE_LIMITS } from "../exploration/adaptive.js";
 import { buildQuality } from "../exploration/quality.js";
 import { classifySourceType, sourceTypeLabel, sourcePreferenceForGap, planSourceRound, summarizeSourceStats } from "../exploration/sources.js";
+import { mapRelationEvidenceIds, syncEvidenceChain, unifyReportEvidence } from "./evidence-verify.js";
 
 export const RESEARCH_EXECUTION_VERSION = 1;
 
@@ -627,137 +628,7 @@ export function createResearchExecutor({
   }
 
   async function validateReportCitations(report, sources) {
-    const byId = new Map((sources || []).map((source) => [String(source.id || "").trim(), source]));
-    const checks = {
-      checked: 0,
-      verified: 0,
-      unverified: 0,
-      missing_source: 0,
-      missing_excerpt: 0,
-      content_unavailable: 0,
-      excerpt_mismatch: 0,
-      url_mismatch: 0,
-      evidence_checked: 0,
-      evidence_verified: 0,
-      evidence_unverified: 0,
-      evidence_missing_source: 0,
-      evidence_missing_evidence: 0,
-    };
-    const failReference = (reference, status, reason) => {
-      reference.verificationStatus = status;
-      reference.verificationReason = reason;
-      if (status === "missing_source") checks.missing_source += 1;
-      else checks.unverified += 1;
-      if (Object.prototype.hasOwnProperty.call(checks, reason)) checks[reason] += 1;
-    };
-    for (const reference of report.references || []) {
-      checks.checked += 1;
-      reference.excerpt = citationExcerpt(reference.excerpt);
-      reference.excerptLength = reference.excerpt.length;
-      reference.verificationStatus = "unverified";
-      reference.verificationReason = "not_checked";
-      const sourceId = String(reference.sourceId || "").trim();
-      if (!sourceId) {
-        reference.verificationStatus = "missing_source";
-        reference.verificationReason = "source_id_missing";
-        checks.missing_source += 1;
-        continue;
-      }
-      const source = byId.get(sourceId);
-      if (!source) {
-        reference.verificationStatus = "missing_source";
-        reference.verificationReason = "source_not_found";
-        checks.missing_source += 1;
-        continue;
-      }
-      const referenceUrl = String(reference.url || "").trim();
-      const sourceUrl = String(source.url || "").trim();
-      if (referenceUrl && sourceUrl && referenceUrl !== sourceUrl) {
-        failReference(reference, "unverified", "url_mismatch");
-        continue;
-      }
-      if (!reference.excerpt) {
-        failReference(reference, "unverified", "missing_excerpt");
-        continue;
-      }
-      if (!contentStore || !source.contentRef) {
-        failReference(reference, "unverified", "content_unavailable");
-        continue;
-      }
-      const saved = await contentStore.get(source.contentRef).catch(() => null);
-      const content = saved && typeof saved.content === "string" ? saved.content : "";
-      if (!content) {
-        failReference(reference, "unverified", "content_unavailable");
-        continue;
-      }
-      if (!content.includes(reference.excerpt)) {
-        failReference(reference, "unverified", "excerpt_mismatch");
-        continue;
-      }
-      reference.verificationStatus = "verified";
-      reference.verificationReason = "exact_excerpt";
-      reference.verifiedAgainst = source.contentStatus || "UNKNOWN";
-      checks.verified += 1;
-    }
-    for (const evidence of report.evidence || []) {
-      checks.evidence_checked += 1;
-      evidence.excerpt = citationExcerpt(evidence.excerpt);
-      evidence.excerptLength = evidence.excerpt.length;
-      evidence.verificationStatus = "unverified";
-      evidence.verificationReason = "not_checked";
-      const ids = [...new Set([...(evidence.supportingSourceIds || []), ...(evidence.opposingSourceIds || [])]
-        .map((id) => String(id || "").trim()).filter(Boolean))];
-      if (!ids.length) {
-        evidence.verificationStatus = "unverified";
-        evidence.verificationReason = "missing_evidence";
-        checks.evidence_unverified += 1;
-        checks.evidence_missing_evidence += 1;
-        continue;
-      }
-      const missing = ids.filter((id) => !byId.has(id));
-      if (missing.length) {
-        evidence.verificationStatus = "missing_source";
-        evidence.verificationReason = "source_missing";
-        checks.evidence_unverified += 1;
-        checks.evidence_missing_source += 1;
-        continue;
-      }
-      if (!evidence.excerpt) {
-        evidence.verificationStatus = "unverified";
-        evidence.verificationReason = "missing_excerpt";
-        checks.evidence_unverified += 1;
-        checks.missing_excerpt += 1;
-        continue;
-      }
-      const candidates = ids.map((id) => byId.get(id)).filter((source) => source && source.contentRef);
-      if (!contentStore || !candidates.length) {
-        evidence.verificationStatus = "unverified";
-        evidence.verificationReason = "content_unavailable";
-        checks.evidence_unverified += 1;
-        checks.content_unavailable += 1;
-        continue;
-      }
-      let matchedSource = null;
-      for (const source of candidates) {
-        const saved = await contentStore.get(source.contentRef).catch(() => null);
-        if (saved && typeof saved.content === "string" && saved.content.includes(evidence.excerpt)) {
-          matchedSource = source;
-          break;
-        }
-      }
-      if (!matchedSource) {
-        evidence.verificationStatus = "unverified";
-        evidence.verificationReason = "excerpt_mismatch";
-        checks.evidence_unverified += 1;
-        checks.excerpt_mismatch += 1;
-        continue;
-      }
-      evidence.verificationStatus = "verified";
-      evidence.verificationReason = "exact_excerpt";
-      evidence.verifiedAgainst = matchedSource.contentStatus || "UNKNOWN";
-      checks.evidence_verified += 1;
-    }
-    report.citationChecks = checks;
+    const { checks } = await unifyReportEvidence({ report, sources, contentStore, now: () => Date.now() });
     return checks;
   }
 
@@ -797,13 +668,11 @@ export function createResearchExecutor({
         const analysis = analyses[source.id]?.analysis || {};
         const summary = analysis.summary || {};
         return {
-          evidenceId: `ev_${source.id}`,
           claim: usableAnalysisText(summary.main_point) || usableAnalysisText(summary.topic) || source.title || "",
           supportingSourceIds: [source.id],
           opposingSourceIds: [],
           excerpt: String(source.snippet || "").slice(0, 300),
           type: "opinion",
-          verificationStatus: "unverified",
         };
       }).filter((entry) => entry.claim),
       discussion: "本地综合仅在逐篇分析记录的范围内归纳共同点；没有足够证据支持的判断不作扩展。",
@@ -814,14 +683,20 @@ export function createResearchExecutor({
         quality.summaryOnly ? "全部资料仅为摘要级" : "未获取完整正文",
       ],
       futureResearch: [],
-      references: sources.map((source) => ({
-        sourceId: source.id,
-        title: source.title,
-        url: source.url,
-        author: source.author || "",
-        contentStatus: source.contentStatus || "SUMMARY_ONLY",
-        excerpt: "",
-      })),
+      references: sources.map((source) => {
+        const analysis = analyses[source.id]?.analysis || {};
+        const summary = analysis.summary || {};
+        const claim = usableAnalysisText(summary.main_point) || usableAnalysisText(summary.topic) || source.title || "";
+        return {
+          sourceId: source.id,
+          title: source.title,
+          url: source.url,
+          author: source.author || "",
+          contentStatus: source.contentStatus || "SUMMARY_ONLY",
+          // 引用与证据使用同一段真实摘录，避免“证据已验证、引用却是空摘录”的假矛盾。
+          excerpt: claim && source.snippet ? String(source.snippet).slice(0, 300) : "",
+        };
+      }),
       partial: true,
       summaryOnly: quality.summaryOnly,
       generationMethod: "local_analysis_fallback",
@@ -918,6 +793,9 @@ export function createResearchExecutor({
     }
     await validateReportCitations(report, sources);
     const exploration = buildExploration(current);
+    const sourcesById = new Map(sources.map((source) => [String(source.id || ""), source]));
+    syncEvidenceChain({ chain: exploration.evidenceChain, index: report.evidenceIndex || {}, sourcesById });
+    exploration.relations = mapRelationEvidenceIds({ relations: exploration.relations, chain: exploration.evidenceChain });
     report.viewpoints = exploration.viewpoints;
     report.viewpointRelations = exploration.relations;
     report.evidenceChain = exploration.evidenceChain;

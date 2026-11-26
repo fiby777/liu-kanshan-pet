@@ -1101,11 +1101,22 @@
     return { key: status || "unverified", label: labels[status] || "未验证", reason: ref?.verificationReason || status || "unverified", tone: "warn" };
   }
 
+  function evidenceIdLabel(value) {
+    const id = String(value || "").trim();
+    return /^ev_[0-9a-f]{16}$/.test(id) ? `证据 ${id.slice(3, 11)}` : "";
+  }
+
+  // 统一验证状态：优先读统一证据记录；只有完全没有统一记录的历史行才显示旧状态词。
   function evidenceCheckOf(row) {
-    if (!row?.sourceId) return { label: "来源缺失", tone: "warn" };
-    if (!String(row?.excerpt || "").trim()) return { label: "无摘录", tone: "warn" };
-    const labels = { multiple_sources: "多来源", single_source: "单来源", contested: "有争议", unverified: "未验证", insufficient: "证据不足", source_unavailable: "来源不可用", source_missing: "来源缺失" };
-    return { label: labels[row.status] || row.status || "未验证", tone: row.status === "contested" ? "warn" : "" };
+    const status = String(row?.verificationStatus || "");
+    if (status === "verified") return { label: "已验证", tone: "ok", reason: row?.verificationReason || "exact_excerpt" };
+    if (status === "missing_source") return { label: "来源缺失", tone: "warn", reason: row?.verificationReason || "source_missing" };
+    if (status === "unverified") {
+      const labels = { missing_excerpt: "无摘录", excerpt_mismatch: "摘录不匹配", content_unavailable: "原文不可用", url_mismatch: "URL 不匹配", unverified_unified: "未核验" };
+      return { label: labels[row?.verificationReason] || "未验证", tone: "warn", reason: row?.verificationReason || "unverified" };
+    }
+    const legacy = { multiple_sources: "多来源（历史）", single_source: "单来源（历史）", contested: "有争议（历史）", unverified: "未验证（历史）", insufficient: "证据不足（历史）", source_unavailable: "来源不可用（历史）", source_missing: "来源缺失（历史）" };
+    return { label: legacy[row?.status] || "历史未验证", tone: "warn", reason: "legacy_status" };
   }
 
   function renderEvidenceChain(task, detail) {
@@ -1113,9 +1124,9 @@
     if (!evidence.length) return;
     const stats = task.evidenceStats || {};
     detail.appendChild(el("h4", "", `证据链（${evidence.length}）`));
-    const sourceBacked = evidence.filter((row) => row.sourceId && String(row.excerpt || "").trim() && ["multiple_sources", "single_source", "contested"].includes(row.status)).length;
-    const unsupported = evidence.filter((row) => !row.sourceId || !String(row.excerpt || "").trim() || ["unverified", "insufficient", "source_unavailable", "source_missing"].includes(row.status)).length;
-    const summary = el("p", "lks-ws-muted", `来源明确 ${sourceBacked} · 争议 ${stats.contestedCount || 0} · 待核验 ${unsupported} · 来源组 ${stats.sourceGroups || 0}`);
+    const verified = evidence.filter((row) => row.verificationStatus === "verified").length;
+    const unsupported = evidence.filter((row) => row.verificationStatus !== "verified").length;
+    const summary = el("p", "lks-ws-muted", `统一核验通过 ${verified} · 未通过 ${unsupported} · 争议 ${stats.contestedCount || 0} · 来源组 ${stats.sourceGroups || 0}`);
     detail.appendChild(summary);
     const list = el("div", "lks-ws-evidence");
     for (const row of evidence.slice(0, 12)) {
@@ -1123,6 +1134,8 @@
       item.appendChild(el("strong", "", row.claim || "证据"));
       const control = evidenceCheckOf(row);
       item.appendChild(badge(control.label, control.tone));
+      const idText = evidenceIdLabel(row.evidenceId);
+      if (idText) item.appendChild(el("span", "lks-ws-evidence-id", idText));
       item.appendChild(el("span", "lks-ws-muted", row.sourceTitle || ""));
       if (row.excerpt) item.appendChild(el("p", "lks-ws-muted", row.excerpt.slice(0, 220)));
       if (row.sourceUrl) {
@@ -1432,7 +1445,12 @@
         item.appendChild(el("strong", "", ref.title || ref.sourceId || "来源"));
         item.appendChild(el("span", "lks-ws-muted", ref.url || ""));
         item.appendChild(badge(check.label, check.key === "verified" ? "ok" : "warn"));
+        const refId = evidenceIdLabel(ref.evidenceId);
+        if (refId) item.appendChild(el("span", "lks-ws-evidence-id", refId));
         item.appendChild(el("span", "lks-ws-muted", `摘录 ${ref.excerptLength ?? String(ref.excerpt || "").trim().length} 字 · ${check.reason}`));
+        if (ref.legacyVerificationStatus && ref.legacyVerificationStatus !== ref.verificationStatus) {
+          item.appendChild(el("span", "lks-ws-muted", `历史标记 ${ref.legacyVerificationStatus}，已按统一核验重判`));
+        }
         list.appendChild(item);
       }
       detail.appendChild(list);

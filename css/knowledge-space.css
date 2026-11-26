@@ -71,3 +71,14 @@
 #liu-kanshan-pet .lks-kb-badge-disputed { border-color: #e3a3a3; color: #8c2f2f; background: #fdf0f0; }
 #liu-kanshan-pet .lks-kb-badge-for { border-color: #b9d3f5; color: #2b5aa5; background: #f2f7fe; }
 #liu-kanshan-pet .lks-kb-badge-against { border-color: #efc2b4; color: #9c4a2c; background: #fdf3ef; }
+
+/* 统一证据 ID（知识空间证据链） */
+#liu-kanshan-pet .lks-kb-badge-id {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #f1f3f7;
+  color: #5a6474;
+  font-size: 11px;
+  font-family: "SFMono-Regular", Consolas, monospace;
+}

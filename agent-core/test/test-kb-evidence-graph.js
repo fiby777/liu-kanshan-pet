@@ -6,6 +6,7 @@ import path from "node:path";
 import { createKBStore } from "../kb/store.js";
 import { createKBService } from "../kb/service.js";
 import { KB_SCHEMA_VERSION, migrateState, normalizeState } from "../kb/schema.js";
+import { unifyReportEvidence, EVIDENCE_ALGORITHM_VERSION } from "../research/evidence-verify.js";
 
 async function setup() {
   const dir = await mkdtemp(path.join(os.tmpdir(), "lks-kb-graph-"));
@@ -160,7 +161,7 @@ test("E. 无来源 ID 的证据不得伪造来源关系", async () => {
   try {
     await service.depositResearch(taskFixture());
     const { state } = await service.getState();
-    const orphan = state.assets.find((asset) => asset.type === "evidence" && asset.metadata.evidenceId === "ev_3");
+    const orphan = state.assets.find((asset) => asset.type === "evidence" && (asset.metadata.legacyEvidenceId === "ev_3" || asset.metadata.evidenceId === "ev_3"));
     assert.ok(orphan);
     assert.equal((orphan.metadata.sourceNodeIds || []).length, 0);
     const cites = state.relations.filter((relation) => relation.type === "cites" && relation.fromId === orphan.id);
@@ -462,5 +463,71 @@ test("Y. 导出导入后证据链结构保持", async () => {
       assert.equal(chain.counts.evidence, 3);
       assert.equal(chain.counts.sources, 2);
     } finally { await rm(dir2, { recursive: true, force: true }); }
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+test("Z. 报告层与知识库层的 evidenceId 与验证状态一致", async () => {
+  const { dir, service } = await setup();
+  try {
+    const task = taskFixture();
+    const contentStore = {
+      async get(ref) {
+        if (ref === "abc123") return { content: "社区讨论：推理成本每年下降约一个数量级，与样本范围有关。" };
+        if (ref === "def456") return { content: "官方文档说明 Agent 规格与限额。" };
+        return null;
+      },
+    };
+    const report = {
+      references: [{ sourceId: "src_zhihu_1", excerpt: "推理成本每年下降约一个数量级", url: "https://www.zhihu.com/question/1/answer/2" }],
+      evidence: task.report.evidence,
+    };
+    await unifyReportEvidence({ report, sources: task.sources, contentStore });
+    task.report = { ...task.report, ...report };
+    await service.depositResearch(task);
+    const { state } = await service.getState();
+    const nodes = state.assets.filter((asset) => asset.type === "evidence");
+    assert.equal(nodes.length, 3);
+    for (const evidence of report.evidence) {
+      const node = nodes.find((asset) => asset.metadata.evidenceId === evidence.evidenceId);
+      assert.ok(node, `缺少 evidenceId=${evidence.evidenceId} 的节点`);
+      assert.equal(node.metadata.verificationStatus, evidence.verificationStatus);
+      assert.equal(node.metadata.verificationSource, "report");
+      assert.equal(node.metadata.algorithmVersion, EVIDENCE_ALGORITHM_VERSION);
+      assert.ok(node.metadata.verifiedAt, "应记录统一验证时间");
+    }
+    // 旧 id（ev_1）已被替换为稳定 id，并保留 legacyEvidenceId 供追溯。
+    const legacy = nodes.find((asset) => asset.metadata.legacyEvidenceId === "ev_1");
+    assert.ok(legacy, "应保留历史 evidenceId");
+    assert.match(legacy.metadata.evidenceId, /^ev_[0-9a-f]{16}$/);
+    assert.equal(legacy.metadata.verificationStatus, "verified");
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test("AA. 沉淀不复算验证：报告标 unverified 的证据不会被知识库提升", async () => {
+  const { dir, service } = await setup();
+  try {
+    await service.depositResearch(taskFixture());
+    const { state } = await service.getState();
+    const nodes = state.assets.filter((asset) => asset.type === "evidence");
+    const empty = nodes.find((asset) => !asset.metadata.excerpt);
+    assert.equal(empty.metadata.verificationStatus, "unverified");
+    assert.equal(empty.metadata.reason, "missing_excerpt");
+    const downgraded = nodes.filter((asset) => asset.metadata.verificationStatus === "verified");
+    assert.equal(downgraded.length, 1, "只有带摘录的已验证证据才能保留 verified");
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test("AB. 同一证据重复沉淀保持同一节点与同一状态", async () => {
+  const { dir, service } = await setup();
+  try {
+    const task = taskFixture();
+    const contentStore = { async get(ref) { return { content: "推理成本每年下降约一个数量级" }; } };
+    const report = { references: [], evidence: task.report.evidence };
+    await unifyReportEvidence({ report, sources: task.sources, contentStore });
+    task.report = { ...task.report, ...report };
+    await service.depositResearch(task);
+    const first = (await service.getState()).state.assets.filter((asset) => asset.type === "evidence").map((asset) => [asset.metadata.evidenceId, asset.metadata.verificationStatus]);
+    await service.depositResearch(taskFixture() && { ...taskFixture(), report: { ...task.report, ...report } });
+    const second = (await service.getState()).state.assets.filter((asset) => asset.type === "evidence").map((asset) => [asset.metadata.evidenceId, asset.metadata.verificationStatus]);
+    assert.deepEqual(second.sort(), first.sort());
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

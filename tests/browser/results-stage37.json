@@ -3,42 +3,42 @@
     {
       "name": "探索页入口打开工作台，六个导航可用",
       "status": "PASS",
-      "durationMs": 701
+      "durationMs": 968
     },
     {
       "name": "工作台可关闭并重新打开",
       "status": "PASS",
-      "durationMs": 143
+      "durationMs": 137
     },
     {
       "name": "首次启动向导：跳过、无效 Key 不保存、有效 Key 继续",
       "status": "PASS",
-      "durationMs": 2865
+      "durationMs": 3326
     },
     {
       "name": "工作台提交研究并显示真实任务时间线",
       "status": "PASS",
-      "durationMs": 455
+      "durationMs": 531
     },
     {
       "name": "知识发现搜索与详情",
       "status": "PASS",
-      "durationMs": 479
+      "durationMs": 499
     },
     {
       "name": "研究报告列表、引用与删除入口",
       "status": "PASS",
-      "durationMs": 4747
+      "durationMs": 5394
     },
     {
       "name": "知识库与设置页使用真实状态",
       "status": "PASS",
-      "durationMs": 109
+      "durationMs": 104
     },
     {
       "name": "360 宽工作台不横向溢出",
       "status": "PASS",
-      "durationMs": 161
+      "durationMs": 180
     }
   ],
   "consoleErrors": [],
