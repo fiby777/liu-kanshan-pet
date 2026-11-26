@@ -52,9 +52,9 @@
 
 ## 3. 全后端
 
-`npm test`：**588/588 PASS**
+`npm test`：**585/585 PASS**
 
-- 主 542
+- 主 539
 - knowledge 7
 - HTTP 4
 - KB 10
@@ -82,16 +82,15 @@
 
 ## 6. 真实跨来源研究
 
-真实任务见 `tests/p0-3-cross-source.json`。
+真实任务：`research_aa792b9471b04bd9b4375fc5`（详见 `STAGE40_P0_CROSS_SOURCE_REAL_TEST_REPORT.md`）。
 
-- 任务 1 `research_a346eb1ce219432fb5a82b14`：6 个知乎来源（PARTIAL_TEXT、community），3 篇分析后模型连续 `TIMEOUT`，取消；未进入自适应轮次。
-- 任务 2 `research_950131bc82534f9389eeae13`：3 个知乎来源，模型 `TIMEOUT`，长时间 0 分析后取消。
-- 两次均未产生 Web 来源，不能把 Mock 跨来源测试当成真实跨来源 PASS。
-- 修复初始 Web 检索后新增真实任务 `research_5d47054dd4734d659e3f0ada`：6 个来源 = 3 知乎 + 3 Web（`ai-bot.cn`、IBM、Google Developers），证明 Web 来源已进入主流程；`/models/glm/test` 返回 `MODEL_UNAVAILABLE`，仅完成 3 篇分析后取消，无报告。
-- 该任务的 Web 类型在新增官方域名规则前是 `unknown`；规则已补 IBM/Google/Microsoft/AWS 等官方域名。
-- 规则重载后任务 `research_544b9a9bed0f415781bf6ebd`：6 来源 = 3 知乎 community + ai-bot.cn commercial + IBM official + Google Developers official；验证了 Web 初始来源与官方域名分类。模型连接测试曾返回 CONNECTED，但单篇分析仍长时间无返回，0 篇完成后取消，无报告。
-- 真实 `webSearch` 已返回 5 条 Bing 结果；真实 `fetchPublicPage("https://example.com")` 返回 577 bytes 正文，说明 Web 搜索/抓取适配器本身可用。
-- **真实跨来源研究：BLOCKED / NOT TESTED**（GLM 连续超时），不是“Web 搜索不可用”。
+- 6 来源 = 3 知乎 + 3 Web；来源类型 community×3、commercial×1、official×2。
+- 6/6 逐篇分析完成；自适应 1 轮，Web 搜索 3 次，新增 0 来源，停止 `no_new_sources`。
+- 报告生成：6 references、6 evidence；`completion=partial`；质量 overall 30（完整性 54、证据可信度 18、主题覆盖 13）。
+- 引用验证：6 条未 verified（missing_excerpt 6、excerpt_mismatch 3）；P0-1 正确拒绝，未把空摘录/摘要当全文。
+- 真实 Web 搜索/抓取：Bing 5 条、example.com 577 bytes。
+- 真实任务 `research_544b9a9...` 与 `research_a346eb...` 是修复前失败样例，保留为 BLOCKED 证据。
+- 结论：**跨来源路由与真实报告链路 PASS（PARTIAL）**；引用质量未达标，完整正文/价格受限。
 
 ## 7. 22 类要求对照
 
@@ -99,7 +98,7 @@
 | --- | --- |
 | 知乎优先 | PASS（Mock） |
 | Web 优先 | PASS（Mock） |
-| 混合搜索 | PASS（Mock） |
+| 混合搜索 | PASS（真实 3 知乎+3 Web） |
 | 知乎失败 | PASS（executor/plan） |
 | Web 失败 | PASS（executor） |
 | 两类失败 | PASS（Mock） |
@@ -116,15 +115,15 @@
 | gap 不变 | PASS（no_new_queries/only_blocked） |
 | 所有 gap 解决 | PASS（stop） |
 | 剩余 gap blocked | PASS |
-| P0-1 有效 | PASS（回归） |
-| P0-2 有效 | PASS（回归） |
-| P0-4 evidenceIds | PASS（回归） |
+| P0-1 有效 | PASS（真实 6 引用未验证，正确降级） |
+| P0-2 有效 | PASS（真实质量 overall 30） |
+| P0-4 evidenceIds | PASS（6 evidence，3 verified） |
 
 ## 8. 未完成/限制
 
-- 真实跨来源研究因 GLM 连续 `TIMEOUT` 未跑通，标 BLOCKED / NOT TESTED；不能以初始 6 知乎来源代替 Web 验证。
+- 真实跨来源研究 PASS（PARTIAL）：6/6 分析、报告生成；引用 0 verified，完整正文不足。
 - Mock executor 已证明 provider 路由、Web 正文路径；真实模型受外部条件阻断。
 - 真实 `webSearch` 结果质量受 Bing 限制；测试查询与主题可能偏离。
 - 公开 Web 搜索可能被限流/返回偏离结果，失败必须标 WebError，不伪造。
-- 真实正文获取受网站反爬/登录限制；摘要级必须标注 SUMMARY_ONLY/PARTIAL_TEXT。
-- P0-3 文档、最终验收报告需在真实结果后定稿。
+- 真实正文获取受网站反爬/登录限制；本次 6 来源均 PARTIAL_TEXT，无 FULL_TEXT。
+- 本次真实结果已写入文档；不接受“6 引用未验证”为质量 PASS。

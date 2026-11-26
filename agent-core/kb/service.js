@@ -6,8 +6,10 @@
  */
 import {
   ASSET_TYPE_LABELS, ASSET_TYPES, EVIDENCE_STATUSES, KB_LIMITS, RELATION_LABELS, RELATION_TYPES,
-  assetKey, makeId, normalizeAsset, normalizeRelation, normalizeState, normalizeTag, normalizeTopic,
+  assetKey, makeId, normalizeAsset, normalizeRelation, normalizeState, normalizeTag, normalizeTopic, normalizeUrl,
 } from "./schema.js";
+import { createHash } from "node:crypto";
+
 import { KBError } from "./errors.js";
 import { researchReportMarkdown } from "../knowledge/research-report.js";
 
@@ -69,7 +71,37 @@ export function createKBService({ store, now = Date.now, logger = console } = {}
     return ids;
   }
 
-  function usageCounts(state) {
+  
+function graphId(prefix, key) {
+  return `${prefix}_${createHash("sha256").update(String(key)).digest("hex").slice(0, 24)}`;
+}
+
+function graphRelation(state, payload) {
+  const item = normalizeRelation({
+    source: "research_deposit",
+    aiGenerated: true,
+    confirmed: true,
+    ...payload,
+  }, now);
+  if (!item) return null;
+  const existing = state.relations.find((relation) =>
+    relation.fromId === item.fromId && relation.toId === item.toId && relation.type === item.type
+  );
+  if (existing) {
+    existing.method = item.method || existing.method;
+    existing.status = item.status || existing.status;
+    existing.confidence = item.confidence !== "unknown" ? item.confidence : existing.confidence;
+    existing.confidenceScore = item.confidenceScore ?? existing.confidenceScore;
+    existing.evidenceIds = Array.from(new Set([...(existing.evidenceIds || []), ...(item.evidenceIds || [])])).slice(0, 50);
+    existing.explanation = item.explanation || existing.explanation;
+    existing.updatedAt = new Date(now()).toISOString();
+    return existing;
+  }
+  state.relations.push(item);
+  return item;
+}
+
+function usageCounts(state) {
     const tagCounts = new Map();
     const topicCounts = new Map();
     for (const asset of state.assets.filter((item) => !item.deletedAt)) {
@@ -431,8 +463,80 @@ export function createKBService({ store, now = Date.now, logger = console } = {}
     }
     const nodes = assets.slice(0, limit).map((asset) => ({ id: asset.id, title: asset.title, type: asset.type, typeLabel: ASSET_TYPE_LABELS[asset.type] || asset.type, tags: asset.tags, topicIds: asset.topicIds }));
     const ids = new Set(nodes.map((node) => node.id));
-    const edges = state.relations.filter((relation) => ids.has(relation.fromId) && ids.has(relation.toId)).map((relation) => ({ id: relation.id, from: relation.fromId, to: relation.toId, type: relation.type, typeLabel: RELATION_LABELS[relation.type] || relation.type, description: relation.description, confirmed: relation.confirmed }));
+    const edges = state.relations.filter((relation) => ids.has(relation.fromId) && ids.has(relation.toId)).map((relation) => ({
+      id: relation.id,
+      from: relation.fromId,
+      to: relation.toId,
+      type: relation.type,
+      typeLabel: RELATION_LABELS[relation.type] || relation.type,
+      description: relation.description,
+      confirmed: relation.confirmed,
+      method: relation.method || "rule",
+      status: relation.status || "inferred",
+      confidence: relation.confidence,
+      confidenceScore: relation.confidenceScore ?? null,
+      evidenceIds: relation.evidenceIds || [],
+      explanation: relation.explanation || "",
+    }));
     return { nodes, edges, totalAssets: assets.length, truncated: assets.length > nodes.length };
+  }
+
+  /**
+   * 证据链导航：从报告出发按 contains_claim / evidence_for / evidence_against / cites 逐层展开。
+   * 只返回真实存在的节点与关系，不补造任何节点。
+   */
+  async function evidenceGraph(filters = {}) {
+    const state = await read();
+    const rootId = text(filters.reportId || filters.assetId, 80);
+    const taskId = text(filters.taskId, 80);
+    const maxDepth = Math.max(1, Math.min(4, Number(filters.depth) || 3));
+    let root = null;
+    if (rootId) root = state.assets.find((asset) => asset.id === rootId && !asset.deletedAt) || null;
+    if (!root && taskId) {
+      root = state.assets.find((asset) => !asset.deletedAt && asset.type === "research_report" && asset.metadata?.researchTaskId === taskId) || null;
+    }
+    if (!root) throw new KBError("KB_GRAPH_ROOT_MISSING", "没有找到对应的研究报告资产", { status: 404 });
+    const assetById = new Map(state.assets.filter((asset) => !asset.deletedAt).map((asset) => [asset.id, asset]));
+    const visited = new Set([root.id]);
+    const levels = [{ id: root.id, node: decorate(root, state) }];
+    const edges = [];
+    const allowed = new Set(["contains_claim", "evidence_for", "evidence_against", "cites", "derived_from", "supports", "opposes", "contradicts", "related_to"]);
+    let frontier = [root.id];
+    for (let depth = 0; depth < maxDepth && frontier.length; depth += 1) {
+      const next = [];
+      for (const relation of state.relations) {
+        if (!allowed.has(relation.type)) continue;
+        const forward = frontier.includes(relation.fromId);
+        const backward = frontier.includes(relation.toId);
+        if (!forward && !backward) continue;
+        const otherId = forward ? relation.toId : relation.fromId;
+        if (!assetById.has(otherId)) continue;
+        edges.push({
+          id: relation.id, from: relation.fromId, to: relation.toId, type: relation.type,
+          typeLabel: RELATION_LABELS[relation.type] || relation.type, description: relation.description,
+          method: relation.method || "rule", status: relation.status || "inferred",
+          confidence: relation.confidence, confidenceScore: relation.confidenceScore ?? null,
+          evidenceIds: relation.evidenceIds || [], explanation: relation.explanation || "",
+        });
+        if (!visited.has(otherId)) {
+          visited.add(otherId);
+          next.push(otherId);
+          levels.push({ id: otherId, node: decorate(assetById.get(otherId), state) });
+        }
+      }
+      frontier = next;
+    }
+    const nodeIds = new Set(visited);
+    return {
+      root: decorate(root, state),
+      nodes: levels.map((item) => item.node),
+      edges: edges.filter((edge) => nodeIds.has(edge.from) && nodeIds.has(edge.to)),
+      counts: {
+        claims: levels.filter((item) => item.node.type === "viewpoint").length,
+        evidence: levels.filter((item) => item.node.type === "evidence").length,
+        sources: levels.filter((item) => item.node.type === "source").length,
+      },
+    };
   }
 
   async function search(query, filters = {}) {
@@ -471,85 +575,203 @@ export function createKBService({ store, now = Date.now, logger = console } = {}
       throw new KBError("KB_RESEARCH_NOT_READY", "研究任务尚未完成，暂时不能沉淀", { status: 409 });
     }
     return store.update(async (state) => {
-      const taskId = text(task.taskId, 80);
-      const existing = state.assets.find((asset) => !asset.deletedAt && asset.type === "research_report" && asset.metadata?.researchTaskId === taskId);
-      if (existing) {
-        const wantedTopic = text(topicId, 80);
-        const linked = state.assets.filter((asset) => !asset.deletedAt && asset.metadata?.researchTaskId === taskId);
-        if (wantedTopic && state.topics.some((topic) => topic.id === wantedTopic)) {
-          for (const asset of linked) {
-            asset.topicIds = Array.from(new Set([...(asset.topicIds || []), wantedTopic]));
-            asset.updatedAt = new Date(now()).toISOString();
-          }
-        } else if (topicId === "") {
-          for (const asset of linked) {
-            asset.topicIds = [];
-            asset.updatedAt = new Date(now()).toISOString();
-          }
-        }
-        return { duplicate: true, updatedTopics: linked.length, asset: decorate(existing, state) };
-      }
+      const taskId = text(task.taskId || task.task_id || task.id, 80);
+      if (!taskId) throw new KBError("KB_RESEARCH_INVALID", "研究任务缺少 taskId", { status: 400 });
       const report = task.report;
       const summary = text(report.abstract || report.summary || report.integrated_analysis || "", 1200);
       const reportMarkdown = researchReportMarkdown(report);
-      const reportAsset = normalizeAsset({
-        type: "research_report",
-        title: text(task.title || report.title || "研究报告", KB_LIMITS.title),
-        summary,
-        content: text(reportMarkdown, KB_LIMITS.content),
-        source: { type: "research", title: text(task.title, KB_LIMITS.title), url: "" },
-        tags: ensureTags(state, [task.topic, ...(task.directions || []).map((direction) => direction.title)].filter(Boolean).slice(0, 8)),
-        topicIds: topicId && state.topics.some((topic) => topic.id === topicId) ? [topicId] : [],
-        confidence: "medium",
-        evidenceStatus: "inferred",
-        metadata: { researchTaskId: taskId, report, partial: Boolean(report.partial), sourceCount: (task.sources || []).length, researchType: task.researchType || "", viewpointCount: (task.viewpoints || report.viewpoints || []).length, evidenceCount: (task.evidenceChain || report.evidenceChain || []).length, quality: task.quality || report.quality || null },
-      }, now);
-      state.assets.push(reportAsset);
-      const card = normalizeAsset({
-        type: "card",
-        title: `核心结论：${reportAsset.title}`,
-        summary: summary || "研究报告已沉淀",
-        content: text(report.conclusion || report.abstract || report.summary || "", 4000),
-        source: { type: "research_report", title: reportAsset.title },
-        tags: reportAsset.tags,
-        topicIds: reportAsset.topicIds,
-        confidence: "medium",
-        evidenceStatus: "inferred",
-        metadata: { researchTaskId: taskId, generatedFrom: reportAsset.id },
-      }, now);
-      state.assets.push(card);
+      const wantedTopic = text(topicId, 80);
+      const tags = ensureTags(state, [task.topic, ...(task.directions || []).map((direction) => direction.title)].filter(Boolean).slice(0, 8));
+      const topicIds = wantedTopic && state.topics.some((topic) => topic.id === wantedTopic) ? [wantedTopic] : [];
+
+      let reportAsset = state.assets.find((asset) => !asset.deletedAt && asset.type === "research_report" && asset.metadata?.researchTaskId === taskId);
+      let cardAsset = state.assets.find((asset) => !asset.deletedAt && asset.type === "card" && asset.metadata?.researchTaskId === taskId && String(asset.metadata?.generatedFrom || "") === String(reportAsset?.id || ""));
+      let duplicate = Boolean(reportAsset);
+      if (reportAsset) {
+        reportAsset.title = text(task.title || report.title || reportAsset.title, KB_LIMITS.title);
+        reportAsset.summary = summary || reportAsset.summary;
+        reportAsset.content = text(reportMarkdown, KB_LIMITS.content);
+        reportAsset.tags = Array.from(new Set([...(reportAsset.tags || []), ...tags]));
+        if (wantedTopic) reportAsset.topicIds = Array.from(new Set([...(reportAsset.topicIds || []), wantedTopic]));
+        else if (topicId === "") reportAsset.topicIds = [];
+        reportAsset.metadata = { ...(reportAsset.metadata || {}), researchTaskId: taskId, report, partial: Boolean(report.partial), sourceCount: (task.sources || []).length, researchType: task.researchType || "", viewpointCount: (task.viewpoints || report.viewpoints || []).length, evidenceCount: (report.evidence || []).length, quality: task.quality || report.quality || null };
+        reportAsset.updatedAt = new Date(now()).toISOString();
+      } else {
+        reportAsset = normalizeAsset({
+          type: "research_report",
+          title: text(task.title || report.title || "研究报告", KB_LIMITS.title),
+          summary,
+          content: text(reportMarkdown, KB_LIMITS.content),
+          source: { type: "research", title: text(task.title, KB_LIMITS.title), url: "" },
+          tags,
+          topicIds,
+          confidence: "medium",
+          evidenceStatus: "inferred",
+          metadata: { researchTaskId: taskId, report, partial: Boolean(report.partial), sourceCount: (task.sources || []).length, researchType: task.researchType || "", viewpointCount: (task.viewpoints || report.viewpoints || []).length, evidenceCount: (report.evidence || []).length, quality: task.quality || report.quality || null },
+        }, now);
+        state.assets.push(reportAsset);
+      }
+
+      if (!cardAsset) {
+        cardAsset = normalizeAsset({
+          type: "card",
+          title: `核心结论：${reportAsset.title}`,
+          summary: summary || "研究报告已沉淀",
+          content: text(report.conclusion || report.abstract || report.summary || "", 4000),
+          source: { type: "research_report", title: reportAsset.title },
+          tags: reportAsset.tags,
+          topicIds: reportAsset.topicIds,
+          confidence: "medium",
+          evidenceStatus: "inferred",
+          metadata: { researchTaskId: taskId, generatedFrom: reportAsset.id },
+        }, now);
+        state.assets.push(cardAsset);
+      }
+
       const viewpoints = Array.isArray(task.viewpoints) && task.viewpoints.length
         ? task.viewpoints.slice(0, 16)
         : Array.isArray(report.viewpoints) ? report.viewpoints.slice(0, 8) : [];
-      const viewpointAssets = viewpoints.map((viewpoint, index) => normalizeAsset({
-        type: "viewpoint",
-        title: text(viewpoint.claim || viewpoint.title || viewpoint.content || `观点 ${index + 1}`, KB_LIMITS.title),
-        summary: text((viewpoint.arguments || []).join("；") || viewpoint.explanation || viewpoint.content || viewpoint.summary, KB_LIMITS.summary),
-        content: text([viewpoint.claim || viewpoint.content || "", ...(viewpoint.arguments || []), ...(viewpoint.premises || []).map((item) => "前提：" + item), ...(viewpoint.scope || []).map((item) => "范围：" + item)].filter(Boolean).join("\n"), 4000),
-        source: { type: "research_report", title: reportAsset.title },
-        tags: reportAsset.tags,
-        topicIds: reportAsset.topicIds,
-        confidence: ["high", "medium", "low"].includes(viewpoint.confidence) ? viewpoint.confidence : "medium",
-        evidenceStatus: "inferred",
-        metadata: { researchTaskId: taskId, generatedFrom: reportAsset.id, sourceIds: viewpoint.sourceIds || [], premiseCount: (viewpoint.premises || []).length, scopeCount: (viewpoint.scope || []).length },
-      }, now));
-      state.assets.push(...viewpointAssets);
-      const relations = [{ fromId: reportAsset.id, toId: card.id, type: "derived_from", description: "研究报告的核心结论卡片", source: "research_deposit", aiGenerated: true, confirmed: autoConfirm, confidence: "medium" }];
-      for (const asset of viewpointAssets) relations.push({ fromId: asset.id, toId: reportAsset.id, type: "derived_from", description: "研究报告中提取的观点", source: "research_deposit", aiGenerated: true, confirmed: autoConfirm, confidence: "medium" });
-      const viewpointByOldId = new Map((task.viewpoints || []).map((viewpoint, index) => [viewpoint.id, viewpointAssets[index]]));
-      const relationTypeMap = { supports: "supports", opposes: "opposes", conflicts: "opposes", supplements: "supplements", same_topic: "same_topic" };
+      const existingClaims = state.assets.filter((asset) => !asset.deletedAt && asset.type === "viewpoint" && asset.metadata?.researchTaskId === taskId);
+      const claimAssets = [];
+      const claimByOldId = new Map();
+      viewpoints.forEach((viewpoint, index) => {
+        const claimText = text(viewpoint.claim || viewpoint.title || viewpoint.content || `观点 ${index + 1}`, KB_LIMITS.title);
+        let claim = existingClaims.find((asset) => lower(asset.title) === lower(claimText));
+        if (!claim) {
+          claim = normalizeAsset({
+            type: "viewpoint",
+            title: claimText,
+            summary: text((viewpoint.arguments || []).join("；") || viewpoint.explanation || viewpoint.content || viewpoint.summary, KB_LIMITS.summary),
+            content: text([viewpoint.claim || viewpoint.content || "", ...(viewpoint.arguments || []), ...(viewpoint.premises || []).map((item) => "前提：" + item), ...(viewpoint.scope || []).map((item) => "范围：" + item)].filter(Boolean).join("\n"), 4000),
+            source: { type: "research_report", title: reportAsset.title },
+            tags: reportAsset.tags,
+            topicIds: reportAsset.topicIds,
+            confidence: ["high", "medium", "low"].includes(viewpoint.confidence) ? viewpoint.confidence : "medium",
+            evidenceStatus: "inferred",
+            metadata: { researchTaskId: taskId, generatedFrom: reportAsset.id, claimKey: graphId("claim", taskId + "|" + lower(claimText)), sourceIds: viewpoint.sourceIds || [], premiseCount: (viewpoint.premises || []).length, scopeCount: (viewpoint.scope || []).length },
+          }, now);
+          state.assets.push(claim);
+        }
+        claimAssets.push(claim);
+        if (viewpoint.id) claimByOldId.set(viewpoint.id, claim);
+        graphRelation(state, { fromId: reportAsset.id, toId: claim.id, type: "contains_claim", description: "报告包含该观点", method: "rule", status: "inferred", confidence: "high", explanation: "研究报告与观点节点由沉淀器建立" });
+      });
+
+      const sourceNodes = new Map();
+      for (const source of (task.sources || []).slice(0, 40)) {
+        const url = normalizeUrl(source.url || "");
+        if (!url) continue;
+        const key = source.id || url;
+        const id = graphId("kb", `source|${taskId}|${url}`);
+        let node = state.assets.find((asset) => asset.id === id || (!asset.deletedAt && asset.type === "source" && asset.source?.url === url && asset.metadata?.researchTaskId === taskId));
+        const payload = {
+          id: node?.id || id,
+          type: "source",
+          title: text(source.title || url, KB_LIMITS.title),
+          summary: text(source.snippet || source.title || "", KB_LIMITS.summary),
+          content: "",
+          source: { type: source.sourceProvider || "web", url, title: text(source.title, KB_LIMITS.title), author: text(source.author, 120), sourceId: String(source.id || ""), method: source.sourceMethod || "research" },
+          tags: reportAsset.tags,
+          topicIds: reportAsset.topicIds,
+          confidence: "medium",
+          evidenceStatus: "cited",
+          metadata: { researchTaskId: taskId, graphKey: `source|${taskId}|${url}`, sourceId: String(source.id || ""), sourceType: source.sourceType || "unknown", sourceTypeLabel: source.sourceTypeLabel || "", contentType: source.contentType || "", contentStatus: source.contentStatus || "", contentOrigin: source.contentOrigin || "", contentRef: source.contentRef || "", url },
+        };
+        node = normalizeAsset(payload, now);
+        if (!state.assets.some((asset) => asset.id === node.id)) state.assets.push(node);
+        sourceNodes.set(String(source.id || url), node);
+        sourceNodes.set(url, node);
+        graphRelation(state, { fromId: reportAsset.id, toId: node.id, type: "cites", description: "研究报告引用该来源", method: "rule", status: "inferred", confidence: "medium", explanation: "来源由任务 sources 生成，内容未复制全文" });
+      }
+
+      const evidenceAssets = [];
+      for (const evidence of (report.evidence || []).slice(0, 60)) {
+        const claimText = text(evidence.claim || evidence.claimText || "证据", 300);
+        const excerpt = text(evidence.excerpt || "", 2000);
+        const key = evidence.evidenceId || graphId("ev", claimText + "|" + excerpt);
+        const id = graphId("kb", `evidence|${taskId}|${key}`);
+        const sourceIds = [...(evidence.supportingSourceIds || []), ...(evidence.opposingSourceIds || [])].map(String);
+        const sourceNodeIds = sourceIds.map((sourceId) => sourceNodes.get(sourceId)?.id).filter(Boolean);
+        let node = state.assets.find((asset) => asset.id === id || (!asset.deletedAt && asset.type === "evidence" && asset.metadata?.graphKey === `evidence|${taskId}|${key}`));
+        const rawVerification = text(evidence.verificationStatus || evidence.status || "unverified", 40);
+        const verificationStatus = rawVerification === "verified" && !excerpt ? "unverified" : rawVerification;
+        const verificationReason = !excerpt && rawVerification === "verified"
+          ? "missing_excerpt"
+          : text(evidence.reason || evidence.verificationReason || "", 600);
+        const payload = {
+          id: node?.id || id,
+          type: "evidence",
+          title: claimText || "证据",
+          summary: excerpt || "无摘录",
+          content: excerpt,
+          source: { type: "research_report", title: reportAsset.title },
+          tags: reportAsset.tags,
+          topicIds: reportAsset.topicIds,
+          confidence: verificationStatus === "verified" ? "high" : "low",
+          evidenceStatus: verificationStatus === "verified" ? "verified" : verificationStatus === "unverified" ? "inferred" : "cited",
+          metadata: { researchTaskId: taskId, graphKey: `evidence|${taskId}|${key}`, evidenceId: key, claim: claimText, excerpt, excerptLength: excerpt.length, verificationStatus, reason: verificationReason, sourceIds, sourceNodeIds, type: evidence.type || "", createdAt: evidence.createdAt || nowIso(now) },
+        };
+        node = normalizeAsset(payload, now);
+        if (!state.assets.some((asset) => asset.id === node.id)) state.assets.push(node);
+        evidenceAssets.push({ node, evidence, sourceNodeIds });
+        for (const sourceNodeId of sourceNodeIds) {
+          graphRelation(state, { fromId: node.id, toId: sourceNodeId, type: "cites", description: "证据引用来源", method: "rule", status: verificationStatus === "verified" ? "verified" : "inferred", confidence: verificationStatus === "verified" ? "high" : "low", evidenceIds: verificationStatus === "verified" ? [node.id] : [], explanation: "P0-1 citation result: " + verificationStatus });
+        }
+        graphRelation(state, { fromId: node.id, toId: reportAsset.id, type: "derived_from", description: "证据来自研究报告", method: "rule", status: "inferred", confidence: "medium", evidenceIds: [node.id], explanation: "研究报告沉淀" });
+      }
+
+      const claimLookup = (sourceId) => {
+        const ids = new Set([String(sourceId || "")]);
+        const found = claimAssets.find((claim) => ids.has(claim.metadata?.claimKey));
+        return found || null;
+      };
+      for (const { node, evidence } of evidenceAssets) {
+        const supporting = [...(evidence.supportingSourceIds || [])].map(String);
+        const opposing = [...(evidence.opposingSourceIds || [])].map(String);
+        const targets = [];
+        for (const id of supporting) {
+          const claim = claimAssets.find((asset) => (asset.metadata?.sourceIds || []).map(String).includes(id));
+          if (claim) targets.push({ claim, type: "evidence_for" });
+        }
+        for (const id of opposing) {
+          const claim = claimAssets.find((asset) => (asset.metadata?.sourceIds || []).map(String).includes(id));
+          if (claim) targets.push({ claim, type: "evidence_against" });
+        }
+        if (!targets.length && claimAssets.length) {
+          const fuzzy = claimAssets.find((claim) => lower(claim.title).includes(lower(evidence.claim || "")) || lower(evidence.claim || "").includes(lower(claim.title)));
+          if (fuzzy) targets.push({ claim: fuzzy, type: "evidence_for" });
+        }
+        if (!targets.length && claimAssets.length === 1) targets.push({ claim: claimAssets[0], type: "evidence_for" });
+        for (const target of targets) {
+          const verifiedEvidence = node.metadata.verificationStatus === "verified";
+          graphRelation(state, { fromId: target.claim.id, toId: node.id, type: target.type, description: "证据链", method: "rule", status: verifiedEvidence ? "verified" : "inferred", confidence: verifiedEvidence ? "high" : "low", evidenceIds: verifiedEvidence ? [node.id] : [], explanation: "由报告 evidence 与 sourceIds 映射；证据验证状态：" + node.metadata.verificationStatus });
+        }
+      }
+
       for (const relation of task.viewpointRelations || []) {
-        const from = viewpointByOldId.get(relation.from);
-        const to = viewpointByOldId.get(relation.to);
-        const type = relationTypeMap[relation.type];
-        if (!from || !to || !type) continue;
-        relations.push({ fromId: from.id, toId: to.id, type, description: relation.rationale || "研究观点关系", source: "research_deposit", aiGenerated: true, confirmed: autoConfirm, confidence: relation.confidence || "medium" });
+        const from = claimByOldId.get(relation.from);
+        const to = claimByOldId.get(relation.to);
+        if (!from || !to) continue;
+        const type = { supports: "supports", opposes: "opposes", conflicts: "opposes", supplements: "supplements", same_topic: "same_topic", contradicts: "contradicts", related: "related_to" }[relation.type];
+        if (!type) continue;
+        graphRelation(state, { fromId: from.id, toId: to.id, type, description: relation.rationale || "研究观点关系", method: "model", status: "inferred", confidence: relation.confidence || "medium", evidenceIds: relation.evidenceIds || [], explanation: relation.rationale || "研究报告观点关系" });
       }
-      for (const relation of relations) {
-        const item = normalizeRelation(relation, now);
-        if (item && !state.relations.some((existing) => existing.fromId === item.fromId && existing.toId === item.toId && existing.type === item.type)) state.relations.push(item);
+
+      graphRelation(state, { fromId: reportAsset.id, toId: cardAsset.id, type: "derived_from", description: "研究报告的核心结论卡片", method: "rule", status: "inferred", confidence: "medium", explanation: "沉淀器生成" });
+      for (const claim of claimAssets) {
+        graphRelation(state, { fromId: claim.id, toId: reportAsset.id, type: "derived_from", description: "研究报告中提取的观点", method: "rule", status: "inferred", confidence: "medium", explanation: "沉淀器生成" });
       }
-      return { duplicate: false, asset: decorate(reportAsset, state), card: decorate(card, state), viewpoints: viewpointAssets.map((asset) => decorate(asset, state)), relations: relations.length };
+
+      return {
+        duplicate,
+        updatedTopics: reportAsset.topicIds.length,
+        asset: decorate(reportAsset, state),
+        card: decorate(cardAsset, state),
+        viewpoints: claimAssets.map((asset) => decorate(asset, state)),
+        sources: reportAsset ? state.assets.filter((asset) => asset.type === "source" && asset.metadata?.researchTaskId === taskId).map((asset) => decorate(asset, state)) : [],
+        evidence: state.assets.filter((asset) => asset.type === "evidence" && asset.metadata?.researchTaskId === taskId).map((asset) => decorate(asset, state)),
+        relations: state.relations.filter((relation) => relation.source === "research_deposit").length,
+      };
     });
   }
 
@@ -605,6 +827,6 @@ export function createKBService({ store, now = Date.now, logger = console } = {}
     listTopics, createTopic, updateTopic, deleteTopic, assignTopic, removeTopicFromAsset,
     listTags, createTag, updateTag, mergeTags, deleteTag, assignTag, removeTagFromAsset,
     createRelation, updateRelation, deleteRelation, listRelations, graph,
-    search, depositResearch, exportState, importState, suggestRelations,
+    search, evidenceGraph, depositResearch, exportState, importState, suggestRelations,
   };
 }

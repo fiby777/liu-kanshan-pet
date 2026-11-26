@@ -86,6 +86,6 @@
 - 初始 Web 检索在 adaptive 且缺口偏好为 web/mixed/any 时与知乎同一步执行，避免 Web 来源永远晚于分析。
 - `test-research-executor.js` 含跨来源 executor 集成测试，13/13。
 - `stage37` 8/8（Mock）。
-- 全后端见 `tests/backend-p0-3-final3.log`；真实跨来源 6 来源已进入主流程，但模型 `MODEL_UNAVAILABLE` 导致 3/6 分析后取消，详见 `STAGE40_CROSS_SOURCE_TEST_REPORT.md`。
+- 全后端 **585/585 PASS**（`tests/backend-p0-3-final3.log`）；真实任务 `research_aa792b...` 6 来源（3 知乎+3 Web）、6/6 分析、报告生成，质量 overall 30 / partial；详见 `STAGE40_CROSS_SOURCE_TEST_REPORT.md`。
 - 已知：公开 Web 搜索质量受搜索引擎影响；没有实时价格/登录/付费接口；Web 正文受限时只能摘要级。
-- 若真实跨来源任务未通过，验收报告必须标 PARTIAL，不能用 Mock 替代。
+- 真实跨来源链路 PASS（PARTIAL）；引用 0 verified/6 missing_excerpt 是正确降级，不能标引用质量 PASS。

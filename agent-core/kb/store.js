@@ -7,7 +7,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
-import { createEmptyState, normalizeState } from "./schema.js";
+import { createEmptyState, migrateState, normalizeState } from "./schema.js";
 
 const FILE_NAME = "state.json";
 
@@ -16,6 +16,7 @@ export function createKBStore({ dir, logger = console, now = Date.now } = {}) {
   const root = path.resolve(dir);
   const file = path.join(root, FILE_NAME);
   let initialized = false;
+  let migrated = false;
   let chain = Promise.resolve();
 
   async function init() {
@@ -28,6 +29,14 @@ export function createKBStore({ dir, logger = console, now = Date.now } = {}) {
     await init();
     try {
       const raw = JSON.parse(await fs.readFile(file, "utf8"));
+      if (Number(raw?.version || 1) < 2) {
+        if (!migrated) {
+          migrated = true;
+          const backup = `${file}.v${Number(raw.version) || 1}-${Date.now()}.bak`;
+          await fs.copyFile(file, backup).catch((error) => logger.warn?.("知识库迁移备份失败", { code: error?.code || "KB_BACKUP_FAILED" }));
+        }
+        return migrateState(raw, now);
+      }
       return normalizeState(raw, now);
     } catch (error) {
       if (error?.code === "ENOENT") return createEmptyState(now);

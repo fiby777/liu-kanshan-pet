@@ -1281,6 +1281,21 @@ async function startMockAgentCore(options = {}) {
       sendJson(200, { success: true, data: { nodes, edges, truncated: false } });
       return;
     }
+    if (kbUrl.pathname === "/kb/evidence-graph" && req.method === "GET") {
+      const assetId = String(kbUrl.searchParams.get("assetId") || "");
+      const root = kb.assets.find((item) => item.id === assetId && !item.deletedAt);
+      if (!root) { sendJson(404, { success: false, error: { code: "KB_GRAPH_ROOT_MISSING", message: "证据链根节点不存在" } }); return; }
+      const claim = { id: `kb_claim_${kb.seq}`, type: "viewpoint", title: "成本会持续下降", metadata: { claimKey: "c1" } };
+      const evidence = { id: `kb_ev_${kb.seq}`, type: "evidence", title: "成本下降证据", content: "模型成本在两年内下降了一个数量级。", metadata: { verificationStatus: "verified", excerpt: "模型成本在两年内下降了一个数量级。", reason: "" } };
+      const source = { id: `kb_src_${kb.seq}`, type: "source", title: "来源样例", source: { url: "https://example.com/cost" } };
+      const edges = [
+        { id: "e1", fromId: root.id, toId: claim.id, type: "contains_claim", method: "rule", status: "inferred", confidence: "high", evidenceIds: [] },
+        { id: "e2", fromId: claim.id, toId: evidence.id, type: "evidence_for", method: "rule", status: "verified", confidence: "high", evidenceIds: [evidence.id] },
+        { id: "e3", fromId: evidence.id, toId: source.id, type: "cites", method: "rule", status: "verified", confidence: "high", evidenceIds: [evidence.id] },
+      ];
+      sendJson(200, { success: true, data: { root, nodes: [root, claim, evidence, source], edges, counts: { claims: 1, evidence: 1, sources: 1 } } });
+      return;
+    }
     if (kbUrl.pathname === "/kb/relations" && req.method === "GET") { sendJson(200, { success: true, data: { relations: kb.relations } }); return; }
     if (kbUrl.pathname === "/kb/relations" && req.method === "POST") {
       const relation = { id: `rel_${++kb.seq}`, fromId: payload?.fromId || "", toId: payload?.toId || "", type: payload?.type || "related" };
@@ -1460,6 +1475,17 @@ async function startMockAgentCore(options = {}) {
       for (const task of Array.isArray(tasks) ? tasks : []) {
         if (!task || !task.id) continue;
         agentTasks.set(task.id, { task: { ...buildAgentTask(task.id, task.goal || "Mock Agent 任务", task.status || "queued"), ...task }, polls: 0 });
+      }
+    },
+    seedKb(assets = [], relations = []) {
+      for (const asset of Array.isArray(assets) ? assets : []) {
+        if (!asset || !asset.id) continue;
+        const now = new Date().toISOString();
+        kb.assets.push({ tags: [], topicIds: [], createdAt: now, updatedAt: now, ...asset });
+      }
+      for (const relation of Array.isArray(relations) ? relations : []) {
+        if (!relation || !relation.id) continue;
+        kb.relations.push({ ...relation });
       }
     },
     setModelCredentialAvailable(value) {

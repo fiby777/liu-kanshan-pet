@@ -19,7 +19,7 @@ async function withApp(fn) {
   const app = createApp({ logger, kbService, allowedOrigins: ["https://www.zhihu.com"] });
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  try { await fn(`http://127.0.0.1:${server.address().port}`); }
+  try { await fn(`http://127.0.0.1:${server.address().port}`, kbService); }
   finally { await new Promise((resolve) => server.close(resolve)); await rm(dir, { recursive: true, force: true }); }
 }
 
@@ -62,5 +62,60 @@ test("知识库错误返回稳定结构", async () => {
     const body = await missing.json();
     assert.equal(body.success, false);
     assert.equal(body.error.code, "KB_ASSET_NOT_FOUND");
+  });
+});
+
+test("证据链 HTTP 路由返回报告→观点→证据→来源并可 404", async () => {
+  await withApp(async (base, kb) => {
+    const task = {
+      taskId: "research_http_graph_0001",
+      status: "completed",
+      title: "HTTP 证据链测试",
+      report: {
+        title: "HTTP 证据链测试",
+        abstract: "用于验证证据链路由。",
+        conclusion: "成本会持续下降。",
+        viewpoints: [{ id: "v1", title: "成本会持续下降", summary: "成本下降" }],
+        evidence: [
+          {
+            evidenceId: "e1",
+            claim: "成本会持续下降",
+            excerpt: "模型成本在两年内下降了一个数量级。",
+            verificationStatus: "verified",
+            supportingSourceIds: ["s1"],
+            type: "support",
+          },
+          {
+            evidenceId: "e2",
+            claim: "成本会持续下降",
+            excerpt: "",
+            verificationStatus: "verified",
+            supportingSourceIds: ["s1"],
+            type: "support",
+          },
+        ],
+        references: [{ sourceId: "s1", title: "来源样例", url: "https://example.com/cost" }],
+      },
+      sources: [{ sourceId: "s1", id: "s1", title: "来源样例", url: "https://example.com/cost", sourceType: "official", contentStatus: "PARTIAL_TEXT" }],
+      quality: { overall: 50 },
+    };
+    const deposited = await kb.depositResearch(task, {});
+    assert.equal(deposited.duplicate, false);
+    const reportId = deposited.asset.id;
+
+    const graphRes = await fetch(`${base}/kb/evidence-graph?reportId=${encodeURIComponent(reportId)}&depth=2`);
+    assert.equal(graphRes.status, 200);
+    const graph = (await graphRes.json()).data;
+    assert.equal(graph.counts.claims, 1);
+    assert.equal(graph.counts.evidence, 2);
+    assert.equal(graph.counts.sources, 1);
+    const evidence = graph.nodes.filter((node) => node.type === "evidence");
+    const verified = evidence.filter((node) => node.metadata?.verificationStatus === "verified");
+    assert.equal(verified.length, 1, "空摘录证据不得 verified");
+    assert.ok(graph.edges.every((edge) => typeof edge.method === "string" && typeof edge.status === "string"));
+
+    const missing = await fetch(`${base}/kb/evidence-graph?reportId=kb_missing`);
+    assert.equal(missing.status, 404);
+    assert.equal((await missing.json()).error.code, "KB_GRAPH_ROOT_MISSING");
   });
 });

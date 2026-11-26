@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 
 import { normalizeZhihuUrl, parseZhihuUrl } from "../zhihu/url.js";
 
-export const KB_SCHEMA_VERSION = 1;
+export const KB_SCHEMA_VERSION = 2;
 
 export const ASSET_TYPES = Object.freeze([
   "zhihu_question",
@@ -23,6 +23,7 @@ export const ASSET_TYPES = Object.freeze([
   "research_result",
   "learning_summary",
   "manual",
+  "source",
 ]);
 
 export const ASSET_TYPE_LABELS = Object.freeze({
@@ -38,6 +39,7 @@ export const ASSET_TYPE_LABELS = Object.freeze({
   research_result: "研究成果",
   learning_summary: "学习总结",
   manual: "手动内容",
+  source: "来源",
 });
 
 export const RELATION_TYPES = Object.freeze([
@@ -53,6 +55,9 @@ export const RELATION_TYPES = Object.freeze([
   "cites",
   "evidence_for",
   "evidence_against",
+  "contains_claim",
+  "contradicts",
+  "related_to",
 ]);
 
 export const RELATION_LABELS = Object.freeze({
@@ -68,6 +73,9 @@ export const RELATION_LABELS = Object.freeze({
   cites: "引用",
   evidence_for: "证据支持",
   evidence_against: "证据反驳",
+  contains_claim: "包含观点",
+  contradicts: "相互矛盾",
+  related_to: "相关",
 });
 
 export const EVIDENCE_STATUSES = Object.freeze(["unknown", "cited", "verified", "disputed", "inferred"]);
@@ -169,14 +177,24 @@ export function normalizeRelation(raw = {}, now = Date.now) {
   const type = text(item.type || item.relationType, 40).toLowerCase();
   if (!fromId || !toId || fromId === toId || !RELATION_TYPES.includes(type)) return null;
   const confidence = String(item.confidence || "unknown").toLowerCase();
+  const method = String(item.method || item.relationMethod || (item.source === "user" ? "manual" : "rule")).toLowerCase();
+  const status = String(item.status || (item.confirmed === false ? "candidate" : "inferred")).toLowerCase();
+  const rawScore = Number(item.confidenceScore ?? item.confidence_score);
+  const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(1, rawScore)) : ({ high: 0.85, medium: 0.6, low: 0.3 }[confidence] ?? null);
+  const evidenceIds = Array.from(new Set((Array.isArray(item.evidenceIds) ? item.evidenceIds : []).map((id) => text(id, 80)).filter(Boolean))).slice(0, 50);
   return {
     id: text(item.id, 80).match(/^rel_[a-z0-9]{8,40}$/) ? item.id : makeId("rel"),
     fromId,
     toId,
     type,
     description: text(item.description, 600),
-    source: text(item.source, 80) || "user",
+    source: text(item.source, 80) || method,
+    method: ["rule", "model", "manual", "import"].includes(method) ? method : "rule",
+    status: ["verified", "inferred", "candidate", "unsupported"].includes(status) ? status : "inferred",
     confidence: ["high", "medium", "low", "unknown"].includes(confidence) ? confidence : "unknown",
+    confidenceScore: score,
+    evidenceIds,
+    explanation: text(item.explanation, 1000),
     aiGenerated: Boolean(item.aiGenerated || item.ai_generated),
     confirmed: item.confirmed !== false,
     createdAt: iso(item.createdAt, now()),
@@ -236,6 +254,28 @@ export function assetSearchText(asset, topicNames = [], tagNames = []) {
   ].filter(Boolean).join("\n");
 }
 
+export function migrateState(raw = {}, now = Date.now) {
+  const item = raw && typeof raw === "object" ? raw : {};
+  const previousVersion = Number(item.version) || 1;
+  const state = normalizeState(item, now);
+  if (previousVersion < 2) {
+    for (const relation of state.relations) {
+      if (!relation.method) relation.method = relation.source === "user" ? "manual" : "rule";
+      if (!relation.status) relation.status = relation.confirmed === false ? "candidate" : "inferred";
+      if (!relation.explanation) relation.explanation = relation.description || "";
+      if (relation.confidenceScore == null) {
+        relation.confidenceScore = { high: 0.85, medium: 0.6, low: 0.3 }[relation.confidence] ?? null;
+      }
+    }
+    for (const asset of state.assets) {
+      if (asset.type === "evidence" && !asset.metadata?.schemaVersion) {
+        asset.metadata = { ...(asset.metadata || {}), schemaVersion: 2, migration: "v1->v2" };
+      }
+    }
+  }
+  return { ...state, version: KB_SCHEMA_VERSION, migratedFrom: previousVersion < 2 ? previousVersion : item.migratedFrom || null };
+}
+
 export function normalizeState(raw = {}, now = Date.now) {
   const item = raw && typeof raw === "object" ? raw : {};
   const assets = (Array.isArray(item.assets) ? item.assets : []).map((asset) => normalizeAsset(asset, now)).slice(0, KB_LIMITS.assets);
@@ -244,6 +284,7 @@ export function normalizeState(raw = {}, now = Date.now) {
   const relations = (Array.isArray(item.relations) ? item.relations : []).map((relation) => normalizeRelation(relation, now)).filter(Boolean).slice(0, KB_LIMITS.relations);
   return {
     version: KB_SCHEMA_VERSION,
+    migratedFrom: Number(item.migratedFrom) || null,
     assets,
     topics,
     tags,

@@ -1,8 +1,8 @@
 {
   "output": {
-    "taskId": "research_544b9a9bed0f415781bf6ebd",
-    "status": "cancelled",
-    "completion": "complete",
+    "taskId": "research_aa792b9471b04bd9b4375fc5",
+    "status": "completed",
+    "completion": "partial",
     "sourceCount": 6,
     "providers": {
       "zhihu": 3,
@@ -14,20 +14,358 @@
       "official": 2
     },
     "contentStatuses": {
-      "PARTIAL_TEXT": 3,
-      "SUMMARY_ONLY": 3
+      "PARTIAL_TEXT": 6
     },
-    "analyses": 0,
-    "adaptiveRounds": [],
-    "adaptiveStopReason": "",
-    "gaps": [],
-    "quality": null,
-    "report": null,
-    "warnings": []
+    "analyses": 6,
+    "adaptiveRounds": [
+      {
+        "round": 1,
+        "queries": [
+          "AI Agent 架构的优化应关注信息流动的优化",
+          "现代Agent系统可以概括为Model + Harness + Context + Tools + Environmen",
+          "Python-Use 是一种执行范式"
+        ],
+        "queryPlan": [
+          {
+            "query": "AI Agent 架构的优化应关注信息流动的优化",
+            "provider": "web",
+            "gapId": "gap_omh5ln",
+            "reason": "证据不足时需要扩展不同来源。"
+          },
+          {
+            "query": "现代Agent系统可以概括为Model + Harness + Context + Tools + Environmen",
+            "provider": "web",
+            "gapId": "gap_1klefqa",
+            "reason": "证据不足时需要扩展不同来源。"
+          },
+          {
+            "query": "Python-Use 是一种执行范式",
+            "provider": "web",
+            "gapId": "gap_1h6o10z",
+            "reason": "证据不足时需要扩展不同来源。"
+          }
+        ],
+        "searchCount": 3,
+        "zhihuSearches": 0,
+        "webSearches": 3,
+        "failedSearches": 2,
+        "newSources": 0,
+        "newAnalyses": 0,
+        "sourceTypes": {},
+        "gapIds": [
+          "gap_omh5ln",
+          "gap_1klefqa",
+          "gap_1h6o10z"
+        ],
+        "reason": "knowledge_gaps",
+        "sourceStats": {
+          "zhihuSearches": 0,
+          "webSearches": 3,
+          "failedSearches": 2,
+          "totalSearches": 3,
+          "newSources": 0,
+          "sourceTypes": {}
+        }
+      }
+    ],
+    "adaptiveStopReason": "no_new_sources",
+    "gaps": [
+      {
+        "id": "gap_omh5ln",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+        "relatedViewpointIds": [
+          "vp_zjsylga"
+        ],
+        "queryCandidates": [
+          "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。"
+      },
+      {
+        "id": "gap_1klefqa",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。",
+        "relatedViewpointIds": [
+          "vp_pvay20z"
+        ],
+        "queryCandidates": [
+          "现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。"
+      },
+      {
+        "id": "gap_1h6o10z",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：Python-Use 是一种执行范式，而非完整解决方案",
+        "relatedViewpointIds": [
+          "vp_yv97j4z"
+        ],
+        "queryCandidates": [
+          "Python-Use 是一种执行范式，而非完整解决方案 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：Python-Use 是一种执行范式，而非完整解决方案"
+      },
+      {
+        "id": "gap_1ghqhik",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：AI工具集官网是一个全面且实用的AI工具资源平台。",
+        "relatedViewpointIds": [
+          "vp_72s6rt6"
+        ],
+        "queryCandidates": [
+          "AI工具集官网是一个全面且实用的AI工具资源平台。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：AI工具集官网是一个全面且实用的AI工具资源平台。"
+      },
+      {
+        "id": "gap_1p7ovtt",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+        "relatedViewpointIds": [
+          "vp_9xdgkgl"
+        ],
+        "queryCandidates": [
+          "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。"
+      }
+    ],
+    "quality": {
+      "sourceCount": 6,
+      "fullSources": 0,
+      "partialSources": 6,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 100,
+      "citationRate": 0,
+      "evidenceCount": 5,
+      "summaryOnly": false,
+      "partial": true,
+      "legacyScore": 60,
+      "scoreVersion": "2.0",
+      "scoreHeuristic": true,
+      "completeness": {
+        "score": 54,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "fullSources": 0,
+        "partialSources": 6,
+        "summarySources": 0,
+        "failedSources": 0,
+        "truncatedSources": 3,
+        "failedAnalyses": 0,
+        "reasons": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "3 条来源存在正文截断。"
+        ]
+      },
+      "evidenceReliability": {
+        "score": 18,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "checked": 12,
+        "verified": 3,
+        "verifiedReferences": 0,
+        "totalReferences": 6,
+        "verifiedEvidence": 3,
+        "totalEvidence": 6,
+        "missingExcerpt": 6,
+        "missingSource": 0,
+        "unavailableContent": 0,
+        "unverified": 9,
+        "reasons": [
+          "6 条引用缺少可核验摘录。"
+        ]
+      },
+      "topicCoverage": {
+        "score": 13,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "questionCount": 8,
+        "coveredCount": 1,
+        "fullCount": 1,
+        "questions": [
+          {
+            "id": "q1",
+            "question": "当前主流技术路线和架构由哪些部分组成？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": true,
+            "score": 100
+          },
+          {
+            "id": "q2",
+            "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q3",
+            "question": "实际工程实现中的关键技术约束和取舍是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q4",
+            "question": "当前最主要的问题、失败模式和争议是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q5",
+            "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q6",
+            "question": "隐私、安全、权限和合规风险如何体现？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q7",
+            "question": "比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q8",
+            "question": "在不同场景和约束下应如何选择，依据是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          }
+        ],
+        "reasons": [
+          "7 个子问题没有完成“来源→正文→分析→证据”全链路。"
+        ]
+      },
+      "overall": {
+        "score": 30,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "algorithm": "stage40-quality-v2",
+        "warnings": [
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。"
+        ]
+      },
+      "score": 30,
+      "qualityLabel": "证据不足",
+      "warnings": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "3 条来源存在正文截断。",
+        "6 条引用缺少可核验摘录。",
+        "7 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ],
+      "coverage": 13,
+      "completedSteps": 10,
+      "totalSteps": 12,
+      "failedSteps": 2,
+      "gaps": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "3 条来源存在正文截断。",
+        "6 条引用缺少可核验摘录。",
+        "7 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。",
+        "有 2 个研究步骤未完成",
+        "部分引用缺少可核验摘录"
+      ],
+      "viewpointCount": 5,
+      "rounds": 1,
+      "generatedAt": "2026-11-26T05:45:10.698Z"
+    },
+    "report": {
+      "title": "AI Agent 技术路线的主要争议与官方技术规格对比：本地综合报告",
+      "references": 6,
+      "citationChecks": {
+        "checked": 6,
+        "verified": 0,
+        "unverified": 6,
+        "missing_source": 0,
+        "missing_excerpt": 6,
+        "content_unavailable": 0,
+        "excerpt_mismatch": 3,
+        "url_mismatch": 0,
+        "evidence_checked": 6,
+        "evidence_verified": 3,
+        "evidence_unverified": 3,
+        "evidence_missing_source": 0,
+        "evidence_missing_evidence": 0
+      }
+    },
+    "warnings": [
+      "缺少可分析来源：归纳「当前问题与限制」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「方案比较与选择」方向的观点、证据与限制",
+      "Web自适应检索失败：无法解析网页域名",
+      "Web自适应检索失败：无法解析网页域名",
+      "报告模型不可用，已基于逐篇分析生成本地综合报告",
+      "模型没有返回可解析的知识分析 JSON",
+      "报告基于部分正文，未获取完整全文",
+      "缺少可分析来源：归纳「当前问题与限制」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「方案比较与选择」方向的观点、证据与限制"
+    ]
   },
   "task": {
     "schemaVersion": 1,
-    "taskId": "research_544b9a9bed0f415781bf6ebd",
+    "taskId": "research_aa792b9471b04bd9b4375fc5",
     "title": "关于「AI Agent 技术路线的主要争议与官方技术规格对比」的研究",
     "originalQuery": "AI Agent 技术路线的主要争议与官方技术规格对比",
     "normalizedGoal": "AI Agent 技术路线的主要争议与官方技术规格对比",
@@ -179,10 +517,10 @@
     "decomposition": {
       "source": "local_rules",
       "version": 1,
-      "createdAt": "2026-11-26T04:29:58.596Z"
+      "createdAt": "2026-11-26T05:35:47.575Z"
     },
-    "status": "cancelled",
-    "currentStage": "cancelled",
+    "status": "completed",
+    "currentStage": "completed",
     "explorationPlan": [
       {
         "stepId": "s1",
@@ -326,7 +664,7 @@
         "selectedTool": "knowledge_compare_answers",
         "expectedInformation": "针对方向「技术路线与核心机制」形成可引用的结构化结论，并保留来源。",
         "priority": 31,
-        "status": "running",
+        "status": "completed",
         "dependencies": [
           "s1",
           "s2",
@@ -352,7 +690,7 @@
         "selectedTool": "knowledge_compare_answers",
         "expectedInformation": "针对方向「当前问题与限制」形成可引用的结构化结论，并保留来源。",
         "priority": 32,
-        "status": "pending",
+        "status": "failed",
         "dependencies": [
           "s4",
           "s5",
@@ -377,7 +715,7 @@
         "selectedTool": "knowledge_compare_answers",
         "expectedInformation": "针对方向「方案比较与选择」形成可引用的结构化结论，并保留来源。",
         "priority": 33,
-        "status": "pending",
+        "status": "failed",
         "dependencies": [
           "s7",
           "s8"
@@ -406,7 +744,7 @@
         "selectedTool": "knowledge_generate_report",
         "expectedInformation": "输出包含核心结论、观点差异、证据、信息缺口和来源的最终报告。",
         "priority": 90,
-        "status": "pending",
+        "status": "completed",
         "dependencies": [
           "s9",
           "s10",
@@ -428,7 +766,7 @@
       "version": 1,
       "source": "local_rules",
       "confirmationMode": "auto",
-      "createdAt": "2026-11-26T04:29:58.628Z",
+      "createdAt": "2026-11-26T05:35:47.608Z",
       "estimatedCalls": 12
     },
     "constraints": {},
@@ -436,8 +774,8 @@
     "depth": "standard",
     "sourceLimit": 6,
     "ambiguities": [],
-    "createdAt": "2026-11-26T04:29:58.566Z",
-    "updatedAt": "2026-11-26T04:31:53.949Z",
+    "createdAt": "2026-11-26T05:35:47.504Z",
+    "updatedAt": "2026-11-26T05:45:10.738Z",
     "sources": [
       {
         "id": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
@@ -457,7 +795,7 @@
         "contentLength": 1102,
         "isTruncated": true,
         "extractionMethod": "official_search_content",
-        "extractionTime": "2026-11-26T04:29:59.399Z",
+        "extractionTime": "2026-11-26T05:35:48.902Z",
         "extractionError": "",
         "contentHash": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
         "contentRef": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
@@ -486,7 +824,7 @@
         "contentLength": 1033,
         "isTruncated": true,
         "extractionMethod": "official_search_content",
-        "extractionTime": "2026-11-26T04:29:59.399Z",
+        "extractionTime": "2026-11-26T05:35:48.903Z",
         "extractionError": "",
         "contentHash": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
         "contentRef": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
@@ -515,7 +853,7 @@
         "contentLength": 1034,
         "isTruncated": true,
         "extractionMethod": "official_search_content",
-        "extractionTime": "2026-11-26T04:29:59.399Z",
+        "extractionTime": "2026-11-26T05:35:48.903Z",
         "extractionError": "",
         "contentHash": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
         "contentRef": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
@@ -539,16 +877,16 @@
         "sourceType": "commercial",
         "sourceTypeLabel": "商业页面",
         "availability": "summary",
-        "contentStatus": "SUMMARY_ONLY",
-        "contentOrigin": "official_api",
-        "contentLength": 69,
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "web_fetch",
+        "contentLength": 30000,
         "isTruncated": false,
         "extractionMethod": "",
-        "extractionTime": "2026-11-26T04:29:59.980Z",
+        "extractionTime": "2026-11-26T05:35:49.811Z",
         "extractionError": "",
-        "contentHash": "",
-        "contentRef": "",
-        "fullAttempted": false,
+        "contentHash": "94bbf5c3dee8d1e0b9c8c208594f0baf5f4bc2bb808a451ede62659aa1dfd996",
+        "contentRef": "94bbf5c3dee8d1e0b9c8c208594f0baf5f4bc2bb808a451ede62659aa1dfd996",
+        "fullAttempted": true,
         "analysisStatus": "pending",
         "analysisError": "",
         "subQuestionIds": [
@@ -568,16 +906,16 @@
         "sourceType": "official",
         "sourceTypeLabel": "官方来源",
         "availability": "summary",
-        "contentStatus": "SUMMARY_ONLY",
-        "contentOrigin": "official_api",
-        "contentLength": 131,
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "web_fetch",
+        "contentLength": 29928,
         "isTruncated": false,
         "extractionMethod": "",
-        "extractionTime": "2026-11-26T04:29:59.980Z",
+        "extractionTime": "2026-11-26T05:35:49.811Z",
         "extractionError": "",
-        "contentHash": "",
-        "contentRef": "",
-        "fullAttempted": false,
+        "contentHash": "ef0453b53316fab7121ad1c4f674c5547cddff2a1035df6371f44f23d10c6ae9",
+        "contentRef": "ef0453b53316fab7121ad1c4f674c5547cddff2a1035df6371f44f23d10c6ae9",
+        "fullAttempted": true,
         "analysisStatus": "pending",
         "analysisError": "",
         "subQuestionIds": [
@@ -597,16 +935,16 @@
         "sourceType": "official",
         "sourceTypeLabel": "官方来源",
         "availability": "summary",
-        "contentStatus": "SUMMARY_ONLY",
-        "contentOrigin": "official_api",
-        "contentLength": 124,
+        "contentStatus": "PARTIAL_TEXT",
+        "contentOrigin": "web_fetch",
+        "contentLength": 18505,
         "isTruncated": false,
         "extractionMethod": "",
-        "extractionTime": "2026-11-26T04:29:59.980Z",
+        "extractionTime": "2026-11-26T05:35:49.811Z",
         "extractionError": "",
-        "contentHash": "",
-        "contentRef": "",
-        "fullAttempted": false,
+        "contentHash": "c50c07df8f471b587e498664e7f95e87534669f71f242b7c700680abecb24416",
+        "contentRef": "c50c07df8f471b587e498664e7f95e87534669f71f242b7c700680abecb24416",
+        "fullAttempted": true,
         "analysisStatus": "pending",
         "analysisError": "",
         "subQuestionIds": [
@@ -615,29 +953,2904 @@
       }
     ],
     "progress": {
-      "phase": "analyzing",
-      "percent": 67,
-      "currentStep": "s9",
-      "message": "正在分析：归纳「技术路线与核心机制」方向的观点、证据与限制",
-      "updatedAt": "2026-11-26T04:30:05.888Z"
+      "phase": "completed",
+      "percent": 100,
+      "currentStep": "",
+      "message": "研究部分完成",
+      "updatedAt": "2026-11-26T05:45:10.738Z"
     },
-    "evaluations": [],
-    "evaluation": null,
+    "evaluations": [
+      {
+        "sourceCount": 6,
+        "fullSources": 0,
+        "partialSources": 6,
+        "summarySources": 0,
+        "failedSources": 0,
+        "fullTextRate": 0,
+        "effectiveTextRate": 100,
+        "analysisRate": 100,
+        "citationRate": 0,
+        "evidenceCount": 5,
+        "summaryOnly": false,
+        "partial": true,
+        "legacyScore": 60,
+        "scoreVersion": "2.0",
+        "scoreHeuristic": true,
+        "completeness": {
+          "score": 54,
+          "status": "partial",
+          "label": "部分完成",
+          "heuristic": true,
+          "fullSources": 0,
+          "partialSources": 6,
+          "summarySources": 0,
+          "failedSources": 0,
+          "truncatedSources": 3,
+          "failedAnalyses": 0,
+          "reasons": [
+            "没有获取到完整正文，内容完整度不能评为良好。",
+            "3 条来源存在正文截断。"
+          ]
+        },
+        "evidenceReliability": {
+          "score": 18,
+          "status": "low",
+          "label": "证据不足",
+          "heuristic": true,
+          "checked": 12,
+          "verified": 3,
+          "verifiedReferences": 0,
+          "totalReferences": 6,
+          "verifiedEvidence": 3,
+          "totalEvidence": 6,
+          "missingExcerpt": 6,
+          "missingSource": 0,
+          "unavailableContent": 0,
+          "unverified": 9,
+          "reasons": [
+            "6 条引用缺少可核验摘录。"
+          ]
+        },
+        "topicCoverage": {
+          "score": 13,
+          "status": "low",
+          "label": "证据不足",
+          "heuristic": true,
+          "questionCount": 8,
+          "coveredCount": 1,
+          "fullCount": 1,
+          "questions": [
+            {
+              "id": "q1",
+              "question": "当前主流技术路线和架构由哪些部分组成？",
+              "hasSources": true,
+              "hasContent": true,
+              "hasAnalysis": true,
+              "hasEvidence": true,
+              "score": 100
+            },
+            {
+              "id": "q2",
+              "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q3",
+              "question": "实际工程实现中的关键技术约束和取舍是什么？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q4",
+              "question": "当前最主要的问题、失败模式和争议是什么？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q5",
+              "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q6",
+              "question": "隐私、安全、权限和合规风险如何体现？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q7",
+              "question": "比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            },
+            {
+              "id": "q8",
+              "question": "在不同场景和约束下应如何选择，依据是什么？",
+              "hasSources": false,
+              "hasContent": false,
+              "hasAnalysis": false,
+              "hasEvidence": false,
+              "score": 0
+            }
+          ],
+          "reasons": [
+            "7 个子问题没有完成“来源→正文→分析→证据”全链路。"
+          ]
+        },
+        "overall": {
+          "score": 30,
+          "status": "low",
+          "label": "证据不足",
+          "heuristic": true,
+          "algorithm": "stage40-quality-v2",
+          "warnings": [
+            "证据可信度很低，综合分被限制。",
+            "没有完整正文，综合结论应视为部分完成。"
+          ]
+        },
+        "score": 30,
+        "qualityLabel": "证据不足",
+        "warnings": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "3 条来源存在正文截断。",
+          "6 条引用缺少可核验摘录。",
+          "7 个子问题没有完成“来源→正文→分析→证据”全链路。",
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。"
+        ],
+        "coverage": 13,
+        "completedSteps": 10,
+        "totalSteps": 12,
+        "failedSteps": 2,
+        "gaps": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "3 条来源存在正文截断。",
+          "6 条引用缺少可核验摘录。",
+          "7 个子问题没有完成“来源→正文→分析→证据”全链路。",
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。",
+          "有 2 个研究步骤未完成",
+          "部分引用缺少可核验摘录"
+        ],
+        "viewpointCount": 5,
+        "rounds": 1,
+        "generatedAt": "2026-11-26T05:45:10.698Z"
+      }
+    ],
+    "evaluation": {
+      "sourceCount": 6,
+      "fullSources": 0,
+      "partialSources": 6,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 100,
+      "citationRate": 0,
+      "evidenceCount": 5,
+      "summaryOnly": false,
+      "partial": true,
+      "legacyScore": 60,
+      "scoreVersion": "2.0",
+      "scoreHeuristic": true,
+      "completeness": {
+        "score": 54,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "fullSources": 0,
+        "partialSources": 6,
+        "summarySources": 0,
+        "failedSources": 0,
+        "truncatedSources": 3,
+        "failedAnalyses": 0,
+        "reasons": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "3 条来源存在正文截断。"
+        ]
+      },
+      "evidenceReliability": {
+        "score": 18,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "checked": 12,
+        "verified": 3,
+        "verifiedReferences": 0,
+        "totalReferences": 6,
+        "verifiedEvidence": 3,
+        "totalEvidence": 6,
+        "missingExcerpt": 6,
+        "missingSource": 0,
+        "unavailableContent": 0,
+        "unverified": 9,
+        "reasons": [
+          "6 条引用缺少可核验摘录。"
+        ]
+      },
+      "topicCoverage": {
+        "score": 13,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "questionCount": 8,
+        "coveredCount": 1,
+        "fullCount": 1,
+        "questions": [
+          {
+            "id": "q1",
+            "question": "当前主流技术路线和架构由哪些部分组成？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": true,
+            "score": 100
+          },
+          {
+            "id": "q2",
+            "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q3",
+            "question": "实际工程实现中的关键技术约束和取舍是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q4",
+            "question": "当前最主要的问题、失败模式和争议是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q5",
+            "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q6",
+            "question": "隐私、安全、权限和合规风险如何体现？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q7",
+            "question": "比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q8",
+            "question": "在不同场景和约束下应如何选择，依据是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          }
+        ],
+        "reasons": [
+          "7 个子问题没有完成“来源→正文→分析→证据”全链路。"
+        ]
+      },
+      "overall": {
+        "score": 30,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "algorithm": "stage40-quality-v2",
+        "warnings": [
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。"
+        ]
+      },
+      "score": 30,
+      "qualityLabel": "证据不足",
+      "warnings": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "3 条来源存在正文截断。",
+        "6 条引用缺少可核验摘录。",
+        "7 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ],
+      "coverage": 13,
+      "completedSteps": 10,
+      "totalSteps": 12,
+      "failedSteps": 2,
+      "gaps": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "3 条来源存在正文截断。",
+        "6 条引用缺少可核验摘录。",
+        "7 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。",
+        "有 2 个研究步骤未完成",
+        "部分引用缺少可核验摘录"
+      ],
+      "viewpointCount": 5,
+      "rounds": 1,
+      "generatedAt": "2026-11-26T05:45:10.698Z"
+    },
     "analyses": {},
-    "sourceAnalyses": {},
-    "evidenceMatrix": [],
-    "report": null,
-    "researchType": null,
-    "viewpoints": [],
-    "viewpointRelations": [],
-    "evidenceChain": [],
-    "evidenceRelations": [],
-    "evidenceGroups": [],
-    "evidenceStats": null,
-    "gaps": [],
-    "adaptiveRounds": [],
-    "adaptiveRound": 0,
-    "adaptiveStopReason": "",
+    "sourceAnalyses": {
+      "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b": {
+        "sourceId": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 1102,
+        "truncated": false,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "AI Agent 架构优化",
+            "main_point": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+            "value": "通过基准测试、任务完成质量比较、成本与延迟记录、架构调整和反复运行评测等方法来优化 Agent 架构。",
+            "conclusion": "Agent 架构的下一阶段竞争焦点将是协调成本和正确信息传递的效率。"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "基准测试与任务完成质量比较",
+                "summary": "通过基准测试和任务完成质量比较来评估架构调整的效果。",
+                "argument_sequence": [
+                  "建立基准测试，收集真实任务样本。",
+                  "比较任务完成质量，包括成功与失败案例。",
+                  "记录成本与延迟，避免牺牲任务质量以减少 Agent 数量。"
+                ]
+              },
+              {
+                "title": "架构调整与评测",
+                "summary": "逐步调整架构，并反复评测以验证效果。",
+                "argument_sequence": [
+                  "一次只调整一部分架构，如合并专业 Agent。",
+                  "反复运行评测，考虑 Agent 的随机性。",
+                  "观察可能被平均分掩盖的失败案例。"
+                ]
+              },
+              {
+                "title": "Agent 合并的原则",
+                "summary": "合并 Agent 时应考虑上下文边界和权限边界。",
+                "argument_sequence": [
+                  "合并不必要的上下文边界，而非所有权限和安全边界。",
+                  "架构应服务于任务，而非让任务迁就架构。"
+                ]
+              },
+              {
+                "title": "Agent 系统的优化方向",
+                "summary": "Agent 系统应灵活组合，以实现低协调成本和高效信息传递。",
+                "argument_sequence": [
+                  "避免包办一切的巨型 Agent 或不断转发消息的小 Agent。",
+                  "Agent 系统应知道何时集中协调比协商更划算。"
+                ]
+              }
+            ],
+            "argument_order": "逐步展示架构优化的步骤和原则。",
+            "conclusion": "Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。"
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_zjsylga",
+              "content": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+              "explanation": "通过基准测试、任务完成质量比较、成本与延迟记录、架构调整和反复运行评测等方法来优化 Agent 架构。",
+              "author": "原文未提供",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+                "sourceType": "",
+                "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+                "author": "原文未提供",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "通过基准测试和任务完成质量比较来评估架构调整的效果。",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "AI Agent 架构",
+              "meaning": "AI Agent 架构是指通过多个 Agent 实现复杂任务的系统结构。",
+              "relation": "AI Agent 架构的优化涉及基准测试、任务完成质量比较、成本与延迟记录等步骤。"
+            }
+          ],
+          "questions": [
+            "如何通过基准测试和任务完成质量比较来评估架构调整的效果？",
+            "在架构调整过程中，如何平衡任务质量和 Agent 数量？",
+            "在哪些情况下应该合并 Agent，哪些情况下不应该合并？"
+          ],
+          "classifications": [
+            {
+              "claim": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+              "type": "opinion",
+              "status": "source_present",
+              "excerpt": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": "该观点基于文章中提出的基准测试、任务完成质量比较、成本与延迟记录等方法。"
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+              "sourceType": "generic_text",
+              "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+              "author": "原文未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "通过基准测试和任务完成质量比较来评估架构调整的效果。",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 1102,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-26T05:38:14.304Z"
+      },
+      "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b": {
+        "sourceId": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 1033,
+        "truncated": false,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "AI智能体（二）:Agent前沿进展与关键瓶颈",
+            "main_point": "围绕后训练、Harness、上下文、工具与执行环境、评测和安全等主线，整理近一年的Agent技术进展，并分析当前系统的主要能力边界与工程瓶颈。",
+            "value": "Agent系统包括Model、Harness、Context、Tools、Environment和Verifier，共同作用决定系统能力。后训练对Agent能力提升至关重要。",
+            "conclusion": "AI Agent技术的发展需要关注后训练、运行框架、工具、状态、执行环境和验证机制等多个方面。"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "一、Agent能力的扩展",
+                "summary": "近一年的AI进展很难再用‘模型更大、上下文更长、榜单分数更高’概括。模型仍然是能力基础，但真正决定Agent是否可用的因素已经扩展到后训练、运行框架、工具、状态、执行环境和验证机制。",
+                "argument_sequence": [
+                  "现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。Model提供理解与推理能力；Harness负责组织任务、管理状态、调度工具和控制权限；Context决定当前推理能够访问哪些信息；Tools与Environment让模型可以改变外部世界；Verifier则负责检查结果是否达到目标。系统能力来自这些部分的共同作用，而不是单一指标。",
+                  "后训练与Agent能力 大模型能力提升并不只来自扩大参数规模。预训练决定模型的知识和能力底座，后训练则越来越直接地塑造模型在特定任务中的行为方式，包括如何使用工具、如何维持长程任务、如何从环境反馈中修正策略，以及在什么情况下停止或继续。"
+                ]
+              }
+            ],
+            "argument_order": "",
+            "conclusion": "AI Agent技术的发展需要关注后训练、运行框架、工具、状态、执行环境和验证机制等多个方面。"
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_pvay20z",
+              "content": "现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。",
+              "explanation": "提出了Agent系统的组成部分及其作用。",
+              "author": "原文未提供",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+                "sourceType": "",
+                "title": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+                "author": "原文未提供",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "Agent",
+              "meaning": "AI智能体，负责执行特定任务并与环境交互的实体。",
+              "relation": ""
+            },
+            {
+              "term": "Model",
+              "meaning": "模型，用于理解和推理的数学或统计表示。",
+              "relation": "Agent的组成部分"
+            },
+            {
+              "term": "Harness",
+              "meaning": "运行框架，负责组织任务、管理状态、调度工具和控制权限。",
+              "relation": "Agent的组成部分"
+            },
+            {
+              "term": "Context",
+              "meaning": "上下文，决定当前推理能够访问哪些信息。",
+              "relation": "Agent的组成部分"
+            },
+            {
+              "term": "Tools",
+              "meaning": "工具，让模型可以改变外部世界。",
+              "relation": "Agent的组成部分"
+            },
+            {
+              "term": "Environment",
+              "meaning": "执行环境，模型操作的物理或虚拟环境。",
+              "relation": "Agent的组成部分"
+            },
+            {
+              "term": "Verifier",
+              "meaning": "验证器，负责检查结果是否达到目标。",
+              "relation": "Agent的组成部分"
+            }
+          ],
+          "questions": [],
+          "classifications": [
+            {
+              "claim": "AI Agent技术的发展需要关注后训练、运行框架、工具、状态、执行环境和验证机制等多个方面。",
+              "type": "opinion",
+              "status": "source_present",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": "作者的观点，基于对AI Agent技术发展的分析。"
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+              "sourceType": "generic_text",
+              "title": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+              "author": "原文未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "原文未提供。",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 1033,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-26T05:38:54.135Z"
+      },
+      "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674": {
+        "sourceId": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 1034,
+        "truncated": false,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?",
+            "main_point": "Python-Use 技术路线的架构特点和三个项目的执行思路对比",
+            "value": "分析 AI Agent 如何从自然语言描述到真实执行的转换过程，对比 AiPy、Open Interpreter 与 Manus 的执行方式、适合场景和扩展方式",
+            "conclusion": "Python-Use 是一种执行范式，而非完整解决方案，任务调度、权限隔离等需要根据产品和部署方式进行设计"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "Python-Use 架构特点",
+                "summary": "特别适合需求用自然语言描述，执行过程用程序表达，结果通过规则或数据进行验证的任务类别",
+                "argument_sequence": [
+                  "这里的“自动修正”应理解为框架支持模型利用执行反馈继续尝试",
+                  "模型可能反复生成不正确的代码，也可能没能识别数据背后的业务问题",
+                  "涉及金额、库存、合同或财务报告时，仍然需要独立的校验逻辑",
+                  "Python-Use 是一种执行范式，而不是对所有 Agent 工程问题的完整解决方案",
+                  "任务调度、持久化状态、权限隔离、长时间运行、可观测性和故障恢复，仍然需要根据产品和部署方式进行设计"
+                ]
+              }
+            ],
+            "argument_order": "",
+            "conclusion": ""
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_yv97j4z",
+              "content": "Python-Use 是一种执行范式，而非完整解决方案",
+              "explanation": "根据原文描述，Python-Use 只是一个执行范式，需要根据具体情况设计其他功能",
+              "author": "原文未提供",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+                "sourceType": "",
+                "title": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?对比 AiPy、Open Interpreter 与 Manus - 知乎",
+                "author": "原文未提供",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "Python-Use",
+              "meaning": "一种执行范式，用于从自然语言描述到真实执行的转换",
+              "relation": ""
+            }
+          ],
+          "questions": [],
+          "classifications": [
+            {
+              "claim": "Python-Use 是一种执行范式",
+              "type": "opinion",
+              "status": "source_present",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": ""
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+              "sourceType": "generic_text",
+              "title": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?对比 AiPy、Open Interpreter 与 Manus - 知乎",
+              "author": "原文未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "原文未提供",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 1034,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "official_api",
+        "analyzedAt": "2026-11-26T05:39:21.734Z"
+      },
+      "https://ai-bot.cn/": {
+        "sourceId": "https://ai-bot.cn/",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 12000,
+        "truncated": true,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "AI 工具集官网介绍",
+            "main_point": "AI 工具集官网是一个集合了1000+ AI工具的导航大全，涵盖了国内外多种AI工具。",
+            "value": "提供AI工具集合和导航，方便用户查找和使用AI工具。",
+            "conclusion": "AI工具集官网是一个全面且实用的AI工具资源平台。"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "AI工具集官网概述",
+                "summary": "AI工具集官网是一个集合了1000+ AI工具的导航大全，涵盖了国内外多种AI工具。",
+                "argument_sequence": []
+              },
+              {
+                "title": "工具分类",
+                "summary": "官网按照不同的AI工具类型进行分类，如AI写作工具、AI图像工具、AI视频工具等。",
+                "argument_sequence": []
+              },
+              {
+                "title": "热门工具推荐",
+                "summary": "官网推荐了一些热门的AI工具，如Loomy、LibTV、Seko等。",
+                "argument_sequence": []
+              },
+              {
+                "title": "资源链接",
+                "summary": "官网提供了大量的AI教程资源、AI项目、AI专栏等。",
+                "argument_sequence": []
+              }
+            ],
+            "argument_order": "",
+            "conclusion": ""
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_72s6rt6",
+              "content": "AI工具集官网是一个全面且实用的AI工具资源平台。",
+              "explanation": "从官网的概述、工具分类、热门工具推荐和资源链接可以看出，官网提供了丰富的AI工具信息。",
+              "author": "AI工具集官网",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://ai-bot.cn/",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://ai-bot.cn/",
+                "sourceType": "",
+                "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+                "author": "AI工具集官网",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "AI工具集官网",
+              "meaning": "一个集合了1000+ AI工具的导航大全，涵盖了国内外多种AI工具。",
+              "relation": ""
+            }
+          ],
+          "questions": [],
+          "classifications": [
+            {
+              "claim": "AI工具集官网是一个全面且实用的AI工具资源平台。",
+              "type": "opinion",
+              "status": "source_present",
+              "excerpt": "",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": ""
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://ai-bot.cn/",
+              "sourceType": "generic_text",
+              "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+              "author": "AI工具集官网",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "AI工具集官网介绍",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 4828,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "web_fetch",
+        "analyzedAt": "2026-11-26T05:39:49.666Z"
+      },
+      "https://www.ibm.com/think/topics/artificial-intelligence": {
+        "sourceId": "https://www.ibm.com/think/topics/artificial-intelligence",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 12000,
+        "truncated": true,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "What is artificial intelligence ( AI )? - IBM",
+            "main_point": "Artificial intelligence (AI) is technology that enables computers and machines to simulate human learning, comprehension, problem solving, decision making, creativity and autonomy. It can see, understand human language, learn from new information, make recommendations, and act independently.",
+            "value": "",
+            "conclusion": ""
+          },
+          "structure": {
+            "sections": [],
+            "argument_order": "",
+            "conclusion": ""
+          },
+          "viewpoints": [],
+          "concepts": [],
+          "questions": [],
+          "classifications": [],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://www.ibm.com/think/topics/artificial-intelligence",
+              "sourceType": "generic_text",
+              "title": "What is artificial intelligence ( AI )? - IBM",
+              "author": "",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "",
+              "located": false
+            }
+          ],
+          "partial": true,
+          "warnings": [
+            "模型返回非 JSON，已保留纯文本要点，未生成结构化观点。"
+          ],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [
+              "模型返回非结构化文本，已降级为纯文本摘要，未生成结构化观点。"
+            ],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 9961,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "web_fetch",
+        "analyzedAt": "2026-11-26T05:42:04.166Z"
+      },
+      "https://developers.google.cn/ai/": {
+        "sourceId": "https://developers.google.cn/ai/",
+        "status": "done",
+        "summaryOnly": false,
+        "analyzedChars": 12000,
+        "truncated": true,
+        "analysis": {
+          "version": 1,
+          "kind": "single",
+          "summary": {
+            "topic": "Making AI helpful for everyone",
+            "main_point": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+            "value": "Google AI的愿景和使命",
+            "conclusion": "通过提供各种AI工具和资源，Google AI旨在帮助人们提高效率、创新和发展。"
+          },
+          "structure": {
+            "sections": [
+              {
+                "title": "AI Principles",
+                "summary": "树立远景目标，构建智惠AI",
+                "argument_sequence": []
+              },
+              {
+                "title": "Responsible AI Practices",
+                "summary": "引领负责任AI开发之道",
+                "argument_sequence": []
+              },
+              {
+                "title": "AI Governance & Operations",
+                "summary": "我们的AI审批流程",
+                "argument_sequence": []
+              },
+              {
+                "title": "Social Good",
+                "summary": "借力AI应对社会挑战",
+                "argument_sequence": []
+              },
+              {
+                "title": "Policy",
+                "summary": "我们在AI治理领域的贡献",
+                "argument_sequence": []
+              },
+              {
+                "title": "Featured Research",
+                "summary": "让AI造福人类",
+                "argument_sequence": []
+              },
+              {
+                "title": "Examples of Our Work",
+                "summary": "提升ML对肤色的公平评估能力，践行我们的AI原则",
+                "argument_sequence": []
+              },
+              {
+                "title": "Explore",
+                "summary": "探索Discover",
+                "argument_sequence": []
+              },
+              {
+                "title": "Focus Areas",
+                "summary": "科学AI, 健康 AI, 量子 AI",
+                "argument_sequence": []
+              },
+              {
+                "title": "Learn AI Blogs",
+                "summary": "Google最新资讯和案例",
+                "argument_sequence": []
+              },
+              {
+                "title": "Research",
+                "summary": "AI论文、工具和数据集",
+                "argument_sequence": []
+              },
+              {
+                "title": "Featured Content",
+                "summary": "Google旗下最大、最强的AI模型",
+                "argument_sequence": []
+              },
+              {
+                "title": "Develop",
+                "summary": "造福人人，AI大有可为",
+                "argument_sequence": []
+              },
+              {
+                "title": "Explore the Gemini ecosystem",
+                "summary": "了解Google旗下的模型、产品和平台",
+                "argument_sequence": []
+              },
+              {
+                "title": "Bringing AI to our platforms",
+                "summary": "AI入驻，打造智能平台",
+                "argument_sequence": []
+              },
+              {
+                "title": "Helping developers solve complex challenges",
+                "summary": "助力开发者轻松应对复杂挑战",
+                "argument_sequence": []
+              },
+              {
+                "title": "Enabling organizations to grow and innovate",
+                "summary": "赋能各类组织实现创新和发展",
+                "argument_sequence": []
+              }
+            ],
+            "argument_order": "chronological",
+            "conclusion": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。"
+          },
+          "viewpoints": [
+            {
+              "viewpointId": "vp_9xdgkgl",
+              "content": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+              "explanation": "这是Google AI的愿景和使命，体现了其对社会和人类福祉的关注。",
+              "author": "Google AI",
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://developers.google.cn/ai/",
+              "sourceMethod": "official_api",
+              "viewpointType": "opinion",
+              "supportingArguments": [],
+              "originalEvidence": [],
+              "limitations": [],
+              "confidence": "high",
+              "source": {
+                "sourceContentId": "source_1",
+                "sourceUrl": "https://developers.google.cn/ai/",
+                "sourceType": "",
+                "title": "Making AI helpful for everyone - Google AI - Google AI",
+                "author": "Google AI",
+                "sourceMethod": "official_api",
+                "paragraphIndex": null,
+                "excerpt": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+                "located": false
+              }
+            }
+          ],
+          "concepts": [
+            {
+              "term": "Google AI",
+              "meaning": "Google旗下的AI研究和开发部门，致力于利用AI技术改善人类生活。",
+              "relation": "Google AI是一个专注于AI研究和开发的部门，其工作与AI技术、人工智能、机器学习等领域相关。"
+            },
+            {
+              "term": "Responsible AI",
+              "meaning": "负责任的AI，指的是在AI设计和应用过程中，确保AI系统的安全、公平和透明。",
+              "relation": "负责任的AI是AI伦理和AI治理的重要组成部分，与AI系统的设计、开发和部署相关。"
+            },
+            {
+              "term": "AI Governance",
+              "meaning": "AI治理，指的是管理和监督AI系统的法律、政策和规范。",
+              "relation": "AI治理是确保AI系统符合社会价值观和伦理标准的重要机制，与法律、政策和规范相关。"
+            }
+          ],
+          "questions": [],
+          "classifications": [
+            {
+              "claim": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+              "type": "value",
+              "status": "source_present",
+              "excerpt": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+              "paragraphIndex": null,
+              "sources": [],
+              "note": ""
+            }
+          ],
+          "sources": [
+            {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://developers.google.cn/ai/",
+              "sourceType": "generic_text",
+              "title": "Making AI helpful for everyone - Google AI - Google AI",
+              "author": "Google AI",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "Making AI helpful for everyone - Google AI - Google AI",
+              "located": false
+            }
+          ],
+          "partial": false,
+          "warnings": [],
+          "model_info": {
+            "mode": "default",
+            "task": "knowledge",
+            "task_label": "知识问答",
+            "selected_model_id": "glm",
+            "selected_model_label": "智谱 GLM",
+            "reason": "使用默认模型 智谱 GLM",
+            "requested_model_id": null,
+            "fallback_allowed": true,
+            "fallback_used": false,
+            "warnings": [],
+            "final_provider": "glm"
+          },
+          "analyzed": {
+            "chars": 9488,
+            "truncated": false
+          }
+        },
+        "contentOrigin": "web_fetch",
+        "analyzedAt": "2026-11-26T05:43:06.558Z"
+      }
+    },
+    "evidenceMatrix": [
+      {
+        "evidenceId": "ev_ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+        "claim": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+        "supportingSourceIds": [
+          "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "・建立基准测试。收集一组真实任务，覆盖正常路径、边界情况以及必须遵守的业务规则。即使最初只有 10 个高质量样例，也比凭感觉判断更可靠。\n・比较任务完成质量。不要只看最终答案是否正确，还要检查哪些任务在架构调整后从成功变成失败，或者从失败变成成功。\n・记录成本与延迟。比较 Token 消耗、端到端耗时、失败率以及工具调用次数，避免为了减少 Agent 数量而牺牲任务质量。\n・一次只调整一部分架构。先把调用频繁、共享上下文多、经常连续执行的专业 Agent 合并，再观察结果。不要一次性推翻整个系统。\n・反复运行评测。Agent 具有随机性，单次成功不足以证明架构有效。对于重要任务，应多次运行，并",
+        "type": "opinion",
+        "verificationStatus": "verified",
+        "excerptLength": 300,
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "PARTIAL_TEXT"
+      },
+      {
+        "evidenceId": "ev_085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+        "claim": "围绕后训练、Harness、上下文、工具与执行环境、评测和安全等主线，整理近一年的Agent技术进展，并分析当前系统的主要能力边界与工程瓶颈。",
+        "supportingSourceIds": [
+          "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "更新时间：2026 年 8 月 18 日\n适合读者：建议先读上篇 AI 智能体（一）：从“会聊天”到“可运行的智能系统”，建立 Model、Agent、Harness、Environment、Verifier 等基础概念；已经熟悉 Agent 的读者也可以直接阅读本篇。\n本篇重点：围绕后训练、Harness、上下文、工具与执行环境、评测和安全等主线，整理近一年的 Agent 技术进展，并分析当前系统的主要能力边界与工程瓶颈。（本文使用 AI 辅助完成，仅针对通用人工智能，不涉及各专业领域的AI技术）\n一、Agent 能力的扩展\n近一年的 AI 进展很难再用“模型更大、上下文更长、榜单分数更高”",
+        "type": "opinion",
+        "verificationStatus": "verified",
+        "excerptLength": 300,
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "PARTIAL_TEXT"
+      },
+      {
+        "evidenceId": "ev_11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+        "claim": "Python-Use 技术路线的架构特点和三个项目的执行思路对比",
+        "supportingSourceIds": [
+          "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "这种架构特别适合一个特点明显的任务类别：需求可以用自然语言描述，执行过程可以用程序表达，结果也可以通过规则或数据进行验证。\n不过，这里的“自动修正”应该理解为框架支持模型利用执行反馈继续尝试，而不是保证所有错误都能被修好。模型可能反复生成不正确的代码，也可能没能识别数据背后的业务问题。涉及金额、库存、合同或财务报告时，仍然需要独立的校验逻辑。\n另外，Python-Use 是一种执行范式，而不是对所有 Agent 工程问题的完整解决方案。任务调度、持久化状态、权限隔离、长时间运行、可观测性和故障恢复，仍然需要根据产品和部署方式进行设计。\n三、三个项目的执行思路，有什么本质区别？\n对比维度 知道创",
+        "type": "opinion",
+        "verificationStatus": "verified",
+        "excerptLength": 300,
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "PARTIAL_TEXT"
+      },
+      {
+        "evidenceId": "ev_https://ai-bot.cn/",
+        "claim": "AI 工具集官网是一个集合了1000+ AI工具的导航大全，涵盖了国内外多种AI工具。",
+        "supportingSourceIds": [
+          "https://ai-bot.cn/"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "1 天前 · AI工具集官网收录了国内外数百个AI工具，该导航网站包括AI写作工具、AI图像生成和背景移除、AI视频制作、AI音频转录 …",
+        "type": "opinion",
+        "verificationStatus": "unverified",
+        "excerptLength": 69,
+        "verificationReason": "excerpt_mismatch"
+      },
+      {
+        "evidenceId": "ev_https://www.ibm.com/think/topics/artificial-intelligence",
+        "claim": "Artificial intelligence (AI) is technology that enables computers and machines to simulate human learning, comprehension, problem solving, decision making, creativity and autonomy. It can see, understand human language, learn from new information, make recommendations, and act independently.",
+        "supportingSourceIds": [
+          "https://www.ibm.com/think/topics/artificial-intelligence"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "3 天之前 · Artificial intelligence (AI) is technology that enables computers and machines to simulate human learning, comprehension, …",
+        "type": "opinion",
+        "verificationStatus": "unverified",
+        "excerptLength": 131,
+        "verificationReason": "excerpt_mismatch"
+      },
+      {
+        "evidenceId": "ev_https://developers.google.cn/ai/",
+        "claim": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+        "supportingSourceIds": [
+          "https://developers.google.cn/ai/"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "2024年9月17日 · We approach AI boldly and responsibly, working together with experts, partners and other organizations so our …",
+        "type": "opinion",
+        "verificationStatus": "unverified",
+        "excerptLength": 124,
+        "verificationReason": "excerpt_mismatch"
+      }
+    ],
+    "report": {
+      "title": "AI Agent 技术路线的主要争议与官方技术规格对比：本地综合报告",
+      "abstract": "本报告基于 6 条来源的逐篇分析结果生成；含部分正文资料，未获取完整全文。",
+      "background": "研究问题：AI Agent 技术路线的主要争议与官方技术规格对比。",
+      "method": "按来源逐篇分析后做本地归纳；报告未经模型二次生成，所有结论均来自逐篇分析记录。",
+      "sourceOverview": "来源 6 条；部分正文 6 条；摘要 0 条；失败 0 条。",
+      "sourceAnalyses": [
+        {
+          "sourceId": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+          "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        },
+        {
+          "sourceId": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+          "title": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "围绕后训练、Harness、上下文、工具与执行环境、评测和安全等主线，整理近一年的Agent技术进展，并分析当前系统的主要能力边界与工程瓶颈。",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        },
+        {
+          "sourceId": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+          "title": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?对比 AiPy、Open Interpreter 与 Manus - 知乎",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "Python-Use 技术路线的架构特点和三个项目的执行思路对比",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        },
+        {
+          "sourceId": "https://ai-bot.cn/",
+          "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "AI 工具集官网是一个集合了1000+ AI工具的导航大全，涵盖了国内外多种AI工具。",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        },
+        {
+          "sourceId": "https://www.ibm.com/think/topics/artificial-intelligence",
+          "title": "What is artificial intelligence ( AI )? - IBM",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "Artificial intelligence (AI) is technology that enables computers and machines to simulate human learning, comprehension, problem solving, decision making, creativity and autonomy. It can see, understand human language, learn from new information, make recommendations, and act independently.",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        },
+        {
+          "sourceId": "https://developers.google.cn/ai/",
+          "title": "Making AI helpful for everyone - Google AI - Google AI",
+          "contentStatus": "PARTIAL_TEXT",
+          "summary": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+          "keyPoints": [],
+          "evidence": [],
+          "limitations": []
+        }
+      ],
+      "keyFindings": [
+        "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+        "围绕后训练、Harness、上下文、工具与执行环境、评测和安全等主线，整理近一年的Agent技术进展，并分析当前系统的主要能力边界与工程瓶颈。",
+        "Python-Use 技术路线的架构特点和三个项目的执行思路对比",
+        "AI 工具集官网是一个集合了1000+ AI工具的导航大全，涵盖了国内外多种AI工具。",
+        "Artificial intelligence (AI) is technology that enables computers and machines to simulate human learning, comprehension, problem solving, decision making, creativity and autonomy. It can see, understand human language, learn from new information, make recommendations, and act independently.",
+        "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。"
+      ],
+      "comparison": [],
+      "evidence": [
+        {
+          "evidenceId": "ev_ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+          "claim": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+          "supportingSourceIds": [
+            "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "・建立基准测试。收集一组真实任务，覆盖正常路径、边界情况以及必须遵守的业务规则。即使最初只有 10 个高质量样例，也比凭感觉判断更可靠。\n・比较任务完成质量。不要只看最终答案是否正确，还要检查哪些任务在架构调整后从成功变成失败，或者从失败变成成功。\n・记录成本与延迟。比较 Token 消耗、端到端耗时、失败率以及工具调用次数，避免为了减少 Agent 数量而牺牲任务质量。\n・一次只调整一部分架构。先把调用频繁、共享上下文多、经常连续执行的专业 Agent 合并，再观察结果。不要一次性推翻整个系统。\n・反复运行评测。Agent 具有随机性，单次成功不足以证明架构有效。对于重要任务，应多次运行，并",
+          "type": "opinion",
+          "verificationStatus": "verified",
+          "excerptLength": 300,
+          "verificationReason": "exact_excerpt",
+          "verifiedAgainst": "PARTIAL_TEXT"
+        },
+        {
+          "evidenceId": "ev_085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+          "claim": "围绕后训练、Harness、上下文、工具与执行环境、评测和安全等主线，整理近一年的Agent技术进展，并分析当前系统的主要能力边界与工程瓶颈。",
+          "supportingSourceIds": [
+            "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "更新时间：2026 年 8 月 18 日\n适合读者：建议先读上篇 AI 智能体（一）：从“会聊天”到“可运行的智能系统”，建立 Model、Agent、Harness、Environment、Verifier 等基础概念；已经熟悉 Agent 的读者也可以直接阅读本篇。\n本篇重点：围绕后训练、Harness、上下文、工具与执行环境、评测和安全等主线，整理近一年的 Agent 技术进展，并分析当前系统的主要能力边界与工程瓶颈。（本文使用 AI 辅助完成，仅针对通用人工智能，不涉及各专业领域的AI技术）\n一、Agent 能力的扩展\n近一年的 AI 进展很难再用“模型更大、上下文更长、榜单分数更高”",
+          "type": "opinion",
+          "verificationStatus": "verified",
+          "excerptLength": 300,
+          "verificationReason": "exact_excerpt",
+          "verifiedAgainst": "PARTIAL_TEXT"
+        },
+        {
+          "evidenceId": "ev_11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+          "claim": "Python-Use 技术路线的架构特点和三个项目的执行思路对比",
+          "supportingSourceIds": [
+            "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "这种架构特别适合一个特点明显的任务类别：需求可以用自然语言描述，执行过程可以用程序表达，结果也可以通过规则或数据进行验证。\n不过，这里的“自动修正”应该理解为框架支持模型利用执行反馈继续尝试，而不是保证所有错误都能被修好。模型可能反复生成不正确的代码，也可能没能识别数据背后的业务问题。涉及金额、库存、合同或财务报告时，仍然需要独立的校验逻辑。\n另外，Python-Use 是一种执行范式，而不是对所有 Agent 工程问题的完整解决方案。任务调度、持久化状态、权限隔离、长时间运行、可观测性和故障恢复，仍然需要根据产品和部署方式进行设计。\n三、三个项目的执行思路，有什么本质区别？\n对比维度 知道创",
+          "type": "opinion",
+          "verificationStatus": "verified",
+          "excerptLength": 300,
+          "verificationReason": "exact_excerpt",
+          "verifiedAgainst": "PARTIAL_TEXT"
+        },
+        {
+          "evidenceId": "ev_https://ai-bot.cn/",
+          "claim": "AI 工具集官网是一个集合了1000+ AI工具的导航大全，涵盖了国内外多种AI工具。",
+          "supportingSourceIds": [
+            "https://ai-bot.cn/"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "1 天前 · AI工具集官网收录了国内外数百个AI工具，该导航网站包括AI写作工具、AI图像生成和背景移除、AI视频制作、AI音频转录 …",
+          "type": "opinion",
+          "verificationStatus": "unverified",
+          "excerptLength": 69,
+          "verificationReason": "excerpt_mismatch"
+        },
+        {
+          "evidenceId": "ev_https://www.ibm.com/think/topics/artificial-intelligence",
+          "claim": "Artificial intelligence (AI) is technology that enables computers and machines to simulate human learning, comprehension, problem solving, decision making, creativity and autonomy. It can see, understand human language, learn from new information, make recommendations, and act independently.",
+          "supportingSourceIds": [
+            "https://www.ibm.com/think/topics/artificial-intelligence"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "3 天之前 · Artificial intelligence (AI) is technology that enables computers and machines to simulate human learning, comprehension, …",
+          "type": "opinion",
+          "verificationStatus": "unverified",
+          "excerptLength": 131,
+          "verificationReason": "excerpt_mismatch"
+        },
+        {
+          "evidenceId": "ev_https://developers.google.cn/ai/",
+          "claim": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+          "supportingSourceIds": [
+            "https://developers.google.cn/ai/"
+          ],
+          "opposingSourceIds": [],
+          "excerpt": "2024年9月17日 · We approach AI boldly and responsibly, working together with experts, partners and other organizations so our …",
+          "type": "opinion",
+          "verificationStatus": "unverified",
+          "excerptLength": 124,
+          "verificationReason": "excerpt_mismatch"
+        }
+      ],
+      "discussion": "本地综合仅在逐篇分析记录的范围内归纳共同点；没有足够证据支持的判断不作扩展。",
+      "conclusion": "详细结论与依据见逐篇分析；本报告未完成模型综合，不将摘要视为全文结论。",
+      "limitations": [
+        "本地综合报告未经模型二次生成",
+        "未获取完整正文"
+      ],
+      "futureResearch": [],
+      "references": [
+        {
+          "sourceId": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+          "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+          "author": "bigwhite",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "excerptLength": 0,
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt"
+        },
+        {
+          "sourceId": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+          "title": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+          "author": "妲己",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "excerptLength": 0,
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt"
+        },
+        {
+          "sourceId": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+          "title": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?对比 AiPy、Open Interpreter 与 Manus - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+          "author": "量子芯途",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "excerptLength": 0,
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt"
+        },
+        {
+          "sourceId": "https://ai-bot.cn/",
+          "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+          "url": "https://ai-bot.cn/",
+          "author": "",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "excerptLength": 0,
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt"
+        },
+        {
+          "sourceId": "https://www.ibm.com/think/topics/artificial-intelligence",
+          "title": "What is artificial intelligence ( AI )? - IBM",
+          "url": "https://www.ibm.com/think/topics/artificial-intelligence",
+          "author": "",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "excerptLength": 0,
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt"
+        },
+        {
+          "sourceId": "https://developers.google.cn/ai/",
+          "title": "Making AI helpful for everyone - Google AI - Google AI",
+          "url": "https://developers.google.cn/ai/",
+          "author": "",
+          "contentStatus": "PARTIAL_TEXT",
+          "excerpt": "",
+          "excerptLength": 0,
+          "verificationStatus": "unverified",
+          "verificationReason": "missing_excerpt"
+        }
+      ],
+      "partial": true,
+      "summaryOnly": false,
+      "generationMethod": "local_analysis_fallback",
+      "generatedAt": "2026-11-26T05:45:08.710Z",
+      "tool": "research_generate_report",
+      "citationChecks": {
+        "checked": 6,
+        "verified": 0,
+        "unverified": 6,
+        "missing_source": 0,
+        "missing_excerpt": 6,
+        "content_unavailable": 0,
+        "excerpt_mismatch": 3,
+        "url_mismatch": 0,
+        "evidence_checked": 6,
+        "evidence_verified": 3,
+        "evidence_unverified": 3,
+        "evidence_missing_source": 0,
+        "evidence_missing_evidence": 0
+      },
+      "viewpoints": [
+        {
+          "id": "vp_zjsylga",
+          "claim": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+          "verified": true
+        },
+        {
+          "id": "vp_pvay20z",
+          "claim": "现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+          "verified": true
+        },
+        {
+          "id": "vp_yv97j4z",
+          "claim": "Python-Use 是一种执行范式，而非完整解决方案",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?对比 AiPy、Open Interpreter 与 Manus - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+          "verified": true
+        },
+        {
+          "id": "vp_72s6rt6",
+          "claim": "AI工具集官网是一个全面且实用的AI工具资源平台。",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "https://ai-bot.cn/"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+          "sourceUrl": "https://ai-bot.cn/",
+          "verified": true
+        },
+        {
+          "id": "vp_9xdgkgl",
+          "claim": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+          "subject": "",
+          "premises": [],
+          "arguments": [],
+          "examples": [],
+          "scope": [],
+          "sourceIds": [
+            "https://developers.google.cn/ai/"
+          ],
+          "evidenceIds": [],
+          "confidence": "high",
+          "limitations": [],
+          "viewpointType": "opinion",
+          "sourceTitle": "Making AI helpful for everyone - Google AI - Google AI",
+          "sourceUrl": "https://developers.google.cn/ai/",
+          "verified": true
+        }
+      ],
+      "viewpointRelations": [
+        {
+          "id": "rel_1e2oe8w",
+          "relationId": "rel_1e2oe8w",
+          "from": "vp_zjsylga",
+          "to": "vp_pvay20z",
+          "sourceViewpointId": "vp_zjsylga",
+          "targetViewpointId": "vp_pvay20z",
+          "type": "insufficient_evidence",
+          "relationType": "insufficient_evidence",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_12z8o80",
+            "ev_596y2p"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1e2z5h1",
+          "relationId": "rel_1e2z5h1",
+          "from": "vp_zjsylga",
+          "to": "vp_yv97j4z",
+          "sourceViewpointId": "vp_zjsylga",
+          "targetViewpointId": "vp_yv97j4z",
+          "type": "insufficient_evidence",
+          "relationType": "insufficient_evidence",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_12z8o80",
+            "ev_1fv2x0k"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1mkiyyw",
+          "relationId": "rel_1mkiyyw",
+          "from": "vp_zjsylga",
+          "to": "vp_72s6rt6",
+          "sourceViewpointId": "vp_zjsylga",
+          "targetViewpointId": "vp_72s6rt6",
+          "type": "insufficient_evidence",
+          "relationType": "insufficient_evidence",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_12z8o80",
+            "ev_7qz3tn"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_ys3u22",
+          "relationId": "rel_ys3u22",
+          "from": "vp_zjsylga",
+          "to": "vp_9xdgkgl",
+          "sourceViewpointId": "vp_zjsylga",
+          "targetViewpointId": "vp_9xdgkgl",
+          "type": "insufficient_evidence",
+          "relationType": "insufficient_evidence",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_12z8o80",
+            "ev_1ro043f"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1fukn3d",
+          "relationId": "rel_1fukn3d",
+          "from": "vp_pvay20z",
+          "to": "vp_yv97j4z",
+          "sourceViewpointId": "vp_pvay20z",
+          "targetViewpointId": "vp_yv97j4z",
+          "type": "insufficient_evidence",
+          "relationType": "insufficient_evidence",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_596y2p",
+            "ev_1fv2x0k"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_dkpyb8",
+          "relationId": "rel_dkpyb8",
+          "from": "vp_pvay20z",
+          "to": "vp_72s6rt6",
+          "sourceViewpointId": "vp_pvay20z",
+          "targetViewpointId": "vp_72s6rt6",
+          "type": "insufficient_evidence",
+          "relationType": "insufficient_evidence",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_596y2p",
+            "ev_7qz3tn"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1kxebq",
+          "relationId": "rel_1kxebq",
+          "from": "vp_pvay20z",
+          "to": "vp_9xdgkgl",
+          "sourceViewpointId": "vp_pvay20z",
+          "targetViewpointId": "vp_9xdgkgl",
+          "type": "insufficient_evidence",
+          "relationType": "insufficient_evidence",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_596y2p",
+            "ev_1ro043f"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_1lqejjb",
+          "relationId": "rel_1lqejjb",
+          "from": "vp_yv97j4z",
+          "to": "vp_72s6rt6",
+          "sourceViewpointId": "vp_yv97j4z",
+          "targetViewpointId": "vp_72s6rt6",
+          "type": "insufficient_evidence",
+          "relationType": "insufficient_evidence",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_1fv2x0k",
+            "ev_7qz3tn"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_qfmhkh",
+          "relationId": "rel_qfmhkh",
+          "from": "vp_yv97j4z",
+          "to": "vp_9xdgkgl",
+          "sourceViewpointId": "vp_yv97j4z",
+          "targetViewpointId": "vp_9xdgkgl",
+          "type": "insufficient_evidence",
+          "relationType": "insufficient_evidence",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_1fv2x0k",
+            "ev_1ro043f"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        },
+        {
+          "id": "rel_n944g3",
+          "relationId": "rel_n944g3",
+          "from": "vp_72s6rt6",
+          "to": "vp_9xdgkgl",
+          "sourceViewpointId": "vp_72s6rt6",
+          "targetViewpointId": "vp_9xdgkgl",
+          "type": "supplements",
+          "relationType": "supplements",
+          "method": "rule",
+          "status": "candidate",
+          "confidence": "low",
+          "confidenceScore": 0.32,
+          "confidenceHeuristic": true,
+          "evidenceIds": [
+            "ev_7qz3tn",
+            "ev_1ro043f"
+          ],
+          "evidenceScope": "viewpoint_claims",
+          "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+          "createdAt": ""
+        }
+      ],
+      "evidenceChain": [
+        {
+          "id": "ev_12z8o80",
+          "claim": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+          "sourceId": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+          "sourceTitle": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+          "sourceType": "article",
+          "author": "bigwhite",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+          "supportsViewpoints": [
+            "vp_zjsylga"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_596y2p",
+          "claim": "现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。",
+          "sourceId": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+          "sourceTitle": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+          "sourceType": "article",
+          "author": "妲己",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "更新时间：2026 年 8 月 18 日\n适合读者：建议先读上篇 AI 智能体（一）：从“会聊天”到“可运行的智能系统”，建立 Model、Agent、Harness、Environment、Verifier 等基础概念；已经熟悉 Agent 的读者也可以直接阅读本篇。\n本篇重点：围绕后训练、Harness、上下文、工具与执行环境、评测和安全等主线，整理近一年的 Agent 技术进展，并分析当前系统的主要能力边界与工程瓶颈。（本文使用 AI 辅助完成，仅针对通用人工智能，不涉及各专业领域的AI技术）\n一、Agent 能力的扩展\n近一年的 AI 进展很难再用“模型更大、上下文更长、榜单分数更高”概括。模型仍然是能力基础，但真正决定 Agent 是否可用的因素已经扩展到后训练、运行框架、工具、状态、执行环境和验证机制。\n现代 Agent 系统可以概括为 Model + Harness + Context + Tools + Environment + Verifier。\nModel 提供理解与推理能力；Harness 负责组织任务、管理状态、调度工具和控制权限；Context 决定当前推理",
+          "supportsViewpoints": [
+            "vp_pvay20z"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_1fv2x0k",
+          "claim": "Python-Use 是一种执行范式",
+          "sourceId": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+          "sourceTitle": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?对比 AiPy、Open Interpreter 与 Manus - 知乎",
+          "sourceUrl": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+          "sourceType": "article",
+          "author": "量子芯途",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "",
+          "supportsViewpoints": [
+            "vp_yv97j4z"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "insufficient",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_7qz3tn",
+          "claim": "AI工具集官网是一个全面且实用的AI工具资源平台。",
+          "sourceId": "https://ai-bot.cn/",
+          "sourceTitle": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+          "sourceUrl": "https://ai-bot.cn/",
+          "sourceType": "",
+          "author": "",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "",
+          "supportsViewpoints": [
+            "vp_72s6rt6"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "insufficient",
+          "type": "opinion"
+        },
+        {
+          "id": "ev_1ro043f",
+          "claim": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+          "sourceId": "https://developers.google.cn/ai/",
+          "sourceTitle": "Making AI helpful for everyone - Google AI - Google AI",
+          "sourceUrl": "https://developers.google.cn/ai/",
+          "sourceType": "",
+          "author": "",
+          "publishedAt": "",
+          "retrievedAt": "",
+          "excerpt": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+          "supportsViewpoints": [
+            "vp_9xdgkgl"
+          ],
+          "opposesViewpoints": [],
+          "limitations": [],
+          "status": "single_source",
+          "type": "value"
+        }
+      ],
+      "evidenceStats": {
+        "evidenceCount": 5,
+        "verifiedCount": 3,
+        "unverifiedCount": 0,
+        "contestedCount": 0,
+        "sourceMissingCount": 0,
+        "sourceGroups": 6
+      },
+      "gaps": [
+        {
+          "id": "gap_omh5ln",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+          "relatedViewpointIds": [
+            "vp_zjsylga"
+          ],
+          "queryCandidates": [
+            "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。"
+        },
+        {
+          "id": "gap_1klefqa",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。",
+          "relatedViewpointIds": [
+            "vp_pvay20z"
+          ],
+          "queryCandidates": [
+            "现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。"
+        },
+        {
+          "id": "gap_1h6o10z",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：Python-Use 是一种执行范式，而非完整解决方案",
+          "relatedViewpointIds": [
+            "vp_yv97j4z"
+          ],
+          "queryCandidates": [
+            "Python-Use 是一种执行范式，而非完整解决方案 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：Python-Use 是一种执行范式，而非完整解决方案"
+        },
+        {
+          "id": "gap_1ghqhik",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：AI工具集官网是一个全面且实用的AI工具资源平台。",
+          "relatedViewpointIds": [
+            "vp_72s6rt6"
+          ],
+          "queryCandidates": [
+            "AI工具集官网是一个全面且实用的AI工具资源平台。 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：AI工具集官网是一个全面且实用的AI工具资源平台。"
+        },
+        {
+          "id": "gap_1p7ovtt",
+          "type": "single_source",
+          "description": "观点只有单一来源支持：Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+          "relatedViewpointIds": [
+            "vp_9xdgkgl"
+          ],
+          "queryCandidates": [
+            "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。 不同观点"
+          ],
+          "priority": "medium",
+          "blockedReason": "",
+          "preferredSource": "mixed",
+          "sourceReason": "证据不足时需要扩展不同来源。",
+          "status": "open",
+          "relatedQuestion": "观点只有单一来源支持：Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。"
+        }
+      ],
+      "researchType": {
+        "type": "technology",
+        "confidence": "medium",
+        "dimensions": [
+          "架构",
+          "能力",
+          "复杂度",
+          "成本",
+          "适用场景",
+          "局限"
+        ],
+        "missingSlots": [],
+        "assumptions": []
+      },
+      "adaptiveRounds": [
+        {
+          "round": 1,
+          "queries": [
+            "AI Agent 架构的优化应关注信息流动的优化",
+            "现代Agent系统可以概括为Model + Harness + Context + Tools + Environmen",
+            "Python-Use 是一种执行范式"
+          ],
+          "queryPlan": [
+            {
+              "query": "AI Agent 架构的优化应关注信息流动的优化",
+              "provider": "web",
+              "gapId": "gap_omh5ln",
+              "reason": "证据不足时需要扩展不同来源。"
+            },
+            {
+              "query": "现代Agent系统可以概括为Model + Harness + Context + Tools + Environmen",
+              "provider": "web",
+              "gapId": "gap_1klefqa",
+              "reason": "证据不足时需要扩展不同来源。"
+            },
+            {
+              "query": "Python-Use 是一种执行范式",
+              "provider": "web",
+              "gapId": "gap_1h6o10z",
+              "reason": "证据不足时需要扩展不同来源。"
+            }
+          ],
+          "searchCount": 3,
+          "zhihuSearches": 0,
+          "webSearches": 3,
+          "failedSearches": 2,
+          "newSources": 0,
+          "newAnalyses": 0,
+          "sourceTypes": {},
+          "gapIds": [
+            "gap_omh5ln",
+            "gap_1klefqa",
+            "gap_1h6o10z"
+          ],
+          "reason": "knowledge_gaps",
+          "sourceStats": {
+            "zhihuSearches": 0,
+            "webSearches": 3,
+            "failedSearches": 2,
+            "totalSearches": 3,
+            "newSources": 0,
+            "sourceTypes": {}
+          }
+        }
+      ],
+      "adaptiveStopReason": "no_new_sources"
+    },
+    "researchType": {
+      "type": "technology",
+      "confidence": "medium",
+      "dimensions": [
+        "架构",
+        "能力",
+        "复杂度",
+        "成本",
+        "适用场景",
+        "局限"
+      ],
+      "missingSlots": [],
+      "assumptions": []
+    },
+    "viewpoints": [
+      {
+        "id": "vp_zjsylga",
+        "claim": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+        "verified": true
+      },
+      {
+        "id": "vp_pvay20z",
+        "claim": "现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+        "verified": true
+      },
+      {
+        "id": "vp_yv97j4z",
+        "claim": "Python-Use 是一种执行范式，而非完整解决方案",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?对比 AiPy、Open Interpreter 与 Manus - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+        "verified": true
+      },
+      {
+        "id": "vp_72s6rt6",
+        "claim": "AI工具集官网是一个全面且实用的AI工具资源平台。",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "https://ai-bot.cn/"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+        "sourceUrl": "https://ai-bot.cn/",
+        "verified": true
+      },
+      {
+        "id": "vp_9xdgkgl",
+        "claim": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+        "subject": "",
+        "premises": [],
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "https://developers.google.cn/ai/"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "Making AI helpful for everyone - Google AI - Google AI",
+        "sourceUrl": "https://developers.google.cn/ai/",
+        "verified": true
+      }
+    ],
+    "viewpointRelations": [
+      {
+        "id": "rel_1e2oe8w",
+        "relationId": "rel_1e2oe8w",
+        "from": "vp_zjsylga",
+        "to": "vp_pvay20z",
+        "sourceViewpointId": "vp_zjsylga",
+        "targetViewpointId": "vp_pvay20z",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_12z8o80",
+          "ev_596y2p"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1e2z5h1",
+        "relationId": "rel_1e2z5h1",
+        "from": "vp_zjsylga",
+        "to": "vp_yv97j4z",
+        "sourceViewpointId": "vp_zjsylga",
+        "targetViewpointId": "vp_yv97j4z",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_12z8o80",
+          "ev_1fv2x0k"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1mkiyyw",
+        "relationId": "rel_1mkiyyw",
+        "from": "vp_zjsylga",
+        "to": "vp_72s6rt6",
+        "sourceViewpointId": "vp_zjsylga",
+        "targetViewpointId": "vp_72s6rt6",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_12z8o80",
+          "ev_7qz3tn"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_ys3u22",
+        "relationId": "rel_ys3u22",
+        "from": "vp_zjsylga",
+        "to": "vp_9xdgkgl",
+        "sourceViewpointId": "vp_zjsylga",
+        "targetViewpointId": "vp_9xdgkgl",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_12z8o80",
+          "ev_1ro043f"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1fukn3d",
+        "relationId": "rel_1fukn3d",
+        "from": "vp_pvay20z",
+        "to": "vp_yv97j4z",
+        "sourceViewpointId": "vp_pvay20z",
+        "targetViewpointId": "vp_yv97j4z",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_596y2p",
+          "ev_1fv2x0k"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_dkpyb8",
+        "relationId": "rel_dkpyb8",
+        "from": "vp_pvay20z",
+        "to": "vp_72s6rt6",
+        "sourceViewpointId": "vp_pvay20z",
+        "targetViewpointId": "vp_72s6rt6",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_596y2p",
+          "ev_7qz3tn"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1kxebq",
+        "relationId": "rel_1kxebq",
+        "from": "vp_pvay20z",
+        "to": "vp_9xdgkgl",
+        "sourceViewpointId": "vp_pvay20z",
+        "targetViewpointId": "vp_9xdgkgl",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_596y2p",
+          "ev_1ro043f"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1lqejjb",
+        "relationId": "rel_1lqejjb",
+        "from": "vp_yv97j4z",
+        "to": "vp_72s6rt6",
+        "sourceViewpointId": "vp_yv97j4z",
+        "targetViewpointId": "vp_72s6rt6",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_1fv2x0k",
+          "ev_7qz3tn"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_qfmhkh",
+        "relationId": "rel_qfmhkh",
+        "from": "vp_yv97j4z",
+        "to": "vp_9xdgkgl",
+        "sourceViewpointId": "vp_yv97j4z",
+        "targetViewpointId": "vp_9xdgkgl",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_1fv2x0k",
+          "ev_1ro043f"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_n944g3",
+        "relationId": "rel_n944g3",
+        "from": "vp_72s6rt6",
+        "to": "vp_9xdgkgl",
+        "sourceViewpointId": "vp_72s6rt6",
+        "targetViewpointId": "vp_9xdgkgl",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_7qz3tn",
+          "ev_1ro043f"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": ""
+      }
+    ],
+    "evidenceChain": [
+      {
+        "id": "ev_12z8o80",
+        "claim": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+        "sourceId": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+        "sourceTitle": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+        "sourceType": "article",
+        "author": "bigwhite",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+        "supportsViewpoints": [
+          "vp_zjsylga"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion"
+      },
+      {
+        "id": "ev_596y2p",
+        "claim": "现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。",
+        "sourceId": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+        "sourceTitle": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+        "sourceType": "article",
+        "author": "妲己",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "更新时间：2026 年 8 月 18 日\n适合读者：建议先读上篇 AI 智能体（一）：从“会聊天”到“可运行的智能系统”，建立 Model、Agent、Harness、Environment、Verifier 等基础概念；已经熟悉 Agent 的读者也可以直接阅读本篇。\n本篇重点：围绕后训练、Harness、上下文、工具与执行环境、评测和安全等主线，整理近一年的 Agent 技术进展，并分析当前系统的主要能力边界与工程瓶颈。（本文使用 AI 辅助完成，仅针对通用人工智能，不涉及各专业领域的AI技术）\n一、Agent 能力的扩展\n近一年的 AI 进展很难再用“模型更大、上下文更长、榜单分数更高”概括。模型仍然是能力基础，但真正决定 Agent 是否可用的因素已经扩展到后训练、运行框架、工具、状态、执行环境和验证机制。\n现代 Agent 系统可以概括为 Model + Harness + Context + Tools + Environment + Verifier。\nModel 提供理解与推理能力；Harness 负责组织任务、管理状态、调度工具和控制权限；Context 决定当前推理",
+        "supportsViewpoints": [
+          "vp_pvay20z"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion"
+      },
+      {
+        "id": "ev_1fv2x0k",
+        "claim": "Python-Use 是一种执行范式",
+        "sourceId": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+        "sourceTitle": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?对比 AiPy、Open Interpreter 与 Manus - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+        "sourceType": "article",
+        "author": "量子芯途",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "",
+        "supportsViewpoints": [
+          "vp_yv97j4z"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "insufficient",
+        "type": "opinion"
+      },
+      {
+        "id": "ev_7qz3tn",
+        "claim": "AI工具集官网是一个全面且实用的AI工具资源平台。",
+        "sourceId": "https://ai-bot.cn/",
+        "sourceTitle": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+        "sourceUrl": "https://ai-bot.cn/",
+        "sourceType": "",
+        "author": "",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "",
+        "supportsViewpoints": [
+          "vp_72s6rt6"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "insufficient",
+        "type": "opinion"
+      },
+      {
+        "id": "ev_1ro043f",
+        "claim": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+        "sourceId": "https://developers.google.cn/ai/",
+        "sourceTitle": "Making AI helpful for everyone - Google AI - Google AI",
+        "sourceUrl": "https://developers.google.cn/ai/",
+        "sourceType": "",
+        "author": "",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+        "supportsViewpoints": [
+          "vp_9xdgkgl"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "value"
+      }
+    ],
+    "evidenceRelations": [
+      {
+        "id": "rel_1e2oe8w",
+        "relationId": "rel_1e2oe8w",
+        "from": "vp_zjsylga",
+        "to": "vp_pvay20z",
+        "sourceViewpointId": "vp_zjsylga",
+        "targetViewpointId": "vp_pvay20z",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1e2z5h1",
+        "relationId": "rel_1e2z5h1",
+        "from": "vp_zjsylga",
+        "to": "vp_yv97j4z",
+        "sourceViewpointId": "vp_zjsylga",
+        "targetViewpointId": "vp_yv97j4z",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1mkiyyw",
+        "relationId": "rel_1mkiyyw",
+        "from": "vp_zjsylga",
+        "to": "vp_72s6rt6",
+        "sourceViewpointId": "vp_zjsylga",
+        "targetViewpointId": "vp_72s6rt6",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_ys3u22",
+        "relationId": "rel_ys3u22",
+        "from": "vp_zjsylga",
+        "to": "vp_9xdgkgl",
+        "sourceViewpointId": "vp_zjsylga",
+        "targetViewpointId": "vp_9xdgkgl",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1fukn3d",
+        "relationId": "rel_1fukn3d",
+        "from": "vp_pvay20z",
+        "to": "vp_yv97j4z",
+        "sourceViewpointId": "vp_pvay20z",
+        "targetViewpointId": "vp_yv97j4z",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_dkpyb8",
+        "relationId": "rel_dkpyb8",
+        "from": "vp_pvay20z",
+        "to": "vp_72s6rt6",
+        "sourceViewpointId": "vp_pvay20z",
+        "targetViewpointId": "vp_72s6rt6",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1kxebq",
+        "relationId": "rel_1kxebq",
+        "from": "vp_pvay20z",
+        "to": "vp_9xdgkgl",
+        "sourceViewpointId": "vp_pvay20z",
+        "targetViewpointId": "vp_9xdgkgl",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_1lqejjb",
+        "relationId": "rel_1lqejjb",
+        "from": "vp_yv97j4z",
+        "to": "vp_72s6rt6",
+        "sourceViewpointId": "vp_yv97j4z",
+        "targetViewpointId": "vp_72s6rt6",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_qfmhkh",
+        "relationId": "rel_qfmhkh",
+        "from": "vp_yv97j4z",
+        "to": "vp_9xdgkgl",
+        "sourceViewpointId": "vp_yv97j4z",
+        "targetViewpointId": "vp_9xdgkgl",
+        "type": "insufficient_evidence",
+        "relationType": "insufficient_evidence",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "至少一方缺少可追溯证据，关系暂不确定。",
+        "explanation": "至少一方缺少可追溯证据，关系暂不确定。",
+        "createdAt": ""
+      },
+      {
+        "id": "rel_n944g3",
+        "relationId": "rel_n944g3",
+        "from": "vp_72s6rt6",
+        "to": "vp_9xdgkgl",
+        "sourceViewpointId": "vp_72s6rt6",
+        "targetViewpointId": "vp_9xdgkgl",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "inferred",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [],
+        "evidenceScope": "relation",
+        "rationale": "主题相关，未发现直接相反表达。",
+        "explanation": "主题相关，未发现直接相反表达。",
+        "createdAt": ""
+      }
+    ],
+    "evidenceGroups": [
+      {
+        "key": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+        "sourceIds": [
+          "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b"
+        ],
+        "count": 1
+      },
+      {
+        "key": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+        "sourceIds": [
+          "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b"
+        ],
+        "count": 1
+      },
+      {
+        "key": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+        "sourceIds": [
+          "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674"
+        ],
+        "count": 1
+      },
+      {
+        "key": "https://ai-bot.cn/",
+        "sourceIds": [
+          "https://ai-bot.cn/"
+        ],
+        "count": 1
+      },
+      {
+        "key": "https://www.ibm.com/think/topics/artificial-intelligence",
+        "sourceIds": [
+          "https://www.ibm.com/think/topics/artificial-intelligence"
+        ],
+        "count": 1
+      },
+      {
+        "key": "https://developers.google.cn/ai/",
+        "sourceIds": [
+          "https://developers.google.cn/ai/"
+        ],
+        "count": 1
+      }
+    ],
+    "evidenceStats": {
+      "evidenceCount": 5,
+      "verifiedCount": 3,
+      "unverifiedCount": 0,
+      "contestedCount": 0,
+      "sourceMissingCount": 0,
+      "sourceGroups": 6
+    },
+    "gaps": [
+      {
+        "id": "gap_omh5ln",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。",
+        "relatedViewpointIds": [
+          "vp_zjsylga"
+        ],
+        "queryCandidates": [
+          "AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：AI Agent 架构的优化应关注信息流动的优化，而非单纯追求 Agent 数量。"
+      },
+      {
+        "id": "gap_1klefqa",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。",
+        "relatedViewpointIds": [
+          "vp_pvay20z"
+        ],
+        "queryCandidates": [
+          "现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：现代Agent系统可以概括为Model + Harness + Context + Tools + Environment + Verifier。"
+      },
+      {
+        "id": "gap_1h6o10z",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：Python-Use 是一种执行范式，而非完整解决方案",
+        "relatedViewpointIds": [
+          "vp_yv97j4z"
+        ],
+        "queryCandidates": [
+          "Python-Use 是一种执行范式，而非完整解决方案 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：Python-Use 是一种执行范式，而非完整解决方案"
+      },
+      {
+        "id": "gap_1ghqhik",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：AI工具集官网是一个全面且实用的AI工具资源平台。",
+        "relatedViewpointIds": [
+          "vp_72s6rt6"
+        ],
+        "queryCandidates": [
+          "AI工具集官网是一个全面且实用的AI工具资源平台。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：AI工具集官网是一个全面且实用的AI工具资源平台。"
+      },
+      {
+        "id": "gap_1p7ovtt",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。",
+        "relatedViewpointIds": [
+          "vp_9xdgkgl"
+        ],
+        "queryCandidates": [
+          "Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。 不同观点"
+        ],
+        "priority": "medium",
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：Google AI致力于利用科技改善生活，并秉持负责任的态度，依托先进技术打造出色的产品和平台，造福全球数十亿人。"
+      }
+    ],
+    "adaptiveRounds": [
+      {
+        "round": 1,
+        "queries": [
+          "AI Agent 架构的优化应关注信息流动的优化",
+          "现代Agent系统可以概括为Model + Harness + Context + Tools + Environmen",
+          "Python-Use 是一种执行范式"
+        ],
+        "queryPlan": [
+          {
+            "query": "AI Agent 架构的优化应关注信息流动的优化",
+            "provider": "web",
+            "gapId": "gap_omh5ln",
+            "reason": "证据不足时需要扩展不同来源。"
+          },
+          {
+            "query": "现代Agent系统可以概括为Model + Harness + Context + Tools + Environmen",
+            "provider": "web",
+            "gapId": "gap_1klefqa",
+            "reason": "证据不足时需要扩展不同来源。"
+          },
+          {
+            "query": "Python-Use 是一种执行范式",
+            "provider": "web",
+            "gapId": "gap_1h6o10z",
+            "reason": "证据不足时需要扩展不同来源。"
+          }
+        ],
+        "searchCount": 3,
+        "zhihuSearches": 0,
+        "webSearches": 3,
+        "failedSearches": 2,
+        "newSources": 0,
+        "newAnalyses": 0,
+        "sourceTypes": {},
+        "gapIds": [
+          "gap_omh5ln",
+          "gap_1klefqa",
+          "gap_1h6o10z"
+        ],
+        "reason": "knowledge_gaps",
+        "sourceStats": {
+          "zhihuSearches": 0,
+          "webSearches": 3,
+          "failedSearches": 2,
+          "totalSearches": 3,
+          "newSources": 0,
+          "sourceTypes": {}
+        }
+      }
+    ],
+    "adaptiveRound": 1,
+    "adaptiveStopReason": "no_new_sources",
     "reportMeta": {
       "title": "",
       "favorite": false,
@@ -646,12 +3859,197 @@
       "savedAt": "",
       "updatedAt": ""
     },
-    "quality": null,
+    "quality": {
+      "sourceCount": 6,
+      "fullSources": 0,
+      "partialSources": 6,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 100,
+      "citationRate": 0,
+      "evidenceCount": 5,
+      "summaryOnly": false,
+      "partial": true,
+      "legacyScore": 60,
+      "scoreVersion": "2.0",
+      "scoreHeuristic": true,
+      "completeness": {
+        "score": 54,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "fullSources": 0,
+        "partialSources": 6,
+        "summarySources": 0,
+        "failedSources": 0,
+        "truncatedSources": 3,
+        "failedAnalyses": 0,
+        "reasons": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "3 条来源存在正文截断。"
+        ]
+      },
+      "evidenceReliability": {
+        "score": 18,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "checked": 12,
+        "verified": 3,
+        "verifiedReferences": 0,
+        "totalReferences": 6,
+        "verifiedEvidence": 3,
+        "totalEvidence": 6,
+        "missingExcerpt": 6,
+        "missingSource": 0,
+        "unavailableContent": 0,
+        "unverified": 9,
+        "reasons": [
+          "6 条引用缺少可核验摘录。"
+        ]
+      },
+      "topicCoverage": {
+        "score": 13,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "questionCount": 8,
+        "coveredCount": 1,
+        "fullCount": 1,
+        "questions": [
+          {
+            "id": "q1",
+            "question": "当前主流技术路线和架构由哪些部分组成？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": true,
+            "score": 100
+          },
+          {
+            "id": "q2",
+            "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q3",
+            "question": "实际工程实现中的关键技术约束和取舍是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q4",
+            "question": "当前最主要的问题、失败模式和争议是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q5",
+            "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q6",
+            "question": "隐私、安全、权限和合规风险如何体现？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q7",
+            "question": "比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q8",
+            "question": "在不同场景和约束下应如何选择，依据是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          }
+        ],
+        "reasons": [
+          "7 个子问题没有完成“来源→正文→分析→证据”全链路。"
+        ]
+      },
+      "overall": {
+        "score": 30,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "algorithm": "stage40-quality-v2",
+        "warnings": [
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。"
+        ]
+      },
+      "score": 30,
+      "qualityLabel": "证据不足",
+      "warnings": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "3 条来源存在正文截断。",
+        "6 条引用缺少可核验摘录。",
+        "7 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ],
+      "coverage": 13,
+      "completedSteps": 10,
+      "totalSteps": 12,
+      "failedSteps": 2,
+      "gaps": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "3 条来源存在正文截断。",
+        "6 条引用缺少可核验摘录。",
+        "7 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。",
+        "有 2 个研究步骤未完成",
+        "部分引用缺少可核验摘录"
+      ],
+      "viewpointCount": 5,
+      "rounds": 1,
+      "generatedAt": "2026-11-26T05:45:10.698Z"
+    },
     "usage": null,
-    "stopReason": "用户取消",
-    "rounds": 0,
-    "toolCalls": 9,
-    "warnings": [],
-    "completion": "complete"
+    "stopReason": "",
+    "rounds": 1,
+    "toolCalls": 26,
+    "warnings": [
+      "缺少可分析来源：归纳「当前问题与限制」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「方案比较与选择」方向的观点、证据与限制",
+      "Web自适应检索失败：无法解析网页域名",
+      "Web自适应检索失败：无法解析网页域名",
+      "报告模型不可用，已基于逐篇分析生成本地综合报告",
+      "模型没有返回可解析的知识分析 JSON",
+      "报告基于部分正文，未获取完整全文",
+      "缺少可分析来源：归纳「当前问题与限制」方向的观点、证据与限制",
+      "缺少可分析来源：归纳「方案比较与选择」方向的观点、证据与限制"
+    ],
+    "completion": "partial"
   }
 }

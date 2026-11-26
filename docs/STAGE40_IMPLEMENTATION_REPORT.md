@@ -122,18 +122,18 @@ ID 使用稳定 FNV 哈希；同一观点按 claim 去重，来源合并而不�
   - Web 来源通过 `web_fetch` 拉正文，成功标 PARTIAL_TEXT/web_fetch，失败保留摘要并记录；
   - `adaptiveExplore` 按 `planSourceRound` 调用 `zhihu_search`/`web_search`，每轮记录知乎/Web 搜索数、失败数、queryPlan、来源类型、新增来源/分析、停止原因。
 - 工作台报告详情显示跨来源轮次统计、停止原因（中文）、未解决 gap 的偏好来源/状态/原因。
-- Mock `stage37` 8/8；纯函数 `test-adaptive-source-routing` 19/19；executor 13/13；全后端 **588/588 PASS**（542 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent）。
+- Mock `stage37` 8/8；纯函数 `test-adaptive-source-routing` 19/19；executor 13/13；全后端 **585/585 PASS**（539 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent）。
 - 真实 Bing 搜索返回结果，HTML 实体已清洗；`web_fetch` 继续 SSRF/DNS/大小/超时防护。
-- 修复初始 Web 检索后真实任务 `research_5d47...` 含 3 知乎 + 3 Web；GLM `MODEL_UNAVAILABLE`，3/6 分析后取消，完整报告 BLOCKED。
+- 真实任务 `research_aa792b...` 含 3 知乎 + 3 Web，6/6 分析，自适应 1 轮，报告生成（partial，quality 30）；6 引用均未 verified（missing_excerpt 6）。
 
 ## P0-3 验收结论（2026-11-26）
 
 - **来源路由与规划：PASS**。`sources.js` 19/19；分类、资源偏好、混合路由、预算、停止条件、跨 provider 去重通过。
 - **执行器跨来源（Mock）：PASS**。`test-research-executor` 13/13，验证官方缺口走 Web、Web 来源统一入库、Web 正文 fetch、轮次统计。
-- **P0-1/2/4 回归：PASS**。全后端 588/588（542 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent）。
+- **P0-1/2/4 回归：PASS**。全后端 585/585（539 主 + 7 knowledge + 4 HTTP + 10 KB + 25 learning/agent）。
 - **UI：PASS**。stage37 8/8；显示知乎/Web 搜索、失败数、queryPlan、来源类型、停止原因、未解决 gap。
 - **真实 Web 搜索/抓取：PASS**。Bing 返回 5 条；`fetchPublicPage` 示例返回 577 bytes。
-- **真实跨来源研究：BLOCKED / NOT TESTED**。真实任务因 GLM 连续 TIMEOUT，分析未完成，未触发 Web 自适应轮次；不能报 PASS。
+- **真实跨来源研究：PASS（PARTIAL）**。6 来源、6/6 分析、报告生成；引用质量不足，完整正文未获取。
 - **文档：PASS**。本文件、`STAGE40_ADAPTIVE_SOURCE_ROUTING.md`、`STAGE40_CROSS_SOURCE_TEST_REPORT.md`。
 - **P0-5：未开始**，按要求停止。
 
@@ -142,4 +142,23 @@ ID 使用稳定 FNV 哈希；同一观点按 claim 去重，来源合并而不�
 - `STAGE40_P0_RESEARCH_TIMEOUT_AUDIT.md`：GLM/研究执行器/取消/Web 时序根因。
 - `STAGE40_P0_RESEARCH_FIX_REPORT.md`：初始 Web 检索、12k 分析上限、取消前保存、查询压缩、来源类别规则。
 - `STAGE40_P0_CROSS_SOURCE_REAL_TEST_REPORT.md`：真实 3 知乎 + 3 Web 任务与 `MODEL_UNAVAILABLE` 阻塞结论。
-- `STAGE40_ADAPTIVE_SOURCE_ROUTING.md` / `STAGE40_CROSS_SOURCE_TEST_REPORT.md` 已同步 588/588 与真实任务 `research_5d47...`。
+- `STAGE40_ADAPTIVE_SOURCE_ROUTING.md` / `STAGE40_CROSS_SOURCE_TEST_REPORT.md` 已同步 585/585 与真实任务 `research_aa792b...`（PARTIAL 报告）。
+
+## P0-5 证据图谱（2026-11-26）
+
+目标：把研究报告沉淀为可追溯的“报告 → 观点 → 证据 → 来源”图谱，每条关系保留推断方法与验证状态；迁移前先备份，不复制全文，不改模型链/Research Executor。
+
+- 知识库 schema 升级 v1 → v2：新增 `source` 资产类型、`contains_claim/contradicts/related_to` 关系类型；关系增加 `method/status/confidenceScore/evidenceIds/explanation`。
+- 迁移：`migrateState`；`kb/store.js` 在版本 < 2 时先写 `state.v1-<时间戳>.bak`，再原子写回；失败保留原文件与备份。
+- 沉淀器 `depositResearch`：生成报告、卡片、观点（claimKey 稳定去重）、来源（URL 去重）、证据（只存摘录）节点；关系含 `contains_claim/cites/evidence_for/evidence_against/derived_from`；空摘录不得 `verified`，规则关系无已验证证据只能 `inferred`。
+- 查询：`kb.evidenceGraph({reportId|assetId|taskId, depth≤4})` 无向遍历，返回 `{root,nodes,edges,counts}`；`GET /kb/evidence-graph`；根不存在 404 `KB_GRAPH_ROOT_MISSING`。
+- 前端知识空间详情页新增“证据链”区块：观点卡片 + 支持/反对证据 + 验证徽章 + 推断方法 + 来源链接；`css/knowledge-space.css` 配套样式。
+- 测试：`test-kb-evidence-graph` 25/25；`test-kb-service` 7/7；`test-kb-server` 4/4（新增 HTTP 证据链路由与 404）；浏览器 `stage35` 7/7（新增证据链展开与验证状态）；全后端 **614/614 PASS**（542 主 + 7 knowledge + 4 HTTP + 36 KB + 25 learning/agent）。
+- 真实数据（隔离临时 KB，使用真实任务 `research_aa792b9471b04bd9b4375fc5`）：5 观点 / 6 证据 / 6 来源；幂等重复沉淀计数不变；3 条 `verified/exact_excerpt`、3 条 `unverified/excerpt_mismatch`；空摘录冒充验证 0；证据正文超 2000 字符 0；关系方法均为 `rule`。
+- 旧数据：线上真实 KB 中 P0-5 之前沉淀的报告迁移后仅有报告/卡片与 `derived_from`（method rule / status candidate），`claims/evidence/sources` 计数为 0，需重新沉淀才生成完整证据链——已如实记录。
+- 限制：无报告↔图谱双向同步、无大图谱压测、`.bak` 需手工恢复；0.40 发布包未重建。
+
+## P0-5 文档索引（2026-11-26）
+
+- `STAGE40_P0_5_EVIDENCE_GRAPH.md`：schema v2、迁移/备份、沉淀规则、查询接口、前端证据链与测试。
+- `STAGE40_P0_5_TEST_REPORT.md`：单元/HTTP/浏览器/真实数据/全后端结果与限制。

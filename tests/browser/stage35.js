@@ -131,6 +131,28 @@ let api; let mockAgent;
       await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-topics")?.innerText.includes("0 条知识")', 3000);
       await api.screenshot(path.join(__dirname, "shots", "35-topic-count-after-delete.png"));
     });
+
+    await test("研究报告详情可展开证据链并区分验证状态", async () => {
+      mockAgent.seedKb([{ id: "kb_report_chain", type: "research_report", title: "证据链研究报告", summary: "报告→观点→证据→来源", content: "研究报告正文" }]);
+      await api.click('#lks-knowledge-space .lks-kb-tab[data-tab="assets"]');
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-assets")?.innerText.includes("证据链研究报告")', 5000);
+      await api.evalPage(`(() => { const list = [...document.querySelectorAll("#lks-knowledge-space .lks-kb-asset")]; const target = list.find((node) => node.innerText.includes("证据链研究报告")); if (!target) throw new Error("找不到研究报告卡片"); target.click(); return true; })()`);
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-detail")?.innerText.includes("证据链研究报告")', 5000);
+      await api.clickByText("#lks-knowledge-space .lks-kb-chain", "展开证据链");
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-chain")?.innerText.includes("已验证")', 6000);
+      const chain = await api.evalPage('document.querySelector("#lks-knowledge-space .lks-kb-chain")?.innerText || ""');
+      assert(chain.includes("观点 1"), "证据链缺少观点统计：" + chain.slice(0, 120));
+      assert(chain.includes("证据 1"), "证据链缺少证据统计");
+      assert(chain.includes("来源 1"), "证据链缺少来源统计");
+      assert(chain.includes("成本会持续下降"), "证据链缺少观点标题");
+      assert(chain.includes("已验证"), "证据链未区分验证状态");
+      assert(chain.includes("规则推断"), "证据链未展示推断方法");
+      assert(chain.includes("来源样例"), "证据链缺少来源标题");
+      assert(!chain.includes("模型成本在两年内下降了一个数量级。模型成本"), "证据链疑似复制正文");
+      await api.evalPage('document.querySelector("#lks-knowledge-space .lks-kb-chain")?.scrollIntoView({ block: "center" })');
+      await sleep(250);
+      await api.screenshot(path.join(__dirname, "shots", "35-evidence-chain.png"));
+    });
   } catch (error) {
     RESULTS.push({ name: "fatal", status: "FAIL", detail: error.message });
     console.error(error);

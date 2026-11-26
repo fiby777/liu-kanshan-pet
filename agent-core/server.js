@@ -2082,6 +2082,18 @@ export function createApp(options = {}) {
     try { return res.json({ success: true, data: await kb.graph(req.query || {}) }); } catch (error) { return kbFailure(res, error); }
   });
 
+  app.get("/kb/evidence-graph", async (req, res) => {
+    try {
+      const data = await kb.evidenceGraph({
+        reportId: req.query?.reportId || "",
+        assetId: req.query?.assetId || "",
+        taskId: req.query?.taskId || "",
+        depth: req.query?.depth,
+      });
+      return res.json({ success: true, data });
+    } catch (error) { return kbFailure(res, error); }
+  });
+
   app.get("/kb/export", async (_req, res) => {
     try { return res.json({ success: true, data: await kb.exportState() }); } catch (error) { return kbFailure(res, error); }
   });

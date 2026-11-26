@@ -4,8 +4,12 @@
   const API = () => window.LiuKanshanAgent;
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
-  const TYPE_LABELS = { zhihu_question: "知乎问题", zhihu_answer: "知乎回答", zhihu_article: "专栏文章", web_article: "网页", note: "笔记", card: "卡片", viewpoint: "观点", evidence: "证据", research_report: "研究报告", research_result: "研究结果", learning_summary: "学习总结", manual: "手动" };
-  const state = { open: false, tab: "home", stats: null, assets: [], topics: [], tags: [], graph: null, detail: null, editing: false, busy: false };
+  const TYPE_LABELS = { zhihu_question: "知乎问题", zhihu_answer: "知乎回答", zhihu_article: "专栏文章", web_article: "网页", note: "笔记", card: "卡片", viewpoint: "观点", evidence: "证据", source: "来源", research_report: "研究报告", research_result: "研究结果", learning_summary: "学习总结", manual: "手动" };
+  const VERIFICATION_LABELS = { verified: "已验证", unverified: "未验证", disputed: "有争议", inferred: "推断", cited: "已引用", unknown: "未知" };
+  const METHOD_LABELS = { rule: "规则推断", model: "模型推断", manual: "人工建立", import: "导入" };
+  const CONFIDENCE_LABELS = { high: "高", medium: "中", low: "低" };
+  const CHAIN_TYPES = new Set(["research_report", "research_result", "viewpoint", "evidence", "source"]);
+  const state = { open: false, tab: "home", stats: null, assets: [], topics: [], tags: [], graph: null, detail: null, editing: false, busy: false, chain: null, chainLoading: false };
 
   let root = null;
   let content = null;
@@ -38,6 +42,99 @@
   async function loadTags() { const result = await request("/kb/tags"); state.tags = Array.isArray(result.tags) ? result.tags : []; }
   async function loadGraph() { state.graph = await request("/kb/graph?limit=60"); }
 
+  async function loadChain(assetId) {
+    state.chainLoading = true; setStatus("加载证据链…");
+    try {
+      state.chain = await request(`/kb/evidence-graph?assetId=${encodeURIComponent(assetId)}`);
+      setStatus("");
+    } catch (error) {
+      state.chain = null;
+      setStatus(error.message || "证据链加载失败", "warn");
+    } finally {
+      state.chainLoading = false;
+      render();
+    }
+  }
+
+  function badge(text, className) { const node = el("span", `lks-kb-badge ${className || ""}`.trim(), text); return node; }
+
+  function renderChain(asset) {
+    const wrap = el("div", "lks-kb-chain");
+    const head = el("div", "lks-kb-chain-head");
+    head.appendChild(el("h4", "", "证据链"));
+    head.appendChild(el("small", "lks-kb-muted", "报告 → 观点 → 证据 → 来源，仅展示真实沉淀的节点。"));
+    wrap.appendChild(head);
+    const actions = el("div", "lks-kb-actions");
+    const toggle = el("button", "lks-kb-secondary", state.chain ? "重新加载证据链" : "展开证据链");
+    toggle.type = "button";
+    toggle.disabled = state.chainLoading;
+    toggle.addEventListener("click", () => { state.chain = null; loadChain(asset.id); });
+    actions.appendChild(toggle);
+    wrap.appendChild(actions);
+    const chain = state.chain;
+    if (!chain) return wrap;
+    const nodes = Array.isArray(chain.nodes) ? chain.nodes : [];
+    const edges = Array.isArray(chain.edges) ? chain.edges : [];
+    const counts = chain.counts || {};
+    wrap.appendChild(el("p", "lks-kb-muted", `观点 ${counts.claims || 0} · 证据 ${counts.evidence || 0} · 来源 ${counts.sources || 0}`));
+    if (!counts.claims && !counts.evidence) {
+      wrap.appendChild(el("p", "lks-kb-muted", "这条报告还没有可追溯的观点与证据，重新沉淀后会生成。"));
+      return wrap;
+    }
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    const evidenceOf = (claimId) => edges
+      .filter((edge) => edge.fromId === claimId && (edge.type === "evidence_for" || edge.type === "evidence_against"))
+      .map((edge) => ({ edge, node: byId.get(edge.toId) }))
+      .filter((item) => item.node);
+    const sourcesOf = (evidenceId) => edges
+      .filter((edge) => edge.fromId === evidenceId && edge.type === "cites")
+      .map((edge) => byId.get(edge.toId))
+      .filter(Boolean);
+    const claims = nodes.filter((node) => node.type === "viewpoint");
+    const orphans = nodes.filter((node) => node.type === "evidence").filter((node) => !claims.some((claim) => evidenceOf(claim.id).some((item) => item.node.id === node.id)));
+    const renderEvidence = (node, edge) => {
+      const row = el("div", "lks-kb-evidence");
+      const verification = node.metadata?.verificationStatus || "unknown";
+      const line = el("div", "lks-kb-evidence-head");
+      line.appendChild(badge(VERIFICATION_LABELS[verification] || verification, `lks-kb-badge-${verification}`));
+      if (edge?.type === "evidence_against") line.appendChild(badge("反对", "lks-kb-badge-against"));
+      else line.appendChild(badge("支持", "lks-kb-badge-for"));
+      if (edge?.method) line.appendChild(el("small", "lks-kb-muted", METHOD_LABELS[edge.method] || edge.method));
+      if (edge?.confidence) line.appendChild(el("small", "lks-kb-muted", `置信度 ${CONFIDENCE_LABELS[edge.confidence] || edge.confidence}`));
+      row.appendChild(line);
+      const excerpt = node.content || node.metadata?.excerpt || node.metadata?.claim || "";
+      row.appendChild(el("p", "lks-kb-evidence-text", excerpt || "（无摘录）"));
+      if (node.metadata?.reason) row.appendChild(el("small", "lks-kb-muted", `原因：${node.metadata.reason}`));
+      sourcesOf(node.id).forEach((source) => {
+        const lineSource = el("small", "lks-kb-muted");
+        lineSource.textContent = `来源：${source.title || "未命名来源"}`;
+        row.appendChild(lineSource);
+        if (source.source?.url) {
+          const link = el("a", "lks-kb-link", "查看来源");
+          link.href = source.source.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+          row.appendChild(link);
+        }
+      });
+      return row;
+    };
+    claims.forEach((claim) => {
+      const block = el("div", "lks-kb-claim");
+      const title = el("div", "lks-kb-claim-head");
+      title.appendChild(el("strong", "", claim.title || claim.metadata?.claim || "观点"));
+      if (claim.metadata?.status) title.appendChild(badge(claim.metadata.status, "lks-kb-badge-status"));
+      block.appendChild(title);
+      const items = evidenceOf(claim.id);
+      if (!items.length) block.appendChild(el("p", "lks-kb-muted", "这条观点还没有关联证据。"));
+      items.forEach((item) => block.appendChild(renderEvidence(item.node, item.edge)));
+      wrap.appendChild(block);
+    });
+    if (orphans.length) {
+      wrap.appendChild(el("h4", "", "其他证据"));
+      orphans.forEach((node) => wrap.appendChild(renderEvidence(node, null)));
+    }
+    return wrap;
+  }
+
   function assetCard(asset) {
     const card = el("button", "lks-kb-asset");
     card.type = "button";
@@ -56,6 +153,7 @@
       setStatus("加载知识详情…");
       const result = await request(`/kb/assets/${encodeURIComponent(id)}`);
       state.detail = result;
+      state.chain = null;
       render();
       setStatus("");
     } catch (error) { setStatus(error.message || "知识详情加载失败", "warn"); }
@@ -67,7 +165,7 @@
     const asset = detail.asset;
     const wrap = el("div", "lks-kb-detail");
     const back = el("button", "lks-kb-back", "← 返回知识列表");
-    back.type = "button"; back.addEventListener("click", () => { state.detail = null; state.editing = false; render(); });
+    back.type = "button"; back.addEventListener("click", () => { state.detail = null; state.editing = false; state.chain = null; render(); });
     wrap.appendChild(back);
     wrap.appendChild(el("div", "lks-kb-type", TYPE_LABELS[asset.type] || asset.type));
     wrap.appendChild(el("h3", "", asset.title || "未命名知识"));
@@ -111,6 +209,7 @@
       });
       actions.appendChild(edit); actions.appendChild(del); wrap.appendChild(actions);
     }
+    if (CHAIN_TYPES.has(asset.type)) wrap.appendChild(renderChain(asset));
     const tags = el("p", "lks-kb-muted");
     tags.textContent = `标签：${asset.tags?.length ? asset.tags.map((id) => state.tags.find((tag) => tag.id === id)?.name || id).join("、") : "无"} · 更新时间：${new Date(asset.updatedAt || asset.createdAt).toLocaleString()}`;
     wrap.appendChild(tags);
