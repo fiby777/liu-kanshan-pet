@@ -107,7 +107,7 @@ const TOOL_DEFS = Object.freeze([
     name: "research_generate_report",
     description: "基于逐篇真实分析生成正式研究报告，包含观点比较、证据矩阵、引用和 13 节结构；不得把摘要当全文。",
     permission: "read",
-    args: { topic: "string", question: "string", sources: "array", analyses: "object", quality: "object", viewpoints: "array", evidence: "array", partial: "boolean", summaryOnly: "boolean" },
+    args: { topic: "string", question: "string", sources: "array", analyses: "object", quality: "object", viewpoints: "array", evidence: "array", claims: "array", conflicts: "array", partial: "boolean", summaryOnly: "boolean" },
     timeoutMs: 125000,
   },
   {
@@ -297,6 +297,37 @@ function normalizeArgs(toolName, args) {
         ? source.analyses
         : {},
       quality: source.quality && typeof source.quality === "object" ? source.quality : {},
+      viewpoints: (Array.isArray(source.viewpoints) ? source.viewpoints : []).slice(0, 24).map((item) => ({
+        claimId: normalizeText(item?.claimId, 80),
+        claim: normalizeText(item?.claim, 600),
+        sourceIds: Array.isArray(item?.sourceIds) ? item.sourceIds.slice(0, 8).map((id) => normalizeText(id, 120)) : [],
+        scope: Array.isArray(item?.scope) ? item.scope.slice(0, 6).map((value) => normalizeText(value, 200)) : [],
+      })),
+      evidence: (Array.isArray(source.evidence) ? source.evidence : []).slice(0, 24).map((item) => ({
+        evidenceId: normalizeText(item?.id || item?.evidenceId, 120),
+        claim: normalizeText(item?.claim, 600),
+        status: normalizeText(item?.status, 40),
+        sourceId: normalizeText(item?.sourceId, 120),
+        excerptLength: normalizeText(item?.excerpt, 500).length,
+      })),
+      claims: (Array.isArray(source.claims) ? source.claims : []).slice(0, 16).map((item) => ({
+        claimId: normalizeText(item?.claimId, 80),
+        claim: normalizeText(item?.claim, 600),
+        risks: (Array.isArray(item?.risks) ? item.risks : []).slice(0, 8).map((risk) => ({
+          kind: normalizeText(risk?.kind, 40),
+          status: normalizeText(risk?.status, 20),
+          basis: normalizeText(risk?.basis, 300),
+        })),
+        averageStrength: Number.isFinite(Number(item?.averageStrength)) ? Math.round(Number(item.averageStrength)) : null,
+      })),
+      conflicts: (Array.isArray(source.conflicts) ? source.conflicts : []).slice(0, 8).map((item) => ({
+        conflictId: normalizeText(item?.conflictId, 80),
+        resolution: normalizeText(item?.resolution, 200),
+        dimensions: (Array.isArray(item?.dimensions) ? item.dimensions : []).slice(0, 8).map((dim) => ({
+          key: normalizeText(dim?.key, 40),
+          status: normalizeText(dim?.status, 20),
+        })),
+      })),
       partial: source.partial === true,
       summaryOnly: source.summaryOnly === true,
     };

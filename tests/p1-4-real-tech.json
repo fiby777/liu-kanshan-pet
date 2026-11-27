@@ -1,0 +1,217 @@
+{
+  "id": "research_03ecae6aa93848edbef2f3a0",
+  "mode": "full",
+  "goal": "比较 Node.js 与 Deno 在模块解析和权限模型上的差异，并说明各自适用场景",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 907782,
+  "cancelledAfterMs": 0,
+  "adaptiveStopReason": "no_new_value",
+  "rounds": [
+    {
+      "round": 1,
+      "queries": [
+        "Node js 与 Deno"
+      ],
+      "queryPlan": [
+        {
+          "query": "Node js 与 Deno",
+          "provider": "web",
+          "gapId": "gap_ldhrc3",
+          "reason": "证据不足时需要扩展不同来源。"
+        }
+      ],
+      "zhihuSearches": 0,
+      "webSearches": 1,
+      "failedSearches": 1,
+      "newSources": 0,
+      "newIndependentSources": 0,
+      "newEvidence": 0,
+      "newAnalyses": 0,
+      "qualityBefore": 68,
+      "qualityAfter": 68,
+      "qualityDelta": 0,
+      "marginalBenefit": 0,
+      "resolvedGapIds": [],
+      "unresolvedGapIds": [
+        "gap_ldhrc3",
+        "gap_1171mfr",
+        "gap_6e8cuz",
+        "gap_htq2hu",
+        "gap_5vd22t",
+        "gap_k1493v",
+        "gap_rxte95",
+        "gap_d6hnat"
+      ],
+      "failureReasons": [
+        "web_search_failed:fetch failed"
+      ],
+      "decision": "stop"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1977099746171720698",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1018
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2093014201618928200",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1057
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2066286237523108653",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1053
+    },
+    {
+      "url": "https://nodejs.org/zh-cn",
+      "provider": "web",
+      "type": "documentation",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 127
+    },
+    {
+      "url": "https://node.org.cn/",
+      "provider": "web",
+      "type": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 883
+    },
+    {
+      "url": "https://nodejs.cn/",
+      "provider": "web",
+      "type": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 1676
+    }
+  ],
+  "gaps": [
+    {
+      "id": "gap_ldhrc3",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：Node.js 是一个免费、开源、跨平台的 JavaScript 运行时环境。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_1171mfr",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：Node.js 提供了长期支持的版本（LTS）和包含新功能的版本。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_6e8cuz",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：Node.js 允许开发者创建服务器、Web 应用、命令行工具和脚本。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_htq2hu",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：Node.js 可以在任何地方运行 JavaScript。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_5vd22t",
+      "type": "missing_counterargument",
+      "description": "已识别 4 条有来源的主张，但没有任何反对观点，可能存在确认偏误。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.7,
+      "observed": true,
+      "basis": [
+        "有来源主张 4 条",
+        "反对关系 0 条"
+      ]
+    },
+    {
+      "id": "gap_k1493v",
+      "type": "missing_source",
+      "description": "研究类型「technology」要求 documentation、official 类来源，当前缺少：official。",
+      "priority": "high",
+      "status": "open",
+      "confidence": 0.9,
+      "observed": true,
+      "basis": [
+        "必需类型 documentation/official",
+        "缺失 official"
+      ]
+    },
+    {
+      "id": "gap_rxte95",
+      "type": "incomplete_coverage",
+      "description": "研究覆盖度 56/100（子问题覆盖 13%），仍有子问题没有可用来源。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "coverage=56",
+        "subQuestionCoverage=0.13",
+        "仅 1/8 个子问题有可用来源",
+        "缺少必需来源类型：official"
+      ]
+    },
+    {
+      "id": "gap_d6hnat",
+      "type": "missing_primary_source",
+      "description": "缺少official类型来源",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.5,
+      "observed": false,
+      "basis": []
+    }
+  ],
+  "partialReasons": {
+    "reasons": [
+      {
+        "code": "source_partial",
+        "reason": "3 条来源只有部分正文或摘要。",
+        "severity": "medium"
+      },
+      {
+        "code": "analysis_failed",
+        "reason": "2 条来源分析失败。",
+        "severity": "high"
+      }
+    ],
+    "partial": true,
+    "highestSeverity": "high"
+  },
+  "quality": {
+    "score": 45,
+    "v3": null
+  }
+}

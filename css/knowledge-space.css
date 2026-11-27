@@ -82,3 +82,19 @@
   font-size: 11px;
   font-family: "SFMono-Regular", Consolas, monospace;
 }
+
+/* P1-5：知识图谱增强（跨报告关联、关系来源与时效标记） */
+.lks-kb-type-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lks-kb-relation-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lks-kb-relation-head h4 { margin: 8px 0; }
+.lks-kb-relation-filter { width: auto; flex: 0 0 auto; font-size: 12px; padding: 2px 6px; }
+.lks-kb-relation, .lks-kb-link-row { display: block; padding: 6px 8px; border-left: 2px solid var(--lks-border, #e5dfd4); margin: 4px 0; }
+.lks-kb-relation-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lks-kb-relation .lks-kb-link, .lks-kb-link-row .lks-kb-link { background: none; border: 0; padding: 0; color: var(--lks-accent, #2d6a4f); cursor: pointer; font: inherit; text-align: left; }
+.lks-kb-links { margin-top: 8px; }
+.lks-kb-badge-fresh-current { background: #e7f4ec; color: #22633f; }
+.lks-kb-badge-fresh-possibly_outdated { background: #fdf1d8; color: #7a5411; }
+.lks-kb-badge-fresh-superseded { background: #f2e4e4; color: #7d2b2b; }
+.lks-kb-badge-status-verified { background: #e7f4ec; color: #22633f; }
+.lks-kb-badge-status-inferred { background: #eef0f6; color: #3f4d70; }
+.lks-kb-badge-status-candidate { background: #f6efe2; color: #6b4b16; }

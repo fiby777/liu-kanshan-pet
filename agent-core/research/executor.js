@@ -11,11 +11,16 @@ import { extractViewpoints } from "../exploration/viewpoints.js";
 import { classifyViewpointRelations, attachRelationEvidence } from "../exploration/relations.js";
 import { buildEvidenceChain } from "../exploration/evidence.js";
 import { detectGaps } from "../exploration/gaps.js";
-import { classifyResearchType } from "../exploration/research-types.js";
-import { ADAPTIVE_LIMITS } from "../exploration/adaptive.js";
-import { buildQuality } from "../exploration/quality.js";
+import { buildArgumentAnalysis } from "../exploration/arguments.js";
+import { classifyResearchType, sourcePlanFor } from "../exploration/research-types.js";
+import { assessSources, normalizeSourceMeta } from "../exploration/source-quality.js";
+import { normalizeGap } from "../exploration/schema.js";
+import { ADAPTIVE_LIMITS, decideAfterRound, evaluateRound, planAdaptiveRound } from "../exploration/adaptive.js";
+import { buildQuality, buildQualityV3, capQualityGrade } from "../exploration/quality.js";
 import { classifySourceType, sourceTypeLabel, sourcePreferenceForGap, planSourceRound, summarizeSourceStats } from "../exploration/sources.js";
-import { mapRelationEvidenceIds, syncEvidenceChain, unifyReportEvidence } from "./evidence-verify.js";
+import { mapRelationEvidenceIds, normalizeExcerpt, syncEvidenceChain, unifyReportEvidence } from "./evidence-verify.js";
+import { buildClaimTraces } from "./claim-trace.js";
+import { buildPartialReasons, buildReportSections } from "./report-sections.js";
 
 export const RESEARCH_EXECUTION_VERSION = 1;
 
@@ -47,6 +52,7 @@ export function createResearchExecutor({
   maxSources = 50,
   maxSearchCount = 3,
   adaptive = false,
+  maxTaskMs = 0,
 } = {}) {
   if (!store) throw new Error("createResearchExecutor 需要 Task Store");
   if (!tools || typeof tools.execute !== "function") throw new Error("createResearchExecutor 需要工具注册表");
@@ -54,6 +60,8 @@ export function createResearchExecutor({
   const nowIso = () => new Date(now()).toISOString();
 
   const CONTENT_STATUS_RANK = { FAILED: 0, PENDING: 0, SUMMARY_ONLY: 1, PARTIAL_TEXT: 2, FULL_TEXT: 3 };
+  // web_fetch 的默认正文上限（agent-core/web/fetch.js 的 maxChars 默认值）。
+  const WEB_FETCH_TEXT_LIMIT = 60_000;
 
   function contentStatusOf(item) {
     if (["FULL_TEXT", "PARTIAL_TEXT", "SUMMARY_ONLY", "FAILED", "PENDING"].includes(item?.contentStatus)) {
@@ -166,6 +174,7 @@ export function createResearchExecutor({
         existing.sourceTypeLabel = existing.sourceTypeLabel || resolvedLabel;
         continue;
       }
+      const meta = normalizeSourceMeta({ ...item, url });
       next.push({
         id: String(item.id || contentHash || url),
         url,
@@ -173,7 +182,8 @@ export function createResearchExecutor({
         snippet: String(item.snippet || item.summary || "").slice(0, 500),
         contentType: String(item.contentType || ""),
         typeLabel: String(item.typeLabel || ""),
-        author: String(item.author || "").slice(0, 80),
+        author: meta.author,
+        publishedAt: meta.publishedAt,
         sourceProvider: resolvedProvider,
         sourceType: resolvedType,
         sourceTypeLabel: resolvedLabel,
@@ -304,15 +314,23 @@ export function createResearchExecutor({
         const item = data.items && data.items[0] ? data.items[0] : data;
         const body = String(item && (item.content || item.summary) || "").trim();
         if (!body) return { body: "", origin: "" };
-        const status = "PARTIAL_TEXT";
-        const persisted = await persistSourceContent({ ...item, url: source.url, title: source.title, contentOrigin: "web_fetch" }, status);
+        // P1-2 全文验证：web_fetch 返回的是整页可读文本（html_to_text）。
+        // 只有确实被截断（60k 字符上限 / 2MB 上限 / 工具显式标记）才降级为 PARTIAL_TEXT；
+        // 未被截断时按 FULL_TEXT 记录，并标明范围是整页文本而非正文抽取。
+        const truncated = item.isTruncated === true
+          || body.length >= WEB_FETCH_TEXT_LIMIT
+          || Number(data.bytes) >= 2 * 1024 * 1024;
+        const status = truncated ? "PARTIAL_TEXT" : "FULL_TEXT";
+        const persisted = await persistSourceContent({ ...item, url: source.url, title: source.title, contentOrigin: "web_fetch", isTruncated: truncated }, status);
         source.contentStatus = status;
-        source.availability = "summary";
+        source.availability = truncated ? "summary" : "full";
         source.contentOrigin = "web_fetch";
+        source.textScope = "page";
+        source.extractionMethod = "html_to_text";
         source.contentLength = body.length;
         source.contentRef = persisted.contentRef || "";
         source.contentHash = persisted.contentHash || "";
-        source.isTruncated = item.isTruncated === true || data.bytes >= 2 * 1024 * 1024;
+        source.isTruncated = truncated;
         source.fullAttempted = true;
         return { body, origin: "web_fetch" };
       } catch (error) {
@@ -348,6 +366,120 @@ export function createResearchExecutor({
     }
   }
 
+
+  // P1-2 方案 A：引文必须能在正文中逐字定位，否则丢弃并记录，绝不进入论据/风险/报告。
+  const VERBATIM_MIN_CHARS = 20;
+
+
+  // 方案 B：模型没给逐字原句时，从正文里确定性检索候选句（不改写、不生成），并标记来源方式。
+  const RETRIEVED_MIN_COVERAGE = 0.6;
+
+  function bigramSet(value) {
+    const out = new Set();
+    for (const run of String(value || "").toLowerCase().match(/[一-鿿]+/g) || []) {
+      for (let index = 0; index < run.length - 1; index += 1) out.add(run.slice(index, index + 2));
+    }
+    for (const token of String(value || "").toLowerCase().match(/[a-z0-9]{2,}/g) || []) out.add(token);
+    return out;
+  }
+
+  function findRetrievedQuote(claim, bodyText) {
+    const claimTokens = bigramSet(claim);
+    if (claimTokens.size < 4) return null;
+    const sentences = (String(bodyText || "").match(/[^。！？!?\n]+[。！？!?]?/g) || []).map((item) => item.trim()).filter(Boolean);
+    let best = null;
+    for (const sentence of sentences) {
+      if (sentence.length < VERBATIM_MIN_CHARS || sentence.length > 300) continue;
+      const sentenceTokens = bigramSet(sentence);
+      let hit = 0;
+      for (const token of claimTokens) if (sentenceTokens.has(token)) hit += 1;
+      const coverage = hit / claimTokens.size;
+      if (coverage < RETRIEVED_MIN_COVERAGE) continue;
+      if (!best || coverage > best.coverage || (coverage === best.coverage && sentence.length < best.quote.length)) {
+        best = { quote: sentence, coverage: Number(coverage.toFixed(2)) };
+      }
+    }
+    return best;
+  }
+
+  function sanitizeAnalysisQuotes(analysis, body) {
+    if (!analysis || typeof analysis !== "object") return analysis;
+    const bodyText = normalizeExcerpt(body);
+    const stat = { checked: 0, kept: 0, dropped: 0, excerptChecked: 0, excerptKept: 0, excerptDropped: 0 };
+    const accept = (value) => {
+      const quote = normalizeExcerpt(value);
+      if (!quote) return "";
+      if (quote.length < VERBATIM_MIN_CHARS) return "";
+      return bodyText.includes(quote) ? quote : "";
+    };
+    const viewpoints = Array.isArray(analysis.viewpoints) ? analysis.viewpoints : [];
+    for (const viewpoint of viewpoints) {
+      if (!viewpoint || typeof viewpoint !== "object") continue;
+      if (Array.isArray(viewpoint.supportingArguments)) {
+        const kept = [];
+        for (const raw of viewpoint.supportingArguments) {
+          stat.checked += 1;
+          const quote = accept(raw);
+          if (quote) {
+            stat.kept += 1;
+            if (!kept.includes(quote)) kept.push(quote);
+          } else {
+            stat.dropped += 1;
+          }
+        }
+        viewpoint.supportingArguments = kept;
+      }
+      // 模型常常只在 source.excerpt 里给原文；若它是逐字原句，就沿用为论据，避免整段证据被白白丢掉。
+      if (!Array.isArray(viewpoint.supportingArguments)) viewpoint.supportingArguments = [];
+      if (!viewpoint.supportingArguments.length) {
+        const fallbackQuote = accept(viewpoint.source?.excerpt);
+        if (fallbackQuote) {
+          viewpoint.supportingArguments = [fallbackQuote];
+          stat.checked += 1;
+          stat.kept += 1;
+          stat.promoted = (stat.promoted || 0) + 1;
+          viewpoint.argumentOrigin = "verbatim_excerpt";
+        }
+      }
+      if (!viewpoint.supportingArguments.length && viewpoint.content) {
+        const retrieved = findRetrievedQuote(viewpoint.content, body);
+        if (retrieved) {
+          viewpoint.supportingArguments = [retrieved.quote];
+          viewpoint.argumentOrigin = "retrieved_sentence";
+          viewpoint.quoteCoverage = retrieved.coverage;
+          stat.checked += 1;
+          stat.kept += 1;
+          stat.retrieved = (stat.retrieved || 0) + 1;
+        }
+      }
+      if (typeof viewpoint.excerpt === "string" && viewpoint.excerpt.trim()) {
+        stat.excerptChecked += 1;
+        const quote = accept(viewpoint.excerpt);
+        if (quote) {
+          stat.excerptKept += 1;
+          viewpoint.excerpt = quote;
+        } else {
+          stat.excerptDropped += 1;
+          viewpoint.excerpt = "";
+        }
+      }
+    }
+    for (const row of [...(Array.isArray(analysis.classifications) ? analysis.classifications : []), ...(Array.isArray(analysis.evidence) ? analysis.evidence : [])]) {
+      if (!row || typeof row !== "object" || typeof row.excerpt !== "string" || !row.excerpt.trim()) continue;
+      stat.excerptChecked += 1;
+      const quote = accept(row.excerpt);
+      if (quote) {
+        stat.excerptKept += 1;
+        row.excerpt = quote;
+      } else {
+        stat.excerptDropped += 1;
+        row.excerpt = "";
+      }
+    }
+    analysis.verbatimCheck = stat;
+    return analysis;
+  }
+
   async function analyzeOneSource(current, source) {
     const loaded = await sourceText(current, source);
     let body = loaded.body;
@@ -372,16 +504,47 @@ export function createResearchExecutor({
       title: source.title,
       url: source.url,
     });
+    const rawAnalysis = data.items && data.items[0] ? data.items[0] : null;
+    const analysis = sanitizeAnalysisQuotes(rawAnalysis, body);
     return {
       sourceId: source.id,
       status: "done",
       summaryOnly,
       analyzedChars: input.length,
       truncated: body.length > input.length,
-      analysis: data.items && data.items[0] ? data.items[0] : null,
+      analysis,
       contentOrigin: summaryOnly ? "official_api" : loaded.origin,
       analyzedAt: nowIso(),
     };
+  }
+
+  /**
+   * P1-1：来源评估只做展示与缺口判断；失败时写入 error，不阻断研究主流程。
+   */
+  function computeSourceAssessment(task, researchType) {
+    try {
+      const type = researchType || classifyResearchType(task.originalQuery || task.topic || "");
+      const plan = sourcePlanFor(type?.type || "topic");
+      const subQuestions = (task.subQuestions || []).map((item) => ({
+        id: item.id,
+        question: item.question || "",
+      }));
+      return assessSources({
+        sources: task.sources || [],
+        topic: task.topic || "",
+        question: task.originalQuery || "",
+        subQuestions,
+        researchType: type,
+        requiredTypes: plan.required,
+        now: Date.now(),
+      });
+    } catch (error) {
+      return {
+        version: "source-quality-1.0",
+        computedAt: new Date().toISOString(),
+        error: String(error?.message || error),
+      };
+    }
   }
 
   function buildExploration(task) {
@@ -392,7 +555,21 @@ export function createResearchExecutor({
     const rawRelations = classifyViewpointRelations(viewpoints);
     const chain = buildEvidenceChain({ sources, analyses, viewpoints, relations: rawRelations });
     const relations = attachRelationEvidence(rawRelations, viewpoints, chain.evidence);
-    const gaps = detectGaps({ viewpoints, relations, evidence: chain.evidence, researchType }).map((gap) => {
+    const baseGaps = detectGaps({
+      viewpoints,
+      relations,
+      evidence: chain.evidence,
+      researchType,
+      sources,
+      analyses,
+      subQuestions: task.subQuestions || [],
+      sourceAssessment: task.sourceAssessment || null,
+      topic: task.originalQuery || task.normalizedGoal || task.topic || "",
+    });
+    const assessedGaps = (task.sourceAssessment?.gaps || [])
+      .map((gap) => normalizeGap(gap))
+      .filter((gap) => !baseGaps.some((item) => item.type === gap.type));
+    const gaps = [...baseGaps, ...assessedGaps].map((gap) => {
       const preference = sourcePreferenceForGap(gap, researchType);
       return {
         ...gap,
@@ -402,10 +579,12 @@ export function createResearchExecutor({
         relatedQuestion: gap.relatedQuestion || gap.description || "",
       };
     });
+    const argumentAnalysis = buildArgumentAnalysis({ viewpoints, analyses, evidence: chain.evidence, relations });
     return {
       researchType,
       viewpoints,
       relations,
+      argumentAnalysis,
       evidenceChain: chain.evidence,
       evidenceRelations: chain.relations,
       evidenceGroups: chain.sourceGroups,
@@ -419,14 +598,24 @@ export function createResearchExecutor({
     let current = task;
     const history = Array.isArray(current.adaptiveRounds) ? [...current.adaptiveRounds] : [];
     let round = Number(current.adaptiveRound || 0);
+    const startedAt = Number(current.timings?.request_received ? Date.parse(current.timings.request_received) : Date.now()) || Date.now();
     while (round < ADAPTIVE_LIMITS.maxRounds && canCall(current)) {
       const exploration = buildExploration(current);
-      const plan = planSourceRound({
+      const qualityBefore = qualityScoreOf(current);
+      const gapIdsBefore = (exploration.gaps || []).filter((gap) => gap.status !== "resolved").map((gap) => gap.id);
+      const sourcesBefore = (current.sources || []).length;
+      const evidenceBefore = (exploration.evidenceChain || []).length;
+      const independentBefore = Number(current.sourceAssessment?.summary?.independentCount || 0) || new Set((current.sources || []).map((source) => source.url)).size;
+      const plan = planAdaptiveRound({
         round,
         gaps: exploration.gaps,
         history,
         researchType: exploration.researchType,
         limits: ADAPTIVE_LIMITS,
+        budget: { toolCalls: current.toolCalls || 0, maxToolCalls },
+        elapsedMs: Date.now() - startedAt,
+        maxElapsedMs: maxTaskMs,
+        cancelled: Boolean(signal?.aborted),
       });
       if (plan.action !== "search") {
         current = await save(current, {
@@ -446,62 +635,119 @@ export function createResearchExecutor({
         zhihuSearches: 0,
         webSearches: 0,
         failedSearches: 0,
+        fallbackSearches: 0,
         newSources: 0,
         newAnalyses: 0,
         sourceTypes: {},
         gapIds: plan.gaps.map((gap) => gap.id),
         reason: plan.reason,
+        failureReasons: [],
       };
       for (const entry of plan.queryPlan || []) {
         if (!canCall(current)) break;
         const query = entry.query;
-        const provider = entry.provider === "web" ? "web" : "zhihu";
-        record.searchCount += 1;
-        if (provider === "web") record.webSearches += 1;
-        else record.zhihuSearches += 1;
+        const primary = entry.provider === "web" ? "web" : "zhihu";
         record.queries.push(query);
-        record.queryPlan.push({ query, provider, gapId: entry.gapId || "", reason: entry.reason || "" });
-        try {
-          const data = provider === "web"
-            ? await callTool(current, "web_search", { query, count: 3 }, signal)
-            : await callTool(current, "zhihu_search", { query, count: 3 }, signal);
-          const before = new Set((current.sources || []).map((source) => source.url));
-          const items = (data.items || []).map((item) => ({ ...item, sourceProvider: provider }));
-          current = await addSources(current, items, "", provider);
-          const after = (current.sources || []).filter((source) => !before.has(source.url));
-          record.newSources += after.length;
-          for (const source of after) {
-            record.sourceTypes[source.sourceType || "unknown"] = (record.sourceTypes[source.sourceType || "unknown"] || 0) + 1;
-          }
-          for (const source of after.slice(0, 4)) {
-            if (!canCall(current)) break;
-            if ((current.sourceAnalyses || {})[source.id]?.status === "done") continue;
-            try {
-              const analysis = await analyzeOneSource(current, source);
-              current.sourceAnalyses = { ...(current.sourceAnalyses || {}), [source.id]: analysis };
-              source.analysisStatus = analysis.status;
-              if (analysis.status === "done") record.newAnalyses += 1;
-              current = await save(current);
-            } catch (error) {
-              current.warnings = [...current.warnings, "补充来源分析失败：" + (error.message || "工具失败")];
+        record.queryPlan.push({ query, provider: primary, gapId: entry.gapId || "", reason: entry.reason || "" });
+        let addedForEntry = 0;
+        // 主来源没有结果（配额、网络或相关性闸门）时，同一条查询向另一来源再试一次；
+        // 这是“预算复用”，不是无限重试：每个 provider 每次轮次最多一次。
+        for (const provider of [primary, primary === "web" ? "zhihu" : "web"]) {
+          if (!canCall(current)) break;
+          const isFallback = provider !== primary;
+          if (isFallback && (addedForEntry > 0 || !query)) break;
+          record.searchCount += 1;
+          if (provider === "web") record.webSearches += 1;
+          else record.zhihuSearches += 1;
+          if (isFallback) record.fallbackSearches = (record.fallbackSearches || 0) + 1;
+          try {
+            const data = provider === "web"
+              ? await callTool(current, "web_search", { query, count: 3 }, signal)
+              : await callTool(current, "zhihu_search", { query, count: 3 }, signal);
+            const knownUrls = new Set((current.sources || []).map((source) => source.url));
+            const items = (data.items || []).map((item) => ({ ...item, sourceProvider: provider }));
+            current = await addSources(current, items, "", provider);
+            const after = (current.sources || []).filter((source) => !knownUrls.has(source.url));
+            record.newSources += after.length;
+            addedForEntry += after.length;
+            for (const source of after) {
+              record.sourceTypes[source.sourceType || "unknown"] = (record.sourceTypes[source.sourceType || "unknown"] || 0) + 1;
             }
+            for (const source of after.slice(0, 4)) {
+              if (!canCall(current)) break;
+              if ((current.sourceAnalyses || {})[source.id]?.status === "done") continue;
+              try {
+                const analysis = await analyzeOneSource(current, source);
+                current.sourceAnalyses = { ...(current.sourceAnalyses || {}), [source.id]: analysis };
+                source.analysisStatus = analysis.status;
+                if (analysis.status === "done") record.newAnalyses += 1;
+                current = await save(current);
+              } catch (error) {
+                record.failureReasons.push("analysis_failed:" + (error.message || "工具失败"));
+                current.warnings = [...current.warnings, "补充来源分析失败：" + (error.message || "工具失败")];
+              }
+            }
+          } catch (error) {
+            record.failedSearches += 1;
+            record.failureReasons.push(`${provider}_search_failed:` + (error.message || "工具失败"));
+            current.warnings = [...current.warnings, `${provider === "web" ? "Web" : "知乎"}自适应检索失败：` + (error.message || "工具失败")];
           }
-        } catch (error) {
-          record.failedSearches += 1;
-          current.warnings = [...current.warnings, `${provider === "web" ? "Web" : "知乎"}自适应检索失败：` + (error.message || "工具失败")];
         }
       }
-      history.push(record);
-      record.sourceStats = summarizeSourceStats(history);
       round += 1;
+      const assessmentAfter = computeSourceAssessment(current, exploration.researchType);
+      const qualityAfter = qualityScoreOf(current);
+      const explorationAfter = buildExploration(current);
+      const gapIdsAfter = (explorationAfter.gaps || []).filter((gap) => gap.status !== "resolved").map((gap) => gap.id);
+      const evidenceAfter = (explorationAfter.evidenceChain || []).length;
+      const independentAfter = Number(assessmentAfter?.summary?.independentCount || 0) ||
+        new Set((current.sources || []).map((source) => source.url)).size;
+      const ledger = evaluateRound({
+        round,
+        before: { sources: sourcesBefore, evidence: evidenceBefore, independent: independentBefore, quality: qualityBefore.score },
+        after: {
+          sources: (current.sources || []).length,
+          evidence: evidenceAfter,
+          independent: independentAfter,
+          quality: qualityAfter.score,
+        },
+        gapIdsBefore,
+        gapIdsAfter,
+        elapsedMs: Date.now() - startedAt,
+        failureReasons: record.failureReasons,
+      });
+      Object.assign(record, ledger, {
+        qualityBasis: qualityAfter.basis,
+        sourceStats: summarizeSourceStats(history),
+      });
+      record.sourceStats = summarizeSourceStats(history);
+      history.push(record);
       current = await save(current, {
         adaptiveRound: round,
         adaptiveRounds: history,
-        gaps: exploration.gaps,
-        researchType: exploration.researchType,
+        gaps: explorationAfter.gaps,
+        researchType: explorationAfter.researchType,
+        sourceAssessment: assessmentAfter,
       });
-      if (!record.newSources || !record.newAnalyses) {
-        current = await save(current, { adaptiveStopReason: record.newSources ? "low_return" : "no_new_sources" });
+      const decision = decideAfterRound({
+        round,
+        maxRounds: ADAPTIVE_LIMITS.maxRounds,
+        newIndependentSources: ledger.newIndependentSources,
+        newEvidence: ledger.newEvidence,
+        qualityDelta: ledger.qualityDelta,
+        qualityAfter: ledger.qualityAfter,
+        unresolvedHighPriority: gapIdsAfter.length
+          ? (explorationAfter.gaps || []).filter((gap) => gap.priority === "high" && gap.status !== "resolved").length
+          : 0,
+        budgetExhausted: !canCall(current),
+        elapsedMs: Date.now() - startedAt,
+        maxElapsedMs: maxTaskMs,
+        cancelled: Boolean(signal?.aborted),
+      });
+      record.decision = decision.stop ? "stop" : "continue";
+      record.marginalBenefit = ledger.marginalBenefit;
+      if (decision.stop) {
+        current = await save(current, { adaptiveStopReason: decision.reason, adaptiveRounds: history });
         break;
       }
     }
@@ -515,6 +761,7 @@ export function createResearchExecutor({
       evidenceGroups: exploration.evidenceGroups,
       evidenceStats: exploration.evidenceStats,
       gaps: exploration.gaps,
+      sourceAssessment: computeSourceAssessment(current, exploration.researchType),
     });
   }
 
@@ -554,6 +801,23 @@ export function createResearchExecutor({
     };
   }
 
+  /**
+   * P1-4 轮次账本使用的质量分。
+   * 轮次发生在报告生成之前：v2 需要可核验引用，未生成报告时为 null；
+   * 此时回落到 v3（对不可计算的维度跳过并重新归一），并在账本里注明来源。
+   */
+  function qualityScoreOf(task) {
+    try {
+      const v2 = buildQuality(task)?.overall?.score;
+      if (typeof v2 === "number") return { score: v2, basis: "quality-v2" };
+      const v3 = buildQualityV3({ task, report: task.report || null, traces: null, sections: null })?.score;
+      if (typeof v3 === "number") return { score: v3, basis: "quality-v3" };
+      return { score: null, basis: "unavailable" };
+    } catch {
+      return { score: null, basis: "unavailable" };
+    }
+  }
+
   async function executeAnalysis(task, step, signal) {
     let current = markStep(task, step.stepId, { status: "running" });
     current = await progress(current, "analyzing", "正在分析：" + step.objective.slice(0, 80), step.stepId);
@@ -566,7 +830,7 @@ export function createResearchExecutor({
     const analyses = { ...(current.sourceAnalyses || {}) };
     let done = 0;
     for (const source of sources) {
-      if (!canCall(current)) break;
+      if (!canCall(current) || deadlinePassed()) break;
       let record = null;
       let lastError = null;
       for (let attempt = 1; attempt <= 2; attempt += 1) {
@@ -606,6 +870,7 @@ export function createResearchExecutor({
     current = markStep(current, step.stepId, { status: done ? "completed" : "failed" });
     if (summaryOnly) current.warnings = [...current.warnings, "部分分析仅基于官方摘要，未获取全文"];
     if (!done) current.warnings = [...current.warnings, "本步骤没有完成任何单篇分析"];
+    current.sourceAssessment = computeSourceAssessment(current);
     return save(current);
   }
 
@@ -748,6 +1013,8 @@ export function createResearchExecutor({
           quality,
           viewpoints: preExploration.viewpoints,
           evidence: preExploration.evidenceChain,
+          claims: Object.values(preExploration.argumentAnalysis?.claims || {}).slice(0, 16),
+          conflicts: (preExploration.argumentAnalysis?.conflicts || []).slice(0, 8),
           partial: quality.partial,
           summaryOnly: quality.summaryOnly,
         }, signal);
@@ -798,6 +1065,7 @@ export function createResearchExecutor({
     exploration.relations = mapRelationEvidenceIds({ relations: exploration.relations, chain: exploration.evidenceChain });
     report.viewpoints = exploration.viewpoints;
     report.viewpointRelations = exploration.relations;
+    report.argumentAnalysis = exploration.argumentAnalysis;
     report.evidenceChain = exploration.evidenceChain;
     report.evidenceStats = exploration.evidenceStats;
     report.gaps = exploration.gaps;
@@ -808,11 +1076,35 @@ export function createResearchExecutor({
     current.researchType = exploration.researchType;
     current.viewpoints = exploration.viewpoints;
     current.viewpointRelations = exploration.relations;
+    current.argumentAnalysis = exploration.argumentAnalysis;
     current.evidenceChain = exploration.evidenceChain;
     current.evidenceStats = exploration.evidenceStats;
     current.gaps = exploration.gaps;
     current.evidenceMatrix = Array.isArray(report.evidence) ? report.evidence : [];
     current.quality = qualityOf({ ...current, report });
+    const traces = buildClaimTraces({ report, task: { ...current, report } });
+    report.traceability = traces;
+    const qualityV3 = buildQualityV3({ task: { ...current, report }, report, traces, sections: null });
+    report.quality = { ...(report.quality || {}), v3: qualityV3 };
+    const sections = buildReportSections(report, { task: { ...current, report }, traces, quality: report.quality });
+    report.sections = sections;
+    report.partialReasons = buildPartialReasons({ ...current, report }, report);
+    if (report.partialReasons.highestSeverity === "high") report.partial = true;
+    report.quality = {
+      ...(report.quality || {}),
+      v3: capQualityGrade(
+        buildQualityV3({ task: { ...current, report }, report, traces, sections }),
+        { partialSeverity: report.partialReasons?.highestSeverity },
+      ),
+    };
+    // 质量 V3 依赖章节覆盖度，章节又需要展示最终等级：用最终 V3 重建一次，避免章节里残留 V2 标签。
+    const finalSections = buildReportSections(report, { task: { ...current, report }, traces, quality: report.quality });
+    report.sections = finalSections;
+    current.quality.v3 = report.quality.v3;
+    current.quality.grade = report.quality.v3.grade;
+    current.traceability = traces;
+    current.reportSections = finalSections;
+    current.partialReasons = report.partialReasons;
     current.quality.viewpointCount = exploration.viewpoints.length;
     current.quality.evidenceCount = exploration.evidenceChain.length;
     current.quality.rounds = (current.adaptiveRounds || []).length;
@@ -881,11 +1173,16 @@ export function createResearchExecutor({
     };
   }
 
+  let deadlineAt = 0;
+  const deadlinePassed = () => deadlineAt > 0 && Date.now() > deadlineAt;
+
   async function run(id, { signal } = {}) {
     if (running.has(id)) {
       throw new ResearchError("RESEARCH_ALREADY_RUNNING", "研究任务正在执行", { status: 409 });
     }
     running.set(id, true);
+    const runStartedAt = Date.now();
+    deadlineAt = maxTaskMs > 0 ? runStartedAt + maxTaskMs : 0;
     try {
       let task = await get(id);
       if (!task.explorationPlan.length) {
@@ -899,7 +1196,10 @@ export function createResearchExecutor({
         currentStage: "searching",
         stopReason: "",
       });
+      let budgetStopped = false;
       for (const planned of task.explorationPlan) {
+        // 时间预算在步骤之间强制生效，而不是等到全部步骤跑完才贴标签。
+        if (deadlinePassed()) break;
         const latest = await get(id);
         if (["paused", "cancelled", "failed"].includes(latest.status)) return latest;
         if (planned.status !== "pending") continue;
@@ -917,11 +1217,37 @@ export function createResearchExecutor({
           task = await save(markStep(current, step.stepId, { status: "failed" }), {
             warnings: [...current.warnings, "步骤失败：" + (error.message || "工具错误")],
           });
-          if (error.code === "RESEARCH_BUDGET_EXHAUSTED") break;
+          // 预算判断以任务状态为准：工具层错误可能被包装，错误码不可依赖。
+          const afterFailure = await get(id);
+          if (error.code === "RESEARCH_BUDGET_EXHAUSTED" || !canCall(afterFailure)) {
+            budgetStopped = true;
+            break;
+          }
         }
       }
       task = await get(id);
       if (["paused", "cancelled", "failed"].includes(task.status)) return task;
+      if (!budgetStopped && maxTaskMs && Date.now() - runStartedAt > maxTaskMs) {
+        task = await save(task, {
+          completion: "partial",
+          stopReason: "研究超出时间预算",
+          adaptiveStopReason: "timeout",
+          warnings: [...task.warnings, "研究超过本次时间预算，按部分完成结束。"],
+        });
+      }
+      // 不论预算是在搜索、分析还是报告阶段被打满，都以任务状态为准记录一次停止原因。
+      if (budgetStopped || !canCall(task)) {
+        budgetStopped = true;
+        // 预算耗尽必须留下来源与停止原因，不能被后续逻辑描述成“研究完成”。
+        task = await save(task, {
+          status: task.status,
+          completion: "partial",
+          cancelReason: "",
+          stopReason: "研究工具调用达到本次预算",
+          adaptiveStopReason: "budget_exhausted",
+          warnings: [...task.warnings, "工具调用预算耗尽，研究按部分完成结束。"],
+        });
+      }
       task = await supplement(task, signal);
       const latest = await get(id);
       if (["paused", "cancelled", "failed"].includes(latest.status)) return latest;

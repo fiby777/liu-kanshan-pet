@@ -1,58 +1,58 @@
 {
-  "at": "2026-11-22T13:55:33.481Z",
+  "at": "2026-11-27T02:19:20.125Z",
   "results": [
     {
       "name": "动作设置：开关、频率、手动姿态、统计与刷新持久化",
       "status": "PASS",
-      "durationMs": 6542,
+      "durationMs": 6007,
       "detail": ""
     },
     {
       "name": "AI 联动：happy 建议播放 happy_wave 与 wave，并恢复基础状态",
       "status": "PASS",
-      "durationMs": 6075,
+      "durationMs": 5984,
       "detail": ""
     },
     {
       "name": "非法模型建议：未知情绪/姿态回退当前基础状态，聊天仍成功",
       "status": "PASS",
-      "durationMs": 4029,
+      "durationMs": 4083,
       "detail": ""
     },
     {
       "name": "本地事件：完成任务播放 happy_wave，结束后恢复",
       "status": "PASS",
-      "durationMs": 7370,
+      "durationMs": 7350,
       "detail": ""
     },
     {
       "name": "番茄钟优先：focus 基础态不被 AI happy 覆盖，暂停后恢复",
       "status": "PASS",
-      "durationMs": 5212,
+      "durationMs": 5277,
       "detail": ""
     },
     {
       "name": "知识纸条：触发 note_push 与 note 动画，关闭后恢复",
       "status": "PASS",
-      "durationMs": 3785,
+      "durationMs": 3858,
       "detail": ""
     },
     {
       "name": "用户控制：手动姿态锁定、勿扰模式与统计",
       "status": "PASS",
-      "durationMs": 6585,
+      "durationMs": 6661,
       "detail": ""
     },
     {
       "name": "关闭联动/动画：不响应 AI 情绪，关闭动画仍可切换姿态",
       "status": "PASS",
-      "durationMs": 6126,
+      "durationMs": 6170,
       "detail": ""
     },
     {
       "name": "安全边界：模型返回超长/越界字段不会破坏页面或设置",
       "status": "PASS",
-      "durationMs": 3703,
+      "durationMs": 3756,
       "detail": ""
     }
   ],

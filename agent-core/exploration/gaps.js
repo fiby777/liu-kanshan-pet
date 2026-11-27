@@ -1,15 +1,82 @@
 /**
- * 知识缺口识别：只报告可观察的缺口，不猜测用户偏好。
+ * 知识缺口识别（P1-4）。
+ *
+ * 只报告**可观察**的缺口：每一项都带 provenance.basis（具体计数/ID），
+ * 并且区分“直接观测到的缺口”（observed=true，confidence≥0.6）
+ * 与“规则推测的缺口”（observed=false，confidence≤0.5）。
+ * 不猜测用户偏好，不因为“可能有用”就制造缺口。
  */
 import { normalizeGap } from "./schema.js";
 
-function queryFor(viewpoint, suffix) {
-  const claim = String(viewpoint?.claim || "").slice(0, 80);
-  return claim ? `${claim} ${suffix}`.trim() : "";
+const MAX_GAPS = 24;
+const OUTDATED_MONTHS_FAST = 18;
+const OUTDATED_MONTHS_DEFAULT = 36;
+const PRIMARY_TYPES = ["primary", "official", "documentation", "academic"];
+
+function compact(value, limit = 24) {
+  return String(value || "")
+    .replace(/[\s\u3000]+/g, " ")
+    .replace(/[，。；：、！？“”"'（）()《》【】\[\],.!?;:]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, limit)
+    .trim();
 }
 
-export function detectGaps({ viewpoints = [], relations = [], evidence = [], researchType = {} } = {}) {
+/** 检索词以研究主题为主、主张关键词为辅；不把整句主张直接当搜索词。 */
+function topicOf(topic, researchType) {
+  const raw = compact(topic || researchType?.topic || researchType?.goal || "", 30);
+  // 去掉“比较/如何/说明/请”等指令性开头，保留可用于检索的主题词。
+  return raw.replace(/^(请|帮我|比较一下|比较|分析一下|分析|说明|介绍一下|介绍|如何|怎样)\s*/u, "").slice(0, 24).trim();
+}
+
+function queryFor(viewpoint, suffix, topic = "") {
+  const claim = compact(viewpoint?.claim || "", 14);
+  const base = topic || claim;
+  if (!base) return "";
+  return claim && claim !== base ? `${base} ${suffix}` : `${base} ${suffix}`;
+}
+
+function monthsBetween(from, now) {
+  const start = Date.parse(from);
+  if (!Number.isFinite(start)) return null;
+  return (now - start) / (1000 * 60 * 60 * 24 * 30.44);
+}
+
+function requiredTypesFor(researchType = {}) {
+  const type = String(researchType.type || "topic");
+  if (type === "technology") return ["documentation", "official"];
+  if (type === "academic") return ["academic"];
+  if (type === "commodity" || type === "product") return ["commercial", "official"];
+  return [];
+}
+
+export function detectGaps({
+  viewpoints = [],
+  relations = [],
+  evidence = [],
+  researchType = {},
+  sources = [],
+  analyses = {},
+  subQuestions = [],
+  sourceAssessment = null,
+  topic = "",
+  now = Date.now(),
+} = {}) {
   const gaps = [];
+  const add = (gap) => {
+    if (!gap?.description) return;
+    gaps.push(normalizeGap(gap));
+  };
+  const researchTopic = topicOf(topic, researchType);
+  const sourceList = Array.isArray(sources) ? sources : [];
+  const sourceTypes = new Map();
+  for (const source of sourceList) {
+    const type = source.sourceType || "unknown";
+    sourceTypes.set(type, (sourceTypes.get(type) || 0) + 1);
+  }
+
+  // 1. missing_evidence：观点没有任何可追溯证据（直接观测）。
   const evidenceByView = new Map();
   for (const item of evidence) {
     for (const id of item.supportsViewpoints || []) {
@@ -21,48 +88,207 @@ export function detectGaps({ viewpoints = [], relations = [], evidence = [], res
     const sourceCount = new Set(bound.map((item) => item.sourceId).filter(Boolean)).size ||
       new Set(viewpoint.sourceIds || []).size;
     if (!bound.length && !viewpoint.evidenceIds?.length) {
-      gaps.push(normalizeGap({
+      add({
         type: "missing_evidence",
-        description: `观点缺少可追溯证据：${viewpoint.claim.slice(0, 80)}`,
+        description: `观点缺少可追溯证据：${String(viewpoint.claim || "").slice(0, 80)}`,
         relatedViewpointIds: [viewpoint.id],
-        queryCandidates: [queryFor(viewpoint, "证据")].filter(Boolean),
+        relatedClaimIds: viewpoint.claimId ? [viewpoint.claimId] : [],
+        queryCandidates: [queryFor(viewpoint, "案例 数据", researchTopic), queryFor(viewpoint, "证据").replace(/\s+/g, " ").trim()].filter(Boolean),
         priority: "high",
-      }));
+        confidence: 0.9,
+        provenance: { detector: "rule:evidence-binding", observed: true, basis: [`观点 ${viewpoint.id} 绑定证据 0 条`] },
+      });
     } else if (sourceCount <= 1) {
-      gaps.push(normalizeGap({
+      add({
         type: "single_source",
-        description: `观点只有单一来源支持：${viewpoint.claim.slice(0, 80)}`,
+        description: `观点只有单一来源支持：${String(viewpoint.claim || "").slice(0, 80)}`,
         relatedViewpointIds: [viewpoint.id],
-        queryCandidates: [queryFor(viewpoint, "不同观点")].filter(Boolean),
+        relatedClaimIds: viewpoint.claimId ? [viewpoint.claimId] : [],
+        queryCandidates: [queryFor(viewpoint, "不同观点", researchTopic)].filter(Boolean),
         priority: "medium",
-      }));
+        confidence: 0.8,
+        provenance: { detector: "rule:single-source", observed: true, basis: [`独立来源 ${sourceCount || 1} 个`] },
+      });
     }
   }
 
-  const conflicts = relations.filter((item) => item.type === "conflicts" || item.type === "opposes");
+  // 1b. missing_price：商品研究缺少可核实价格（直接观测；受限接口不伪造价格）。
+  if (["product", "commodity"].includes(String(researchType.type || ""))) {
+    const missingPrice = !evidence.some((item) => /价|price|￥|元/.test(`${item.claim || ""} ${item.excerpt || ""}`)) &&
+      !sourceList.some((source) => /价|price|￥|元/.test(`${source.title || ""} ${source.snippet || ""}`));
+    if (missingPrice) {
+      add({
+        type: "missing_price",
+        description: "尚未获得可核实的公开价格；商品研究不能据此判断性价比。",
+        queryCandidates: [`${researchTopic || "产品"} 价格 官方`, `${researchTopic || "产品"} 配置 评测`].filter(Boolean),
+        priority: "medium",
+        confidence: 0.8,
+        blockedReason: "没有电商/价格 API，只能查询公开网页；不可伪造价格。",
+        provenance: {
+          detector: "rule:price",
+          observed: true,
+          basis: ["证据与来源中均未出现价格字段或价格文本"],
+        },
+      });
+    }
+  }
+
+  // 2. unresolved_conflict：存在相反观点，且没有解释记录（直接观测）。
+  const conflicts = relations.filter((item) => ["conflicts", "opposes", "contradicts"].includes(item.type));
   if (conflicts.length) {
-    gaps.push(normalizeGap({
+    add({
       type: "unresolved_conflict",
-      description: `存在 ${conflicts.length} 组未解决的相反观点，需要核对前提和证据。`,
-      relatedViewpointIds: [...new Set(conflicts.flatMap((item) => [item.from, item.to]))],
-      queryCandidates: [conflicts[0].rationale, "争议 证据 前提"].filter(Boolean),
+      description: `存在 ${conflicts.length} 组未解释的相反观点，需要核对前提、范围与证据。`,
+      relatedViewpointIds: [...new Set(conflicts.flatMap((item) => [item.fromId || item.from, item.toId || item.to]))].filter(Boolean),
+      queryCandidates: [conflicts[0].rationale, "争议 前提 证据"].filter(Boolean),
       priority: "high",
-    }));
+      confidence: 0.85,
+      provenance: {
+        detector: "rule:conflict",
+        observed: true,
+        basis: conflicts.slice(0, 5).map((item) => `${item.fromId || item.from}↔${item.toId || item.to}`),
+      },
+    });
   }
 
-  if (researchType.type === "product" || researchType.type === "commodity") {
-    {
-      const missingPrice = !evidence.some((item) => /价|price|￥|元/.test(`${item.claim} ${item.excerpt}`));
-      if (missingPrice) {
-        gaps.push(normalizeGap({
-          type: "missing_price",
-          description: "尚未获得可核实的公开价格；商品研究不能据此判断性价比。",
-          queryCandidates: ["产品 型号 官方 价格", "配置 价格 评测"],
-          priority: "medium",
-          blockedReason: "没有电商/价格 API，只能查询公开网页；不可伪造价格。",
-        }));
-      }
+  // 3. missing_counterargument：有明确主张但没有任何反对来源/关系（直接观测）。
+  const opposing = relations.filter((item) => ["opposes", "contradicts"].includes(item.type));
+  const viewpointsWithEvidence = viewpoints.filter((viewpoint) =>
+    (evidenceByView.get(viewpoint.id) || []).length || (viewpoint.sourceIds || []).length);
+  if (viewpointsWithEvidence.length >= 2 && !opposing.length) {
+    add({
+      type: "missing_counterargument",
+      description: `已识别 ${viewpointsWithEvidence.length} 条有来源的主张，但没有任何反对观点，可能存在确认偏误。`,
+      relatedViewpointIds: viewpointsWithEvidence.slice(0, 5).map((viewpoint) => viewpoint.id),
+      queryCandidates: [`${researchTopic} 反方 观点`, `${researchTopic} 质疑 反例`].filter(Boolean),
+      priority: "medium",
+      confidence: 0.7,
+      provenance: {
+        detector: "rule:counterargument",
+        observed: true,
+        basis: [`有来源主张 ${viewpointsWithEvidence.length} 条`, "反对关系 0 条"],
+      },
+    });
+  }
+
+  // 4. missing_primary_source：没有任何一手/官方/文档/学术来源（直接观测）。
+  const hasPrimary = PRIMARY_TYPES.some((type) => (sourceTypes.get(type) || 0) > 0);
+  if (sourceList.length && !hasPrimary) {
+    add({
+      type: "missing_primary_source",
+      description: `当前 ${sourceList.length} 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。`,
+      requiredSourceTypes: requiredTypesFor(researchType).length ? requiredTypesFor(researchType) : PRIMARY_TYPES,
+      queryCandidates: [`${researchTopic} 官方 文档`, `${researchTopic} 官方 说明`].filter(Boolean),
+      priority: "high",
+      confidence: 0.85,
+      provenance: {
+        detector: "rule:primary-source",
+        observed: true,
+        basis: [...sourceTypes.entries()].map(([type, count]) => `${type} ${count}`),
+      },
+    });
+  }
+
+  // 5. missing_source：研究类型要求的来源类型缺失（直接观测）。
+  const required = requiredTypesFor(researchType);
+  const missingRequired = required.filter((type) => !(sourceTypes.get(type) || 0));
+  if (required.length && missingRequired.length) {
+    add({
+      type: "missing_source",
+      description: `研究类型「${researchType.type}」要求 ${required.join("、")} 类来源，当前缺少：${missingRequired.join("、")}。`,
+      requiredSourceTypes: missingRequired,
+      queryCandidates: missingRequired.map((type) => `${researchTopic} ${type === "documentation" ? "官方文档" : type === "official" ? "官方" : type === "academic" ? "论文 研究" : "评测 数据"}`.trim()),
+      priority: "high",
+      confidence: 0.9,
+      provenance: {
+        detector: "rule:source-plan",
+        observed: true,
+        basis: [`必需类型 ${required.join("/")}`, `缺失 ${missingRequired.join("/")}`],
+      },
+    });
+  }
+
+  // 6. incomplete_coverage：子问题覆盖不足（用 sourceAssessment 的具体数字，不臆测）。
+  const coverage = sourceAssessment?.coverage;
+  if (coverage && Number.isFinite(Number(coverage.score)) && Number(coverage.score) < 60) {
+    add({
+      type: "incomplete_coverage",
+      description: `研究覆盖度 ${coverage.score}/100（子问题覆盖 ${Math.round(Number(coverage.subQuestionCoverage || 0) * 100)}%），仍有子问题没有可用来源。`,
+      requiredSourceTypes: Array.isArray(coverage.requiredMissing) ? coverage.requiredMissing : [],
+      queryCandidates: Array.isArray(coverage.missingQueries) && coverage.missingQueries.length
+        ? coverage.missingQueries.slice(0, 3)
+        : ["补充 该子问题 资料"].filter(Boolean),
+      priority: "medium",
+      confidence: 0.8,
+      provenance: {
+        detector: "rule:coverage",
+        observed: true,
+        basis: [
+          `coverage=${coverage.score}`,
+          `subQuestionCoverage=${coverage.subQuestionCoverage ?? "unknown"}`,
+          ...(coverage.reasons || []).slice(0, 3),
+        ],
+      },
+    });
+  } else if (!coverage && subQuestions.length) {
+    const covered = new Set(sourceList.flatMap((source) => source.subQuestionIds || []));
+    const missing = subQuestions.filter((question) => !covered.has(question.id));
+    if (missing.length) {
+      add({
+        type: "incomplete_coverage",
+        description: `${missing.length}/${subQuestions.length} 个子问题没有可用来源。`,
+        requiredSourceTypes: [],
+        queryCandidates: missing.slice(0, 3).map((question) => String(question.question || question.title || "").slice(0, 60)).filter(Boolean),
+        priority: "medium",
+        confidence: 0.75,
+        provenance: {
+          detector: "rule:subquestion",
+          observed: true,
+          basis: missing.slice(0, 5).map((question) => `子问题 ${question.id || question.question || "?"} 无来源`),
+        },
+      });
     }
+  }
+
+  // 7. insufficient_context：来源只有摘要/部分正文，且没有全文（直接观测）。
+  const summaryOnly = sourceList.filter((source) => ["SUMMARY_ONLY", "PARTIAL_TEXT"].includes(source.contentStatus));
+  const fullText = sourceList.filter((source) => source.contentStatus === "FULL_TEXT").length;
+  if (sourceList.length && !fullText && summaryOnly.length) {
+    add({
+      type: "insufficient_context",
+      description: `${summaryOnly.length} 个来源只有摘要或部分正文，没有任何全文来源，证据细节不足。`,
+      queryCandidates: [`${researchTopic} 全文`, `${researchTopic} 原文`].filter(Boolean),
+      priority: "medium",
+      confidence: 0.8,
+      provenance: {
+        detector: "rule:content-status",
+        observed: true,
+        basis: [`SUMMARY_ONLY/PARTIAL_TEXT=${summaryOnly.length}`, "FULL_TEXT=0"],
+      },
+    });
+  }
+
+  // 8. outdated_information：有明确发布时间且可能过时（规则推测，confidence≤0.5）。
+  const fastMoving = ["technology", "commodity", "product"].includes(String(researchType.type || ""));
+  const threshold = fastMoving ? OUTDATED_MONTHS_FAST : OUTDATED_MONTHS_DEFAULT;
+  const dated = sourceList.filter((source) => source.publishedAt);
+  const stale = dated.filter((source) => {
+    const months = monthsBetween(source.publishedAt, now);
+    return Number.isFinite(months) && months > threshold;
+  });
+  if (stale.length) {
+    add({
+      type: "outdated_information",
+      description: `${stale.length} 个来源发布时间超过 ${threshold} 个月，结论可能已过时。`,
+      queryCandidates: [`${researchTopic} 最新 进展`.trim()],
+      priority: "low",
+      confidence: 0.5,
+      provenance: {
+        detector: "rule:recency",
+        observed: false,
+        basis: stale.slice(0, 4).map((source) => `${source.url || source.id} publishedAt=${source.publishedAt}`),
+      },
+    });
   }
 
   const unique = new Map();
@@ -71,5 +297,5 @@ export function detectGaps({ viewpoints = [], relations = [], evidence = [], res
     const key = `${gap.type}|${gap.description}`;
     if (!unique.has(key)) unique.set(key, gap);
   }
-  return [...unique.values()].slice(0, 20);
+  return [...unique.values()].slice(0, MAX_GAPS);
 }

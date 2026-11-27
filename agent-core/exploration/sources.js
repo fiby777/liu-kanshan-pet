@@ -8,6 +8,9 @@
  */
 
 export const SOURCE_TYPES = Object.freeze([
+  "primary",
+  "documentation",
+  "personal",
   "official",
   "academic",
   "community",
@@ -20,6 +23,9 @@ export const SOURCE_TYPES = Object.freeze([
 export const SOURCE_PROVIDERS = Object.freeze(["zhihu", "web"]);
 
 const SOURCE_TYPE_LABELS = Object.freeze({
+  primary: "一手材料",
+  documentation: "产品文档",
+  personal: "个人发布",
   official: "官方来源",
   academic: "学术来源",
   community: "社区讨论",
@@ -30,6 +36,18 @@ const SOURCE_TYPE_LABELS = Object.freeze({
 });
 
 const DOMAIN_RULES = [
+  ["primary", [
+    "sec.gov", "europa.eu", "who.int", "un.org", "worldbank.org", "imf.org",
+    "oecd.org", "stats.gov.cn", "nber.org",
+  ]],
+  ["documentation", [
+    "docs.python.org", "nodejs.org", "react.dev", "vuejs.org", "kubernetes.io",
+    "go.dev", "rust-lang.org", "postgresql.org", "redis.io", "docs.docker.com",
+    "nginx.org", "typescriptlang.org",
+  ]],
+  ["personal", [
+    "substack.com", "medium.com", "github.io", "notion.site",
+  ]],
   ["academic", [
     "arxiv.org", "doi.org", "pubmed.ncbi.nlm.nih.gov", "ncbi.nlm.nih.gov",
     "nature.com", "science.org", "ieee.org", "acm.org", "springer.com",

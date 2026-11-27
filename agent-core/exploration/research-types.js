@@ -73,3 +73,54 @@ export function missingSlotsFor(goal = "", classification = {}) {
   if (classification.type === "technology" && !/范围|时间|场景|国内|国外/.test(text)) missing.push("研究范围或时间");
   return missing;
 }
+
+/**
+ * P1-1：按研究类型给出期望来源类型（不是“必须有”，而是“缺了要报告”）。
+ * required 用于覆盖度缺口；preferred 用于自适应提示。
+ */
+const SOURCE_PLANS = Object.freeze({
+  technology: {
+    preferred: ["documentation", "official", "community", "news"],
+    required: ["documentation", "official"],
+    notes: "技术主题需要官方文档/规范，社区讨论只能作体验补充。",
+  },
+  product: {
+    preferred: ["documentation", "official", "community", "commercial"],
+    required: ["official"],
+    notes: "产品主题需要官方参数，用户评价属于体验层。",
+  },
+  commodity: {
+    preferred: ["official", "commercial", "community"],
+    required: ["commercial"],
+    notes: "商品主题需要可核验的商品/参数页，经验帖不能替代规格。",
+  },
+  learning_material: {
+    preferred: ["official", "documentation", "community"],
+    required: [],
+    notes: "学习资料以官方课程/文档与学习者反馈交叉。",
+  },
+  knowledge_map: {
+    preferred: ["academic", "documentation", "community"],
+    required: [],
+    notes: "知识体系以学术/文档为主，社区用于补充争议。",
+  },
+  academic: {
+    preferred: ["academic", "primary", "official"],
+    required: ["academic"],
+    notes: "学术主题需要论文或一手数据。",
+  },
+  topic: {
+    preferred: ["official", "news", "community", "academic"],
+    required: [],
+    notes: "通用主题不强制来源类型，但需覆盖不同立场。",
+  },
+});
+
+export function sourcePlanFor(type = "topic") {
+  const plan = SOURCE_PLANS[type] || SOURCE_PLANS.topic;
+  return {
+    preferred: [...plan.preferred],
+    required: [...plan.required],
+    notes: plan.notes,
+  };
+}

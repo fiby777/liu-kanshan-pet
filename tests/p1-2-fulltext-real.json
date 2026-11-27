@@ -1,0 +1,246 @@
+{
+  "id": "research_1336bf250ba24d259a7dc9df",
+  "goal": "对比 Node.js 官方文档与浏览器规范在事件循环与微任务调度上的差异，给出依据与常见误解",
+  "maxSources": 6,
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 928249,
+  "generationMethod": "",
+  "modelInfo": {
+    "provider": "glm",
+    "model": "glm",
+    "latencyMs": 94468,
+    "degraded": false
+  },
+  "sources": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/698629022",
+      "title": "nodejs概述 - 知乎",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "availability": "summary",
+      "textScope": "",
+      "contentLength": 771,
+      "isTruncated": true,
+      "contentRef": "02a0ebfd6a1bd09f5128294320c99437d12a8df68c593ff665c3dd18c5977d97",
+      "savedBodyChars": 771,
+      "savedBodyOrigin": "official_api",
+      "savedBodyStatus": "PARTIAL_TEXT",
+      "savedBodyHead": "定义\nNode.js是一个基于 Chrome V8引擎的JavaScript运行环境，它让javascript可以开发后端程序，实现几乎其他后端语言实现的所有功能，可以与PHP、Java、Python、.NET、Ruby等后端语言平起平坐,但是Node与其他语言最大的不同之处在于，PHP等语言是阻塞的而Node是非阻塞",
+      "analysisStatus": "failed",
+      "analysisError": "当前没有可用模型"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2031123931684451210",
+      "title": "1. JavaScript 学习总览 - 知乎",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "availability": "summary",
+      "textScope": "",
+      "contentLength": 1038,
+      "isTruncated": true,
+      "contentRef": "786dd1f1eee299597e3b6202fdaa11402d17e0ca4e095c9bea76b48ddaf6c6a6",
+      "savedBodyChars": 1038,
+      "savedBodyOrigin": "official_api",
+      "savedBodyStatus": "PARTIAL_TEXT",
+      "savedBodyHead": "3.1 JS 引擎与宿主运行时分工\n・讲解：JS 引擎负责词法分析、语法分析、AST、字节码/JIT、执行上下文、调用栈、垃圾回收。宿主环境负责把“外部世界”接进来，例如浏览器的 DOM、定时器、事件系统，Node.js 的 fs、net、process、worker threads。所以 Promise.then 属",
+      "analysisStatus": "failed",
+      "analysisError": "当前没有可用模型"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/163265757",
+      "title": "node学习笔记 - 知乎",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "availability": "summary",
+      "textScope": "",
+      "contentLength": 1054,
+      "isTruncated": true,
+      "contentRef": "30b548e6783f3578e60297879139dc77ec1f707ae1b2d8d6ec0ab25b5f69b9ac",
+      "savedBodyChars": 1054,
+      "savedBodyOrigin": "official_api",
+      "savedBodyStatus": "PARTIAL_TEXT",
+      "savedBodyHead": "npm install yarn -g \n模块化\n什么是模块化\n模块化就是在一个js文件中,引入另一个js文件,将一个复杂的程序依据一定的规则（规范）封装成几个块（文件），并组合在一起\n模块化的好处\n・避免命名冲突，减少命名空间污染\n・降低耦合性；更好地分离、按需加载\n・高复用性：代码方便重用，别人开发的模块直接拿过来",
+      "analysisStatus": "pending",
+      "analysisError": ""
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/508125557",
+      "title": "前端知识整理-模块化发展史 - 知乎",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "availability": "summary",
+      "textScope": "",
+      "contentLength": 1019,
+      "isTruncated": true,
+      "contentRef": "f69fefbd1e104cbca7536523793e78eff365f77811b4568c3c94a1d95716fcdd",
+      "savedBodyChars": 1019,
+      "savedBodyOrigin": "official_api",
+      "savedBodyStatus": "PARTIAL_TEXT",
+      "savedBodyHead": "以上的方式，都是以原始的模块系统为基础，通过约定的方式实现模块化的代码组织。这些方式在不同的开发者去实施的时候，可能会有细微的差别。为了统一不同的开发者，和不同项目之间的差异，我们需要一个标准去规范模块化的实现方式。另外，在模块化当中，针对于模块加载的问题，在上面几种方式中，都是通过 script 标签，手动引入每个用",
+      "analysisStatus": "pending",
+      "analysisError": ""
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/359824810",
+      "title": "Node模块化 - 知乎",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "availability": "summary",
+      "textScope": "",
+      "contentLength": 1005,
+      "isTruncated": true,
+      "contentRef": "92739c72f3cc792ac0c72fe164522b72b7b6feba7fbf633b6ff1ab5ab59e12d7",
+      "savedBodyChars": 1005,
+      "savedBodyOrigin": "official_api",
+      "savedBodyStatus": "PARTIAL_TEXT",
+      "savedBodyHead": "exports = module.exports\n所以，我们不能直接给exports赋值，比如number、function等。\n然后我们就可以在其他模块中引入这个模块使用了：\nvara = require('./a.js');\nconsole.log(example.x); // 5\nconsole.log(exam",
+      "analysisStatus": "pending",
+      "analysisError": ""
+    },
+    {
+      "url": "https://baike.baidu.com/item/%E4%B8%BA%E4%BA%86/6326184",
+      "title": "为了 （汉语词汇）_百度百科",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentStatus": "SUMMARY_ONLY",
+      "availability": "summary",
+      "textScope": "",
+      "contentLength": 66,
+      "isTruncated": false,
+      "contentRef": "",
+      "savedBodyChars": null,
+      "savedBodyOrigin": "",
+      "savedBodyStatus": "",
+      "savedBodyHead": "",
+      "analysisStatus": "pending",
+      "analysisError": "网页返回 403"
+    }
+  ],
+  "sourceCounts": {
+    "total": 6,
+    "web": 1,
+    "fullText": 0,
+    "partialText": 5,
+    "summaryOnly": 1,
+    "failed": 0,
+    "savedBodies": 5
+  },
+  "analyses": {
+    "count": 6,
+    "failed": 2
+  },
+  "viewpoints": {
+    "count": 10,
+    "withClaimId": 10,
+    "claimIds": [
+      "clm_932674af11ad",
+      "clm_3e2f855016e3",
+      "clm_f88833ed07d8",
+      "clm_f5d155b1b475",
+      "clm_a06247a05085",
+      "clm_218306a060b1",
+      "clm_9c547ce5998d",
+      "clm_bcd90fe6b603",
+      "clm_922d0c41d2bb",
+      "clm_dd03bd36b203"
+    ],
+    "multiSource": 0
+  },
+  "argumentAnalysis": {
+    "version": "arguments-1.0",
+    "claims": 10,
+    "conflicts": 0,
+    "counts": {
+      "claims": 10,
+      "arguments": 9,
+      "confirmedRisks": 0,
+      "suspectedRisks": 6,
+      "conflicts": 0,
+      "riskCounts": {
+        "hasty_generalization": 4,
+        "causal": 2
+      }
+    },
+    "risks": 6,
+    "riskKinds": {
+      "hasty_generalization": 4,
+      "causal": 2
+    },
+    "riskStatuses": {
+      "suspected": 6
+    },
+    "argumentTypes": {
+      "premise": 9
+    },
+    "argumentsWithExcerpt": 6,
+    "argumentCount": 9,
+    "strengthScores": [
+      70,
+      30,
+      70,
+      70,
+      70,
+      70,
+      70,
+      70,
+      70,
+      30
+    ],
+    "strengthCount": 10,
+    "conflictDims": []
+  },
+  "relations": {
+    "count": 45,
+    "withEvidence": 45,
+    "nuances": {
+      "extends": 16,
+      "depends_on": 14,
+      "none": 13,
+      "unrelated": 2
+    }
+  },
+  "citations": {
+    "checked": 5,
+    "verified": 0,
+    "unverified": 5,
+    "missing_source": 0,
+    "missing_excerpt": 0,
+    "content_unavailable": 0,
+    "excerpt_mismatch": 5,
+    "url_mismatch": 0,
+    "evidence_checked": 1,
+    "evidence_verified": 0,
+    "evidence_unverified": 1,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 0
+  },
+  "report": {
+    "hasReport": true,
+    "references": 5,
+    "evidence": 1,
+    "withExcerpt": 5,
+    "quality": {}
+  },
+  "sourceAssessment": {
+    "version": "source-quality-1.0",
+    "summary": {
+      "total": 6,
+      "assessed": 6,
+      "partial": 0,
+      "unavailable": 0,
+      "averageScore": 57,
+      "independentCount": 6,
+      "typeDistribution": {
+        "community": 5,
+        "unknown": 1
+      }
+    },
+    "coverage": 92
+  }
+}

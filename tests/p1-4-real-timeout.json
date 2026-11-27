@@ -1,0 +1,61 @@
+{
+  "id": "research_c44229fea896424c96001152",
+  "mode": "full",
+  "goal": "比较 Node.js 与 Deno 在模块解析和权限模型上的差异，并说明各自适用场景",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 30065,
+  "cancelledAfterMs": 0,
+  "adaptiveStopReason": "timeout",
+  "rounds": [],
+  "sources": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1977099746171720698",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1018
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2093014201618928200",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1057
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2066286237523108653",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1053
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2103782206602754004",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1066
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2103431747539158816",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1013
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2069418297657910233",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1046
+    }
+  ],
+  "gaps": [],
+  "partialReasons": null,
+  "quality": {
+    "score": null,
+    "v3": null
+  }
+}

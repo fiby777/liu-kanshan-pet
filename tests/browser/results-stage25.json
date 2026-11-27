@@ -7,27 +7,27 @@
     {
       "name": "添加提醒：不刷新立即显示、提示成功并持久化",
       "status": "PASS",
-      "durationMs": 5855
+      "durationMs": 6813
     },
     {
       "name": "连续添加与快速双击：不产生重复提醒",
       "status": "PASS",
-      "durationMs": 4432
+      "durationMs": 4608
     },
     {
       "name": "删除提醒：不刷新立即消失、剩余提醒保留并持久化",
       "status": "PASS",
-      "durationMs": 4986
+      "durationMs": 5025
     },
     {
       "name": "添加后立即删除，再重新添加：最终状态正确",
       "status": "PASS",
-      "durationMs": 4323
+      "durationMs": 4403
     },
     {
       "name": "输入校验：空内容/未选时间不产生提醒",
       "status": "PASS",
-      "durationMs": 3763
+      "durationMs": 3921
     }
   ]
 }

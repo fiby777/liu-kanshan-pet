@@ -153,6 +153,41 @@ let api; let mockAgent;
       await sleep(250);
       await api.screenshot(path.join(__dirname, "shots", "35-evidence-chain.png"));
     });
+
+    await test("跨报告关系展示来源方法与时效标记", async () => {
+      mockAgent.seedKb([
+        {
+          id: "kb_report_a", type: "research_report", title: "Agent 成本研究 A", summary: "A 报告", content: "A",
+          metadata: { freshness: { status: "current", ageDays: 3, thresholdDays: 548, basis: ["测试数据"] } },
+        },
+        { id: "kb_report_b", type: "research_report", title: "Agent 成本研究 B", summary: "B 报告", content: "B" },
+      ], [
+        {
+          id: "rel_cross_1", fromId: "kb_report_a", toId: "kb_report_b", type: "related_to",
+          description: "两份报告引用了同一份证据", method: "rule", status: "verified",
+          confidence: "high", confidenceScore: 0.9, evidenceIds: ["ev_aaaaaaaaaaaaaaaa"],
+          explanation: "共同证据 1 条：ev_aaaaaaaaaaaaaaaa",
+        },
+      ]);
+      await api.click('#lks-knowledge-space .lks-kb-tab[data-tab="assets"]');
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-assets")?.innerText.includes("Agent 成本研究 A")', 5000);
+      await api.evalPage(`(() => { const list = [...document.querySelectorAll("#lks-knowledge-space .lks-kb-asset")]; const target = list.find((node) => node.innerText.includes("Agent 成本研究 A")); if (!target) throw new Error("找不到 A 报告卡片"); target.click(); return true; })()`);
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-detail")?.innerText.includes("Agent 成本研究 A")', 5000);
+      const detail = await api.evalPage('document.querySelector("#lks-knowledge-space .lks-kb-detail")?.innerText || ""');
+      assert(detail.includes("信息较新"), "详情未显示时效标记：" + detail.slice(0, 160));
+      assert(detail.includes("仅跨报告（1）"), "关系筛选未统计跨报告关系");
+      assert(detail.includes("规则推断"), "关系未展示推断方法");
+      assert(detail.includes("证据 1 条"), "关系未展示证据数量");
+      assert(detail.includes("依据：共同证据 1 条"), "关系未展示依据");
+      await api.clickByText("#lks-knowledge-space .lks-kb-links", "计算跨报告关联");
+      await api.waitFor('document.querySelector("#lks-knowledge-space .lks-kb-links")?.innerText.includes("共同证据 1 条")', 6000);
+      const links = await api.evalPage('document.querySelector("#lks-knowledge-space .lks-kb-links")?.innerText || ""');
+      assert(links.includes("跨报告相关"), "跨报告关联未展示关系类型：" + links.slice(0, 160));
+      assert(links.includes("Agent 成本研究 B"), "跨报告关联未展示另一份报告");
+      await api.evalPage('document.querySelector("#lks-knowledge-space .lks-kb-links")?.scrollIntoView({ block: "center" })');
+      await sleep(250);
+      await api.screenshot(path.join(__dirname, "shots", "35-cross-report-links.png"));
+    });
   } catch (error) {
     RESULTS.push({ name: "fatal", status: "FAIL", detail: error.message });
     console.error(error);

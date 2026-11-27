@@ -144,6 +144,33 @@ let mockAgent;
       await sleep(200);
       const viewpointText = await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText || ""');
       for (const label of ["规则推断", "证据 1 条"]) assert(viewpointText.includes(label), "缺少关系 provenance：" + label);
+      // P1-2：稳定 claimId、结构化论据、论证风险、冲突解释与 nuance
+      for (const label of ["观点 clm_0123456789ab", "论据 2 条", "证据强度 62/100", "过度概括：存疑", "选择性取材：确认", "条件性分歧"]) {
+        assert(viewpointText.includes(label), "多观点论证信息缺少：" + label);
+      }
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent === "冲突解释")?.scrollIntoView({ block: "center" })');
+      await sleep(200);
+      const conflictText = await api.evalPage('document.querySelector("#lks-ws-report-detail")?.innerText || ""');
+      for (const label of ["冲突解释", "范围差异（确认）", "事实冲突", "属于范围差异"]) {
+        assert(conflictText.includes(label), "冲突解释缺少：" + label);
+      }
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-arguments.png"));
+      // P1-3：结论-证据追溯、章节完整性、质量 V3、部分完成原因
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent === "结论与证据")?.scrollIntoView({ block: "center" })');
+      await sleep(200);
+      const traceText = await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText || ""');
+      for (const label of ["结论与证据", "有证据", "证据不足", "证据 01234567", "仅存在模型推断的相近证据"]) {
+        assert(traceText.includes(label), "结论追溯缺少：" + label);
+      }
+      for (const label of ["章节完整性 13/14", "支持与反对关系", "资料不足：没有识别到相互支持或反对的关系。"]) {
+        assert(traceText.includes(label), "章节完整性缺少：" + label);
+      }
+      for (const label of ["质量评价 V3", "基本可用", "完整度 62", "证据可信度 55", "分析深度 60", "来源覆盖 50", "部分完成原因", "1 条来源只有部分正文或摘要。"]) {
+        assert(traceText.includes(label), "质量 V3 缺少：" + label);
+      }
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent.includes("质量评价 V3"))?.scrollIntoView({ block: "center" })');
+      await sleep(200);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-quality-v3.png"));
       await api.evalPage('document.querySelector(".lks-ws-relation-why")?.setAttribute("open", "")');
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-exploration.png"));
       await api.evalPage('[...document.querySelectorAll("#lks-ws-report-detail h4")].find((node) => node.textContent.includes("证据链"))?.scrollIntoView({ block: "center" })');
@@ -153,6 +180,16 @@ let mockAgent;
       await sleep(200);
       const adaptiveText = await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText || ""');
       for (const label of ["知乎搜索 1", "Web 搜索 1", "[Web]", "未解决的知识缺口"]) assert(adaptiveText.includes(label), "缺少跨来源统计：" + label);
+      // P1-4：轮次账本必须显示真实收益、质量变化、缺口消解与失败原因。
+      for (const label of ["新增独立来源 1", "新证据 2", "质量 40→47", "变化 +7", "边际收益 62%", "消解缺口 1", "剩余缺口 2", "本轮失败：请求超时"]) {
+        assert(adaptiveText.includes(label), "轮次账本缺少：" + label);
+      }
+      // 缺口必须带类型、置信度与“观测到/规则推测”依据。
+      for (const label of ["仅单一来源", "置信度 80%", "观测到", "缺少价格信息", "置信度 50%", "规则推测", "依据："]) {
+        assert(adaptiveText.includes(label), "缺口详情缺少：" + label);
+      }
+      assert(adaptiveText.includes("停止原因：新搜索无价值"), "停止原因未使用 P1-4 文案");
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-rounds-p1-4.png"));
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-source-routing.png"));
       await api.evalPage('[...document.querySelectorAll("#lks-ws-report-detail h4")].find((node) => node.textContent.includes("来源与引用"))?.scrollIntoView({ block: "center" })');
       await sleep(200);
@@ -167,6 +204,13 @@ let mockAgent;
 await api.screenshot(path.join(__dirname, "shots", "37-workspace-report.png"));
       await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent.includes("多观点"))?.scrollIntoView({ block: "center" })');
       await sleep(200);
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent === "来源评估")?.scrollIntoView({ block: "center" })');
+      await sleep(200);
+      const assessmentText = await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText || ""');
+      for (const label of ["来源评估", "独立 2", "已评估 1", "无法评估 1", "作者未知", "发布时间未知", "覆盖度", "缺少必需来源类型"]) {
+        assert(assessmentText.includes(label), "来源评估缺少：" + label);
+      }
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-source-assessment.png"));
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-viewpoints.png"));
 
       await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail .lks-ws-actions button")).find((b) => b.textContent === "收藏").click()');

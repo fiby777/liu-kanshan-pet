@@ -1,0 +1,367 @@
+{
+  "id": "research_dde443692c1341049e93c4a0",
+  "mode": "full",
+  "goal": "中小企业如何在客服场景落地 AI Agent，成本结构与适用边界是什么",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 366797,
+  "cancelledAfterMs": 0,
+  "adaptiveStopReason": "no_new_value",
+  "rounds": [
+    {
+      "round": 1,
+      "queries": [
+        "中小企业如何 落地 AI Agent"
+      ],
+      "queryPlan": [
+        {
+          "query": "中小企业如何 落地 AI Agent",
+          "provider": "web",
+          "gapId": "gap_ck6glp",
+          "reason": "证据不足时需要扩展不同来源。"
+        }
+      ],
+      "zhihuSearches": 0,
+      "webSearches": 1,
+      "failedSearches": 1,
+      "newSources": 0,
+      "newIndependentSources": 0,
+      "newEvidence": 0,
+      "newAnalyses": 0,
+      "qualityBefore": null,
+      "qualityAfter": null,
+      "qualityDelta": null,
+      "marginalBenefit": 0,
+      "resolvedGapIds": [],
+      "unresolvedGapIds": [
+        "gap_ck6glp",
+        "gap_1jd028f",
+        "gap_utakzi",
+        "gap_yq1nwf",
+        "gap_17t0iiz",
+        "gap_1r3u6l2",
+        "gap_27unhn",
+        "gap_1njpr51",
+        "gap_1w9pecx",
+        "gap_w5m9lc",
+        "gap_jjep1e",
+        "gap_1als07q",
+        "gap_1iiozqz",
+        "gap_mhleh7",
+        "gap_1ee9t50",
+        "gap_1fe6ug1",
+        "gap_1fj8nxs",
+        "gap_zr5vpt",
+        "gap_otao9c",
+        "gap_mqqvfo"
+      ],
+      "failureReasons": [
+        "web_search_failed:fetch failed"
+      ],
+      "decision": "stop"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2103229649484505301",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 639
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2109293929728364885",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1144
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2037295642536564667",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1017
+    },
+    {
+      "url": "https://v.qq.com/",
+      "provider": "web",
+      "type": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 509
+    },
+    {
+      "url": "https://mp.v.qq.com/",
+      "provider": "web",
+      "type": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 22
+    },
+    {
+      "url": "https://v.qq.com/channel/sports_new",
+      "provider": "web",
+      "type": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 482
+    }
+  ],
+  "gaps": [
+    {
+      "id": "gap_ck6glp",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：中小企业需要轻量级、可验证、有边界的「Agent协作」。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_1jd028f",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：协作的起点是拒绝跨系统复制粘贴。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_utakzi",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：Agent不是替代人，而是把「人的判断规则」显性化、可调度。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_yq1nwf",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：知识问答类：回答准确程度、检索召回效果、人工转接占比；",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_17t0iiz",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：小微企业（10人以内、无专职技术人员、预算有限） 优先选择腾讯元器等SaaS低代码平台。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_1r3u6l2",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：不盲目追求功能完备的复杂智能体，优先把单点业务做出实际成效，是中小企业AI落地的核心思路；",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_27unhn",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：中小企业在引入 AI 时应注重对业务边界的重构。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_1njpr51",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：中小企业引入 AI 应遵循四个阶段。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_1w9pecx",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：中小企业应用场景不应按部门划分，而应按‘认知复杂度’与‘商业权重’划分为三个矩阵。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_w5m9lc",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：腾讯视频是中国领先的在线视频媒体平台",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_jjep1e",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：腾讯视频提供电视剧、电影、综艺、动漫等多种内容",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_1als07q",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：腾讯视频致力于更新内容，提供免费和付费服务",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_1iiozqz",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：体育频道内容丰富，包括NBA等赛事",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_mhleh7",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：体育频道内容更新中，可在线观看赛事直播集锦",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_1ee9t50",
+      "type": "missing_counterargument",
+      "description": "已识别 14 条有来源的主张，但没有任何反对观点，可能存在确认偏误。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.7,
+      "observed": true,
+      "basis": [
+        "有来源主张 14 条",
+        "反对关系 0 条"
+      ]
+    },
+    {
+      "id": "gap_1fe6ug1",
+      "type": "missing_primary_source",
+      "description": "当前 6 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。",
+      "priority": "high",
+      "status": "open",
+      "confidence": 0.85,
+      "observed": true,
+      "basis": [
+        "community 3",
+        "unknown 3"
+      ]
+    },
+    {
+      "id": "gap_1fj8nxs",
+      "type": "missing_source",
+      "description": "研究类型「technology」要求 documentation、official 类来源，当前缺少：documentation、official。",
+      "priority": "high",
+      "status": "open",
+      "confidence": 0.9,
+      "observed": true,
+      "basis": [
+        "必需类型 documentation/official",
+        "缺失 documentation/official"
+      ]
+    },
+    {
+      "id": "gap_zr5vpt",
+      "type": "incomplete_coverage",
+      "description": "研究覆盖度 47/100（子问题覆盖 11%），仍有子问题没有可用来源。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "coverage=47",
+        "subQuestionCoverage=0.11",
+        "仅 1/9 个子问题有可用来源",
+        "缺少必需来源类型：documentation、official"
+      ]
+    },
+    {
+      "id": "gap_otao9c",
+      "type": "missing_primary_source",
+      "description": "缺少documentation、official类型来源",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.5,
+      "observed": false,
+      "basis": []
+    },
+    {
+      "id": "gap_mqqvfo",
+      "type": "incomplete_coverage",
+      "description": "部分子问题没有可用来源",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.5,
+      "observed": false,
+      "basis": []
+    }
+  ],
+  "partialReasons": {
+    "reasons": [
+      {
+        "code": "source_partial",
+        "reason": "3 条来源只有部分正文或摘要。",
+        "severity": "medium"
+      }
+    ],
+    "partial": true,
+    "highestSeverity": "medium"
+  },
+  "quality": {
+    "score": 51,
+    "v3": null
+  }
+}

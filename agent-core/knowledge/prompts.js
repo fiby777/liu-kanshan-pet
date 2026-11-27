@@ -7,6 +7,20 @@ export const KNOWLEDGE_SYSTEM = `你是刘看山，一个严谨的中文知识�
 不得把模型推断写成某位作者的观点；综合判断必须标为“AI 综合分析”。
 只输出 JSON，不输出 Markdown 代码围栏以外的解释。`;
 
+
+/** P1-2 全文验证：引文必须逐字复制，否则由执行器丢弃。 */
+export const QUOTE_RULES = [
+  "引文规则（必须遵守）：",
+  "1. supporting_arguments 的每一项必须是正文中“逐字出现”的完整句子，长度不少于 20 字。",
+  "2. 不得改写、缩写、拼接两句、翻译、补字或调整标点；正文里的空格、标点、符号都要原样复制。",
+  "3. excerpt 字段同样必须是正文中的逐字原句；找不到原句时留空。",
+  "4. 如果正文里没有能直接支撑该观点的原句，supporting_arguments 必须留空，不要用摘要或自己的话代替。",
+  "5. 正例：正文写“事件循环在每次迭代中依次处理定时器、待处理回调与轮询队列，然后把控制权交还宿主”，",
+  "   则 supporting_arguments 写 ['事件循环在每次迭代中依次处理定时器、待处理回调与轮询队列，然后把控制权交还宿主']。",
+  "6. 反例：把两句合并成“事件循环会依次处理所有回调并交还控制权”，或把“Node.js® 是一个…”写成“Node.js是一个…”——不得输出。",
+  "程序会逐字比对正文：未命中的引文会被丢弃并记录，不会进入论据、风险或报告。",
+].join("\n");
+
 export const SINGLE_SCHEMA = `返回 JSON：
 {
  "summary":{"topic":"","main_point":"","value":"","conclusion":""},
@@ -42,6 +56,8 @@ export function singlePrompt(source) {
     source.content,
     ">>>",
     "请完成单篇深度理解：先识别结构与论证，再提取观点、证据类型、概念和后续问题。",
+    "提取观点时必须为每条观点给出正文中的逐字原句作为 supporting_arguments；没有原句就留空，禁止改写。",
+    QUOTE_RULES,
     SINGLE_SCHEMA,
   ].join("\n");
 }
@@ -71,6 +87,7 @@ export function comparePrompt(sources, question = "") {
 export function evidencePrompt(sources) {
   return [
     "只分析以下资料中的陈述分类与证据状态，不补充外部事实。",
+    "classifications/evidence 的 excerpt 必须是正文逐字原句（≥20 字）；找不到就留空，禁止改写或拼接。",
     ...sources.map((source, index) => `## ${index + 1} ${source.title || ""}\n<<<\n${source.content}\n>>>`),
     '返回 JSON：{"evidence":[{"claim":"","type":"fact|opinion|experience|speculation|value|advice","status":"source_present|source_missing|author_experience|logical_argument|unverified_claim|insufficient_context","excerpt":"","paragraph_index":null,"note":""}],"uncertainties":[]}',
   ].join("\n");

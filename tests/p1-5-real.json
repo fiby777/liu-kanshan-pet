@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "liveFile": "agent-core/.data/knowledge-base/state.json",
+  "liveFileTouched": false,
+  "tempDirUsed": true,
+  "reportCount": 2,
+  "reports": [
+    {
+      "id": "kb_b3aec3a103a94459ba5d6578",
+      "title": "关于「再论国内头部AI大模型和AI桌面 - 知乎」的研究",
+      "hasFreshness": false
+    },
+    {
+      "id": "kb_b78c285aa1534558addff133",
+      "title": "关于「大模型推理成本为什么下降」的研究",
+      "hasFreshness": false
+    }
+  ],
+  "linksFound": 1,
+  "links": [
+    {
+      "fromId": "kb_b3aec3a103a94459ba5d6578",
+      "toId": "kb_b78c285aa1534558addff133",
+      "type": "related_to",
+      "status": "candidate",
+      "confidenceScore": 0.5,
+      "evidenceIds": [],
+      "explanation": "关键词重叠 0.59，共同观点 0 条；没有共同证据或来源"
+    }
+  ],
+  "linkResult": {
+    "type": "related_to",
+    "status": "candidate",
+    "relationId": "rel_0a4549c5132545c2942f8ee6"
+  },
+  "idempotent": {
+    "relationCountBefore": 2,
+    "relationCountAfterFirst": 3,
+    "relationCountAfterSecond": 3,
+    "stable": true
+  },
+  "evidenceUnchanged": true,
+  "freshnessUnchanged": true,
+  "error": null
+}

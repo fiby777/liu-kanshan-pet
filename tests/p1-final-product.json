@@ -1,0 +1,235 @@
+{
+  "label": "product",
+  "taskId": "research_7c2e6be7d25c4f6f8940fb28",
+  "goal": "比较 iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验差异",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 1124800,
+  "elapsedHuman": "1125s",
+  "toolCalls": 19,
+  "timings": null,
+  "sources": {
+    "total": 6,
+    "byType": {
+      "user_experience": 3,
+      "unknown": 1,
+      "official": 1,
+      "community": 1
+    },
+    "byProvider": {
+      "zhihu": 4,
+      "web": 2
+    },
+    "contentStatus": {
+      "PARTIAL_TEXT": 4,
+      "FULL_TEXT": 2
+    },
+    "list": [
+      {
+        "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "url": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+        "type": "user_experience",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 622,
+        "author": "阿象数码自驾",
+        "publishedAt": ""
+      },
+      {
+        "title": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+        "url": "https://www.zhihu.com/question/666164907/answer/62803619598",
+        "type": "user_experience",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 349,
+        "author": "数码二狗",
+        "publishedAt": ""
+      },
+      {
+        "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "url": "https://www.zhihu.com/question/669033840/answer/12803757105",
+        "type": "user_experience",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 857,
+        "author": "老宅男",
+        "publishedAt": ""
+      },
+      {
+        "title": "全网最全的 DeepSeek 使用指南，99%的人都不知道的使用 ...",
+        "url": "https://www.aigc.cn/deepseek-guide",
+        "type": "unknown",
+        "provider": "web",
+        "contentStatus": "FULL_TEXT",
+        "length": 4136,
+        "author": "",
+        "publishedAt": ""
+      },
+      {
+        "title": "‎ DeepSeek - AI 智能助手 App - App Store",
+        "url": "https://apps.apple.com/cn/app/deepseek-ai-%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/id6737597349",
+        "type": "official",
+        "provider": "web",
+        "contentStatus": "FULL_TEXT",
+        "length": 13317,
+        "author": "",
+        "publishedAt": ""
+      },
+      {
+        "title": "华为和苹果手机哪个更好?华为mate70、iphone 16该怎么选? - 知乎",
+        "url": "https://zhuanlan.zhihu.com/p/1909742928806519040",
+        "type": "community",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 1011,
+        "author": "小星辉数码",
+        "publishedAt": ""
+      }
+    ]
+  },
+  "analyses": {
+    "total": 6,
+    "ok": 4,
+    "failed": 2,
+    "failureReasons": [
+      "当前没有可用模型",
+      "当前没有可用模型"
+    ]
+  },
+  "viewpoints": 28,
+  "viewpointRelations": 60,
+  "claims": 13,
+  "argumentAnalysis": {
+    "version": "arguments-1.0",
+    "arguments": 15,
+    "risks": 3,
+    "riskStatus": {
+      "suspected": 3
+    },
+    "conflicts": 1
+  },
+  "evidence": {
+    "total": 6,
+    "verified": 4,
+    "unverified": 2
+  },
+  "citationChecks": {
+    "checked": 6,
+    "verified": 4,
+    "unverified": 2,
+    "missing_source": 0,
+    "missing_excerpt": 0,
+    "content_unavailable": 0,
+    "excerpt_mismatch": 2,
+    "url_mismatch": 0,
+    "evidence_checked": 6,
+    "evidence_verified": 4,
+    "evidence_unverified": 2,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 0
+  },
+  "traceability": {
+    "counts": {
+      "total": 13,
+      "supported": 4,
+      "partial": 2,
+      "insufficient": 0,
+      "countered": 0,
+      "unverifiable": 7,
+      "withEvidence": 6,
+      "withExcerpt": 6,
+      "evidenceRatio": 46,
+      "excerptRatio": 46
+    }
+  },
+  "sections": {
+    "presentCount": 13,
+    "missingKeys": [
+      "unsolved"
+    ]
+  },
+  "quality": {
+    "v2Score": 72,
+    "v3": {
+      "score": 84,
+      "grade": "high",
+      "completeness": 98,
+      "evidenceReliability": 62,
+      "analysisDepth": 96,
+      "sourceCoverage": 100,
+      "warnings": []
+    }
+  },
+  "partialReasons": {
+    "reasons": [
+      {
+        "code": "source_partial",
+        "reason": "4 条来源只有部分正文或摘要。",
+        "severity": "medium"
+      },
+      {
+        "code": "analysis_failed",
+        "reason": "2 条来源分析失败。",
+        "severity": "high"
+      }
+    ],
+    "partial": true,
+    "highestSeverity": "high"
+  },
+  "sourceAssessment": {
+    "summary": {
+      "total": 6,
+      "assessed": 6,
+      "partial": 0,
+      "unavailable": 0,
+      "averageScore": 61,
+      "independentCount": 6,
+      "typeDistribution": {
+        "user_experience": 3,
+        "unknown": 1,
+        "official": 1,
+        "community": 1
+      }
+    },
+    "coverage": {
+      "score": 100,
+      "subQuestionCoverage": 1,
+      "typeDiversity": 1,
+      "verifiableRatio": 1,
+      "distribution": {
+        "user_experience": 3,
+        "unknown": 1,
+        "official": 1,
+        "community": 1
+      },
+      "requiredMissing": [],
+      "reasons": [
+        "子问题覆盖与来源类型基本齐全"
+      ],
+      "version": "source-quality-1.0"
+    },
+    "gaps": []
+  },
+  "adaptive": {
+    "stopReason": "no_new_value",
+    "rounds": [
+      {
+        "round": 1,
+        "newSources": 0,
+        "newIndependentSources": 0,
+        "newEvidence": 0,
+        "qualityBefore": 100,
+        "qualityAfter": 100,
+        "qualityDelta": 0,
+        "marginalBenefit": 0,
+        "resolvedGapIds": 0,
+        "unresolvedGapIds": 24,
+        "stopReason": null,
+        "failureReasons": []
+      }
+    ]
+  },
+  "gaps": [],
+  "modelInfo": null,
+  "reportTitle": "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验：本地综合报告"
+}

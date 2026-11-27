@@ -405,32 +405,153 @@ async function startMockAgentCore(options = {}) {
           citationChecks: { checked: 2, verified: 1, unverified: 1, missing_excerpt: 1 },
           quality: { score: 72, summaryOnly: true, sourceCount: 1 },
         };
+        task.report.traceability = {
+          version: "claim-trace-1.0",
+          computedAt: "2026-11-26T08:00:00.000Z",
+          claims: [
+            {
+              claimId: "clm_0123456789ab", text: "Agent 架构决定成本结构。", kind: "keyFinding",
+              status: "supported", reason: "存在通过逐字校验的证据与对应来源。",
+              evidenceIds: ["ev_0123456789abcdef"], candidateEvidenceIds: [], sourceIds: ["src1"],
+              opposingSourceIds: [], viewpointIds: ["clm_0123456789ab"], opposingClaimIds: [],
+              excerpt: "测试摘要", excerptLength: 4,
+              links: [{ from: "claim", to: "evidence", targetId: "ev_0123456789abcdef", kind: "evidence" }],
+              warnings: [],
+            },
+            {
+              claimId: "clm_abcdef012345", text: "模型能力仍在快速提升。", kind: "keyFinding",
+              status: "insufficient", reason: "结论只关联到观点来源，没有直接证据记录。",
+              evidenceIds: [], candidateEvidenceIds: [], sourceIds: ["src1"], opposingSourceIds: [],
+              viewpointIds: ["clm_abcdef012345"], opposingClaimIds: [], excerpt: "", excerptLength: 0,
+              links: [{ from: "claim", to: "evidence", targetId: "ev_89abcdef01234567", kind: "model_inference" }],
+              warnings: ["存在文本相近但未直接对应的证据，仅作候选提示，不计入证据。"],
+            },
+          ],
+          counts: { total: 2, supported: 1, partial: 0, insufficient: 1, countered: 0, unverifiable: 0, withEvidence: 1, withExcerpt: 1, evidenceRatio: 50, excerptRatio: 50 },
+          warnings: [],
+        };
+        task.report.sections = {
+          version: "report-sections-1.0",
+          sections: [
+            { key: "topic", title: "研究主题", status: "present", reason: "", items: ["AI Agent 测试研究报告"] },
+            { key: "oneLineConclusion", title: "一句话结论", status: "present", reason: "", items: ["测试结论。"] },
+            { key: "scope", title: "研究范围", status: "present", reason: "", items: ["测试背景。"] },
+            { key: "method", title: "研究方法", status: "present", reason: "", items: ["基于摘要的分析。"] },
+            { key: "findings", title: "主要发现", status: "present", reason: "", items: ["关键结论"] },
+            { key: "viewpointComparison", title: "多观点比较", status: "present", reason: "", items: ["仅单一来源"] },
+            { key: "evidenceAnalysis", title: "证据分析", status: "present", reason: "", items: ["关键结论"] },
+            { key: "supportOppose", title: "支持与反对关系", status: "insufficient", reason: "资料不足：没有识别到相互支持或反对的关系。", items: [] },
+            { key: "unsolved", title: "尚未解决的问题", status: "present", reason: "", items: ["获取全文"] },
+            { key: "limitations", title: "研究局限性", status: "present", reason: "", items: ["只有摘要"] },
+            { key: "conclusion", title: "综合结论", status: "present", reason: "", items: ["测试结论。"] },
+            { key: "sources", title: "来源列表", status: "present", reason: "", items: ["测试来源"] },
+            { key: "citationMap", title: "引用与证据对应", status: "present", reason: "", items: ["结论 2 条"] },
+            { key: "quality", title: "质量评价", status: "present", reason: "", items: ["基本可用"] },
+          ],
+          presentCount: 13, missingCount: 1, missingKeys: ["supportOppose"], coverage: 93,
+        };
+        task.report.quality = {
+          ...(task.report.quality || {}),
+          v3: {
+            version: "quality-v3.0", algorithm: "stage40-quality-v3", heuristic: true,
+            score: 58, status: "partial", grade: "moderate", gradeLabel: "基本可用",
+            weights: { completeness: 0.3, evidenceReliability: 0.4, analysisDepth: 0.15, sourceCoverage: 0.15 },
+            completeness: { name: "completeness", label: "研究完整度", score: 62, status: "partial", statusLabel: "部分完成", usedMetrics: ["questionCoverage", "sectionCoverage"], metrics: { questionCoverage: { value: 50, status: "available", basis: "1/2 个子问题获得可用来源。" }, sectionCoverage: { value: 93, status: "available", basis: "报告 13/14 个章节有实质内容。" }, sourceTypeCoverage: { value: null, status: "unavailable", basis: "没有来源评估数据。" } }, reason: "" },
+            evidenceReliability: { name: "evidenceReliability", label: "证据可信度", score: 55, status: "partial", statusLabel: "部分完成", usedMetrics: ["verifiedCitationRatio"], metrics: { verifiedCitationRatio: { value: 50, status: "available", basis: "1/2 条引用通过逐字校验。" }, counterEvidenceHandled: { value: null, status: "unavailable", basis: "没有反向证据，无法评估处理情况。" } }, reason: "" },
+            analysisDepth: { name: "analysisDepth", label: "分析深度", score: 60, status: "partial", statusLabel: "部分完成", usedMetrics: ["argumentQuality"], metrics: { argumentQuality: { value: 60, status: "available", basis: "共 3 条论据。" } }, reason: "" },
+            sourceCoverage: { name: "sourceCoverage", label: "来源覆盖度", score: 50, status: "partial", statusLabel: "部分完成", usedMetrics: ["sourceTypeDiversity"], metrics: { sourceTypeDiversity: { value: 50, status: "available", basis: "识别到 2 种来源类型。" } }, reason: "" },
+            warnings: [],
+          },
+        };
+        task.report.partialReasons = {
+          reasons: [{ code: "source_partial", reason: "1 条来源只有部分正文或摘要。", severity: "medium" }],
+          partial: true,
+          highestSeverity: "medium",
+        };
         task.reportMeta = { title: "", favorite: false, topicId: "", tags: [], savedAt: "", updatedAt: "" };
         task.researchType = { type: "technology", confidence: "high", dimensions: ["架构", "成本", "能力"], missingSlots: [], assumptions: [] };
         task.viewpoints = [
-          { id: "vp1", claim: "Agent 架构决定成本结构。", subject: "Agent 架构", premises: ["架构是资源分配问题"], arguments: ["不同架构的调用成本不同"], scope: ["通用 Agent"], sourceIds: ["src1"], evidenceIds: [], confidence: "high", limitations: [], viewpointType: "opinion", sourceTitle: "测试来源", sourceUrl: "https://www.zhihu.com/question/1/answer/1" },
-          { id: "vp2", claim: "模型能力仍在快速提升。", subject: "模型能力", premises: [], arguments: ["模型迭代数据"], scope: ["通用模型"], sourceIds: ["src1"], evidenceIds: [], confidence: "medium", limitations: [], viewpointType: "fact", sourceTitle: "另一来源", sourceUrl: "https://www.zhihu.com/question/1/answer/2" },
+          { id: "vp1", claimId: "clm_0123456789ab", claim: "Agent 架构决定成本结构。", subject: "Agent 架构", premises: ["架构是资源分配问题"], arguments: ["不同架构的调用成本不同"], scope: ["通用 Agent"], sourceIds: ["src1"], evidenceIds: [], confidence: "high", limitations: [], viewpointType: "opinion", sourceTitle: "测试来源", sourceUrl: "https://www.zhihu.com/question/1/answer/1" },
+          { id: "vp2", claimId: "clm_abcdef012345", claim: "模型能力仍在快速提升。", subject: "模型能力", premises: [], arguments: ["模型迭代数据"], scope: ["通用模型"], sourceIds: ["src1"], evidenceIds: [], confidence: "medium", limitations: [], viewpointType: "fact", sourceTitle: "另一来源", sourceUrl: "https://www.zhihu.com/question/1/answer/2" },
         ];
         task.viewpointRelations = [{
           id: "rel1", relationId: "rel1", from: "vp1", to: "vp2", sourceViewpointId: "vp1", targetViewpointId: "vp2",
           type: "different_scope", relationType: "different_scope", method: "rule", status: "inferred",
           confidence: "medium", confidenceScore: 0.52, confidenceHeuristic: true, evidenceIds: ["ev1"],
-          evidenceScope: "viewpoint_claims", rationale: "一个谈架构成本，一个谈模型能力；关联证据仅支持观点主张。",
+          evidenceScope: "viewpoint_claims", nuance: "qualifies", premiseDiff: ["架构是资源分配问题", "能力提升即成本下降"],
+          scopeDiff: ["通用 Agent", "通用模型"], rationale: "一个谈架构成本，一个谈模型能力；关联证据仅支持观点主张。",
           explanation: "一个谈架构成本，一个谈模型能力；关联证据仅支持观点主张。", createdAt: "2025-01-01T00:00:00.000Z",
         }];
         task.evidenceChain = [
           { id: "ev1", claim: "架构决定成本结构", sourceId: "src1", sourceTitle: "测试来源", sourceUrl: "https://www.zhihu.com/question/1/answer/1", excerpt: "测试摘要", supportsViewpoints: ["vp1"], opposesViewpoints: [], status: "single_source", type: "opinion" },
           { id: "ev2", claim: "模型能力仍在提升", sourceId: "src1", sourceTitle: "另一来源", sourceUrl: "https://www.zhihu.com/question/1/answer/2", excerpt: "", supportsViewpoints: ["vp2"], opposesViewpoints: [], status: "unverified", type: "fact" },
         ];
+        task.argumentAnalysis = {
+          version: "arguments-1.0",
+          computedAt: "2026-11-26T08:00:00.000Z",
+          claims: {
+            clm_0123456789ab: {
+              claimId: "clm_0123456789ab",
+              claim: "Agent 架构决定成本结构。",
+              arguments: [
+                { argumentId: "arg_1", type: "premise", text: "架构是资源分配问题", evidenceIds: [] },
+                { argumentId: "arg_2", type: "data", text: "不同架构成本相差 3 倍", evidenceIds: ["ev1"] },
+              ],
+              risks: [
+                { kind: "hasty_generalization", status: "suspected", basis: ["绝对化表述“决定”但只有一个来源"], evidenceIds: ["ev1"] },
+                { kind: "cherry_picking", status: "confirmed", basis: ["两条证据来自同一来源"], evidenceIds: ["ev1"] },
+              ],
+              evidenceStrength: { directness: "partial", primarySource: false, verifiable: true, hasData: true, counterEvidence: false, crossConfirmed: false, score: 62, reasons: ["有数据论据", "未交叉确认"] },
+              averageStrength: 62,
+              evidenceCount: 1,
+              score: 62,
+            },
+            clm_abcdef012345: {
+              claimId: "clm_abcdef012345",
+              claim: "模型能力仍在快速提升。",
+              arguments: [{ argumentId: "arg_3", type: "premise", text: "模型迭代数据", evidenceIds: [] }],
+              risks: [{ kind: "missing_premise", status: "confirmed", basis: ["没有可核验的前提来源"], evidenceIds: [] }],
+              evidenceStrength: null,
+              averageStrength: null,
+              evidenceCount: 0,
+              score: null,
+            },
+          },
+          conflicts: [{
+            conflictId: "cf_0123456789ab",
+            claimIds: ["clm_0123456789ab", "clm_abcdef012345"],
+            dimensions: [
+              { key: "sameQuestion", status: "suspected", basis: ["主题词重叠不足"] },
+              { key: "scopeDiff", status: "confirmed", basis: ["一个谈架构，一个谈能力"] },
+              { key: "premiseDiff", status: "suspected", basis: ["前提不一致"] },
+              { key: "factualConflict", status: "unknown", basis: ["双方均无可核验原文"] },
+            ],
+            resolution: "两者讨论对象不同，属于范围差异，不是事实冲突。",
+          }],
+          counts: { claims: 2, arguments: 3, risks: 3, conflicts: 1 },
+        };
+        task.sourceAssessment = {
+          version: "source-quality-1.0",
+          computedAt: "2026-11-26T08:00:00.000Z",
+          researchType: "technology",
+          summary: { total: 2, assessed: 1, partial: 0, unavailable: 1, averageScore: 64, independentCount: 2, typeDistribution: { user_experience: 1, official: 1 } },
+          sources: {
+            src1: { score: 64, status: "assessed", dimensions: { relevance: 70, authority: 55, completeness: 40 }, available: ["relevance", "authority", "completeness"], unavailable: ["recency"], reasons: ["仅获取摘要，正文可核验性受限", "缺少发布时间，无法判断时效"], version: "source-quality-1.0" },
+            src2: { score: null, status: "unavailable", dimensions: { authority: 90 }, available: ["authority"], unavailable: ["relevance", "completeness", "verifiability", "attribution", "recency", "originality"], reasons: ["没有可核验正文", "缺少作者信息，出处可信度受限"], version: "source-quality-1.0" },
+          },
+          independence: { pairs: [{ a: "src1", b: "src2", relation: "uncertain", similarity: 0.62, basis: ["content", "no_repost_evidence"] }], clusters: [], uncertain: [["src1", "src2"]], independentCount: 2 },
+          coverage: { score: 55, subQuestionCoverage: 0.5, typeDiversity: 0.67, verifiableRatio: 0.5, requiredMissing: ["documentation"], reasons: ["仅 1/2 个子问题有可用来源", "缺少必需来源类型：documentation"], version: "source-quality-1.0" },
+          gaps: [{ type: "missing_primary_source", description: "缺少 documentation 类型来源", preferredSource: "web", severity: "medium" }],
+        };
         task.evidenceStats = { evidenceCount: 2, verifiedCount: 1, unverifiedCount: 1, contestedCount: 0, sourceGroups: 1 };
         task.adaptiveRounds = [
-          { round: 1, queries: ["Agent 架构 成本 证据"], queryPlan: [{ query: "Agent 架构 成本 证据", provider: "zhihu", gapId: "gap1", reason: "体验" }], searchCount: 2, zhihuSearches: 1, webSearches: 1, failedSearches: 0, newSources: 1, newAnalyses: 1, gapIds: ["gap1"], reason: "knowledge_gaps", sourceTypes: { user_experience: 1, official: 1 } },
-          { round: 2, queries: ["模型能力 不同观点"], queryPlan: [{ query: "模型能力 不同观点", provider: "web", gapId: "gap2", reason: "官方" }], searchCount: 1, zhihuSearches: 0, webSearches: 1, failedSearches: 0, newSources: 0, newAnalyses: 1, gapIds: ["gap2"], reason: "knowledge_gaps", sourceTypes: { official: 1 } },
+          { round: 1, queries: ["Agent 架构 成本 证据"], queryPlan: [{ query: "Agent 架构 成本 证据", provider: "zhihu", gapId: "gap1", reason: "体验" }], searchCount: 2, zhihuSearches: 1, webSearches: 1, failedSearches: 0, newSources: 2, newIndependentSources: 1, newEvidence: 2, newAnalyses: 1, gapIds: ["gap0", "gap1", "gap2"], reason: "knowledge_gaps", sourceTypes: { user_experience: 1, official: 1 }, qualityBefore: 40, qualityAfter: 47, qualityDelta: 7, resolvedGapIds: ["gap0"], unresolvedGapIds: ["gap1", "gap2"], marginalBenefit: 0.62, failureReasons: [], elapsedMs: 12000 },
+          { round: 2, queries: ["模型能力 不同观点"], queryPlan: [{ query: "模型能力 不同观点", provider: "web", gapId: "gap2", reason: "官方" }], searchCount: 1, zhihuSearches: 0, webSearches: 1, failedSearches: 1, newSources: 0, newIndependentSources: 0, newEvidence: 0, newAnalyses: 1, gapIds: ["gap1", "gap2"], reason: "knowledge_gaps", sourceTypes: { official: 1 }, qualityBefore: 47, qualityAfter: 47, qualityDelta: 0, resolvedGapIds: [], unresolvedGapIds: ["gap1", "gap2"], marginalBenefit: 0, failureReasons: ["web_search_failed: 请求超时"], elapsedMs: 31000 },
         ];
-        task.adaptiveStopReason = "no_new_sources";
+        task.adaptiveStopReason = "no_new_value";
         task.gaps = [
-          { id: "gap1", type: "single_source", description: "观点只有单一来源支持", queryCandidates: ["Agent 架构 证据"], priority: "medium", preferredSource: "mixed", sourceReason: "证据不足时需要扩展不同来源", status: "open" },
-          { id: "gap2", type: "missing_price", description: "缺少实时价格", priority: "high", preferredSource: "blocked", sourceReason: "价格需要实时电商接口", status: "blocked" },
+          { id: "gap1", gapId: "gap1", type: "single_source", description: "观点只有单一来源支持", queryCandidates: ["Agent 架构 证据"], priority: "medium", preferredSource: "mixed", sourceReason: "证据不足时需要扩展不同来源", status: "open", confidence: 0.8, provenance: { detector: "single_source", observed: true, observedAt: "2026-11-26T08:00:00.000Z", basis: ["观点 vp1 仅绑定来源 src1"] } },
+          { id: "gap2", gapId: "gap2", type: "missing_price", description: "缺少实时价格", priority: "high", preferredSource: "blocked", sourceReason: "价格需要实时电商接口", blockedReason: "没有电商价格接口，不可伪造价格", status: "blocked", confidence: 0.5, provenance: { detector: "missing_price", observed: false, observedAt: "2026-11-26T08:00:00.000Z", basis: ["来源中未出现价格文本"] } },
         ];
       }
       if (req.method === "POST" && action === "pause") task.status = "paused";
@@ -1218,7 +1339,9 @@ async function startMockAgentCore(options = {}) {
     if (kbAssetMatch && req.method === "GET") {
       const asset = kb.assets.find((item) => item.id === kbAssetMatch[1] && !item.deletedAt);
       if (!asset) { sendJson(404, { success: false, error: { code: "KB_ASSET_NOT_FOUND", message: "知识不存在" } }); return; }
-      sendJson(200, { success: true, data: { asset, relations: [], related: [] } });
+      const relations = kb.relations.filter((relation) => relation.fromId === asset.id || relation.toId === asset.id);
+      const related = kb.assets.filter((item) => !item.deletedAt && item.id !== asset.id && relations.some((relation) => relation.fromId === item.id || relation.toId === item.id));
+      sendJson(200, { success: true, data: { asset, relations, related } });
       return;
     }
     if (kbAssetMatch && req.method === "PUT") {
@@ -1296,6 +1419,27 @@ async function startMockAgentCore(options = {}) {
         { id: "e3", fromId: evidence.id, toId: source.id, type: "cites", method: "rule", status: "verified", confidence: "high", evidenceIds: [evidence.id] },
       ];
       sendJson(200, { success: true, data: { root, nodes: [root, claim, evidence, source], edges, counts: { claims: 1, evidence: 1, sources: 1 } } });
+      return;
+    }
+    if (kbUrl.pathname === "/kb/cross-report-links" && req.method === "GET") {
+      const reports = kb.assets.filter((item) => !item.deletedAt && item.type === "research_report");
+      const links = [];
+      for (let i = 0; i < reports.length; i += 1) {
+        for (let j = i + 1; j < reports.length; j += 1) {
+          links.push({
+            fromId: reports[i].id, toId: reports[j].id, type: "related_to", method: "rule",
+            status: "verified", confidence: "high", confidenceScore: 0.9,
+            evidenceIds: ["ev_aaaaaaaaaaaaaaaa"], description: "两份报告引用了同一份证据",
+            explanation: "共同证据 1 条：ev_aaaaaaaaaaaaaaaa",
+          });
+        }
+      }
+      sendJson(200, { success: true, data: { version: "kb-links-1.0", links } });
+      return;
+    }
+    if (kbUrl.pathname === "/kb/reports/link" && req.method === "POST") {
+      const link = { fromId: payload?.reportIdA || "", toId: payload?.reportIdB || "", type: "related_to", method: "rule", status: "inferred", confidenceScore: 0.7, evidenceIds: [] };
+      sendJson(200, { success: true, data: { link, relation: { id: `rel_${++kb.seq}`, ...link } } });
       return;
     }
     if (kbUrl.pathname === "/kb/relations" && req.method === "GET") { sendJson(200, { success: true, data: { relations: kb.relations } }); return; }

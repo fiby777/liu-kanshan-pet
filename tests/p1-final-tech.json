@@ -1,0 +1,267 @@
+{
+  "label": "tech",
+  "taskId": "research_03aa489cccb14968b036241d",
+  "goal": "AI Agent 的主要技术架构及其局限性",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 516551,
+  "elapsedHuman": "517s",
+  "toolCalls": 18,
+  "timings": null,
+  "sources": {
+    "total": 5,
+    "byType": {
+      "community": 4,
+      "unknown": 1
+    },
+    "byProvider": {
+      "zhihu": 4,
+      "web": 1
+    },
+    "contentStatus": {
+      "PARTIAL_TEXT": 4,
+      "SUMMARY_ONLY": 1
+    },
+    "list": [
+      {
+        "title": "Agent开发教程系列-(1)初识智能体 - 知乎",
+        "url": "https://zhuanlan.zhihu.com/p/2108579720824632965",
+        "type": "community",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 1014,
+        "author": "YBH",
+        "publishedAt": ""
+      },
+      {
+        "title": "AI Agent主流架构全解析:从单Agent到企业级Workflow - 知乎",
+        "url": "https://zhuanlan.zhihu.com/p/2098454301756617959",
+        "type": "community",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 1098,
+        "author": "小杨技术笔记",
+        "publishedAt": ""
+      },
+      {
+        "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+        "url": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+        "type": "community",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 1102,
+        "author": "bigwhite",
+        "publishedAt": ""
+      },
+      {
+        "title": "人工智能（智能科学与技术专业术语）_百度百科",
+        "url": "https://baike.baidu.com/item/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/9180",
+        "type": "unknown",
+        "provider": "web",
+        "contentStatus": "SUMMARY_ONLY",
+        "length": 57,
+        "author": "",
+        "publishedAt": ""
+      },
+      {
+        "title": "Self-Improving Agent · 两篇综述文章 - 知乎",
+        "url": "https://zhuanlan.zhihu.com/p/2064718097500655950",
+        "type": "community",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 1153,
+        "author": "vibe life",
+        "publishedAt": ""
+      }
+    ]
+  },
+  "analyses": {
+    "total": 5,
+    "ok": 4,
+    "failed": 1,
+    "failureReasons": [
+      "当前没有可用模型"
+    ]
+  },
+  "viewpoints": 11,
+  "viewpointRelations": 55,
+  "claims": 10,
+  "argumentAnalysis": {
+    "version": "arguments-1.0",
+    "arguments": 8,
+    "risks": 0,
+    "riskStatus": {},
+    "conflicts": 0
+  },
+  "evidence": {
+    "total": 5,
+    "verified": 4,
+    "unverified": 1
+  },
+  "citationChecks": {
+    "checked": 5,
+    "verified": 4,
+    "unverified": 1,
+    "missing_source": 0,
+    "missing_excerpt": 0,
+    "content_unavailable": 1,
+    "excerpt_mismatch": 0,
+    "url_mismatch": 0,
+    "evidence_checked": 5,
+    "evidence_verified": 4,
+    "evidence_unverified": 1,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 0
+  },
+  "traceability": {
+    "counts": {
+      "total": 10,
+      "supported": 4,
+      "partial": 1,
+      "insufficient": 0,
+      "countered": 0,
+      "unverifiable": 5,
+      "withEvidence": 5,
+      "withExcerpt": 5,
+      "evidenceRatio": 50,
+      "excerptRatio": 50
+    }
+  },
+  "sections": {
+    "presentCount": 13,
+    "missingKeys": [
+      "unsolved"
+    ]
+  },
+  "quality": {
+    "v2Score": 58,
+    "v3": {
+      "score": 68,
+      "grade": "moderate",
+      "completeness": 59,
+      "evidenceReliability": 68,
+      "analysisDepth": 94,
+      "sourceCoverage": 58,
+      "warnings": []
+    }
+  },
+  "partialReasons": {
+    "reasons": [
+      {
+        "code": "source_partial",
+        "reason": "4 条来源只有部分正文或摘要。",
+        "severity": "medium"
+      },
+      {
+        "code": "analysis_failed",
+        "reason": "1 条来源分析失败。",
+        "severity": "high"
+      }
+    ],
+    "partial": true,
+    "highestSeverity": "high"
+  },
+  "sourceAssessment": {
+    "summary": {
+      "total": 5,
+      "assessed": 5,
+      "partial": 0,
+      "unavailable": 0,
+      "averageScore": 56,
+      "independentCount": 5,
+      "typeDistribution": {
+        "community": 4,
+        "unknown": 1
+      }
+    },
+    "coverage": {
+      "score": 62,
+      "subQuestionCoverage": 0.4,
+      "typeDiversity": 0.67,
+      "verifiableRatio": 1,
+      "distribution": {
+        "community": 4,
+        "unknown": 1
+      },
+      "requiredMissing": [
+        "documentation",
+        "official"
+      ],
+      "reasons": [
+        "仅 2/5 个子问题有可用来源",
+        "缺少必需来源类型：documentation、official"
+      ],
+      "version": "source-quality-1.0"
+    },
+    "gaps": [
+      {
+        "id": "gap_otao9c",
+        "gapId": "gap_otao9c",
+        "type": "missing_primary_source",
+        "description": "缺少documentation、official类型来源",
+        "relatedViewpointIds": [],
+        "relatedClaimIds": [],
+        "queryCandidates": [],
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.5,
+        "blockedReason": "",
+        "preferredSource": "web",
+        "sourceReason": "",
+        "status": "open",
+        "relatedQuestion": "",
+        "provenance": {
+          "detector": "rule",
+          "observed": false,
+          "basis": [],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_mqqvfo",
+        "gapId": "gap_mqqvfo",
+        "type": "incomplete_coverage",
+        "description": "部分子问题没有可用来源",
+        "relatedViewpointIds": [],
+        "relatedClaimIds": [],
+        "queryCandidates": [],
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.5,
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "",
+        "status": "open",
+        "relatedQuestion": "",
+        "provenance": {
+          "detector": "rule",
+          "observed": false,
+          "basis": [],
+          "observedAt": ""
+        }
+      }
+    ]
+  },
+  "adaptive": {
+    "stopReason": "no_new_value",
+    "rounds": [
+      {
+        "round": 1,
+        "newSources": 0,
+        "newIndependentSources": 0,
+        "newEvidence": 0,
+        "qualityBefore": 74,
+        "qualityAfter": 74,
+        "qualityDelta": 0,
+        "marginalBenefit": 0,
+        "resolvedGapIds": 0,
+        "unresolvedGapIds": 16,
+        "stopReason": null,
+        "failureReasons": []
+      }
+    ]
+  },
+  "gaps": [],
+  "modelInfo": null,
+  "reportTitle": "AI Agent 的主要技术架构及其局限性：本地综合报告"
+}

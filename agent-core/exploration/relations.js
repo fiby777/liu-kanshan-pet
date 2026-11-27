@@ -16,6 +16,8 @@ const OPPOSITE_PAIRS = [
   ["安全", "危险"],
 ];
 
+const HEDGE_PATTERN = /(通常|一般|多数|往往|可能|大概|在.{0,12}(情况|条件|场景)下|对于.{0,12}而言|取决于)/;
+
 const STOP = new Set(["这个", "那个", "一种", "可以", "应该", "因为", "所以", "但是", "以及", "就是", "比较", "认为", "观点", "对于", "用户"]);
 
 function words(value) {
@@ -63,40 +65,58 @@ export function classifyPair(left, right) {
   if (scopeDifferent) {
     return normalizeViewpointRelation({
       from: left.id, to: right.id, type: "different_scope", confidence: "medium",
+      nuance: "qualifies", scopeDiff: true,
       rationale: "两者适用条件不同，不能直接判定为相反结论。",
     });
   }
   if (premiseDifferent) {
     return normalizeViewpointRelation({
       from: left.id, to: right.id, type: "different_premises", confidence: "medium",
+      nuance: "depends_on", premiseDiff: true,
       rationale: "两者依赖的前提不同，需分别验证前提。",
     });
   }
   if (sourceOverlap(left, right) && sameTopic) {
     return normalizeViewpointRelation({
       from: left.id, to: right.id, type: "supplements", confidence: "high",
+      nuance: "extends",
       rationale: "同一来源中的不同侧面，属于补充关系。",
     });
   }
   if (sameTopic && hasOpposite(left.claim, right.claim)) {
+    const hedged = HEDGE_PATTERN.test(left.claim) || HEDGE_PATTERN.test(right.claim);
+    const narrowed = Boolean(left.scope?.length || right.scope?.length || left.premises?.length || right.premises?.length);
     return normalizeViewpointRelation({
       from: left.id, to: right.id, type: "conflicts", confidence: "medium",
-      rationale: "同主题下出现相反倾向的主张，需核对证据与适用条件。",
+      nuance: hedged || narrowed ? "qualifies" : "partially_supports",
+      rationale: hedged || narrowed
+        ? "同主题下出现相反倾向，但至少一方给出条件或前提，应视为条件性分歧。"
+        : "同主题下出现相反倾向的主张，需核对证据与适用条件。",
     });
   }
   if (sameTopic) {
+    const oneHasPremise = Boolean(left.premises?.length) !== Boolean(right.premises?.length);
     return normalizeViewpointRelation({
       from: left.id, to: right.id, type: "supplements", confidence: "low",
+      nuance: oneHasPremise ? "extends" : "",
       rationale: "主题相关，未发现直接相反表达。",
     });
   }
-  if (!left.evidenceIds?.length || !right.evidenceIds?.length) {
+  const hasEvidence = Boolean(left.evidenceIds?.length) && Boolean(right.evidenceIds?.length);
+  if (!hasEvidence) {
+    const asymmetricPremise = Boolean(left.premises?.length) !== Boolean(right.premises?.length);
     return normalizeViewpointRelation({
       from: left.id, to: right.id, type: "insufficient_evidence", confidence: "low",
+      nuance: asymmetricPremise ? "depends_on" : "",
       rationale: "至少一方缺少可追溯证据，关系暂不确定。",
     });
   }
-  return null;
+  // 双方都有可追溯证据但主张讨论对象不同：这是“不相关”，不能说成“证据不足”。
+  return normalizeViewpointRelation({
+    from: left.id, to: right.id, type: "unrelated", confidence: "low",
+    nuance: "unrelated",
+    rationale: "两个主张讨论对象不同，未形成直接支持或对立。",
+  });
 }
 
 export function classifyViewpointRelations(viewpoints = []) {
@@ -133,15 +153,25 @@ export function attachRelationEvidence(relations = [], viewpoints = [], evidence
     const to = String(relation.to || relation.targetViewpointId || "");
     const ids = [...new Set([...(byViewpoint.get(from) || []), ...(byViewpoint.get(to) || [])])]
       .filter((id) => evidenceIds.has(id));
+    const fromIds = [...(byViewpoint.get(from) || [])].filter((id) => evidenceIds.has(id));
+    const toIds = [...(byViewpoint.get(to) || [])].filter((id) => evidenceIds.has(id));
+    const bothBound = Boolean(fromIds.length) && Boolean(toIds.length);
+    // 分类时看不到关系级证据：双方其实都有可追溯证据时，“证据不足”是误判，改判为“不相关”。
+    const retyped = relation.type === "insufficient_evidence" && bothBound;
     const status = relation.status === "unsupported" || relation.status === "rejected"
       ? relation.status
       : ids.length ? "candidate" : "inferred";
-    const base = relation.rationale || relation.explanation || "";
+    const base = retyped
+      ? "两个主张讨论对象不同，未形成直接支持或对立。"
+      : (relation.rationale || relation.explanation || "");
     const explanation = ids.length
       ? `${base} 关联证据仅支持相关观点主张，尚未证明关系本身。`
       : `${base} 暂无关联证据，关系仅为推断。`;
     return normalizeViewpointRelation({
       ...relation,
+      type: retyped ? "unrelated" : relation.type,
+      relationType: retyped ? "unrelated" : relation.relationType,
+      nuance: retyped ? "unrelated" : relation.nuance,
       evidenceIds: ids,
       evidenceScope: "viewpoint_claims",
       status,

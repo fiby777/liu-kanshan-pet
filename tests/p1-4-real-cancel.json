@@ -1,0 +1,58 @@
+{
+  "id": "research_8a83a43ebff14ef5868726f9",
+  "mode": "cancel",
+  "goal": "比较 Node.js 与 Deno 在模块解析和权限模型上的差异，并说明各自适用场景",
+  "status": "cancelled",
+  "completion": "partial",
+  "elapsedMs": 198498,
+  "cancelledAfterMs": 192476,
+  "adaptiveStopReason": "",
+  "rounds": [],
+  "sources": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1977099746171720698",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1018
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2093014201618928200",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1057
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2066286237523108653",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1053
+    },
+    {
+      "url": "https://nodejs.org/zh-cn",
+      "provider": "web",
+      "type": "documentation",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 127
+    },
+    {
+      "url": "https://node.org.cn/",
+      "provider": "web",
+      "type": "unknown",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 78
+    },
+    {
+      "url": "https://nodejs.cn/",
+      "provider": "web",
+      "type": "unknown",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 89
+    }
+  ],
+  "gaps": [],
+  "partialReasons": null,
+  "quality": null
+}

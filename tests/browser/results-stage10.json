@@ -8,55 +8,55 @@
     {
       "name": "短文本：仍走 /chat，不触发长文分段",
       "status": "PASS",
-      "durationMs": 4206,
+      "durationMs": 5606,
       "detail": ""
     },
     {
       "name": "长文：发送全文与章节，渲染章节/概念/结论",
       "status": "PASS",
-      "durationMs": 4361,
+      "durationMs": 4284,
       "detail": ""
     },
     {
       "name": "长文部分成功：明确标记总结不完整与失败块",
       "status": "PASS",
-      "durationMs": 4210,
+      "durationMs": 4141,
       "detail": ""
     },
     {
       "name": "长文本地结果：不冒充 AI 总结",
       "status": "PASS",
-      "durationMs": 4153,
+      "durationMs": 4149,
       "detail": ""
     },
     {
       "name": "长文服务 500：回退本地整合并提示",
       "status": "PASS",
-      "durationMs": 4209,
+      "durationMs": 4194,
       "detail": ""
     },
     {
       "name": "长文 Agent Core 离线：区分连接失败并使用本地整合",
       "status": "PASS",
-      "durationMs": 4166,
+      "durationMs": 4200,
       "detail": ""
     },
     {
       "name": "取消长文任务：不产生迟到结果",
       "status": "PASS",
-      "durationMs": 7733,
+      "durationMs": 7771,
       "detail": ""
     },
     {
       "name": "重复点击长文：只发起一次总结",
       "status": "PASS",
-      "durationMs": 4157,
+      "durationMs": 4190,
       "detail": ""
     },
     {
       "name": "阶段九短内容回归：想法仍走 /chat",
       "status": "PASS",
-      "durationMs": 4158,
+      "durationMs": 4152,
       "detail": ""
     }
   ],

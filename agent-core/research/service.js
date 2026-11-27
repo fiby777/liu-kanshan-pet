@@ -30,7 +30,17 @@ export function createResearchService({
   planner = createResearchPlanner({ now, logger }),
 } = {}) {
   if (!store) throw new Error("createResearchService 需要 Task Store");
-  const execution = executor || (tools ? createResearchExecutor({ store, tools, contentStore, now, logger, adaptive: true }) : null);
+  const execution = executor || (tools ? createResearchExecutor({
+    store,
+    tools,
+    contentStore,
+    now,
+    logger,
+    adaptive: true,
+    // P1-4：仅用于验证停止条件；默认 0/64 表示不额外限制时间与工具预算。
+    maxTaskMs: Number(process.env.LKS_RESEARCH_MAX_MS || 0) || 0,
+    maxToolCalls: Number(process.env.LKS_RESEARCH_MAX_TOOL_CALLS || 64) || 64,
+  }) : null);
   const controllers = new Map();
 
   async function init() {
@@ -212,6 +222,9 @@ export function createResearchService({
       status: "cancelled",
       currentStage: "cancelled",
       stopReason: "用户取消",
+      // 被用户取消的任务不等于“研究完成”，不能保留旧的 completion=complete。
+      completion: "partial",
+      cancelledAt: new Date(now()).toISOString(),
       updatedAt: new Date(now()).toISOString(),
     };
     await store.save(updated);

@@ -1,0 +1,73 @@
+{
+  "id": "research_994b2b7db94e44bb9dbc4fad",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 212755,
+  "sourceCount": 3,
+  "sourceTypes": [
+    "community",
+    "user_experience",
+    "community"
+  ],
+  "authors": [
+    "吴怼怼",
+    "Leon",
+    "Fonda"
+  ],
+  "publishedAt": [
+    null,
+    null,
+    null
+  ],
+  "badAuthors": 0,
+  "missingAuthors": 0,
+  "missingDates": 3,
+  "assessmentVersion": "source-quality-1.0",
+  "assessmentError": null,
+  "summary": {
+    "total": 3,
+    "assessed": 3,
+    "partial": 0,
+    "unavailable": 0,
+    "averageScore": 60,
+    "independentCount": 3,
+    "typeDistribution": {
+      "community": 2,
+      "user_experience": 1
+    }
+  },
+  "coverage": {
+    "score": 48,
+    "subQuestionCoverage": 0.13,
+    "verifiableRatio": 1,
+    "requiredMissing": [
+      "documentation",
+      "official"
+    ],
+    "reasons": [
+      "仅 1/8 个子问题有可用来源",
+      "缺少必需来源类型：documentation、official"
+    ]
+  },
+  "independence": {
+    "independentCount": 3,
+    "uncertain": 0,
+    "clusters": 0
+  },
+  "gaps": [
+    {
+      "type": "missing_primary_source",
+      "preferredSource": "web"
+    },
+    {
+      "type": "incomplete_coverage",
+      "preferredSource": "mixed"
+    }
+  ],
+  "explorationGapTypes": [
+    "single_source",
+    "missing_primary_source",
+    "incomplete_coverage"
+  ],
+  "citationChecks": null
+}

@@ -1016,7 +1016,7 @@
   }
 
   function relationLabel(type) {
-    return ({ supports: "支持", opposes: "反对", supplements: "补充", conflicts: "冲突", different_premises: "前提不同", different_scope: "范围不同", different_definitions: "定义不同", insufficient_evidence: "证据不足", unknown: "关系未知" })[type] || type || "关系";
+    return ({ supports: "支持", opposes: "反对", supplements: "补充", conflicts: "冲突", different_premises: "前提不同", different_scope: "范围不同", different_definitions: "定义不同", insufficient_evidence: "证据不足", unrelated: "不相关", unknown: "关系未知" })[type] || type || "关系";
   }
 
   function relationMethodLabel(method) {
@@ -1044,7 +1044,37 @@
   }
 
   function stopReasonLabel(value) {
-    return ({ no_new_sources: "无新增来源", low_return: "新增信息过少", max_rounds: "达到探索轮次上限", search_budget: "达到搜索预算", no_new_queries: "没有新的检索问题", only_blocked_gaps: "剩余缺口均受限" })[value] || value || "未知";
+    return ({
+      question_covered: "问题已覆盖",
+      key_evidence_sufficient: "关键证据已充分",
+      no_new_value: "新搜索无价值",
+      marginal_benefit_low: "边际收益过低",
+      budget_exhausted: "搜索预算耗尽",
+      max_rounds: "达到探索轮次上限",
+      timeout: "研究超时",
+      cancelled: "用户取消",
+      tool_unavailable: "检索工具不可用",
+      no_new_sources: "无新增来源",
+      low_return: "新增信息过少",
+      search_budget: "达到搜索预算",
+      no_new_queries: "没有新的检索问题",
+      only_blocked_gaps: "剩余缺口均受限",
+    })[value] || value || "未知";
+  }
+
+  function gapTypeLabel(value) {
+    return ({
+      missing_evidence: "缺少证据",
+      single_source: "仅单一来源",
+      missing_price: "缺少价格信息",
+      unresolved_conflict: "未解决的观点冲突",
+      missing_counterargument: "缺少反方观点",
+      missing_primary_source: "缺少一手来源",
+      missing_source: "缺少必需来源类型",
+      incomplete_coverage: "子问题覆盖不足",
+      insufficient_context: "缺少全文上下文",
+      outdated_information: "信息可能过时",
+    })[value] || value || "知识缺口";
   }
 
   function viewpointsOf(task) {
@@ -1119,6 +1149,156 @@
     return { label: legacy[row?.status] || "历史未验证", tone: "warn", reason: "legacy_status" };
   }
 
+  /**
+   * P1-1：来源评估（只展示已保存的评估结果；历史任务不补造分数）。
+   */
+  const TRACE_STATUS_LABEL = {
+    supported: "有证据",
+    partial: "部分证据",
+    insufficient: "证据不足",
+    countered: "有反向证据",
+    unverifiable: "无法验证",
+  };
+  const SECTION_STATUS_LABEL = { present: "已包含", insufficient: "资料不足", unavailable: "不可用" };
+  const QUALITY_GRADE_LABEL = { high: "高质量", moderate: "基本可用", low: "质量偏低", insufficient: "证据不足" };
+
+  function renderTraceability(task, detail) {
+    const report = task.report || {};
+    const traces = report.traceability || task.traceability || null;
+    if (!traces || !Array.isArray(traces.claims) || !traces.claims.length) {
+      if (task.id || task.taskId) {
+        detail.appendChild(el("h4", "", "结论与证据"));
+        detail.appendChild(el("p", "lks-ws-muted", "历史报告未生成结论-证据追溯记录。"));
+      }
+      return;
+    }
+    const counts = traces.counts || {};
+    detail.appendChild(el("h4", "", "结论与证据"));
+    detail.appendChild(el("p", "lks-ws-muted", `共 ${counts.total || 0} 条结论：有证据 ${counts.supported || 0} · 部分 ${counts.partial || 0} · 证据不足 ${counts.insufficient || 0} · 反向 ${counts.countered || 0} · 无法验证 ${counts.unverifiable || 0}`));
+    const box = el("div", "lks-ws-evidence");
+    for (const claim of traces.claims.slice(0, 12)) {
+      const row = el("div", "lks-ws-evidence-row lks-ws-trace");
+      const head = el("div", "lks-ws-trace-head");
+      head.appendChild(el("span", `lks-ws-trace-badge lks-ws-trace-${claim.status}`, TRACE_STATUS_LABEL[claim.status] || claim.status));
+      head.appendChild(el("strong", "", claim.text));
+      row.appendChild(head);
+      const evidenceIds = (claim.evidenceIds || []).slice(0, 3).map((id) => `证据 ${String(id).slice(3, 11)}`);
+      const meta = [
+        evidenceIds.join(" · "),
+        (claim.sourceIds || []).length ? `来源 ${claim.sourceIds.slice(0, 3).join("、")}` : "",
+        claim.reason || "",
+      ].filter(Boolean).join(" · ");
+      if (meta) row.appendChild(el("span", "lks-ws-muted", meta));
+      if (claim.excerpt) row.appendChild(el("p", "lks-ws-trace-excerpt", claim.excerpt));
+      const inferenceOnly = !(claim.evidenceIds || []).length && (claim.links || []).some((link) => link.kind === "model_inference");
+      if (inferenceOnly) row.appendChild(el("span", "lks-ws-muted", "仅存在模型推断的相近证据，不计为证据。"));
+      box.appendChild(row);
+    }
+    detail.appendChild(box);
+    if (Array.isArray(traces.warnings) && traces.warnings.length) {
+      for (const warning of traces.warnings.slice(0, 4)) detail.appendChild(el("p", "lks-ws-muted", warning));
+    }
+  }
+
+  function renderReportSections(task, detail) {
+    const report = task.report || {};
+    const sections = report.sections || task.reportSections || null;
+    if (!sections || !Array.isArray(sections.sections)) return;
+    detail.appendChild(el("h4", "", `章节完整性 ${sections.presentCount}/${sections.sections.length}`));
+    const box = el("div", "lks-ws-evidence");
+    for (const section of sections.sections) {
+      const row = el("div", "lks-ws-evidence-row lks-ws-section");
+      row.appendChild(el("strong", "", section.title));
+      row.appendChild(el("span", `lks-ws-muted lks-ws-section-${section.status}`, SECTION_STATUS_LABEL[section.status] || section.status));
+      if (section.status !== "present" && section.reason) row.appendChild(el("span", "lks-ws-muted", section.reason));
+      box.appendChild(row);
+    }
+    detail.appendChild(box);
+  }
+
+  function renderQualityV3(task, detail) {
+    const report = task.report || {};
+    const v3 = report.quality?.v3 || task.quality?.v3 || null;
+    if (!v3) return;
+    detail.appendChild(el("h4", "", "质量评价 V3"));
+    const head = el("p", "", "");
+    head.appendChild(el("span", `lks-ws-grade lks-ws-grade-${v3.grade}`, `${QUALITY_GRADE_LABEL[v3.grade] || v3.grade} · ${v3.score == null ? "无法评分" : v3.score}`));
+    head.appendChild(el("span", "lks-ws-muted", ` 完整度 ${v3.completeness?.score ?? "—"} · 证据可信度 ${v3.evidenceReliability?.score ?? "—"} · 分析深度 ${v3.analysisDepth?.score ?? "—"} · 来源覆盖 ${v3.sourceCoverage?.score ?? "—"}`));
+    detail.appendChild(head);
+    const box = el("div", "lks-ws-evidence");
+    for (const key of ["completeness", "evidenceReliability", "analysisDepth", "sourceCoverage"]) {
+      const dimension = v3[key];
+      if (!dimension) continue;
+      const row = el("div", "lks-ws-evidence-row");
+      row.appendChild(el("strong", "", `${dimension.label} · ${dimension.score == null ? "无法评估" : dimension.score}`));
+      const available = Object.entries(dimension.metrics || {}).filter(([, item]) => item.status === "available");
+      const unavailable = Object.entries(dimension.metrics || {}).filter(([, item]) => item.status !== "available");
+      if (available.length) row.appendChild(el("span", "lks-ws-muted", `依据 ${available.length} 项：${available.slice(0, 3).map(([, item]) => item.basis).filter(Boolean).join("；")}`));
+      if (unavailable.length) row.appendChild(el("span", "lks-ws-muted", `不可计算 ${unavailable.length} 项`));
+      box.appendChild(row);
+    }
+    detail.appendChild(box);
+    const partial = report.partialReasons || task.partialReasons || null;
+    if (partial && Array.isArray(partial.reasons) && partial.reasons.length) {
+      detail.appendChild(el("h4", "", "部分完成原因"));
+      const list = el("ul", "lks-ws-list");
+      for (const reason of partial.reasons.slice(0, 8)) list.appendChild(el("li", "", `${reason.reason}（${reason.severity === "high" ? "高" : reason.severity === "medium" ? "中" : "低"}）`));
+      detail.appendChild(list);
+    }
+  }
+
+  function renderSourceAssessment(task, detail) {
+    const assessment = task?.sourceAssessment;
+    detail.appendChild(el("h4", "", "来源评估"));
+    if (!assessment || assessment.error) {
+      detail.appendChild(el("p", "lks-ws-muted", assessment?.error ? `来源评估失败：${assessment.error}` : "历史数据无来源评估。"));
+      return;
+    }
+    const summary = assessment.summary || {};
+    const coverage = assessment.coverage || {};
+    const parts = [
+      `来源 ${summary.total ?? 0}`,
+      `独立 ${summary.independentCount ?? "-"}`,
+      `已评估 ${summary.assessed ?? 0}`,
+      `无法评估 ${summary.unavailable ?? 0}`,
+      summary.averageScore == null ? "平均分 无法计算" : `平均分 ${summary.averageScore}`,
+    ];
+    detail.appendChild(el("p", "lks-ws-muted", parts.join(" · ")));
+    const types = summary.typeDistribution && Object.keys(summary.typeDistribution).length
+      ? Object.entries(summary.typeDistribution).map(([type, count]) => `${sourceTypeLabelZh(type)} ${count}`).join(" · ")
+      : "";
+    if (types) detail.appendChild(el("p", "lks-ws-muted", `类型分布：${types}`));
+    const coverageLine = coverage.score == null
+      ? "覆盖度：无法计算"
+      : `覆盖度：${coverage.score}/100 · 子问题覆盖 ${coverage.subQuestionCoverage == null ? "未知" : Math.round(coverage.subQuestionCoverage * 100) + "%"} · 可核验 ${coverage.verifiableRatio == null ? "未知" : Math.round(coverage.verifiableRatio * 100) + "%"}`;
+    detail.appendChild(el("p", "lks-ws-muted", coverageLine));
+    if (Array.isArray(coverage.reasons) && coverage.reasons.length) {
+      const reasons = el("p", "lks-ws-muted", `覆盖度说明：${coverage.reasons.slice(0, 3).join("；")}`);
+      detail.appendChild(reasons);
+    }
+    const uncertain = Array.isArray(assessment.independence?.uncertain) ? assessment.independence.uncertain.length : 0;
+    if (uncertain) detail.appendChild(el("p", "lks-ws-muted", `有 ${uncertain} 对来源关系不确定，未合并计为独立来源。`));
+    const box = el("div", "lks-ws-evidence");
+    const sourceMap = new Map((task.sources || []).map((source) => [String(source.id || source.url), source]));
+    const rows = Object.entries(assessment.sources || {}).slice(0, 8);
+    for (const [sourceId, evaluation] of rows) {
+      const source = sourceMap.get(String(sourceId)) || {};
+      const row = el("div", "lks-ws-evidence-row");
+      row.appendChild(el("strong", "", source.title ? String(source.title).slice(0, 60) : sourceId));
+      const type = source.sourceType ? sourceTypeLabelZh(source.sourceType) : "类型未知";
+      const score = evaluation.score == null ? "无法评估" : `${evaluation.score} 分（${evaluation.status === "partial" ? "部分维度" : "已评估"}）`;
+      const author = source.author || "作者未知";
+      const published = source.publishedAt || "发布时间未知";
+      row.appendChild(el("span", "lks-ws-muted", `${type} · ${score} · ${author} · ${published}`));
+      if (Array.isArray(evaluation.reasons) && evaluation.reasons.length) {
+        row.appendChild(el("span", "lks-ws-muted", evaluation.reasons.slice(0, 2).join("；")));
+      }
+      box.appendChild(row);
+    }
+    if (!rows.length) box.appendChild(el("p", "lks-ws-muted", "没有可展示的来源评估。"));
+    detail.appendChild(box);
+  }
+
   function renderEvidenceChain(task, detail) {
     const evidence = Array.isArray(task?.evidenceChain) ? task.evidenceChain : [];
     if (!evidence.length) return;
@@ -1148,6 +1328,32 @@
     detail.appendChild(list);
   }
 
+  const ARGUMENT_RISK_LABEL = {
+    irrelevant: "论据相关性",
+    missing_premise: "前提缺失",
+    hasty_generalization: "过度概括",
+    causal: "因果跳跃",
+    cherry_picking: "选择性取材",
+    counterexample: "存在反例",
+  };
+  const ARGUMENT_STATUS_LABEL = { confirmed: "确认", suspected: "存疑", unknown: "未知" };
+  const CONFLICT_DIM_LABEL = {
+    sameQuestion: "是否同一问题",
+    scopeDiff: "范围差异",
+    premiseDiff: "前提差异",
+    definitionDiff: "定义差异",
+    metricDiff: "数据口径",
+    evidenceDiff: "证据差异",
+    factualConflict: "事实冲突",
+  };
+  const RELATION_NUANCE_LABEL = {
+    qualifies: "条件性分歧",
+    partially_supports: "部分支持",
+    extends: "延伸",
+    depends_on: "依赖前提",
+    unrelated: "不相关",
+  };
+
   function renderViewpoints(task, detail) {
     const all = viewpointsOf(task);
     if (!all.length) return;
@@ -1176,6 +1382,29 @@
       top.appendChild(el("span", "lks-ws-muted", item.sourceTitle));
       card.appendChild(top);
       card.appendChild(el("p", "", item.content));
+      const claimId = item.claimId || "";
+      if (claimId) card.appendChild(el("p", "lks-ws-claimid", `观点 ${claimId}`));
+      const argument = claimId && task.argumentAnalysis?.claims ? task.argumentAnalysis.claims[claimId] : null;
+      if (argument) {
+        const evidenceNote = argument.averageStrength == null ? "无法评估" : `${argument.averageStrength}/100`;
+        card.appendChild(el("p", "lks-ws-muted", `论据 ${argument.arguments?.length || 0} 条 · 已绑定证据 ${argument.evidenceCount || 0} 条 · 证据强度 ${evidenceNote}`));
+        if (argument.argumentOrigin === "retrieved_sentence") {
+          card.appendChild(el("p", "lks-ws-muted", `论据由正文逐字检索（命中 ${Math.round((argument.quoteCoverage || 0) * 100)}%），不计入证据强度加分`));
+        } else if (argument.argumentOrigin === "verbatim_excerpt") {
+          card.appendChild(el("p", "lks-ws-muted", "论据取自模型给出的正文逐字摘录"));
+        }
+        const risks = (argument.risks || []).filter((risk) => risk.status !== "unknown").slice(0, 4);
+        if (risks.length) {
+          const riskBox = el("div", "lks-ws-risk");
+          for (const risk of risks) {
+            const status = risk.status === "confirmed" ? "bad" : "muted";
+            riskBox.appendChild(badge(`${ARGUMENT_RISK_LABEL[risk.kind] || risk.kind}：${ARGUMENT_STATUS_LABEL[risk.status]}`, status));
+          }
+          card.appendChild(riskBox);
+        } else if (argument.unavailable) {
+          card.appendChild(el("p", "lks-ws-muted", argument.unavailable));
+        }
+      }
       if (item.explanation) card.appendChild(el("p", "lks-ws-muted", item.explanation));
       if (item.premises?.length) card.appendChild(el("p", "lks-ws-muted", `前提：${item.premises.join("；")}`));
       if (item.scope?.length) card.appendChild(el("p", "lks-ws-muted", `范围：${item.scope.join("；")}`));
@@ -1189,6 +1418,9 @@
           const head = el("div", "lks-ws-relation-head");
           head.appendChild(el("strong", "", `${relationLabel(relation.type)}${other?.claim ? "：" + other.claim.slice(0, 28) : ""}`));
           head.appendChild(el("span", "lks-ws-chip", relationStatusLabel(relation.status)));
+          if (relation.nuance && RELATION_NUANCE_LABEL[relation.nuance]) {
+            head.appendChild(el("span", "lks-ws-chip", RELATION_NUANCE_LABEL[relation.nuance]));
+          }
           row.appendChild(head);
           const confidence = Number.isFinite(relation.confidenceScore) ? ` · 置信度 ${Math.round(relation.confidenceScore * 100)}%` : "";
           row.appendChild(el("p", "lks-ws-muted", `${relationMethodLabel(relation.method)}${confidence} · 证据 ${Array.isArray(relation.evidenceIds) ? relation.evidenceIds.length : 0} 条`));
@@ -1216,6 +1448,26 @@
     }
     if (!visible.length) grid.appendChild(empty("当前筛选下没有观点。"));
     detail.appendChild(grid);
+    const explanations = Array.isArray(task.argumentAnalysis?.conflicts) ? task.argumentAnalysis.conflicts : [];
+    if (explanations.length) {
+      detail.appendChild(el("h4", "", "冲突解释"));
+      const box = el("div", "lks-ws-conflicts");
+      for (const conflict of explanations.slice(0, 8)) {
+        const row = el("div", "lks-ws-conflict");
+        const head = el("div", "lks-ws-relation-head");
+        head.appendChild(el("strong", "", conflict.claimIds?.join(" ↔ ") || conflict.conflictId || "分歧"));
+        const factual = (conflict.dimensions || []).find((dim) => dim.key === "factualConflict");
+        head.appendChild(el("span", "lks-ws-chip", factual?.status === "confirmed" ? "事实冲突" : factual?.status === "suspected" ? "疑似事实冲突" : "未确认冲突"));
+        row.appendChild(head);
+        const parts = (conflict.dimensions || [])
+          .filter((dim) => dim.status !== "unknown" && dim.key !== "factualConflict")
+          .map((dim) => `${CONFLICT_DIM_LABEL[dim.key] || dim.key}（${ARGUMENT_STATUS_LABEL[dim.status]}）`);
+        row.appendChild(el("p", "lks-ws-muted", parts.length ? parts.join(" · ") : "未发现可确认的差异维度"));
+        if (conflict.resolution) row.appendChild(el("p", "lks-ws-muted", `处理：${conflict.resolution}`));
+        box.appendChild(row);
+      }
+      detail.appendChild(box);
+    }
     const conflicts = Array.isArray(task.report?.evidence)
       ? task.report.evidence.filter((row) => !isPlaceholderAnalysisText(row.claim) && Array.isArray(row.opposingSourceIds) && row.opposingSourceIds.length)
       : [];
@@ -1373,13 +1625,17 @@
       detail.appendChild(table);
     }
     renderEvidenceChain(task, detail);
+    renderSourceAssessment(task, detail);
+    renderTraceability(task, detail);
+    renderReportSections(task, detail);
+    renderQualityV3(task, detail);
     if (Array.isArray(task.adaptiveRounds) && task.adaptiveRounds.length) {
       detail.appendChild(el("h4", "", "自适应探索轮次"));
       const rounds = el("div", "lks-ws-evidence");
       for (const round of task.adaptiveRounds.slice(0, 3)) {
         const row = el("div", "lks-ws-evidence-row");
-        row.appendChild(el("strong", "", `第 ${round.round || 1} 轮`));
-        const counts = `知乎搜索 ${round.zhihuSearches || 0} · Web 搜索 ${round.webSearches || 0} · 失败 ${round.failedSearches || 0} · 新增来源 ${round.newSources || 0} · 新分析 ${round.newAnalyses || 0}`;
+        row.appendChild(el("strong", "lks-ws-round-label", `第 ${round.round || 1} 轮`));
+        const counts = `知乎搜索 ${round.zhihuSearches || 0} · Web 搜索 ${round.webSearches || 0} · 失败 ${round.failedSearches || 0} · 新增来源 ${round.newSources || 0} · 新增独立来源 ${round.newIndependentSources || 0} · 新证据 ${round.newEvidence || 0} · 新分析 ${round.newAnalyses || 0}`;
         const plan = Array.isArray(round.queryPlan) && round.queryPlan.length
           ? round.queryPlan.map((item) => `[${item.provider === "web" ? "Web" : "知乎"}] ${item.query}`).join(" / ")
           : (round.queries || []).join(" / ");
@@ -1388,18 +1644,32 @@
           ? `来源类型：${Object.entries(round.sourceTypes).map(([type, count]) => `${sourceTypeLabelZh(type)} ${count}`).join(" · ")}`
           : "";
         if (types) row.appendChild(el("span", "lks-ws-muted", types));
+        const qualityBits = [];
+        if (round.qualityBefore !== null && round.qualityBefore !== undefined) qualityBits.push(`质量 ${round.qualityBefore}→${round.qualityAfter ?? "?"}`);
+        if (typeof round.qualityDelta === "number") qualityBits.push(`变化 ${round.qualityDelta > 0 ? "+" : ""}${round.qualityDelta}`);
+        if (typeof round.marginalBenefit === "number") qualityBits.push(`边际收益 ${Math.round(round.marginalBenefit * 100)}%`);
+        if (Array.isArray(round.resolvedGapIds) && round.resolvedGapIds.length) qualityBits.push(`消解缺口 ${round.resolvedGapIds.length}`);
+        if (Array.isArray(round.unresolvedGapIds) && round.unresolvedGapIds.length) qualityBits.push(`剩余缺口 ${round.unresolvedGapIds.length}`);
+        if (qualityBits.length) row.appendChild(el("span", "lks-ws-muted", qualityBits.join(" · ")));
+        const failures = Array.isArray(round.failureReasons) && round.failureReasons.length
+          ? `本轮失败：${round.failureReasons.slice(0, 3).map((reason) => String(reason).replace(/^[a-z_]+:\s*/, "")).join("；")}`
+          : "";
+        if (failures) row.appendChild(el("span", "lks-ws-muted", failures));
         rounds.appendChild(row);
       }
       if (task.adaptiveStopReason) rounds.appendChild(el("p", "lks-ws-muted", `停止原因：${stopReasonLabel(task.adaptiveStopReason)}`));
       detail.appendChild(rounds);
-      const openGaps = (Array.isArray(task.gaps) ? task.gaps : []).filter((gap) => !gap.status || gap.status === "open" || gap.status === "searching");
+      const openGaps = (Array.isArray(task.gaps) ? task.gaps : []).filter((gap) => !gap.status || ["open", "searching", "blocked"].includes(gap.status));
       if (openGaps.length) {
         detail.appendChild(el("h4", "", "未解决的知识缺口"));
         const box = el("div", "lks-ws-evidence");
         for (const gap of openGaps.slice(0, 8)) {
           const row = el("div", "lks-ws-evidence-row");
-          row.appendChild(el("strong", "", gap.description || gap.type || "知识缺口"));
-          row.appendChild(el("span", "lks-ws-muted", `偏好来源：${preferredSourceLabel(gap.preferredSource)} · 状态：${gapStatusLabel(gap.status)}${gap.sourceReason ? ` · ${gap.sourceReason}` : ""}`));
+          row.appendChild(el("strong", "", gap.description || gapTypeLabel(gap.type)));
+          const confidence = typeof gap.confidence === "number" ? ` · 置信度 ${Math.round(gap.confidence * 100)}%` : "";
+          const basisKind = gap.provenance ? (gap.provenance.observed ? "观测到" : "规则推测") : "";
+          const basis = Array.isArray(gap.provenance?.basis) && gap.provenance.basis.length ? ` · 依据：${gap.provenance.basis.slice(0, 2).join("；")}` : "";
+          row.appendChild(el("span", "lks-ws-muted", `${gapTypeLabel(gap.type)}${confidence}${basisKind ? ` · ${basisKind}` : ""} · 偏好来源：${preferredSourceLabel(gap.preferredSource)} · 状态：${gapStatusLabel(gap.status)}${gap.sourceReason ? ` · ${gap.sourceReason}` : ""}${basis}`));
           box.appendChild(row);
         }
         detail.appendChild(box);

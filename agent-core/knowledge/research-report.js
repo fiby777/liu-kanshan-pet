@@ -167,7 +167,7 @@ export const RESEARCH_REPORT_SCHEMA = `返回一个 JSON 对象，不要 Markdow
  "references":[{"source_id":"","title":"","url":"","author":"","content_status":"","excerpt":""}]
 }`;
 
-export function researchReportPrompt({ topic, question, sources, analyses, quality, viewpoints = [], evidence = [], citeMode = "strict" }) {
+export function researchReportPrompt({ topic, question, sources, analyses, quality, viewpoints = [], evidence = [], claims = [], conflicts = [], citeMode = "strict" }) {
   const sourceList = (sources || []).map((source) => [
     `## 来源 ${source.id}`,
     `标题：${source.title || "未提供"}`,
@@ -194,6 +194,20 @@ export function researchReportPrompt({ topic, question, sources, analyses, quali
     (viewpoints || []).slice(0, 16).map((viewpoint) => `- ${viewpoint.claim}（来源 ${ (viewpoint.sourceIds || []).join(",") || "未标注" }；范围 ${ (viewpoint.scope || []).join("、") || "未标注" }）`).join("\n") || "无",
     "可追溯证据（引用时保持来源一致）：",
     (evidence || []).slice(0, 16).map((item) => `- ${item.claim}（${item.status}；来源 ${item.sourceId || "无"}）`).join("\n") || "无",
+    "结构化论据与论证风险（只可作为约束，不得自行补充论据）：",
+    (claims || []).slice(0, 16).map((item) => {
+      const risks = (item.risks || []).filter((risk) => risk.status !== "unknown")
+        .map((risk) => `${risk.kind}/${risk.status}`).join("、") || "未发现";
+      const strength = item.averageStrength == null ? "无法评估" : `${item.averageStrength}/100`;
+      return `- [${item.claimId}] ${item.claim}（论证风险：${risks}；证据强度：${strength}）`;
+    }).join("\n") || "无",
+    "冲突解释（报告中涉及分歧时必须采用这里的判定，不得升级为确定事实）：",
+    (conflicts || []).slice(0, 8).map((item) => {
+      const dims = (item.dimensions || []).filter((dim) => dim.status !== "unknown")
+        .map((dim) => `${dim.key}/${dim.status}`).join("、") || "无明确维度";
+      return `- ${item.conflictId || item.relationId}：${dims}；处理建议：${item.resolution || "待核实"}`;
+    }).join("\n") || "无",
+    "引用观点时保留 claimId；标为 suspected 的论证风险只能写成“存疑/需核实”，不能写成结论。",
     RESEARCH_REPORT_SCHEMA,
   ].filter(Boolean).join("\n");
 }

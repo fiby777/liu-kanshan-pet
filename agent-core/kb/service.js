@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { KBError } from "./errors.js";
 import { researchReportMarkdown } from "../knowledge/research-report.js";
 import { canonicalEvidenceId, EVIDENCE_ALGORITHM_VERSION, isCanonicalEvidenceId } from "../research/evidence-verify.js";
+import { buildCrossReportLink, classifyDuplicate, computeFreshness, findCrossReportLinks as computeCrossReportLinks, CROSS_REPORT_VERSION } from "./graph-links.js";
 
 function nowIso(now) { return new Date(now()).toISOString(); }
 function text(value, max = 4000) { return String(value == null ? "" : value).replace(/\r\n?/g, "\n").trim().slice(0, max); }
@@ -36,6 +37,8 @@ function decorate(asset, state) {
     tagNames: asset.tags.map((id) => tagMap.get(id)?.name).filter(Boolean),
     topicNames: asset.topicIds.map((id) => topicMap.get(id)?.name).filter(Boolean),
     topics: asset.topicIds.map((id) => topicMap.get(id)).filter(Boolean).map((topic) => ({ id: topic.id, name: topic.name })),
+    // 历史资产没有 freshness 时只读计算，不写回；默认用系统时间。
+    freshness: asset.metadata?.freshness || computeFreshness(asset),
   };
 }
 
@@ -775,6 +778,23 @@ function usageCounts(state) {
         graphRelation(state, { fromId: claim.id, toId: reportAsset.id, type: "derived_from", description: "研究报告中提取的观点", method: "rule", status: "inferred", confidence: "medium", explanation: "沉淀器生成" });
       }
 
+      // P1-5：只给新沉淀的报告写 freshness；已有历史报告保持原状，读取时再只读计算。
+      if (!duplicate && !reportAsset.metadata.freshness) {
+        reportAsset.metadata.freshness = computeFreshness(reportAsset, { now });
+      }
+      // P1-5：与既有报告建立跨报告关联。只有共同证据才算 verified，仅同来源算 inferred，纯关键词只能是 candidate。
+      for (const other of state.assets) {
+        if (other.id === reportAsset.id || other.deletedAt || other.type !== "research_report") continue;
+        const link = buildCrossReportLink(state, { reportIdA: reportAsset.id, reportIdB: other.id });
+        if (!link) continue;
+        graphRelation(state, {
+          fromId: link.fromId, toId: link.toId, type: link.type,
+          description: link.description, method: "rule", status: link.status,
+          confidence: link.confidence, confidenceScore: link.confidenceScore,
+          evidenceIds: link.evidenceIds, explanation: link.explanation,
+        });
+      }
+
       return {
         duplicate,
         updatedTopics: reportAsset.topicIds.length,
@@ -785,6 +805,31 @@ function usageCounts(state) {
         evidence: state.assets.filter((asset) => asset.type === "evidence" && asset.metadata?.researchTaskId === taskId).map((asset) => decorate(asset, state)),
         relations: state.relations.filter((relation) => relation.source === "research_deposit").length,
       };
+    });
+  }
+
+  /** P1-5：只读枚举跨报告关联（不写库）。 */
+  async function findCrossReportLinks({ limit = 50 } = {}) {
+    const state = await read();
+    return computeCrossReportLinks(state, { limit }).map((link) => ({
+      ...link,
+      fromTitle: state.assets.find((asset) => asset.id === link.fromId)?.title || "",
+      toTitle: state.assets.find((asset) => asset.id === link.toId)?.title || "",
+    }));
+  }
+
+  /** P1-5：为两份报告显式建立一条跨报告关系（幂等：同 from/to/type 合并）。 */
+  async function linkReports({ reportIdA, reportIdB } = {}) {
+    return store.update((state) => {
+      const link = buildCrossReportLink(state, { reportIdA, reportIdB });
+      if (!link) throw new KBError("KB_LINK_NOT_FOUND", "两份报告之间没有可建立的关系", { status: 409 });
+      const relation = graphRelation(state, {
+        fromId: link.fromId, toId: link.toId, type: link.type,
+        description: link.description, method: "rule", status: link.status,
+        confidence: link.confidence, confidenceScore: link.confidenceScore,
+        evidenceIds: link.evidenceIds, explanation: link.explanation,
+      });
+      return { link, relation };
     });
   }
 
@@ -841,5 +886,6 @@ function usageCounts(state) {
     listTags, createTag, updateTag, mergeTags, deleteTag, assignTag, removeTagFromAsset,
     createRelation, updateRelation, deleteRelation, listRelations, graph,
     search, evidenceGraph, depositResearch, exportState, importState, suggestRelations,
+    findCrossReportLinks, linkReports, classifyDuplicate, crossReportVersion: CROSS_REPORT_VERSION,
   };
 }

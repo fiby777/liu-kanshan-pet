@@ -1,0 +1,43 @@
+{
+  "taskId": "research_aa792b9471b04bd9b4375fc5",
+  "originalUnchanged": true,
+  "before": {
+    "refs": {
+      "unverified/missing_excerpt": 6
+    },
+    "evidence": {
+      "verified/exact_excerpt": 3,
+      "unverified/excerpt_mismatch": 3
+    }
+  },
+  "after": {
+    "refs": {
+      "unverified/missing_excerpt": 6
+    },
+    "evidence": {
+      "verified/exact_excerpt": 3,
+      "unverified/excerpt_mismatch": 3
+    },
+    "checks": {
+      "checked": 6,
+      "verified": 0,
+      "unverified": 6,
+      "missing_source": 0,
+      "missing_excerpt": 6,
+      "content_unavailable": 0,
+      "excerpt_mismatch": 0,
+      "url_mismatch": 0,
+      "evidence_checked": 6,
+      "evidence_verified": 3,
+      "evidence_unverified": 3,
+      "evidence_missing_source": 0,
+      "evidence_missing_evidence": 0
+    }
+  },
+  "consistencyAllOk": true,
+  "kb": {
+    "nodeCount": 6,
+    "allConsistent": true
+  },
+  "outFile": "C:\\Users\\郑铄林\\Desktop\\liu-kanshan-pet\\tests\\stage40-reverify-aa792b94.json"
+}

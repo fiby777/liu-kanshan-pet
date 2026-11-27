@@ -2094,6 +2094,21 @@ export function createApp(options = {}) {
     } catch (error) { return kbFailure(res, error); }
   });
 
+  // P1-5：跨报告关联（只读枚举）与显式建立关系。
+  app.get("/kb/cross-report-links", async (req, res) => {
+    try {
+      const limit = Number(req.query?.limit || 50);
+      return res.json({ success: true, data: { version: kb.crossReportVersion, links: await kb.findCrossReportLinks({ limit: Number.isFinite(limit) ? limit : 50 }) } });
+    } catch (error) { return kbFailure(res, error); }
+  });
+
+  app.post("/kb/reports/link", async (req, res) => {
+    try {
+      const data = await kb.linkReports({ reportIdA: req.body?.reportIdA || "", reportIdB: req.body?.reportIdB || "" });
+      return res.json({ success: true, data });
+    } catch (error) { return kbFailure(res, error); }
+  });
+
   app.get("/kb/export", async (_req, res) => {
     try { return res.json({ success: true, data: await kb.exportState() }); } catch (error) { return kbFailure(res, error); }
   });

@@ -14,6 +14,7 @@ export const VIEWPOINT_RELATIONS = Object.freeze([
   "different_scope",
   "different_definitions",
   "insufficient_evidence",
+  "unrelated",
   "unknown",
 ]);
 
@@ -63,14 +64,30 @@ function hashId(prefix, value) {
   return `${prefix}_${(hash >>> 0).toString(36)}`;
 }
 
+/** 12 位稳定内容哈希：同一段规范化文本在任何来源、任何进程都得到同一 ID。 */
+export function contentHash12(value) {
+  const raw = String(value || "");
+  let a = 2166136261;
+  let b = 3253001683;
+  for (let index = 0; index < raw.length; index += 1) {
+    const code = raw.charCodeAt(index);
+    a = Math.imul(a ^ code, 16777619);
+    b = Math.imul(b ^ (code + index), 2246822519);
+  }
+  return `${(a >>> 0).toString(16).padStart(8, "0")}${(b >>> 0).toString(16).padStart(8, "0")}`.slice(0, 12);
+}
+
 export function normalizeViewpoint(raw = {}, source = {}) {
   const item = raw && typeof raw === "object" ? raw : {};
   const claim = text(item.claim || item.content, 1200);
   return {
     id: text(item.id || item.viewpointId, 80) || hashId("view", `${source.id || source.url || ""}|${claim}`),
+    claimId: text(item.claimId, 80) || `clm_${contentHash12(claim)}`,
     claim,
     subject: text(item.subject, 200),
-    premises: strings(item.premises || item.supportingArguments || item.arguments, 10, 400),
+    premises: strings(item.premises || item.supportingArguments, 10, 400),
+    argumentOrigin: ARGUMENT_ORIGINS.includes(item.argumentOrigin) ? item.argumentOrigin : "",
+    quoteCoverage: typeof item.quoteCoverage === "number" && item.quoteCoverage >= 0 && item.quoteCoverage <= 1 ? item.quoteCoverage : null,
     arguments: strings(item.arguments, 10, 500),
     examples: strings(item.examples, 8, 400),
     scope: strings(item.scope, 10, 300),
@@ -114,6 +131,36 @@ export const RELATION_METHODS = Object.freeze(["rule", "model", "manual"]);
 export const RELATION_STATUSES = Object.freeze(["verified", "inferred", "candidate", "unsupported", "rejected"]);
 const CONFIDENCE_SCORE = Object.freeze({ high: 0.72, medium: 0.52, low: 0.32 });
 
+export const VIEWPOINT_RELATION_NUANCES = Object.freeze([
+  "partially_supports",
+  "qualifies",
+  "extends",
+  "depends_on",
+  "unrelated",
+]);
+
+export const ARGUMENT_ORIGINS = ["model", "verbatim_excerpt", "retrieved_sentence"];
+
+export const ARGUMENT_TYPES = Object.freeze(["premise", "data", "example", "counterexample"]);
+
+export function normalizeArgument(raw = {}) {
+  const item = raw && typeof raw === "object" ? raw : {};
+  const value = text(item.text, 600);
+  const claimId = text(item.claimId, 80);
+  const type = ARGUMENT_TYPES.includes(item.type) ? item.type : "premise";
+  return {
+    argumentId: text(item.argumentId, 80) || `arg_${contentHash12(`${claimId}|${type}|${value}`)}`,
+    claimId,
+    type,
+    text: value,
+    sourceId: text(item.sourceId, 120),
+    excerpt: text(item.excerpt, 500),
+    basis: text(item.basis, 200),
+    origin: ARGUMENT_ORIGINS.includes(item.origin) ? item.origin : "model",
+    verifiedBy: item.verifiedBy === "exact_substring" ? "exact_substring" : "",
+  };
+}
+
 export function normalizeViewpointRelation(raw = {}) {
   const item = raw && typeof raw === "object" ? raw : {};
   const id = text(item.id || item.relationId, 80) || hashId("rel", `${item.from || ""}|${item.to || ""}|${item.type || ""}`);
@@ -141,6 +188,9 @@ export function normalizeViewpointRelation(raw = {}) {
     confidenceHeuristic: true,
     evidenceIds,
     evidenceScope: text(item.evidenceScope, 40) || "relation",
+    nuance: VIEWPOINT_RELATION_NUANCES.includes(item.nuance) ? item.nuance : "",
+    premiseDiff: item.premiseDiff === true,
+    scopeDiff: item.scopeDiff === true,
     rationale: text(item.explanation || item.rationale, 500),
     explanation: text(item.explanation || item.rationale, 500),
     createdAt: text(item.createdAt, 40),
@@ -149,13 +199,19 @@ export function normalizeViewpointRelation(raw = {}) {
 
 export function normalizeGap(raw = {}) {
   const item = raw && typeof raw === "object" ? raw : {};
+  const confidence = Number(item.confidence);
+  const provenance = item.provenance && typeof item.provenance === "object" ? item.provenance : {};
   return {
-    id: text(item.id, 80) || hashId("gap", `${item.type || ""}|${item.description || ""}`),
+    id: text(item.id || item.gapId, 80) || hashId("gap", `${item.type || ""}|${item.description || ""}`),
+    gapId: text(item.gapId || item.id, 80) || hashId("gap", `${item.type || ""}|${item.description || ""}`),
     type: text(item.type, 40) || "unknown",
     description: text(item.description, 600),
     relatedViewpointIds: sourceIds(item.relatedViewpointIds),
+    relatedClaimIds: sourceIds(item.relatedClaimIds),
     queryCandidates: strings(item.queryCandidates, 5, 200),
+    requiredSourceTypes: strings(item.requiredSourceTypes, 8, 40),
     priority: ["high", "medium", "low"].includes(item.priority) ? item.priority : "medium",
+    confidence: Number.isFinite(confidence) ? Math.min(1, Math.max(0, confidence)) : 0.5,
     blockedReason: text(item.blockedReason, 300),
     preferredSource: ["zhihu", "web", "mixed", "any", "blocked"].includes(item.preferredSource)
       ? item.preferredSource
@@ -163,6 +219,12 @@ export function normalizeGap(raw = {}) {
     sourceReason: text(item.sourceReason, 300),
     status: ["open", "searching", "resolved", "blocked"].includes(item.status) ? item.status : "open",
     relatedQuestion: text(item.relatedQuestion, 300),
+    provenance: {
+      detector: text(provenance.detector, 60) || "rule",
+      observed: provenance.observed === true,
+      basis: strings(provenance.basis, 12, 200),
+      observedAt: text(provenance.observedAt, 40),
+    },
   };
 }
 

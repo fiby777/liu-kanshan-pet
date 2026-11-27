@@ -12,6 +12,7 @@ import {
   RESEARCH_STATUSES,
 } from "./config.js";
 import { ResearchError } from "./errors.js";
+import { normalizeGap } from "../exploration/schema.js";
 
 const IMPORTANCE = new Set(["high", "medium", "low"]);
 const WORK_STATUS = new Set(["pending", "searching", "completed", "failed", "skipped"]);
@@ -195,6 +196,7 @@ function normalizeSourceItem(raw) {
     contentOrigin: text(source.contentOrigin || source.sourceMethod, 40),
     contentLength: Math.max(0, Math.min(200000, Math.round(Number(source.contentLength) || snippet.length))),
     isTruncated: source.isTruncated === true,
+    textScope: ["page", "article", "excerpt"].includes(source.textScope) ? source.textScope : "",
     extractionMethod: text(source.extractionMethod, 80),
     extractionTime: source.extractionTime ? iso(source.extractionTime, Date.now()) : null,
     extractionError: text(source.extractionError, 300),
@@ -217,6 +219,135 @@ function normalizeProgress(raw) {
     currentStep: text(source.currentStep, 80),
     message: text(source.message, 300),
     updatedAt: iso(source.updatedAt, Date.now()),
+  };
+}
+
+function normalizeSourceAssessment(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const evaluation = (item) => (item && typeof item === "object" ? {
+    score: Number.isFinite(Number(item.score)) ? Math.max(0, Math.min(100, Math.round(Number(item.score)))) : null,
+    status: ["assessed", "partial", "unavailable"].includes(item.status) ? item.status : "unavailable",
+    dimensions: item.dimensions && typeof item.dimensions === "object" ? item.dimensions : {},
+    available: list(item.available, 12),
+    unavailable: list(item.unavailable, 12),
+    reasons: list(item.reasons, 8),
+    version: text(item.version, 40),
+  } : null);
+  const sources = {};
+  if (raw.sources && typeof raw.sources === "object" && !Array.isArray(raw.sources)) {
+    for (const [id, item] of Object.entries(raw.sources).slice(0, 60)) {
+      const normalized = evaluation(item);
+      if (normalized) sources[String(id)] = normalized;
+    }
+  }
+  const summary = raw.summary && typeof raw.summary === "object" ? {
+    total: Math.max(0, Math.round(Number(raw.summary.total) || 0)),
+    assessed: Math.max(0, Math.round(Number(raw.summary.assessed) || 0)),
+    partial: Math.max(0, Math.round(Number(raw.summary.partial) || 0)),
+    unavailable: Math.max(0, Math.round(Number(raw.summary.unavailable) || 0)),
+    averageScore: Number.isFinite(Number(raw.summary.averageScore)) ? Math.round(Number(raw.summary.averageScore)) : null,
+    independentCount: Math.max(0, Math.round(Number(raw.summary.independentCount) || 0)),
+    typeDistribution: raw.summary.typeDistribution && typeof raw.summary.typeDistribution === "object" ? raw.summary.typeDistribution : {},
+  } : null;
+  const independence = raw.independence && typeof raw.independence === "object" ? {
+    pairs: Array.isArray(raw.independence.pairs) ? raw.independence.pairs.slice(0, 120) : [],
+    clusters: Array.isArray(raw.independence.clusters) ? raw.independence.clusters.slice(0, 60) : [],
+    uncertain: Array.isArray(raw.independence.uncertain) ? raw.independence.uncertain.slice(0, 120) : [],
+    independentCount: Math.max(0, Math.round(Number(raw.independence.independentCount) || 0)),
+  } : null;
+  const coverage = raw.coverage && typeof raw.coverage === "object" ? {
+    score: Number.isFinite(Number(raw.coverage.score)) ? Math.round(Number(raw.coverage.score)) : null,
+    subQuestionCoverage: Number.isFinite(Number(raw.coverage.subQuestionCoverage)) ? Number(raw.coverage.subQuestionCoverage) : null,
+    typeDiversity: Number.isFinite(Number(raw.coverage.typeDiversity)) ? Number(raw.coverage.typeDiversity) : null,
+    verifiableRatio: Number.isFinite(Number(raw.coverage.verifiableRatio)) ? Number(raw.coverage.verifiableRatio) : null,
+    distribution: raw.coverage.distribution && typeof raw.coverage.distribution === "object" ? raw.coverage.distribution : {},
+    requiredMissing: list(raw.coverage.requiredMissing, 10),
+    reasons: list(raw.coverage.reasons, 8),
+    version: text(raw.coverage.version, 40),
+  } : null;
+  return {
+    version: text(raw.version, 40) || "source-quality-1.0",
+    computedAt: text(raw.computedAt, 40),
+    researchType: text(raw.researchType, 40),
+    summary,
+    sources,
+    independence,
+    coverage,
+    gaps: Array.isArray(raw.gaps) ? raw.gaps.slice(0, 10).map((gap) => normalizeGap(gap)) : [],
+    error: text(raw.error, 300),
+  };
+}
+
+function normalizeArgumentAnalysis(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const claims = {};
+  if (raw.claims && typeof raw.claims === "object") {
+    for (const [claimId, item] of Object.entries(raw.claims).slice(0, 80)) {
+      if (!item || typeof item !== "object") continue;
+      claims[String(claimId)] = {
+        claimId: text(item.claimId, 80) || String(claimId),
+        viewpointId: text(item.viewpointId, 80),
+        claim: text(item.claim, 1200),
+        arguments: (Array.isArray(item.arguments) ? item.arguments : []).slice(0, 20).map((arg) => ({
+          argumentId: text(arg?.argumentId, 80),
+          claimId: text(arg?.claimId, 80),
+          type: ["premise", "data", "example", "counterexample"].includes(arg?.type) ? arg.type : "premise",
+          text: text(arg?.text, 600),
+          sourceId: text(arg?.sourceId, 120),
+          excerpt: text(arg?.excerpt, 500),
+          basis: text(arg?.basis, 200),
+        })),
+        risks: (Array.isArray(item.risks) ? item.risks : []).slice(0, 12).map((risk) => ({
+          kind: text(risk?.kind, 40),
+          status: ["confirmed", "suspected", "unknown"].includes(risk?.status) ? risk.status : "unknown",
+          basis: text(risk?.basis, 300),
+          evidenceIds: list(risk?.evidenceIds, 20),
+        })),
+        score: Number.isFinite(Number(item.score)) ? Math.max(0, Math.min(100, Math.round(Number(item.score)))) : null,
+        unavailable: text(item.unavailable, 300),
+        argumentCount: Math.max(0, Math.round(Number(item.argumentCount) || 0)),
+        evidenceCount: Math.max(0, Math.round(Number(item.evidenceCount) || 0)),
+        sourceCount: Math.max(0, Math.round(Number(item.sourceCount) || 0)),
+        averageStrength: Number.isFinite(Number(item.averageStrength)) ? Math.round(Number(item.averageStrength)) : null,
+        evidenceStrength: (Array.isArray(item.evidenceStrength) ? item.evidenceStrength : []).slice(0, 20).map((entry) => ({
+          evidenceId: text(entry?.evidenceId, 120),
+          score: Number.isFinite(Number(entry?.score)) ? Math.round(Number(entry.score)) : null,
+          directness: text(entry?.directness, 30),
+          primarySource: entry?.primarySource === true,
+          verifiable: entry?.verifiable === true,
+          hasData: entry?.hasData === true,
+          counterEvidence: entry?.counterEvidence === true,
+          crossConfirmed: entry?.crossConfirmed === true,
+          reasons: list(entry?.reasons, 8),
+        })),
+      };
+    }
+  }
+  const conflicts = (Array.isArray(raw.conflicts) ? raw.conflicts : []).slice(0, 12).map((item) => ({
+    conflictId: text(item?.conflictId, 80),
+    relationId: text(item?.relationId, 80),
+    type: text(item?.type, 40),
+    claimIds: list(item?.claimIds, 4),
+    resolution: text(item?.resolution, 200),
+    dimensions: (Array.isArray(item?.dimensions) ? item.dimensions : []).slice(0, 10).map((dim) => ({
+      key: text(dim?.key, 40),
+      status: ["confirmed", "suspected", "unknown"].includes(dim?.status) ? dim.status : "unknown",
+      detail: text(dim?.detail, 300),
+    })),
+  }));
+  return {
+    version: text(raw.version, 40) || "arguments-1.0",
+    computedAt: text(raw.computedAt, 40),
+    claims,
+    conflicts,
+    counts: raw.counts && typeof raw.counts === "object" ? {
+      claims: Math.max(0, Math.round(Number(raw.counts.claims) || 0)),
+      arguments: Math.max(0, Math.round(Number(raw.counts.arguments) || 0)),
+      confirmedRisks: Math.max(0, Math.round(Number(raw.counts.confirmedRisks) || 0)),
+      suspectedRisks: Math.max(0, Math.round(Number(raw.counts.suspectedRisks) || 0)),
+      conflicts: Math.max(0, Math.round(Number(raw.counts.conflicts) || 0)),
+      riskCounts: raw.counts.riskCounts && typeof raw.counts.riskCounts === "object" ? raw.counts.riskCounts : {},
+    } : null,
   };
 }
 
@@ -320,6 +451,8 @@ export function normalizeResearchTask(raw) {
   task.adaptiveRounds = Array.isArray(source.adaptiveRounds) ? source.adaptiveRounds.slice(0, 6) : [];
   task.adaptiveRound = Math.max(0, Math.min(6, Math.round(Number(source.adaptiveRound) || 0)));
   task.adaptiveStopReason = text(source.adaptiveStopReason, 200);
+  task.sourceAssessment = normalizeSourceAssessment(source.sourceAssessment);
+  task.argumentAnalysis = normalizeArgumentAnalysis(source.argumentAnalysis);
   task.reportMeta = normalizeReportMeta(source.reportMeta, updatedAt);
   task.quality = source.quality && typeof source.quality === "object" ? source.quality : null;
   task.usage = source.usage && typeof source.usage === "object" ? source.usage : null;

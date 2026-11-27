@@ -1,0 +1,172 @@
+{
+  "id": "research_a795915571044eb3a5939fd1",
+  "goal": "比较 Node.js 与 Deno 在模块解析和权限模型上的差异，并说明各自适用场景",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 757766,
+  "sources": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1977099746171720698",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1018
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2093014201618928200",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1057
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2066286237523108653",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1053
+    },
+    {
+      "url": "https://nodejs.org/zh-cn",
+      "provider": "web",
+      "sourceType": "documentation",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 3474
+    },
+    {
+      "url": "https://node.org.cn/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 883
+    }
+  ],
+  "analyses": {
+    "count": 5,
+    "failed": 1
+  },
+  "citationChecks": {
+    "checked": 5,
+    "verified": 2,
+    "unverified": 3,
+    "missing_source": 0,
+    "missing_excerpt": 0,
+    "content_unavailable": 0,
+    "excerpt_mismatch": 3,
+    "url_mismatch": 0,
+    "evidence_checked": 2,
+    "evidence_verified": 0,
+    "evidence_unverified": 2,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 1
+  },
+  "traceability": {
+    "version": "claim-trace-1.0",
+    "counts": {
+      "total": 5,
+      "supported": 0,
+      "partial": 3,
+      "insufficient": 0,
+      "countered": 0,
+      "unverifiable": 2,
+      "withEvidence": 3,
+      "withExcerpt": 0,
+      "evidenceRatio": 60,
+      "excerptRatio": 0
+    },
+    "claims": [
+      {
+        "claimId": "clm_509fc92dba50",
+        "text": "Deno 和 Node.js 在模块解析和权限模型上有显著差异，开发者应根据项目需求和场景选择合适的工具。",
+        "kind": "conclusion",
+        "status": "unverifiable",
+        "evidenceIds": [],
+        "sourceIds": [],
+        "excerptLength": 0,
+        "reason": "结论没有任何可追溯的来源记录。"
+      },
+      {
+        "claimId": "clm_541acda5ebad",
+        "text": "Deno 默认沙箱环境，安全优先；",
+        "kind": "keyFinding",
+        "status": "unverifiable",
+        "evidenceIds": [],
+        "sourceIds": [],
+        "excerptLength": 0,
+        "reason": "结论没有任何可追溯的来源记录。"
+      },
+      {
+        "claimId": "clm_e20bd0b7aade",
+        "text": "Node.js 提供更广泛的权限控制。",
+        "kind": "keyFinding",
+        "status": "partial",
+        "evidenceIds": [
+          "ev_264319c893f2a8c8"
+        ],
+        "sourceIds": [],
+        "excerptLength": 0,
+        "reason": "存在对应证据记录，但未通过逐字校验（或有摘录缺失）。"
+      },
+      {
+        "claimId": "clm_9a54d2c06fd1",
+        "text": "Deno 默认沙箱环境，所有权限需显式声明。",
+        "kind": "evidence",
+        "status": "partial",
+        "evidenceIds": [
+          "ev_0df4fb4049a12996"
+        ],
+        "sourceIds": [
+          "eb9f343606f2eb6659ca00398d63c4f4f5a763720370d7d05d48f9ae38eabb4b"
+        ],
+        "excerptLength": 0,
+        "reason": "存在对应证据记录，但未通过逐字校验（或有摘录缺失）。"
+      },
+      {
+        "claimId": "clm_e20bd0b7aade",
+        "text": "Node.js 提供更广泛的权限控制。",
+        "kind": "evidence",
+        "status": "partial",
+        "evidenceIds": [
+          "ev_264319c893f2a8c8"
+        ],
+        "sourceIds": [],
+        "excerptLength": 0,
+        "reason": "存在对应证据记录，但未通过逐字校验（或有摘录缺失）。"
+      }
+    ],
+    "warnings": []
+  },
+  "sections": {
+    "presentCount": 14,
+    "missingCount": 0,
+    "missingKeys": [],
+    "coverage": 100
+  },
+  "qualityV3": {
+    "version": "quality-v3.0",
+    "score": 56,
+    "grade": "moderate",
+    "completeness": 46,
+    "evidenceReliability": 47,
+    "analysisDepth": 92,
+    "sourceCoverage": 62,
+    "warnings": []
+  },
+  "partialReasons": {
+    "reasons": [
+      {
+        "code": "source_partial",
+        "reason": "3 条来源只有部分正文或摘要。",
+        "severity": "medium"
+      },
+      {
+        "code": "analysis_failed",
+        "reason": "1 条来源分析失败。",
+        "severity": "high"
+      }
+    ],
+    "partial": true,
+    "highestSeverity": "high"
+  },
+  "qualityV2Kept": true
+}

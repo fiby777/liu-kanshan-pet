@@ -1,8 +1,12 @@
 /**
- * 自适应补充搜索的纯计划器。
- * 真正的搜索仍由 Research executor 调用现有工具；这里只决定“是否补充、补什么、为什么停”。
+ * 自适应补充搜索的纯计划器（P1-4）。
+ *
+ * 真正的搜索仍由 Research executor 调用现有工具；这里只决定：
+ * 是否继续、补什么、用什么来源、为什么停，以及这一轮的收益账本。
+ * 预算沿用 ADAPTIVE_LIMITS 与 executor 的 toolCalls/maxToolCalls，不放宽。
  */
 import { normalizeGap } from "./schema.js";
+import { planSourceRound } from "./sources.js";
 
 export const ADAPTIVE_LIMITS = Object.freeze({
   maxRounds: 3,
@@ -11,27 +15,208 @@ export const ADAPTIVE_LIMITS = Object.freeze({
   maxNewQueriesPerRound: 3,
 });
 
+/** 停止原因：必须区分“预算耗尽/超时”与“研究已充分”。 */
+export const STOP_REASONS = Object.freeze([
+  "question_covered",
+  "key_evidence_sufficient",
+  "no_new_value",
+  "marginal_benefit_low",
+  "budget_exhausted",
+  "max_rounds",
+  "timeout",
+  "cancelled",
+  "tool_unavailable",
+  "no_new_queries",
+  "only_blocked_gaps",
+]);
+
 function normalizeQuery(value) {
   return String(value || "").replace(/\s+/g, " ").trim().slice(0, 200);
 }
 
-export function planNextRound({
+function grams(value) {
+  const text = normalizeQuery(value).toLowerCase().replace(/[\s，。；、,.!?：:；;（）()\-—]/g, "");
+  const set = new Set();
+  for (let i = 0; i < text.length - 1; i += 1) set.add(text.slice(i, i + 2));
+  return set;
+}
+
+export function querySimilarity(left, right) {
+  const a = grams(left);
+  const b = grams(right);
+  if (!a.size || !b.size) return normalizeQuery(left).toLowerCase() === normalizeQuery(right).toLowerCase() ? 1 : 0;
+  let hit = 0;
+  for (const gram of a) if (b.has(gram)) hit += 1;
+  return hit / Math.min(a.size, b.size);
+}
+
+/** 轻微换词不算新查询：相似度 ≥0.75 视为近重复。 */
+export function isNearDuplicateQuery(query, usedQueries = [], threshold = 0.75) {
+  const normalized = normalizeQuery(query).toLowerCase();
+  for (const used of usedQueries) {
+    const other = normalizeQuery(used).toLowerCase();
+    if (!other) continue;
+    if (other === normalized) return true;
+    if (querySimilarity(normalized, other) >= threshold) return true;
+  }
+  return false;
+}
+
+/**
+ * 规划下一轮。返回 reason 使用 STOP_REASONS 中的取值。
+ * budget.toolCalls / budget.maxToolCalls 来自 executor 的实际调用计数。
+ */
+export function planAdaptiveRound({
   round = 0,
   gaps = [],
   history = [],
-  limits = ADAPTIVE_LIMITS,
+  researchType = {},
+  limits = {},
+  budget = {},
+  elapsedMs = 0,
+  maxElapsedMs = 0,
+  cancelled = false,
+  toolUnavailable = false,
 } = {}) {
   const config = { ...ADAPTIVE_LIMITS, ...limits };
+  if (cancelled) return { action: "stop", reason: "cancelled", queries: [], queryPlan: [], gaps: [], budget };
+  if (toolUnavailable) return { action: "stop", reason: "tool_unavailable", queries: [], queryPlan: [], gaps: [], budget };
+  if (maxElapsedMs > 0 && elapsedMs >= maxElapsedMs) {
+    return { action: "stop", reason: "timeout", queries: [], queryPlan: [], gaps: [], budget };
+  }
+  if (Number.isFinite(Number(budget.maxToolCalls)) && Number(budget.toolCalls || 0) >= Number(budget.maxToolCalls)) {
+    return { action: "stop", reason: "budget_exhausted", queries: [], queryPlan: [], gaps: [], budget };
+  }
   if (round >= config.maxRounds) {
-    return { action: "stop", reason: "max_rounds", queries: [], gaps: [] };
+    return { action: "stop", reason: "max_rounds", queries: [], queryPlan: [], gaps: [], budget };
   }
-  const used = new Set(
-    (history || []).flatMap((entry) => (entry.queries || []).map((query) => normalizeQuery(query).toLowerCase()))
-  );
+
+  const plan = planSourceRound({ round, gaps, history, researchType, limits: config });
+  if (plan.action !== "search") {
+    return { ...plan, budget, gaps: plan.gaps || [] };
+  }
+
+  const usedQueries = (history || []).flatMap((entry) => entry.queries || []);
+  const filtered = [];
+  for (const item of plan.queryPlan || []) {
+    if (filtered.length >= config.maxSearchesPerRound) break;
+    if (isNearDuplicateQuery(item.query, [...usedQueries, ...filtered.map((row) => row.query)])) continue;
+    filtered.push(item);
+  }
+  if (!filtered.length) {
+    // 有候选查询但全部与历史近义 → 没有新的检索问题；完全无候选才算缺口受限。
+    const hadCandidates = (plan.queryPlan || []).length > 0;
+    return {
+      action: "stop",
+      reason: hadCandidates ? "no_new_queries" : "only_blocked_gaps",
+      queries: [],
+      queryPlan: [],
+      gaps: plan.gaps || [],
+      budget,
+    };
+  }
+  return {
+    action: "search",
+    reason: "knowledge_gaps",
+    round: round + 1,
+    queries: filtered.map((item) => item.query),
+    queryPlan: filtered,
+    gaps: plan.gaps || [],
+    budget,
+  };
+}
+
+/** 一轮结束后的账本：新增独立来源、新证据、缺口消解、质量变化。 */
+export function evaluateRound({
+  round = 1,
+  before = {},
+  after = {},
+  gapIdsBefore = [],
+  gapIdsAfter = [],
+  elapsedMs = 0,
+  failureReasons = [],
+} = {}) {
+  const num = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
+  const sourcesBefore = num(before.sources);
+  const sourcesAfter = num(after.sources);
+  const evidenceBefore = num(before.evidence);
+  const evidenceAfter = num(after.evidence);
+  const independentBefore = num(before.independent);
+  const independentAfter = num(after.independent);
+  const qualityBefore = before.quality == null ? null : num(before.quality);
+  const qualityAfter = after.quality == null ? null : num(after.quality);
+  const resolvedGapIds = gapIdsBefore.filter((id) => !gapIdsAfter.includes(id));
+  const unresolvedGapIds = gapIdsAfter;
+  const qualityDelta = qualityBefore == null || qualityAfter == null ? null : Math.round(qualityAfter - qualityBefore);
+  const newIndependentSources = Math.max(0, independentAfter - independentBefore);
+  const newEvidence = Math.max(0, evidenceAfter - evidenceBefore);
+  const marginalBenefit = (() => {
+    if (!newIndependentSources && !newEvidence) return 0;
+    if (qualityDelta == null) return newEvidence ? 0.5 : 0.4;
+    if (qualityDelta <= 0) return newEvidence ? 0.35 : 0.2;
+    return Math.min(1, 0.4 + qualityDelta / 100 + (newEvidence ? 0.2 : 0));
+  })();
+  return {
+    round,
+    newSources: Math.max(0, sourcesAfter - sourcesBefore),
+    newIndependentSources,
+    newEvidence,
+    qualityBefore,
+    qualityAfter,
+    qualityDelta,
+    resolvedGapIds,
+    unresolvedGapIds,
+    independentSources: independentAfter,
+    elapsedMs,
+    failureReasons: (failureReasons || []).slice(0, 6),
+    marginalBenefit: Math.round(marginalBenefit * 100) / 100,
+  };
+}
+
+/**
+ * 一轮之后是否继续。只有“研究确实已充分”才允许用 question_covered /
+ * key_evidence_sufficient；预算与超时单独记录，不能描述成“研究已充分”。
+ */
+export function decideAfterRound({
+  round = 1,
+  maxRounds = ADAPTIVE_LIMITS.maxRounds,
+  newIndependentSources = 0,
+  newEvidence = 0,
+  qualityDelta = null,
+  qualityAfter = null,
+  unresolvedHighPriority = 0,
+  budgetExhausted = false,
+  elapsedMs = 0,
+  maxElapsedMs = 0,
+  cancelled = false,
+  toolUnavailable = false,
+} = {}) {
+  if (cancelled) return { stop: true, reason: "cancelled", marginalBenefit: 0 };
+  if (toolUnavailable) return { stop: true, reason: "tool_unavailable", marginalBenefit: 0 };
+  if (maxElapsedMs > 0 && elapsedMs >= maxElapsedMs) return { stop: true, reason: "timeout", marginalBenefit: 0 };
+  if (budgetExhausted) return { stop: true, reason: "budget_exhausted", marginalBenefit: 0 };
+  if (round >= maxRounds) return { stop: true, reason: "max_rounds", marginalBenefit: 0 };
+  if (!newIndependentSources && !newEvidence) return { stop: true, reason: "no_new_value", marginalBenefit: 0 };
+  if (Number.isFinite(qualityDelta) && qualityDelta <= 0 && !newEvidence) {
+    return { stop: true, reason: "marginal_benefit_low", marginalBenefit: 0.2 };
+  }
+  if (!unresolvedHighPriority && Number.isFinite(qualityAfter) && qualityAfter >= 70) {
+    return { stop: true, reason: "key_evidence_sufficient", marginalBenefit: 0.6 };
+  }
+  if (!unresolvedHighPriority && Number.isFinite(qualityAfter) && qualityAfter >= 60 && newEvidence > 0) {
+    return { stop: true, reason: "question_covered", marginalBenefit: 0.6 };
+  }
+  return { stop: false, reason: "", marginalBenefit: null };
+}
+
+/* ---------- 兼容旧接口（P0-3 之前的调用方与测试） ---------- */
+
+export function planNextRound({ round = 0, gaps = [], history = [], limits = ADAPTIVE_LIMITS } = {}) {
+  const config = { ...ADAPTIVE_LIMITS, ...limits };
+  if (round >= config.maxRounds) return { action: "stop", reason: "max_rounds", queries: [], gaps: [] };
+  const used = new Set((history || []).flatMap((entry) => (entry.queries || []).map((query) => normalizeQuery(query).toLowerCase())));
   const totalSearches = (history || []).reduce((sum, entry) => sum + (entry.searchCount || 0), 0);
-  if (totalSearches >= config.maxTotalSearches) {
-    return { action: "stop", reason: "search_budget", queries: [], gaps: [] };
-  }
+  if (totalSearches >= config.maxTotalSearches) return { action: "stop", reason: "search_budget", queries: [], gaps: [] };
   const candidates = [];
   const selectedGaps = [];
   const blocked = [];
@@ -44,7 +229,7 @@ export function planNextRound({
     for (const query of gap.queryCandidates || []) {
       const normalized = normalizeQuery(query);
       if (!normalized || used.has(normalized.toLowerCase())) continue;
-      if (candidates.some((item) => item.toLowerCase() === normalized.toLowerCase())) continue;
+      if (isNearDuplicateQuery(normalized, [...used, ...candidates])) continue;
       candidates.push(normalized);
       selectedGaps.push(gap);
       break;
@@ -53,20 +238,9 @@ export function planNextRound({
   }
   const queries = candidates.slice(0, Math.min(config.maxSearchesPerRound, config.maxNewQueriesPerRound));
   if (!queries.length) {
-    return {
-      action: "stop",
-      reason: blocked.length ? "only_blocked_gaps" : "no_new_queries",
-      queries: [],
-      gaps: blocked,
-    };
+    return { action: "stop", reason: blocked.length ? "only_blocked_gaps" : "no_new_queries", queries: [], gaps: blocked };
   }
-  return {
-    action: "search",
-    reason: "knowledge_gaps",
-    queries,
-    gaps: selectedGaps.slice(0, queries.length),
-    round: round + 1,
-  };
+  return { action: "search", reason: "knowledge_gaps", queries, gaps: selectedGaps.slice(0, queries.length), round: round + 1 };
 }
 
 export function shouldStopAfterRound({ round, maxRounds = 3, newViewpoints = 0, newEvidence = 0, unresolvedConflicts = 0 } = {}) {

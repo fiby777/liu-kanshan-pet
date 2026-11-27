@@ -40,6 +40,42 @@ function targetUrl(href) {
   }
 }
 
+const STOP_TOKENS = new Set(["the", "and", "for", "with", "how", "what", "why", "are", "is", "of", "to", "in", "on", "vs", "a", "an"]);
+
+/** 查询关键词：中英混合，中文用二元组，英文用词。 */
+function queryTokens(query) {
+  const text = String(query || "").toLowerCase();
+  const tokens = new Set();
+  for (const word of text.match(/[a-z][a-z0-9.+#-]{2,}/g) || []) {
+    if (!STOP_TOKENS.has(word)) tokens.add(word);
+  }
+  const cjk = text.replace(/[^\u4e00-\u9fff]+/g, " ");
+  for (const run of cjk.split(/\s+/)) {
+    if (run.length < 2) continue;
+    for (let i = 0; i + 1 < run.length; i += 1) tokens.add(run.slice(i, i + 2));
+  }
+  return tokens;
+}
+
+/**
+ * 结果相关性闸门：标题/摘要与查询没有任何关键词重叠时丢弃。
+ * Bing 在无 Cookie 的 zh-CN 页面偶尔返回与查询无关的结果（例如把技术查询
+ * 解析成视频站首页）；宁可判定“没有相关结果”，也不能把垃圾页当来源。
+ */
+export function isRelevant(query, item) {
+  const tokens = queryTokens(query);
+  if (!tokens.size) return true;
+  const haystack = `${item.title || ""} ${item.snippet || ""} ${item.url || ""}`.toLowerCase();
+  for (const token of tokens) {
+    if (haystack.includes(token)) return true;
+  }
+  return false;
+}
+
+export function filterRelevant(query, results) {
+  return (results || []).filter((item) => isRelevant(query, item));
+}
+
 function bingResults(html, limit) {
   const results = [];
   const blocks = html.split(/<li class="b_algo"/i).slice(1);
@@ -104,8 +140,20 @@ export async function webSearch(query, options = {}) {
   for (const provider of [bingSearch, duckResults]) {
     try {
       const data = await provider(text, limit, options);
+      const relevant = filterRelevant(text, data.results).slice(0, limit);
       if (!data.results.length) throw new WebError("WEB_EMPTY", "搜索没有返回结果");
-      return { kind: "search", query: text, items: data.results, results: data.results, total: data.results.length, source: data.source };
+      if (!relevant.length) {
+        throw new WebError("WEB_NO_RELEVANT", `搜索返回 ${data.results.length} 条结果，但没有与查询相关的页面`);
+      }
+      return {
+        kind: "search",
+        query: text,
+        items: relevant,
+        results: relevant,
+        total: relevant.length,
+        dropped: data.results.length - relevant.length,
+        source: data.source,
+      };
     } catch (error) {
       if (options.signal?.aborted) throw error;
       lastError = error;

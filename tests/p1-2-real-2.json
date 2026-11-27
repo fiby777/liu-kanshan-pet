@@ -1,0 +1,29 @@
+{
+  "id": "research_1db1557c2d6942659c2dc780",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 215611,
+  "sources": 3,
+  "analyses": 3,
+  "viewpoints": 1,
+  "withClaimId": 1,
+  "claimIds": [
+    "clm_fc09d8fa8ff1"
+  ],
+  "analysisVersion": "arguments-1.0",
+  "analysisClaims": 1,
+  "riskCount": 0,
+  "confirmedRisks": 0,
+  "suspectedRisks": 0,
+  "riskKinds": [],
+  "averageStrengthValues": [
+    70
+  ],
+  "conflicts": 0,
+  "conflictDimensions": [],
+  "resolutions": [],
+  "relations": 0,
+  "relationsWithNuance": 0,
+  "nuances": [],
+  "reportHasArgumentSection": false
+}

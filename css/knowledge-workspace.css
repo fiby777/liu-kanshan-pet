@@ -413,6 +413,7 @@
   background: #fffdf8;
   font-size: 10px;
 }
+#lks-knowledge-workspace .lks-ws-round-label { flex: 0 0 auto; white-space: nowrap; }
 #lks-knowledge-workspace .lks-ws-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 #lks-knowledge-workspace .lks-ws-stat {
   display: flex;
@@ -753,3 +754,49 @@
   font-family: "SFMono-Regular", Consolas, monospace;
   letter-spacing: 0.2px;
 }
+
+/* P1-2 结构化论据与冲突解释 */
+.lks-ws-claimid {
+  margin: 2px 0 4px;
+  font-size: 11px;
+  color: #8a8580;
+  letter-spacing: 0.02em;
+}
+.lks-ws-risk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 2px;
+}
+.lks-ws-conflicts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+.lks-ws-conflict {
+  padding: 8px 10px;
+  border: 1px solid #e7e1d8;
+  border-radius: 10px;
+  background: #fffdf9;
+}
+.lks-ws-conflict p {
+  margin: 4px 0 0;
+}
+
+/* P1-3: 结论-证据追溯、章节完整性、质量 V3 */
+.lks-ws-trace { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+.lks-ws-trace-head { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.lks-ws-trace-badge { font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--lks-line, #e6dfd2); white-space: nowrap; }
+.lks-ws-trace-supported { background: #e8f5ec; color: #1f6b3a; border-color: #b7e0c4; }
+.lks-ws-trace-partial { background: #fdf3e1; color: #8a5b12; border-color: #efd3a6; }
+.lks-ws-trace-insufficient { background: #fbeaea; color: #8c2f2f; border-color: #edc0c0; }
+.lks-ws-trace-countered { background: #eef0fb; color: #3a3f8c; border-color: #c8cdf0; }
+.lks-ws-trace-unverifiable { background: #f2f0ec; color: #6a6459; border-color: #ded8cc; }
+.lks-ws-trace-excerpt { margin: 2px 0 0; padding-left: 8px; border-left: 2px solid var(--lks-line, #e6dfd2); color: #6a6459; font-size: 12px; }
+.lks-ws-section-insufficient, .lks-ws-section-unavailable { color: #8c2f2f; }
+.lks-ws-grade { display: inline-block; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-right: 6px; }
+.lks-ws-grade-high { background: #e8f5ec; color: #1f6b3a; }
+.lks-ws-grade-moderate { background: #fdf3e1; color: #8a5b12; }
+.lks-ws-grade-low { background: #fbeaea; color: #8c2f2f; }
+.lks-ws-grade-insufficient { background: #f2f0ec; color: #6a6459; }

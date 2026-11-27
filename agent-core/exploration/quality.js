@@ -278,3 +278,233 @@ export function buildQuality(task = {}) {
 }
 
 export { LABELS as QUALITY_LABELS, labelOf as qualityLabel };
+
+// ---------------------------------------------------------------------------
+// P1-3: quality v3 — four dimensions, explainable sub-metrics, explicit grades.
+// v2 fields above stay untouched; v3 lives under quality.v3.
+// ---------------------------------------------------------------------------
+
+export const QUALITY_V3_VERSION = "quality-v3.0";
+
+const GRADE_LABELS = Object.freeze({
+  high: "高质量",
+  moderate: "基本可用",
+  low: "质量偏低",
+  insufficient: "证据不足",
+});
+
+function metric(value, basis) {
+  if (value == null || !Number.isFinite(Number(value))) {
+    return { value: null, status: "unavailable", basis: basis || "缺少计算所需数据。" };
+  }
+  return { value: clamp(Number(value)), status: "available", basis: basis || "" };
+}
+
+function weightedMetrics(metrics, weights) {
+  let sum = 0;
+  let total = 0;
+  const used = [];
+  for (const [key, weight] of Object.entries(weights)) {
+    const item = metrics[key];
+    if (!item || item.status !== "available") continue;
+    sum += item.value * weight;
+    total += weight;
+    used.push(key);
+  }
+  if (!total) return { score: null, status: "unavailable", used, reason: "该维度没有任何可计算的指标。" };
+  const score = clamp(sum / total);
+  return { score, status: statusOf(score, { partial: 40 }), used, reason: "" };
+}
+
+function dimension(name, label, metrics, weights) {
+  const result = weightedMetrics(metrics, weights);
+  return {
+    name,
+    label,
+    score: result.score,
+    status: result.status,
+    statusLabel: result.status === "unavailable" ? "无法评估" : labelOf(result.status),
+    metrics,
+    usedMetrics: result.used,
+    reason: result.reason,
+  };
+}
+
+export function buildQualityV3({ task = {}, report = {}, traces = null, sections = null } = {}) {
+  const sources = Array.isArray(task.sources) ? task.sources : [];
+  const analyses = task.sourceAnalyses && typeof task.sourceAnalyses === "object" ? task.sourceAnalyses : {};
+  const safeReport = report && typeof report === "object" ? report : (task.report || {});
+  const references = Array.isArray(safeReport.references) ? safeReport.references : [];
+  const evidence = Array.isArray(safeReport.evidence) ? safeReport.evidence : [];
+  const viewpoints = Array.isArray(task.viewpoints) ? task.viewpoints : [];
+  const relations = Array.isArray(task.viewpointRelations) ? task.viewpointRelations : [];
+  const assessment = task.sourceAssessment && typeof task.sourceAssessment === "object" ? task.sourceAssessment : null;
+  const checks = safeReport.citationChecks || task.citationChecks || null;
+  const argumentsAnalysis = task.argumentAnalysis && typeof task.argumentAnalysis === "object" ? task.argumentAnalysis : null;
+
+  const questions = Array.isArray(task.subQuestions) ? task.subQuestions : [];
+  const coveredQuestions = questions.filter((question) => {
+    const id = question && typeof question === "object" ? String(question.id || "") : "";
+    if (!id) return false;
+    return sources.some((source) => Array.isArray(source.subQuestionIds) && source.subQuestionIds.includes(id) && !["FAILED", "PENDING"].includes(contentStatus(source)));
+  }).length;
+
+  const completenessMetrics = {
+    questionCoverage: metric(
+      questions.length ? (coveredQuestions / questions.length) * 100 : null,
+      questions.length ? `${coveredQuestions}/${questions.length} 个子问题获得可用来源。` : "没有子问题，无法计算问题覆盖。",
+    ),
+    sourceTypeCoverage: metric(
+      assessment?.coverage?.score ?? null,
+      assessment ? "来自 P1-1 来源评估的来源类型与必需类型覆盖。" : "没有来源评估数据。",
+    ),
+    subQuestionCoverage: metric(
+      assessment?.coverage?.subQuestionCoverage != null
+        ? Number(assessment.coverage.subQuestionCoverage) * 100
+        : null,
+      assessment ? "来源评估中的子问题覆盖率。" : "没有来源评估数据。",
+    ),
+    sectionCoverage: metric(sections ? sections.coverage : null, sections ? `报告 ${sections.presentCount}/${sections.sections.length} 个章节有实质内容。` : "没有章节完整性数据。"),
+  };
+  const completeness = dimension("completeness", "研究完整度", completenessMetrics, {
+    questionCoverage: 0.3,
+    sourceTypeCoverage: 0.25,
+    subQuestionCoverage: 0.2,
+    sectionCoverage: 0.25,
+  });
+
+  const verifiedCitations = checks && Number(checks.checked) > 0 ? pct(Number(checks.verified) || 0, Number(checks.checked)) : null;
+  const independent = assessment?.independence?.independentCount;
+  const opposingEvidence = evidence.filter((row) => Array.isArray(row.opposingSourceIds) && row.opposingSourceIds.length > 0);
+  const opposingHandled = opposingEvidence.length
+    ? pct(opposingEvidence.filter((row) => row.verificationStatus === "verified" || row.verificationReason).length, opposingEvidence.length)
+    : null;
+  const evidenceMetrics = {
+    verifiedCitationRatio: metric(
+      verifiedCitations != null ? verifiedCitations : (traces ? traces.counts.supported : null),
+      checks && Number(checks.checked) > 0
+        ? `${checks.verified}/${checks.checked} 条引用通过逐字校验。`
+        : (traces ? `${traces.counts.supported}/${traces.counts.total} 条结论有已验证证据。` : "没有引用校验记录。"),
+    ),
+    excerptQuality: metric(traces ? traces.counts.excerptRatio : null, traces ? `${traces.counts.withExcerpt}/${traces.counts.total} 条结论带有可定位摘录。` : "没有结论追溯记录。"),
+    independentSources: metric(
+      independent != null && sources.length ? (independent / sources.length) * 100 : null,
+      assessment ? `${independent}/${sources.length} 条来源判定为独立来源。` : "没有来源评估数据。",
+    ),
+    counterEvidenceHandled: metric(opposingHandled, opposingHandled != null ? `${opposingEvidence.length} 条反向证据的验证状态已记录。` : "没有反向证据，无法评估处理情况。"),
+    claimEvidenceAlignment: metric(traces ? traces.counts.evidenceRatio : null, traces ? `${traces.counts.withEvidence}/${traces.counts.total} 条结论能对应到具体证据。` : "没有结论追溯记录。"),
+  };
+  const evidenceReliability = dimension("evidenceReliability", "证据可信度", evidenceMetrics, {
+    verifiedCitationRatio: 0.3,
+    excerptQuality: 0.2,
+    independentSources: 0.15,
+    counterEvidenceHandled: 0.1,
+    claimEvidenceAlignment: 0.25,
+  });
+
+  const totalArguments = argumentsAnalysis
+    ? Object.values(argumentsAnalysis.claims || {}).reduce((sum, row) => sum + (Array.isArray(row?.arguments) ? row.arguments.length : 0), 0)
+    : null;
+  const conflicts = argumentsAnalysis && Array.isArray(argumentsAnalysis.conflicts) ? argumentsAnalysis.conflicts : [];
+  const resolvedConflicts = conflicts.filter((row) => row && row.resolution && row.resolution !== "unknown").length;
+  const limitations = Array.isArray(safeReport.limitations) ? safeReport.limitations.filter(Boolean) : [];
+  const depthMetrics = {
+    viewpointQuality: metric(
+      viewpoints.length ? pct(viewpoints.filter((row) => row && row.claimId).length, viewpoints.length) : null,
+      viewpoints.length ? `${viewpoints.filter((row) => row && row.claimId).length}/${viewpoints.length} 条观点带稳定 claimId。` : "没有观点数据。",
+    ),
+    argumentQuality: metric(
+      argumentsAnalysis && viewpoints.length
+        ? Math.min(100, (Number(totalArguments) || 0) * 20 + pct(Object.values(argumentsAnalysis.claims || {}).filter((row) => Array.isArray(row?.arguments) && row.arguments.length).length, Math.max(1, viewpoints.length)) * 0.5)
+        : null,
+      argumentsAnalysis ? `共 ${totalArguments || 0} 条论据。` : "没有论证分析数据。",
+    ),
+    conflictExplanation: metric(
+      conflicts.length ? pct(resolvedConflicts, conflicts.length) : null,
+      conflicts.length ? `${resolvedConflicts}/${conflicts.length} 个冲突给出了解释。` : "没有识别到观点冲突，无法评估冲突解释。",
+    ),
+    conclusionSynthesis: metric(
+      safeReport.conclusion && Array.isArray(safeReport.keyFindings) && safeReport.keyFindings.length
+        ? 100
+        : safeReport.conclusion ? 60 : null,
+      safeReport.conclusion ? "报告给出了综合结论。" : "没有综合结论。",
+    ),
+    limitationAwareness: metric(
+      limitations.length ? Math.min(100, 40 + limitations.length * 15) : null,
+      limitations.length ? `报告声明了 ${limitations.length} 条局限性。` : "报告没有声明局限性。",
+    ),
+  };
+  const analysisDepth = dimension("analysisDepth", "分析深度", depthMetrics, {
+    viewpointQuality: 0.2,
+    argumentQuality: 0.25,
+    conflictExplanation: 0.2,
+    conclusionSynthesis: 0.2,
+    limitationAwareness: 0.15,
+  });
+
+  const types = new Set(sources.map((source) => source.sourceType).filter(Boolean));
+  const coverageMetrics = {
+    sourceTypeDiversity: metric(types.size ? Math.min(100, types.size * 25) : null, types.size ? `识别到 ${types.size} 种来源类型。` : "来源没有类型信息。"),
+    requiredTypes: metric(assessment?.coverage?.score ?? null, assessment ? "P1-1 来源评估的必需类型覆盖。" : "没有来源评估数据。"),
+  };
+  const sourceCoverage = dimension("sourceCoverage", "来源覆盖度", coverageMetrics, {
+    sourceTypeDiversity: 0.3,
+    requiredTypes: 0.7,
+  });
+
+  const overall = weightedMetrics({
+    completeness: { value: completeness.score, status: completeness.score == null ? "unavailable" : "available" },
+    evidenceReliability: { value: evidenceReliability.score, status: evidenceReliability.score == null ? "unavailable" : "available" },
+    analysisDepth: { value: analysisDepth.score, status: analysisDepth.score == null ? "unavailable" : "available" },
+    sourceCoverage: { value: sourceCoverage.score, status: sourceCoverage.score == null ? "unavailable" : "available" },
+  }, { completeness: 0.3, evidenceReliability: 0.4, analysisDepth: 0.15, sourceCoverage: 0.15 });
+
+  const warnings = [];
+  const fullSources = sources.filter((source) => contentStatus(source) === "FULL_TEXT").length;
+  let grade = "insufficient";
+  if (overall.score == null || evidenceReliability.score == null) {
+    grade = "insufficient";
+    warnings.push("证据或综合质量无法计算，不给出虚高质量等级。");
+  } else if (overall.score >= 80 && evidenceReliability.score >= 60 && evidenceReliability.status !== "unavailable" && completeness.score != null && completeness.score >= 50 && fullSources > 0) {
+    grade = "high";
+  } else if (overall.score >= 55) {
+    grade = "moderate";
+  } else if (overall.score >= 35) {
+    grade = "low";
+  }
+  if (grade === "high" && evidenceMetrics.verifiedCitationRatio.status === "available" && evidenceMetrics.verifiedCitationRatio.value === 0) {
+    grade = "low";
+    warnings.push("没有任何引用通过逐字校验，质量等级下调。");
+  }
+
+  return {
+    version: QUALITY_V3_VERSION,
+    algorithm: "stage40-quality-v3",
+    heuristic: true,
+    score: overall.score,
+    status: overall.score == null ? "unavailable" : statusOf(overall.score, { good: 80, partial: 55 }),
+    grade,
+    gradeLabel: GRADE_LABELS[grade] || "证据不足",
+    weights: { completeness: 0.3, evidenceReliability: 0.4, analysisDepth: 0.15, sourceCoverage: 0.15 },
+    completeness,
+    evidenceReliability,
+    analysisDepth,
+    sourceCoverage,
+    warnings,
+  };
+}
+
+
+/**
+ * 部分完成（存在高严重度原因）时，不允许报告仍显示 high。
+ * 只降级、不升级，也不改动任何子指标分数。
+ */
+export function capQualityGrade(v3, { partialSeverity } = {}) {
+  if (!v3 || v3.grade !== "high" || partialSeverity !== "high") return v3;
+  return {
+    ...v3,
+    grade: "moderate",
+    gradeLabel: GRADE_LABELS.moderate || "基本可用",
+    warnings: [...(Array.isArray(v3.warnings) ? v3.warnings : []), "存在高严重度的部分完成原因，质量等级由 high 下调为 moderate。"],
+  };
+}

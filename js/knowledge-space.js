@@ -8,8 +8,11 @@
   const VERIFICATION_LABELS = { verified: "已验证", unverified: "未验证", disputed: "有争议", inferred: "推断", cited: "已引用", unknown: "未知" };
   const METHOD_LABELS = { rule: "规则推断", model: "模型推断", manual: "人工建立", import: "导入" };
   const CONFIDENCE_LABELS = { high: "高", medium: "中", low: "低" };
+  const RELATION_TYPE_LABELS = { related: "相关", related_to: "跨报告相关", supports: "支持", opposes: "反对", supplements: "补充", prerequisite: "前置", same_topic: "同主题", cites: "引用", evidence_for: "证据支持", evidence_against: "证据反对", derived_from: "来自", contains_claim: "包含观点", contradicts: "相互矛盾" };
+  const RELATION_STATUS_LABELS = { verified: "已验证", inferred: "推断", candidate: "仅候选", unsupported: "无依据", pending: "待确认" };
+  const FRESHNESS_LABELS = { current: "信息较新", possibly_outdated: "可能过时", superseded: "已被取代" };
   const CHAIN_TYPES = new Set(["research_report", "research_result", "viewpoint", "evidence", "source"]);
-  const state = { open: false, tab: "home", stats: null, assets: [], topics: [], tags: [], graph: null, detail: null, editing: false, busy: false, chain: null, chainLoading: false };
+  const state = { open: false, tab: "home", stats: null, assets: [], topics: [], tags: [], graph: null, detail: null, editing: false, busy: false, chain: null, chainLoading: false, relationFilter: "all", links: null, linksLoading: false };
 
   let root = null;
   let content = null;
@@ -157,6 +160,8 @@
       const result = await request(`/kb/assets/${encodeURIComponent(id)}`);
       state.detail = result;
       state.chain = null;
+      state.links = null;
+      state.relationFilter = "all";
       render();
       setStatus("");
     } catch (error) { setStatus(error.message || "知识详情加载失败", "warn"); }
@@ -170,7 +175,15 @@
     const back = el("button", "lks-kb-back", "← 返回知识列表");
     back.type = "button"; back.addEventListener("click", () => { state.detail = null; state.editing = false; state.chain = null; render(); });
     wrap.appendChild(back);
-    wrap.appendChild(el("div", "lks-kb-type", TYPE_LABELS[asset.type] || asset.type));
+    const typeRow = el("div", "lks-kb-type-row");
+    typeRow.appendChild(el("div", "lks-kb-type", TYPE_LABELS[asset.type] || asset.type));
+    const freshness = asset.freshness || asset.metadata?.freshness || null;
+    if (freshness?.status) {
+      typeRow.appendChild(badge(FRESHNESS_LABELS[freshness.status] || freshness.status, `lks-kb-badge-fresh-${freshness.status}`));
+    } else if (asset.type === "research_report" || asset.type === "source") {
+      typeRow.appendChild(el("small", "lks-kb-muted", "未标记时效"));
+    }
+    wrap.appendChild(typeRow);
     wrap.appendChild(el("h3", "", asset.title || "未命名知识"));
     if (state.editing) {
       const form = el("div", "lks-kb-edit");
@@ -250,11 +263,81 @@
       relate.appendChild(target); relate.appendChild(type); relate.appendChild(add); wrap.appendChild(relate);
     }
     if (detail.relations?.length) {
-      wrap.appendChild(el("h4", "", "知识关系"));
-      detail.relations.forEach((rel) => {
-        const other = state.assets.find((item) => item.id === (rel.fromId === asset.id ? rel.toId : rel.fromId));
-        wrap.appendChild(el("p", "lks-kb-muted", `${rel.type} · ${rel.fromId === asset.id ? "→" : "←"} ${other?.title || rel.toId}${rel.description ? ` · ${rel.description}` : ""}`));
+      const typeOf = (id) => state.assets.find((item) => item.id === id)?.type || "";
+      const isCrossReport = (rel) => typeOf(rel.fromId) === "research_report" && typeOf(rel.toId) === "research_report" && rel.fromId !== rel.toId;
+      const crossCount = detail.relations.filter(isCrossReport).length;
+      const head = el("div", "lks-kb-relation-head");
+      head.appendChild(el("h4", "", "知识关系"));
+      const filter = el("select", "lks-kb-input lks-kb-relation-filter");
+      [["all", `全部关系（${detail.relations.length}）`], ["cross", `仅跨报告（${crossCount}）`]].forEach(([value, label]) => {
+        const option = el("option", "", label); option.value = value;
+        if (state.relationFilter === value) option.selected = true;
+        filter.appendChild(option);
       });
+      filter.addEventListener("change", () => { state.relationFilter = filter.value; render(); });
+      head.appendChild(filter);
+      wrap.appendChild(head);
+      const rows = detail.relations.filter((rel) => state.relationFilter !== "cross" || isCrossReport(rel));
+      if (!rows.length) wrap.appendChild(el("p", "lks-kb-muted", "没有符合筛选条件的关系。"));
+      rows.forEach((rel) => {
+        const other = state.assets.find((item) => item.id === (rel.fromId === asset.id ? rel.toId : rel.fromId));
+        const row = el("div", "lks-kb-relation");
+        const line = el("div", "lks-kb-relation-line");
+        line.appendChild(el("strong", "", RELATION_TYPE_LABELS[rel.type] || rel.type));
+        line.appendChild(el("span", "lks-kb-muted", rel.fromId === asset.id ? "→" : "←"));
+        const target = el("button", "lks-kb-link", other?.title || rel.toId);
+        target.type = "button"; target.addEventListener("click", () => showAsset(other?.id || rel.toId));
+        line.appendChild(target);
+        if (rel.status) line.appendChild(badge(RELATION_STATUS_LABELS[rel.status] || rel.status, `lks-kb-badge-status-${rel.status}`));
+        row.appendChild(line);
+        const meta = [METHOD_LABELS[rel.method] || rel.method, rel.confidence || rel.confidenceScore ? `置信度 ${rel.confidence ? (CONFIDENCE_LABELS[rel.confidence] || rel.confidence) : rel.confidenceScore}` : "", Array.isArray(rel.evidenceIds) && rel.evidenceIds.length ? `证据 ${rel.evidenceIds.length} 条` : "无证据"].filter(Boolean).join(" · ");
+        row.appendChild(el("small", "lks-kb-muted", meta));
+        if (rel.description) row.appendChild(el("p", "lks-kb-muted", rel.description));
+        if (rel.explanation) row.appendChild(el("small", "lks-kb-muted", `依据：${rel.explanation}`));
+        wrap.appendChild(row);
+      });
+    }
+    if (asset.type === "research_report") {
+      const section = el("div", "lks-kb-links");
+      const head = el("div", "lks-kb-relation-head");
+      head.appendChild(el("h4", "", "跨报告关联"));
+      const button = el("button", "lks-kb-secondary", state.linksLoading ? "计算中…" : "计算跨报告关联");
+      button.type = "button";
+      button.disabled = state.linksLoading;
+      button.addEventListener("click", async () => {
+        state.linksLoading = true; render();
+        try {
+          const data = await request("/kb/cross-report-links?limit=50");
+          state.links = Array.isArray(data?.links) ? data.links : [];
+        } catch (error) { setStatus(error.message || "跨报告关联计算失败", "warn"); }
+        finally { state.linksLoading = false; render(); }
+      });
+      head.appendChild(button);
+      section.appendChild(head);
+      if (state.links) {
+        const mine = state.links.filter((link) => link.fromId === asset.id || link.toId === asset.id);
+        if (!mine.length) section.appendChild(el("p", "lks-kb-muted", "没有发现与其他报告的明确关联（需要共享证据、来源或观点）。"));
+        mine.forEach((link) => {
+          const otherId = link.fromId === asset.id ? link.toId : link.fromId;
+          const other = state.assets.find((item) => item.id === otherId);
+          const row = el("div", "lks-kb-link-row");
+          const line = el("div", "lks-kb-relation-line");
+          line.appendChild(el("strong", "", RELATION_TYPE_LABELS[link.type] || link.type));
+          const target = el("button", "lks-kb-link", other?.title || otherId);
+          target.type = "button"; target.addEventListener("click", () => showAsset(otherId));
+          line.appendChild(target);
+          if (link.status) line.appendChild(badge(RELATION_STATUS_LABELS[link.status] || link.status, `lks-kb-badge-status-${link.status}`));
+          row.appendChild(line);
+          row.appendChild(el("small", "lks-kb-muted", [
+            METHOD_LABELS[link.method] || link.method,
+            typeof link.confidenceScore === "number" ? `置信度 ${Math.round(link.confidenceScore * 100)}%` : "",
+            (link.evidenceIds || []).length ? `共同证据 ${link.evidenceIds.length} 条` : "无共同证据",
+          ].filter(Boolean).join(" · ")));
+          if (link.explanation) row.appendChild(el("small", "lks-kb-muted", `依据：${link.explanation}`));
+          section.appendChild(row);
+        });
+      }
+      wrap.appendChild(section);
     }
     if (detail.related?.length) {
       wrap.appendChild(el("h4", "", "相关知识"));

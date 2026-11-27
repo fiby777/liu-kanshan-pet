@@ -1,0 +1,244 @@
+{
+  "id": "research_cb52d4e94b774cb7b82f37aa",
+  "mode": "full",
+  "goal": "比较 Node.js 与 Deno 在模块解析和权限模型上的差异，并说明各自适用场景",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 1136365,
+  "cancelledAfterMs": 0,
+  "adaptiveStopReason": "no_new_value",
+  "rounds": [
+    {
+      "round": 1,
+      "queries": [
+        "Node js 与 Deno"
+      ],
+      "queryPlan": [
+        {
+          "query": "Node js 与 Deno",
+          "provider": "web",
+          "gapId": "gap_1vpg3g6",
+          "reason": "证据不足时需要扩展不同来源。"
+        }
+      ],
+      "zhihuSearches": 1,
+      "webSearches": 1,
+      "failedSearches": 0,
+      "newSources": 0,
+      "newIndependentSources": 0,
+      "newEvidence": 0,
+      "newAnalyses": 0,
+      "qualityBefore": 65,
+      "qualityAfter": 65,
+      "qualityDelta": 0,
+      "marginalBenefit": 0,
+      "resolvedGapIds": [],
+      "unresolvedGapIds": [
+        "gap_1vpg3g6",
+        "gap_1gabque",
+        "gap_yse6g9",
+        "gap_1ryb291",
+        "gap_znni14",
+        "gap_hzymmm",
+        "gap_1fe6ug1",
+        "gap_1fj8nxs",
+        "gap_dlozqn",
+        "gap_hyksdm"
+      ],
+      "failureReasons": [],
+      "decision": "stop"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1977099746171720698",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1018
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2093014201618928200",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1057
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2066286237523108653",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1053
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2103782206602754004",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1066
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2103431747539158816",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1013
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2069418297657910233",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1046
+    }
+  ],
+  "gaps": [
+    {
+      "id": "gap_1vpg3g6",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：每篇代码可跑、可测、可 git checkout post-NN 回溯到任意一篇起点，图文在多平台同步发布。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_1gabque",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：技术栈锁定 Node.js 22 + TypeScript，模型接入层用一套 OpenAI 兼容抽象通吃 OpenAI / DeepSeek / 通义 / Op",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_yse6g9",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：一旦工具变多（搜索、读文件、发邮件……），这种写法会迅速失控：模型拿到的参数描述可能和代码里的真实校验对不上，错误原因也说不清。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_1ryb291",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：软件工程在短时间内由AI完成，工程师需确保软件正常工作",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_znni14",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：Node 回调风格 + http 模块，Deno 直接用浏览器的 Response，Bun 的 Bun.serve 把解析、压缩全内置了。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ]
+    },
+    {
+      "id": "gap_hzymmm",
+      "type": "missing_counterargument",
+      "description": "已识别 5 条有来源的主张，但没有任何反对观点，可能存在确认偏误。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.7,
+      "observed": true,
+      "basis": [
+        "有来源主张 5 条",
+        "反对关系 0 条"
+      ]
+    },
+    {
+      "id": "gap_1fe6ug1",
+      "type": "missing_primary_source",
+      "description": "当前 6 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。",
+      "priority": "high",
+      "status": "open",
+      "confidence": 0.85,
+      "observed": true,
+      "basis": [
+        "community 6"
+      ]
+    },
+    {
+      "id": "gap_1fj8nxs",
+      "type": "missing_source",
+      "description": "研究类型「technology」要求 documentation、official 类来源，当前缺少：documentation、official。",
+      "priority": "high",
+      "status": "open",
+      "confidence": 0.9,
+      "observed": true,
+      "basis": [
+        "必需类型 documentation/official",
+        "缺失 documentation/official"
+      ]
+    },
+    {
+      "id": "gap_dlozqn",
+      "type": "incomplete_coverage",
+      "description": "研究覆盖度 46/100（子问题覆盖 25%），仍有子问题没有可用来源。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "coverage=46",
+        "subQuestionCoverage=0.25",
+        "仅 2/8 个子问题有可用来源",
+        "缺少必需来源类型：documentation、official"
+      ]
+    },
+    {
+      "id": "gap_hyksdm",
+      "type": "insufficient_context",
+      "description": "6 个来源只有摘要或部分正文，没有任何全文来源，证据细节不足。",
+      "priority": "medium",
+      "status": "open",
+      "confidence": 0.8,
+      "observed": true,
+      "basis": [
+        "SUMMARY_ONLY/PARTIAL_TEXT=6",
+        "FULL_TEXT=0"
+      ]
+    }
+  ],
+  "partialReasons": {
+    "reasons": [
+      {
+        "code": "source_partial",
+        "reason": "6 条来源只有部分正文或摘要。",
+        "severity": "medium"
+      },
+      {
+        "code": "analysis_failed",
+        "reason": "3 条来源分析失败。",
+        "severity": "high"
+      }
+    ],
+    "partial": true,
+    "highestSeverity": "high"
+  },
+  "quality": {
+    "score": 64,
+    "v3": null
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "label": "debate",
+  "taskId": "research_b780cd90390543ab87ea0522",
+  "goal": "AI 会取代人类工作，还是创造新的工作机会？",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 808198,
+  "elapsedHuman": "808s",
+  "toolCalls": 38,
+  "timings": null,
+  "sources": {
+    "total": 5,
+    "byType": {
+      "user_experience": 4,
+      "community": 1
+    },
+    "byProvider": {
+      "zhihu": 5
+    },
+    "contentStatus": {
+      "PARTIAL_TEXT": 5
+    },
+    "list": [
+      {
+        "title": "AI 是抢走了我们的工作,还是给了我们新的可能? - 知乎",
+        "url": "https://www.zhihu.com/question/2016889470092272129/answer/2103768576423478378",
+        "type": "user_experience",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 869,
+        "author": "",
+        "publishedAt": ""
+      },
+      {
+        "title": "认真说,ai可以取代人类吗? - 知乎",
+        "url": "https://www.zhihu.com/question/6782975731/answer/2051409597940895919",
+        "type": "user_experience",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 1038,
+        "author": "",
+        "publishedAt": ""
+      },
+      {
+        "title": "未来AI智能真的会取代人类吗? - 知乎",
+        "url": "https://www.zhihu.com/question/2039825685275992452/answer/2105679596008092504",
+        "type": "user_experience",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 612,
+        "author": "",
+        "publishedAt": ""
+      },
+      {
+        "title": "AI会让工作岗位变多还是变少?两段相似的历史,给出了完全不同的答案 - 知乎",
+        "url": "https://zhuanlan.zhihu.com/p/2109418810512101570",
+        "type": "community",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 1057,
+        "author": "思庐哲学",
+        "publishedAt": ""
+      },
+      {
+        "title": "AI 是抢走了我们的工作,还是给了我们新的可能? - 知乎",
+        "url": "https://www.zhihu.com/question/2016889470092272129/answer/2109413489567592597",
+        "type": "user_experience",
+        "provider": "zhihu",
+        "contentStatus": "PARTIAL_TEXT",
+        "length": 528,
+        "author": "哦哦",
+        "publishedAt": ""
+      }
+    ]
+  },
+  "analyses": {
+    "total": 5,
+    "ok": 4,
+    "failed": 1,
+    "failureReasons": [
+      "模型输出未能解析为结构化分析"
+    ]
+  },
+  "viewpoints": 9,
+  "viewpointRelations": 36,
+  "claims": 2,
+  "argumentAnalysis": {
+    "version": "arguments-1.0",
+    "arguments": 5,
+    "risks": 0,
+    "riskStatus": {},
+    "conflicts": 0
+  },
+  "evidence": {
+    "total": 2,
+    "verified": 0,
+    "unverified": 2
+  },
+  "citationChecks": {
+    "checked": 5,
+    "verified": 0,
+    "unverified": 5,
+    "missing_source": 0,
+    "missing_excerpt": 5,
+    "content_unavailable": 0,
+    "excerpt_mismatch": 0,
+    "url_mismatch": 0,
+    "evidence_checked": 2,
+    "evidence_verified": 0,
+    "evidence_unverified": 2,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 0
+  },
+  "traceability": {
+    "counts": {
+      "total": 2,
+      "supported": 0,
+      "partial": 2,
+      "insufficient": 0,
+      "countered": 0,
+      "unverifiable": 0,
+      "withEvidence": 2,
+      "withExcerpt": 0,
+      "evidenceRatio": 100,
+      "excerptRatio": 0
+    }
+  },
+  "sections": {
+    "presentCount": 12,
+    "missingKeys": [
+      "unsolved",
+      "limitations"
+    ]
+  },
+  "quality": {
+    "v2Score": 18,
+    "v3": {
+      "score": 52,
+      "grade": "low",
+      "completeness": 41,
+      "evidenceReliability": 44,
+      "analysisDepth": 100,
+      "sourceCoverage": 49,
+      "warnings": []
+    }
+  },
+  "partialReasons": {
+    "reasons": [
+      {
+        "code": "source_partial",
+        "reason": "5 条来源只有部分正文或摘要。",
+        "severity": "medium"
+      },
+      {
+        "code": "analysis_failed",
+        "reason": "1 条来源分析失败。",
+        "severity": "high"
+      },
+      {
+        "code": "citations_unverified",
+        "reason": "5 条引用均未通过逐字校验。",
+        "severity": "medium"
+      }
+    ],
+    "partial": true,
+    "highestSeverity": "high"
+  },
+  "sourceAssessment": {
+    "summary": {
+      "total": 5,
+      "assessed": 5,
+      "partial": 0,
+      "unavailable": 0,
+      "averageScore": 58,
+      "independentCount": 5,
+      "typeDistribution": {
+        "user_experience": 4,
+        "community": 1
+      }
+    },
+    "coverage": {
+      "score": 49,
+      "subQuestionCoverage": 0.14,
+      "typeDiversity": 0.67,
+      "verifiableRatio": 1,
+      "distribution": {
+        "user_experience": 4,
+        "community": 1
+      },
+      "requiredMissing": [
+        "documentation",
+        "official"
+      ],
+      "reasons": [
+        "仅 2/14 个子问题有可用来源",
+        "缺少必需来源类型：documentation、official"
+      ],
+      "version": "source-quality-1.0"
+    },
+    "gaps": [
+      {
+        "id": "gap_otao9c",
+        "gapId": "gap_otao9c",
+        "type": "missing_primary_source",
+        "description": "缺少documentation、official类型来源",
+        "relatedViewpointIds": [],
+        "relatedClaimIds": [],
+        "queryCandidates": [],
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.5,
+        "blockedReason": "",
+        "preferredSource": "web",
+        "sourceReason": "",
+        "status": "open",
+        "relatedQuestion": "",
+        "provenance": {
+          "detector": "rule",
+          "observed": false,
+          "basis": [],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_mqqvfo",
+        "gapId": "gap_mqqvfo",
+        "type": "incomplete_coverage",
+        "description": "部分子问题没有可用来源",
+        "relatedViewpointIds": [],
+        "relatedClaimIds": [],
+        "queryCandidates": [],
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.5,
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "",
+        "status": "open",
+        "relatedQuestion": "",
+        "provenance": {
+          "detector": "rule",
+          "observed": false,
+          "basis": [],
+          "observedAt": ""
+        }
+      }
+    ]
+  },
+  "adaptive": {
+    "stopReason": "no_new_value",
+    "rounds": [
+      {
+        "round": 1,
+        "newSources": 0,
+        "newIndependentSources": 0,
+        "newEvidence": 0,
+        "qualityBefore": 65,
+        "qualityAfter": 65,
+        "qualityDelta": 0,
+        "marginalBenefit": 0,
+        "resolvedGapIds": 0,
+        "unresolvedGapIds": 14,
+        "stopReason": null,
+        "failureReasons": []
+      }
+    ]
+  },
+  "gaps": [],
+  "modelInfo": {
+    "mode": "default",
+    "task": "reasoning",
+    "task_label": "复杂推理",
+    "selected_model_id": "glm",
+    "selected_model_label": "智谱 GLM",
+    "reason": "使用默认模型 智谱 GLM",
+    "requested_model_id": null,
+    "fallback_allowed": true,
+    "fallback_used": false,
+    "warnings": [],
+    "final_provider": "glm",
+    "latency_ms": 115265,
+    "degraded": false
+  },
+  "reportTitle": "AI是否会取代人类工作"
+}
