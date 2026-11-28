@@ -10,17 +10,19 @@ import { ResearchError } from "./errors.js";
 import { extractViewpoints } from "../exploration/viewpoints.js";
 import { classifyViewpointRelations, attachRelationEvidence } from "../exploration/relations.js";
 import { buildEvidenceChain } from "../exploration/evidence.js";
-import { detectGaps } from "../exploration/gaps.js";
+import { analyzeSource } from "../exploration/source-insight.js";
+import { detectGaps, isUsableQuery, topicOf } from "../exploration/gaps.js";
 import { buildArgumentAnalysis } from "../exploration/arguments.js";
 import { classifyResearchType, sourcePlanFor } from "../exploration/research-types.js";
 import { assessSources, normalizeSourceMeta } from "../exploration/source-quality.js";
 import { normalizeGap } from "../exploration/schema.js";
-import { ADAPTIVE_LIMITS, decideAfterRound, evaluateRound, planAdaptiveRound } from "../exploration/adaptive.js";
+import { ADAPTIVE_LIMITS, decideAfterRound, evaluateRound, judgePositiveEffect, planAdaptiveRound } from "../exploration/adaptive.js";
 import { buildQuality, buildQualityV3, capQualityGrade } from "../exploration/quality.js";
 import { classifySourceType, sourceTypeLabel, sourcePreferenceForGap, planSourceRound, summarizeSourceStats } from "../exploration/sources.js";
 import { mapRelationEvidenceIds, normalizeExcerpt, syncEvidenceChain, unifyReportEvidence } from "./evidence-verify.js";
 import { buildClaimTraces } from "./claim-trace.js";
 import { buildPartialReasons, buildReportSections } from "./report-sections.js";
+import { outcomeOfReason, recordSearch, recordSourceOutcome } from "./source-stats.js";
 
 export const RESEARCH_EXECUTION_VERSION = 1;
 
@@ -40,6 +42,49 @@ function asToolError(result) {
     result?.error?.message || "研究工具执行失败",
     { status: 502, details: { tool: result?.tool || "", code: result?.error?.code || "" } }
   );
+}
+
+const PRIMARY_SOURCE_TYPES = new Set(["technology", "product", "commodity", "academic"]);
+
+/** 站点首页（而非具体文章）的正文通常是导航，判定上单独标记。 */
+export function isHomepageUrl(value) {
+  try {
+    const parsed = new URL(String(value || ""));
+    const path = parsed.pathname.replace(/\/+$/, "");
+    return path === "" || path === "/index.html" || path === "/index.htm" || path === "/default.html";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 研究类型需要一手来源时，把整句研究问题压缩成“主题 + 官方文档”这类可检索的短词，
+ * 避免搜索引擎把长问句匹配到门户首页。仅用于 Web 检索。
+ */
+export function shapeInitialWebQuery(query, task, options = {}) {
+  const text = String(query || "");
+  const type = String(task?.researchType?.type || "");
+  const preferredSource = String(options?.preferredSource || "");
+  // 类型缺失时，只要缺口本身偏好 Web 也要整形（真实任务曾因类型读取时点为 null 而失效）。
+  // Web 检索一律不用整句长问句：长问句会被搜索引擎匹配到门户首页或聚合站。
+  // 主题不可得时才保留原查询。
+  void PRIMARY_SOURCE_TYPES; void type; void preferredSource;
+  if (text.length <= 24) return text;
+  const topic = topicOf(task?.topic || task?.researchType?.topic || "", task?.researchType || {});
+  if (!topic) return text;
+  return type === "academic" ? `${topic} 论文 原文` : `${topic} 官方 文档`;
+}
+
+/**
+ * Web 检索用整句研究问题时，搜索引擎常返回门户首页或聚合站；
+ * 存在“缺一手来源”缺口时改用该缺口给出的短检索词（主题 + 官方文档）。
+ */
+export function shapeAdaptiveQuery(query, provider, gaps = []) {
+  const text = String(query || "");
+  if (provider !== "web" || text.length <= 30) return text;
+  const primaryGap = (gaps || []).find((gap) => gap.type === "missing_primary_source" || gap.type === "missing_source");
+  const candidate = primaryGap?.queryCandidates?.[0];
+  return candidate ? String(candidate) : text;
 }
 
 export function createResearchExecutor({
@@ -137,13 +182,43 @@ export function createResearchExecutor({
     };
   }
 
-  async function addSources(task, items, subQuestionId, provider = "zhihu") {
+  // P1.5-A：自适应研究为 Web 来源预留配额，避免知乎先用满总上限后 Web 结果被静默丢弃。
+  // 非 adaptive 任务不预留，行为与旧版一致。
+  function reserveWebSlots(limit) {
+    if (!adaptive) return 0;
+    if (Number(limit) < 4) return 0;
+    return Math.min(2, Math.max(1, Math.floor(Number(limit) / 2)));
+  }
+
+  function sourceLimitOf(task) {
+    return Math.min(maxSources, Math.max(3, Number(task.sourceLimit) || 40));
+  }
+
+  function acquisitionMetrics() {
+    return { rejectedByQuota: 0, added: 0, webSearches: 0, zhihuSearches: 0, webFailed: 0 };
+  }
+
+  async function addSources(task, items, subQuestionId, provider = "zhihu", metrics = null) {
     const next = [...(task.sources || [])];
-    const sourceLimit = Math.min(maxSources, Math.max(3, Number(task.sourceLimit) || 40));
+    const sourceLimit = sourceLimitOf(task);
+    const reserved = provider === "zhihu" ? reserveWebSlots(sourceLimit) : 0;
+    const providerLimit = provider === "zhihu" ? Math.max(1, sourceLimit - reserved) : sourceLimit;
     for (const item of items) {
-      if (next.length >= sourceLimit) break;
       const url = String(item?.url || "").trim();
       if (!url) continue;
+      const known = next.some((source) => source.url === url);
+      if (!known && next.length >= sourceLimit) {
+        if (metrics) metrics.rejectedByQuota += 1;
+        break;
+      }
+      // 知乎只写到“总上限 - Web 预留”，其余槽位留给 Web；已存在的 URL 仍允许升级内容。
+      // 限额要按 provider 自己的来源数算：Web 先入库时，总来源数已经变化，
+      // 用总数判断会把本 provider 还没用完的槽位误判为已满（真实运行里曾因此丢掉全部知乎来源）。
+      const providerCount = next.filter((source) => (source.sourceProvider || "zhihu") === provider).length;
+      if (!known && providerCount >= providerLimit) {
+        if (metrics) metrics.rejectedByQuota += 1;
+        continue;
+      }
       const status = contentStatusOf(item);
       const resolvedProvider = item.sourceProvider || provider;
       const resolvedType = item.sourceType || classifySourceType({ url, provider: resolvedProvider, contentType: item.contentType });
@@ -154,7 +229,9 @@ export function createResearchExecutor({
       if (existing) {
         const oldRank = CONTENT_STATUS_RANK[existing.contentStatus] || 0;
         const newRank = CONTENT_STATUS_RANK[status] || 0;
-        const shouldUpgrade = newRank > oldRank || (!existing.contentRef && persisted.contentRef);
+        // 站点首页已按摘要处理，后续检索结果不得把它“升级”回全文。
+        const shouldUpgrade = existing.pageKind !== "homepage"
+          && (newRank > oldRank || (!existing.contentRef && persisted.contentRef));
         if (subQuestionId && !(existing.subQuestionIds || []).includes(subQuestionId)) {
           existing.subQuestionIds = [...(existing.subQuestionIds || []), subQuestionId];
         }
@@ -187,6 +264,7 @@ export function createResearchExecutor({
         sourceProvider: resolvedProvider,
         sourceType: resolvedType,
         sourceTypeLabel: resolvedLabel,
+        pageKind: resolvedProvider === "web" && isHomepageUrl(url) ? "homepage" : "page",
         sourceMethod: String(item.sourceMethod || item.contentOrigin || (resolvedProvider === "web" ? "web_search" : "official_api")),
         availability: status === "FULL_TEXT" ? "full" : status === "FAILED" ? "unavailable" : "summary",
         contentStatus: status,
@@ -203,7 +281,7 @@ export function createResearchExecutor({
         analysisError: "",
         subQuestionIds: subQuestionId ? [subQuestionId] : [],
       });
-      if (next.length >= sourceLimit) break;
+      if (metrics) metrics.added += 1;
     }
     return { ...task, sources: next };
   }
@@ -275,36 +353,161 @@ export function createResearchExecutor({
   async function executeSearch(task, step, signal) {
     let current = markStep(task, step.stepId, { status: "running" });
     current = await progress(current, "searching", "正在检索：" + step.objective.slice(0, 80), step.stepId);
-    const data = await callTool(current, "zhihu_search", {
-      query: step.searchQuery,
-      count: maxSearchCount,
-    }, signal);
+    const preference = adaptive
+      ? sourcePreferenceForGap({ description: step.objective, queryCandidates: [step.searchQuery] }, current.researchType || {})
+      : { preferredSource: "zhihu" };
+    const webAllowed = adaptive && ["web", "mixed", "any"].includes(preference.preferredSource);
+    const webFirst = webAllowed && preference.preferredSource === "web";
+    const attempts = [];
+    const metrics = acquisitionMetrics();
+
+    const runWeb = async (reason) => {
+      if (!canCall(current)) return;
+      if ((current.sources || []).some((source) => source.sourceProvider === "web")) return;
+      let webQuery = step.searchQuery;
+      try {
+        webQuery = shapeInitialWebQuery(step.searchQuery, current, { preferredSource: preference.preferredSource });
+        // 整形后同一主题的 Web 查询在每个步骤都一样，重复请求只会拿到同一批结果；
+        // 成功过一次就不必再搜，失败最多重试一次（避免一次网络抖动把整条 Web 通道熔断）。
+        const prior = (current.searchAttempts || []).filter((row) => row.provider === "web" && String(row.query || "") === String(webQuery || ""));
+        if (prior.length && (prior.some((row) => !row.failed) || prior.length >= 2)) return;
+        metrics.webSearches += 1;
+        const web = await callTool(current, "web_search", { query: webQuery, limit: maxSearchCount }, signal);
+        const webItems = Array.isArray(web.items) ? web.items : [];
+        const before = (current.sources || []).length;
+        const quotaBefore = metrics.rejectedByQuota;
+        current = await addSources(current, webItems, step.relatedSubQuestion, "web", metrics);
+        attempts.push({
+          provider: "web",
+          query: String(webQuery || "").slice(0, 80),
+          returned: webItems.length,
+          added: (current.sources || []).length - before,
+          failed: false,
+          relevanceRejected: Number(web.rejectedByRelevance) || 0,
+          quotaRejected: metrics.rejectedByQuota - quotaBefore,
+          reason,
+        });
+      } catch (error) {
+        metrics.webFailed += 1;
+        attempts.push({
+          provider: "web",
+          query: String(webQuery || "").slice(0, 80),
+          returned: 0,
+          added: 0,
+          failed: true,
+          error: String(error.message || "工具失败").slice(0, 120),
+          reason,
+        });
+        current.warnings = [...current.warnings, "Web 初始检索失败：" + (error.message || "工具失败")];
+      }
+    };
+
+    const runZhihu = async () => {
+      if (!canCall(current)) return [];
+      metrics.zhihuSearches += 1;
+      let data = null;
+      try {
+        data = await callTool(current, "zhihu_search", {
+          query: step.searchQuery,
+          count: maxSearchCount,
+        }, signal);
+      } catch (error) {
+        // 检索失败也要留痕：先计入统计与 attempt，再把错误交给上层（不能把失败吞成“没搜到”）。
+        attempts.push({ provider: "zhihu", query: String(step.searchQuery || "").slice(0, 80), returned: 0, added: 0, failed: true, error: String(error.message || "工具失败").slice(0, 120) });
+        let stats = current.sourceStats || null;
+        for (const attempt of attempts) stats = recordSearch(stats, { ...attempt, phase: "initial" });
+        current.sourceStats = stats;
+        current.searchAttempts = [...(current.searchAttempts || []), ...attempts].slice(-50);
+        // 失败也要落盘，否则任务文件里看不到这次失败检索。
+        current = await save(current);
+        throw error;
+      }
+      const items = Array.isArray(data.items) ? data.items : [];
+      const before = (current.sources || []).length;
+      const quotaBefore = metrics.rejectedByQuota;
+      current = await addSources(current, items, step.relatedSubQuestion, "zhihu", metrics);
+      attempts.push({
+        provider: "zhihu",
+        query: String(step.searchQuery || "").slice(0, 80),
+        returned: items.length,
+        added: (current.sources || []).length - before,
+        failed: false,
+        relevanceRejected: 0,
+        quotaRejected: metrics.rejectedByQuota - quotaBefore,
+      });
+      return items;
+    };
+
+    // P1.6-B1：查询不可用时不存在“可执行的检索”，既不搜 Web 也不搜知乎，
+    // 也不能记成搜索失败（那是工具/网络问题），而是显式的 query_unavailable。
+    const queryUsable = isUsableQuery(step.searchQuery);
+    let items = [];
+    if (!queryUsable) {
+      attempts.push({ provider: "none", query: String(step.searchQuery || "").slice(0, 80), returned: 0, added: 0, failed: false, queryUnavailable: true, reason: "query_unavailable" });
+    } else {
+      // 偏好 Web 缺口时先搜 Web 再补知乎；混合/任意偏好保持知乎优先并依赖预留槽位。
+      if (webFirst) await runWeb("web_first");
+      items = await runZhihu();
+    }
+    // 暂停/取消必须在这里生效，避免继续追加 Web 检索或覆盖状态。
     const stopped = await stopIfRequested(current);
     if (stopped) return stopped;
-    const items = Array.isArray(data.items) ? data.items : [];
-    current = await addSources(current, items, step.relatedSubQuestion);
-    if (adaptive && !current.sources.some((source) => source.sourceProvider === "web")) {
-      const preference = sourcePreferenceForGap({ description: step.objective, queryCandidates: [step.searchQuery] }, current.researchType || {});
-      if (["web", "mixed", "any"].includes(preference.preferredSource)) {
-        try {
-          const web = await callTool(current, "web_search", { query: step.searchQuery, limit: maxSearchCount });
-          const webItems = Array.isArray(web.items) ? web.items : [];
-          current = await addSources(current, webItems, step.relatedSubQuestion, "web");
-        } catch (error) {
-          current.warnings = [...current.warnings, "Web 初始检索失败：" + (error.message || "工具失败")];
-        }
-      }
+    if (queryUsable && !webFirst && webAllowed) await runWeb("after_zhihu");
+
+    // 初始检索的统计：逐条 attempt 计入同一份任务级统计（phase=initial），不覆盖已有累计。
+    let stats = current.sourceStats || null;
+    for (const attempt of attempts) {
+      stats = recordSearch(stats, { ...attempt, phase: "initial" });
     }
+    current.sourceStats = stats;
+    current.searchAttempts = [...(current.searchAttempts || []), ...attempts].slice(-50);
     current = markStep(current, step.stepId, { status: "completed" });
-    if (!items.length) current.warnings = [...current.warnings, "检索无结果：" + step.searchQuery.slice(0, 80)];
+    if (!queryUsable) {
+      current.queryUnavailable = (current.queryUnavailable || 0) + 1;
+      current.warnings = [...current.warnings, "检索查询不可用：缺口缺少可具体检索的问题，已跳过搜索（不计为失败）。"];
+    } else if (!items.length) {
+      current.warnings = [...current.warnings, "检索无结果：" + step.searchQuery.slice(0, 80)];
+    }
     return save(current);
+  }
+
+  /**
+   * P1.6-B3：给来源打上内容形态、主题相关性与“能否用于证据分析”的标记。
+   * 只做标记，不改正文；旧任务缺这些字段时读侧按“未评估”处理。
+   */
+  function applySourceInsight(current, source, body) {
+    const insight = analyzeSource({
+      url: source.url,
+      title: source.title,
+      content: body || "",
+      contentStatus: source.contentStatus || "",
+      sourceType: source.sourceType || "unknown",
+      topic: current.topic || current.originalQuery || "",
+      question: current.originalQuery || "",
+    });
+    source.contentKind = insight.contentKind;
+    source.contentKindLabel = insight.contentKindLabel;
+    source.contentKindConfidence = insight.contentKindConfidence;
+    source.relevance = {
+      version: insight.relevance.version,
+      verdict: insight.relevance.verdict,
+      score: insight.relevance.score,
+      reason: insight.relevance.reason,
+      titleCoverage: Math.round((insight.relevance.layers?.title?.coverage || 0) * 100) / 100,
+      bodyCoverage: Math.round((insight.relevance.layers?.body?.coverage || 0) * 100) / 100,
+    };
+    source.evidenceEligible = body ? insight.evidenceEligible : false;
+    source.ineligibilityReason = body ? insight.eligibilityReason : "content_unavailable";
+    return insight;
   }
 
   async function sourceText(current, source) {
     if (source.contentRef && contentStore && typeof contentStore.get === "function") {
       const saved = await contentStore.get(source.contentRef);
       if (saved && saved.content) {
-        return { body: String(saved.content), origin: saved.origin || source.contentOrigin || "page_dom" };
+        const cachedBody = String(saved.content);
+        applySourceInsight(current, source, cachedBody);
+        return { body: cachedBody, origin: saved.origin || source.contentOrigin || "page_dom" };
       }
     }
     if (!source.url) return { body: "", origin: "" };
@@ -312,8 +515,30 @@ export function createResearchExecutor({
       try {
         const data = await callTool(current, "web_fetch", { url: source.url });
         const item = data.items && data.items[0] ? data.items[0] : data;
-        const body = String(item && (item.content || item.summary) || "").trim();
+        let body = String(item && (item.content || item.summary) || "").trim();
         if (!body) return { body: "", origin: "" };
+        if (isHomepageUrl(source.url)) {
+          // 首页正文通常是导航与推广文案，不能当成文章正文参与分析。
+          const snippet = String(source.snippet || "").trim();
+          const homepageBody = snippet || body.slice(0, 500);
+          const persistedHome = await persistSourceContent({ ...item, content: homepageBody, url: source.url, title: source.title, contentOrigin: "web_fetch", isTruncated: false }, "SUMMARY_ONLY");
+          source.contentStatus = "SUMMARY_ONLY";
+          source.availability = "summary";
+          source.contentOrigin = "web_fetch";
+          source.textScope = "homepage";
+          source.extractionMethod = "homepage_snippet";
+          source.contentLength = homepageBody.length;
+          source.contentRef = persistedHome.contentRef || "";
+          source.contentHash = persistedHome.contentHash || "";
+          source.isTruncated = false;
+          source.fullAttempted = true;
+          source.pageKind = "homepage";
+          if (!(current.warnings || []).some((row) => String(row).includes("站点首页"))) {
+            current.warnings = [...(current.warnings || []), "部分 Web 来源指向站点首页，已按摘要处理，不作为全文证据。"];
+          }
+          applySourceInsight(current, source, homepageBody);
+          return { body: homepageBody, origin: "web_fetch" };
+        }
         // P1-2 全文验证：web_fetch 返回的是整页可读文本（html_to_text）。
         // 只有确实被截断（60k 字符上限 / 2MB 上限 / 工具显式标记）才降级为 PARTIAL_TEXT；
         // 未被截断时按 FULL_TEXT 记录，并标明范围是整页文本而非正文抽取。
@@ -332,6 +557,7 @@ export function createResearchExecutor({
         source.contentHash = persisted.contentHash || "";
         source.isTruncated = truncated;
         source.fullAttempted = true;
+        applySourceInsight(current, source, body);
         return { body, origin: "web_fetch" };
       } catch (error) {
         source.fullAttempted = true;
@@ -358,6 +584,7 @@ export function createResearchExecutor({
       source.contentRef = persisted.contentRef || "";
       source.contentHash = persisted.contentHash || "";
       source.fullAttempted = true;
+      applySourceInsight(current, source, body);
       return { body, origin: status === "FULL_TEXT" ? "page_dom" : "official_api" };
     } catch (error) {
       source.fullAttempted = true;
@@ -629,6 +856,7 @@ export function createResearchExecutor({
       }
       const record = {
         round: round + 1,
+        webAddedBefore: (current.sources || []).filter((source) => source.sourceProvider === "web").length,
         queries: [],
         queryPlan: [],
         searchCount: 0,
@@ -645,8 +873,8 @@ export function createResearchExecutor({
       };
       for (const entry of plan.queryPlan || []) {
         if (!canCall(current)) break;
-        const query = entry.query;
         const primary = entry.provider === "web" ? "web" : "zhihu";
+        const query = shapeAdaptiveQuery(entry.query, primary, plan.gaps);
         record.queries.push(query);
         record.queryPlan.push({ query, provider: primary, gapId: entry.gapId || "", reason: entry.reason || "" });
         let addedForEntry = 0;
@@ -662,12 +890,25 @@ export function createResearchExecutor({
           if (isFallback) record.fallbackSearches = (record.fallbackSearches || 0) + 1;
           try {
             const data = provider === "web"
-              ? await callTool(current, "web_search", { query, count: 3 }, signal)
+              ? await callTool(current, "web_search", { query, limit: 3 }, signal)
               : await callTool(current, "zhihu_search", { query, count: 3 }, signal);
             const knownUrls = new Set((current.sources || []).map((source) => source.url));
             const items = (data.items || []).map((item) => ({ ...item, sourceProvider: provider }));
-            current = await addSources(current, items, "", provider);
+            const roundMetrics = acquisitionMetrics();
+            const quotaBefore = roundMetrics.rejectedByQuota;
+            current = await addSources(current, items, "", provider, roundMetrics);
+            record.rejectedByQuota = Number(record.rejectedByQuota || 0) + (roundMetrics.rejectedByQuota - quotaBefore);
             const after = (current.sources || []).filter((source) => !knownUrls.has(source.url));
+            // 自适应轮次的检索同样计入任务级统计（phase=adaptive），不覆盖初始检索的计数。
+            current.sourceStats = recordSearch(current.sourceStats, {
+              phase: "adaptive",
+              provider,
+              returned: items.length,
+              added: after.length,
+              relevanceRejected: Number(data.rejectedByRelevance) || 0,
+              quotaRejected: roundMetrics.rejectedByQuota - quotaBefore,
+              failed: false,
+            });
             record.newSources += after.length;
             addedForEntry += after.length;
             for (const source of after) {
@@ -689,9 +930,53 @@ export function createResearchExecutor({
             }
           } catch (error) {
             record.failedSearches += 1;
+            current.sourceStats = recordSearch(current.sourceStats, { phase: "adaptive", provider, failed: true, returned: 0, added: 0 });
             record.failureReasons.push(`${provider}_search_failed:` + (error.message || "工具失败"));
             current.warnings = [...current.warnings, `${provider === "web" ? "Web" : "知乎"}自适应检索失败：` + (error.message || "工具失败")];
           }
+        }
+      }
+      // A3：整轮仍没有新增 Web 来源时，追加一次定向 Web 检索（每轮最多一次，不放大搜索量）。
+      const webWanted = (plan.gaps || []).some((gap) => ["web", "mixed", "any"].includes(gap.preferredSource));
+      const webCountBefore = Number(record.webAddedBefore || 0);
+      if (webWanted && current.sources.filter((source) => source.sourceProvider === "web").length <= webCountBefore && canCall(current)) {
+        const topic = topicOf(current.originalQuery || current.topic || "", current.researchType || {});
+        const candidates = [
+          ...((plan.gaps || []).map((gap) => (gap.queryCandidates || [])[0])),
+          topic ? `${topic} 官方 文档` : "",
+        ].filter(Boolean).map((value) => String(value).slice(0, 80));
+        // 兜底查询也必须可执行；没有主题就不要编造一个“研究主题”去搜。
+        const forcedQuery = candidates.find((value) => isUsableQuery(value));
+        if (!forcedQuery) {
+          record.queryUnavailable = (record.queryUnavailable || 0) + 1;
+          current.sourceStats = recordSearch(current.sourceStats, { phase: "adaptive", queryUnavailable: true });
+        } else {
+        record.searchCount += 1;
+        record.webSearches += 1;
+        record.forcedWebSearches = 1;
+        try {
+          const data = await callTool(current, "web_search", { query: forcedQuery, limit: 3 }, signal);
+          const forcedMetrics = acquisitionMetrics();
+          const knownUrls = new Set((current.sources || []).map((source) => source.url));
+          const forcedItems = (data.items || []).map((item) => ({ ...item, sourceProvider: "web" }));
+          current = await addSources(current, forcedItems, "", "web", forcedMetrics);
+          const forcedAdded = (current.sources || []).filter((source) => !knownUrls.has(source.url)).length;
+          record.newSources += forcedAdded;
+          record.rejectedByQuota = Number(record.rejectedByQuota || 0) + forcedMetrics.rejectedByQuota;
+          current.sourceStats = recordSearch(current.sourceStats, {
+            phase: "adaptive",
+            provider: "web",
+            returned: forcedItems.length,
+            added: forcedAdded,
+            relevanceRejected: Number(data.rejectedByRelevance) || 0,
+            quotaRejected: forcedMetrics.rejectedByQuota,
+            failed: false,
+          });
+        } catch (error) {
+          record.failedSearches += 1;
+          current.sourceStats = recordSearch(current.sourceStats, { phase: "adaptive", provider: "web", failed: true, returned: 0, added: 0 });
+          record.failureReasons.push("web_search_failed:" + (error.message || "工具失败"));
+        }
         }
       }
       round += 1;
@@ -729,6 +1014,9 @@ export function createResearchExecutor({
         researchType: explorationAfter.researchType,
         sourceAssessment: assessmentAfter,
       });
+      const quotaBlocked = Number(record.rejectedByQuota || 0) > 0
+        && Number(ledger.newSources || 0) === 0
+        && Number(ledger.newEvidence || 0) === 0;
       const decision = decideAfterRound({
         round,
         maxRounds: ADAPTIVE_LIMITS.maxRounds,
@@ -743,9 +1031,13 @@ export function createResearchExecutor({
         elapsedMs: Date.now() - startedAt,
         maxElapsedMs: maxTaskMs,
         cancelled: Boolean(signal?.aborted),
+        quotaBlocked,
       });
       record.decision = decision.stop ? "stop" : "continue";
       record.marginalBenefit = ledger.marginalBenefit;
+      record.quotaBlocked = quotaBlocked;
+      record.searchCount = Number(record.webSearches || 0) + Number(record.zhihuSearches || 0);
+      record.effect = judgePositiveEffect(record);
       if (decision.stop) {
         current = await save(current, { adaptiveStopReason: decision.reason, adaptiveRounds: history });
         break;
@@ -829,7 +1121,35 @@ export function createResearchExecutor({
     }
     const analyses = { ...(current.sourceAnalyses || {}) };
     let done = 0;
+    let skipped = 0;
+    const skippedByOutcome = { degraded: 0, rejected: 0 };
+    // 每个来源只分析一次、只计一次去向：多个分析步骤常引用同一批来源，
+    // 重复分析既烧模型调用，也会把 accepted 计数翻倍（3 条来源记成 9）。
+    const newlyAccepted = { count: 0 };
     for (const source of sources) {
+      const previous = analyses[source.id];
+      if (previous && (previous.status === "done" || previous.status === "skipped")) {
+        if (previous.status === "done") done += 1;
+        continue;
+      }
+      if (source.evidenceEligible === false && source.ineligibilityReason
+        && source.ineligibilityReason !== "content_unavailable") {
+        analyses[source.id] = {
+          sourceId: source.id,
+          status: "skipped",
+          reason: source.ineligibilityReason,
+          analyzedChars: 0,
+          analysis: null,
+        };
+        source.analysisStatus = "skipped";
+        source.analysisError = "";
+        skipped += 1;
+        const outcome = outcomeOfReason(source.ineligibilityReason);
+        if (outcome) skippedByOutcome[outcome] += 1;
+        current.sourceAnalyses = { ...analyses };
+        current = await save(current);
+        continue;
+      }
       if (!canCall(current) || deadlinePassed()) break;
       let record = null;
       let lastError = null;
@@ -859,13 +1179,24 @@ export function createResearchExecutor({
       analyses[source.id] = record;
       source.analysisStatus = record.status;
       source.analysisError = record.error || "";
-      if (record.status === "done") done += 1;
+      if (record.status === "done") {
+        done += 1;
+        newlyAccepted.count += 1;
+      }
       const stopped = await stopIfRequested(current);
       if (stopped) return stopped;
       current.sourceAnalyses = { ...analyses };
       current = await save(current);
     }
     current.sourceAnalyses = analyses;
+    // 来源去向：进入分析=accepted；降级保留（低相关/不确定/仅摘要）与拒绝使用（词典百科/导航首页/过短）
+    // 分开计数，避免“降级”和“拒绝”混成一个数字。
+    current.sourceStats = recordSourceOutcome(current.sourceStats, "accepted", newlyAccepted.count);
+    current.sourceStats = recordSourceOutcome(current.sourceStats, "degraded", skippedByOutcome.degraded);
+    current.sourceStats = recordSourceOutcome(current.sourceStats, "rejected", skippedByOutcome.rejected);
+    if (skipped) {
+      current.warnings = [...current.warnings, `有 ${skipped} 条来源因相关性或内容形态不进入证据分析（已标记原因）。`];
+    }
     const summaryOnly = Object.values(analyses).some((item) => item && item.status === "done" && item.summaryOnly);
     current = markStep(current, step.stepId, { status: done ? "completed" : "failed" });
     if (summaryOnly) current.warnings = [...current.warnings, "部分分析仅基于官方摘要，未获取全文"];

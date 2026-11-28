@@ -1,0 +1,268 @@
+{
+  "label": "primary",
+  "id": "research_959711b8673d43b6b5177232",
+  "goal": "Node.js 24 的官方发布说明与性能基准数据",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 185486,
+  "researchType": "topic",
+  "sources": [
+    {
+      "url": "https://nodejs.org/zh-cn",
+      "provider": "web",
+      "sourceType": "documentation",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 3474
+    },
+    {
+      "url": "https://node.org.cn/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 78
+    },
+    {
+      "url": "https://nodejs.cn/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 91
+    },
+    {
+      "url": "https://baike.baidu.com/item/%E8%A1%A5%E5%85%85/2326085",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 94
+    },
+    {
+      "url": "https://dictionary.cambridge.org/zhs/%E8%AF%8D%E5%85%B8/%E6%B1%89%E8%AF%AD-%E7%AE%80%E4%BD%93-%E8%8B%B1%E8%AF%AD/%E8%A1%A5%E5%85%85",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 20438
+    }
+  ],
+  "sourceStats": {
+    "searchTotal": 15,
+    "rawResults": 45,
+    "addedSources": 3,
+    "rejectedByQuota": 42,
+    "webSearches": 1,
+    "zhihuSearches": 14,
+    "webFailed": 0
+  },
+  "gaps": [
+    {
+      "id": "gap_ldhrc3",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Node js 24 的官方发布说明与性能基准数 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1a5hsm0",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Node js 24 的官方发布说明与性能基准数 不同观点"
+      ]
+    },
+    {
+      "id": "gap_14kwzzw",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Node js 24 的官方发布说明与性能基准数 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1nzyewd",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Node js 24 的官方发布说明与性能基准数 不同观点"
+      ]
+    },
+    {
+      "id": "gap_tiw6s4",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Node js 24 的官方发布说明与性能基准数 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1g12bc7",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Node js 24 的官方发布说明与性能基准数 不同观点"
+      ]
+    },
+    {
+      "id": "gap_t9lrdz",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Node js 24 的官方发布说明与性能基准数 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1ej1txo",
+      "type": "missing_counterargument",
+      "status": "open",
+      "confidence": 0.7,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "有来源主张 7 条",
+        "反对关系 0 条"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Node js 24 的官方发布说明与性能基准数 反方 观点",
+        "Node js 24 的官方发布说明与性能基准数 质疑 反例"
+      ]
+    },
+    {
+      "id": "gap_1471gnk",
+      "type": "incomplete_coverage",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "any",
+      "observed": true,
+      "basis": [
+        "coverage=45",
+        "subQuestionCoverage=0.07",
+        "仅 1/14 个子问题有可用来源"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "补充 该子问题 资料"
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "queries": [
+        "Node js 24 的官方发布说明与性能基准数",
+        "补充 该子问题 资料"
+      ],
+      "queryPlan": [
+        {
+          "query": "Node js 24 的官方发布说明与性能基准数",
+          "provider": "web",
+          "gapId": "gap_ldhrc3"
+        },
+        {
+          "query": "补充 该子问题 资料",
+          "provider": "zhihu",
+          "gapId": "gap_1471gnk"
+        }
+      ],
+      "searchCount": 4,
+      "zhihuSearches": 2,
+      "webSearches": 2,
+      "failedSearches": 0,
+      "newSources": 2,
+      "newIndependentSources": 2,
+      "newEvidence": 0,
+      "resolvedGapIds": [],
+      "unresolvedGapIds": [
+        "gap_ldhrc3",
+        "gap_1a5hsm0",
+        "gap_14kwzzw",
+        "gap_1nzyewd",
+        "gap_tiw6s4",
+        "gap_1g12bc7",
+        "gap_t9lrdz",
+        "gap_1ej1txo",
+        "gap_1471gnk"
+      ],
+      "qualityBefore": 62,
+      "qualityAfter": 44,
+      "qualityDelta": -18,
+      "marginalBenefit": 0.2,
+      "quotaBlocked": false,
+      "effect": {
+        "positive": false,
+        "unmet": [
+          "no_gap_resolved"
+        ]
+      },
+      "failureReasons": []
+    }
+  ],
+  "adaptiveStopReason": "marginal_benefit_low",
+  "qualityV2": 20,
+  "qualityV3": null,
+  "qualityGrade": null,
+  "partialReasons": {
+    "reasons": [
+      {
+        "code": "citations_unverified",
+        "reason": "3 条引用均未通过逐字校验。",
+        "severity": "medium"
+      },
+      {
+        "code": "evidence_insufficient",
+        "reason": "证据可信度低于 40 分。",
+        "severity": "medium"
+      }
+    ],
+    "partial": true,
+    "highestSeverity": "medium"
+  }
+}

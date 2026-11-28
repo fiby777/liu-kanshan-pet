@@ -211,14 +211,31 @@ export async function unifyReportEvidence({ report, sources = [], contentStore, 
     }
   }
 
+  // 同一来源的已验证摘录：引用缺摘录时复用（标注来源），但仍按原算法重新校验。
+  const verifiedBySource = new Map();
+  for (const record of Object.values(index)) {
+    if (record.verificationStatus !== "verified" || !record.excerpt) continue;
+    for (const id of record.sourceIds || []) {
+      if (!verifiedBySource.has(id)) verifiedBySource.set(id, record);
+    }
+  }
+
   const references = Array.isArray(target.references) ? target.references : [];
   for (const reference of references) {
     if (!reference || typeof reference !== "object") continue;
     checks.checked += 1;
     const legacyStatus = text(reference.verificationStatus, 40);
     reference.excerpt = normalizeExcerpt(reference.excerpt);
+    const refSourceId = text(reference.sourceId, 120);
+    if (!reference.excerpt && refSourceId && verifiedBySource.has(refSourceId)) {
+      const borrowed = verifiedBySource.get(refSourceId);
+      reference.excerpt = borrowed.excerpt;
+      reference.excerptOrigin = "verified_evidence";
+      reference.excerptEvidenceId = borrowed.evidenceId;
+      checks.excerpt_borrowed = (checks.excerpt_borrowed || 0) + 1;
+    }
     reference.excerptLength = reference.excerpt.length;
-    const sourceId = text(reference.sourceId, 120);
+    const sourceId = refSourceId;
     if (!sourceId) {
       reference.verificationStatus = "missing_source";
       reference.verificationReason = "source_id_missing";

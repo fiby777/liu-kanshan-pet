@@ -1,0 +1,113 @@
+{
+  "label": "probe",
+  "id": "research_4f4169fa939441bdad1ff511",
+  "goal": "Node.js 24 官方发布说明",
+  "status": "analyzing",
+  "completion": "complete",
+  "elapsedMs": 1502325,
+  "sourceStats": {
+    "version": "source-stats-1.0",
+    "initialSearchCount": 16,
+    "adaptiveSearchCount": 0,
+    "totalSearchCount": 16,
+    "zhihuSearchCount": 14,
+    "webSearchCount": 2,
+    "successfulSearchCount": 15,
+    "failedSearchCount": 1,
+    "rejectedByRelevance": 0,
+    "rejectedByQuota": 14,
+    "queryUnavailableCount": 0,
+    "acceptedSourceCount": 0,
+    "degradedSourceCount": 0,
+    "rejectedSourceCount": 0,
+    "rawResults": 45,
+    "addedSources": 3
+  },
+  "sources": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1904877293500892051",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentKind": "unknown",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 586,
+      "relevance": {
+        "verdict": "degrade",
+        "score": 36,
+        "reason": "partial_body_match"
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "low_relevance",
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1916831666162365532",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentKind": null,
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1169,
+      "relevance": null,
+      "evidenceEligible": null,
+      "ineligibilityReason": null,
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1932118787282409248",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentKind": null,
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1216,
+      "relevance": null,
+      "evidenceEligible": null,
+      "ineligibilityReason": null,
+      "analysisStatus": "pending"
+    }
+  ],
+  "analyses": {
+    "done": 1,
+    "failed": 0,
+    "skipped": 0
+  },
+  "viewpoints": 0,
+  "evidence": {
+    "total": 0,
+    "verified": 0,
+    "unverified": 0
+  },
+  "citationChecks": null,
+  "quality": {
+    "v2": null,
+    "v3": null,
+    "grade": null,
+    "completeness": null,
+    "evidenceReliability": null
+  },
+  "partialReasons": [],
+  "adaptive": {
+    "stopReason": null,
+    "rounds": []
+  },
+  "searchAttempts": [
+    "web|Node js 24 官方发布说明 官方 文档|added=0|quota=0|rel=0|failed=true",
+    "zhihu|Node.js 24 官方发布说明 研究对象的核心定义、范围和边界是什么|added=3|quota=0|rel=0|failed=false",
+    "web|Node js 24 官方发布说明 官方 文档|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 它与相邻概念、传统方案或替代方案的关键区别是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 这个问题为什么值得研究，当前讨论的主要背景是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 当前主流技术路线和架构由哪些部分组成|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 工具调用、记忆、规划或执行机制分别如何工作|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 实际工程实现中的关键技术约束和取舍是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 有哪些典型应用场景，分别解决什么问题|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 有哪些可核验的实际案例、产品或用户反馈|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 这些场景的效果、适用条件和失败边界是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 当前最主要的问题、失败模式和争议是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 成本、可靠性、延迟和运维方面有哪些限制|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 隐私、安全、权限和合规风险如何体现|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 未来一到三年的主要技术或应用发展方向是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 官方发布说明 哪些条件会加速落地，哪些因素会阻碍发展|added=0|quota=0|rel=0|failed=false"
+  ],
+  "warnings": [
+    "Web 初始检索失败：fetch failed"
+  ]
+}

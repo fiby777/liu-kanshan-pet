@@ -1,0 +1,281 @@
+{
+  "label": "debate",
+  "id": "research_56e86ee361324ca0a3827186",
+  "goal": "AI 会取代人类工作，还是创造新的工作机会？",
+  "maxSources": 5,
+  "sourceLimit": 5,
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 631966,
+  "sourceCount": 5,
+  "sources": [
+    {
+      "url": "https://www.zhihu.com/question/2016889470092272129/answer/2103768576423478378",
+      "provider": "zhihu",
+      "sourceType": "user_experience",
+      "contentType": "answer",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 869,
+      "isTruncated": true,
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://www.zhihu.com/question/6782975731/answer/2051409597940895919",
+      "provider": "zhihu",
+      "sourceType": "user_experience",
+      "contentType": "answer",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1038,
+      "isTruncated": true,
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://www.zhihu.com/question/2039825685275992452/answer/2105679596008092504",
+      "provider": "zhihu",
+      "sourceType": "user_experience",
+      "contentType": "answer",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 612,
+      "isTruncated": true,
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2109418810512101570",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentType": "article",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1057,
+      "isTruncated": true,
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://ai.baidu.com/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentType": "",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 10713,
+      "isTruncated": false,
+      "analysisStatus": "pending"
+    }
+  ],
+  "sourceStats": {
+    "searchTotal": 17,
+    "rawResults": 43,
+    "addedSources": 5,
+    "rejectedByQuota": 18,
+    "webSearches": 3,
+    "zhihuSearches": 14,
+    "webFailed": 2
+  },
+  "searchAttempts": [
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 研究对象的核心定义、范围和边界是什么",
+      "returned": 3,
+      "added": 3,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "web",
+      "query": "AI 会取代人类工作 研究对象的核心定义、范围和边界是什么",
+      "returned": 0,
+      "added": 0,
+      "failed": true,
+      "error": "fetch failed",
+      "reason": "after_zhihu"
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 它与相邻概念、传统方案或替代方案的关键区别是什么",
+      "returned": 3,
+      "added": 1,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "web",
+      "query": "AI 会取代人类工作 它与相邻概念、传统方案或替代方案的关键区别是什么",
+      "returned": 0,
+      "added": 0,
+      "failed": true,
+      "error": "fetch failed",
+      "reason": "after_zhihu"
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 这个问题为什么值得研究，当前讨论的主要背景是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 当前主流技术路线和架构由哪些部分组成",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "web",
+      "query": "AI 会取代人类工作 当前主流技术路线和架构由哪些部分组成",
+      "returned": 1,
+      "added": 1,
+      "failed": false,
+      "error": "",
+      "reason": "after_zhihu"
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 工具调用、记忆、规划或执行机制分别如何工作",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 实际工程实现中的关键技术约束和取舍是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 有哪些典型应用场景，分别解决什么问题",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 有哪些可核验的实际案例、产品或用户反馈",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 这些场景的效果、适用条件和失败边界是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 当前最主要的问题、失败模式和争议是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 成本、可靠性、延迟和运维方面有哪些限制",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 隐私、安全、权限和合规风险如何体现",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 未来一到三年的主要技术或应用发展方向是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI 会取代人类工作 哪些条件会加速落地，哪些因素会阻碍发展",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    }
+  ],
+  "analyses": {
+    "total": 5,
+    "done": 5,
+    "failed": []
+  },
+  "adaptiveRounds": [
+    {
+      "round": 1,
+      "queries": [
+        {
+          "query": "AI 会取代人类工作 还是创造新的工作机会",
+          "provider": "web",
+          "gapId": "gap_3p86em",
+          "reason": "该缺口需要官方文档、规格或公告核实。"
+        }
+      ],
+      "zhihuSearches": 1,
+      "webSearches": 2,
+      "rejectedByQuota": 1,
+      "newSources": 0,
+      "newEvidence": 0
+    }
+  ],
+  "adaptiveStopReason": "no_new_value",
+  "citationChecks": {
+    "checked": 5,
+    "verified": 0,
+    "unverified": 0,
+    "missing_source": 5,
+    "missing_excerpt": 0,
+    "content_unavailable": 0,
+    "excerpt_mismatch": 0,
+    "url_mismatch": 0,
+    "evidence_checked": 3,
+    "evidence_verified": 0,
+    "evidence_unverified": 3,
+    "evidence_missing_source": 3,
+    "evidence_missing_evidence": 0
+  },
+  "quality": {
+    "v2": null,
+    "v3": 56,
+    "grade": "moderate"
+  },
+  "warnings": [
+    "Web 初始检索失败：fetch failed",
+    "Web 初始检索失败：fetch failed",
+    "缺少可分析来源：归纳「典型应用场景与案例」方向的观点、证据与限制",
+    "缺少可分析来源：归纳「当前问题与限制」方向的观点、证据与限制",
+    "缺少可分析来源：归纳「未来发展趋势」方向的观点、证据与限制",
+    "Web自适应检索失败：fetch failed",
+    "报告基于部分正文，部分来源仅有摘要",
+    "缺少可分析来源：归纳「典型应用场景与案例」方向的观点、证据与限制"
+  ]
+}

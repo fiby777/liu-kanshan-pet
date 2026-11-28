@@ -1,0 +1,459 @@
+{
+  "topic": "AI Agent 的主要技术架构及其局限性",
+  "corpusFiles": 160,
+  "analysed": 160,
+  "contentKinds": {
+    "navigation": 8,
+    "forum_answer": 22,
+    "article": 99,
+    "homepage": 14,
+    "unknown": 6,
+    "dictionary": 1,
+    "official_doc": 5,
+    "paper": 4,
+    "video": 1
+  },
+  "eligibility": {
+    "irrelevant": 88,
+    "low_relevance": 65,
+    "eligible": 4,
+    "relevance_uncertain": 3
+  },
+  "relevanceVerdicts": {
+    "reject": 88,
+    "degrade": 65,
+    "accept": 4,
+    "uncertain": 3
+  },
+  "eligibleRate": 2.5,
+  "byStatus": {
+    "PARTIAL_TEXT": 137,
+    "FULL_TEXT": 16,
+    "SUMMARY_ONLY": 7
+  },
+  "samples": {
+    "cambridge": [
+      {
+        "url": "https://dictionary.cambridge.org/zhs/%E8%AF%8D%E5%85%B8/%E6%B1%89%E8%AF%AD-%E7%AE%80%E4%BD%93-%E8%8B%B1%E8%AF%AD/%E8%A1%A5%E5%85%85",
+        "host": "dictionary.cambridge.org",
+        "title": "补充 | 简体中文-英语翻译——剑桥词典",
+        "status": "FULL_TEXT",
+        "length": 19928,
+        "relevanceVerdict": "reject",
+        "relevanceScore": 3,
+        "relevanceReason": "no_layer_match",
+        "eligible": false,
+        "eligibilityReason": "irrelevant"
+      }
+    ],
+    "baike": [],
+    "nodejsHome": [],
+    "appleHome": [],
+    "appleIphone": [
+      {
+        "url": "https://www.apple.com.cn/iphone/",
+        "host": "www.apple.com.cn",
+        "title": "iPhone - Apple (中国大陆)",
+        "status": "FULL_TEXT",
+        "length": 11763,
+        "relevanceVerdict": "reject",
+        "relevanceScore": 8,
+        "relevanceReason": "no_layer_match",
+        "eligible": false,
+        "eligibilityReason": "irrelevant"
+      },
+      {
+        "url": "https://www.apple.com/iphone/",
+        "host": "www.apple.com",
+        "title": "iPhone - Apple",
+        "status": "FULL_TEXT",
+        "length": 29999,
+        "relevanceVerdict": "uncertain",
+        "relevanceScore": null,
+        "relevanceReason": "cross_language_uncertain",
+        "eligible": false,
+        "eligibilityReason": "relevance_uncertain"
+      }
+    ],
+    "ibm": [
+      {
+        "url": "https://www.ibm.com/think/topics/artificial-intelligence",
+        "host": "www.ibm.com",
+        "title": "What is artificial intelligence ( AI )? - IBM",
+        "status": "PARTIAL_TEXT",
+        "length": 29639,
+        "relevanceVerdict": "uncertain",
+        "relevanceScore": null,
+        "relevanceReason": "cross_language_uncertain",
+        "eligible": false,
+        "eligibilityReason": "relevance_uncertain"
+      }
+    ],
+    "python": [
+      {
+        "url": "https://www.python.org/",
+        "host": "www.python.org",
+        "title": "Welcome to Python .org",
+        "status": "SUMMARY_ONLY",
+        "length": 123,
+        "relevanceVerdict": "reject",
+        "relevanceScore": 0,
+        "relevanceReason": "no_layer_match",
+        "eligible": false,
+        "eligibilityReason": "irrelevant"
+      },
+      {
+        "url": "https://www.python.org/getit/",
+        "host": "www.python.org",
+        "title": "Download Python | Python .org",
+        "status": "FULL_TEXT",
+        "length": 27858,
+        "relevanceVerdict": "uncertain",
+        "relevanceScore": null,
+        "relevanceReason": "cross_language_uncertain",
+        "eligible": false,
+        "eligibilityReason": "relevance_uncertain"
+      }
+    ],
+    "zhihu": [
+      {
+        "url": "https://zhuanlan.zhihu.com/p/698629022",
+        "host": "zhuanlan.zhihu.com",
+        "title": "nodejs概述 - 知乎",
+        "status": "PARTIAL_TEXT",
+        "length": 771,
+        "relevanceVerdict": "reject",
+        "relevanceScore": 0,
+        "relevanceReason": "no_layer_match",
+        "eligible": false,
+        "eligibilityReason": "irrelevant"
+      },
+      {
+        "url": "https://www.zhihu.com/question/2106030066861700487/answer/2106041709465450263",
+        "host": "www.zhihu.com",
+        "title": "AI Agent 能参与大模型训练吗? - 知乎",
+        "status": "PARTIAL_TEXT",
+        "length": 1052,
+        "relevanceVerdict": "reject",
+        "relevanceScore": 18,
+        "relevanceReason": "no_layer_match",
+        "eligible": false,
+        "eligibilityReason": "irrelevant"
+      },
+      {
+        "url": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+        "host": "zhuanlan.zhihu.com",
+        "title": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+        "status": "PARTIAL_TEXT",
+        "length": 1033,
+        "relevanceVerdict": "degrade",
+        "relevanceScore": 26,
+        "relevanceReason": "partial_body_match",
+        "eligible": false,
+        "eligibilityReason": "low_relevance"
+      },
+      {
+        "url": "https://zhuanlan.zhihu.com/p/1919046969076195976",
+        "host": "zhuanlan.zhihu.com",
+        "title": "深入浅出完整解析AI Agent(AI智能体)的核心基础知识 - 知乎",
+        "status": "PARTIAL_TEXT",
+        "length": 1057,
+        "relevanceVerdict": "degrade",
+        "relevanceScore": 23,
+        "relevanceReason": "partial_body_match",
+        "eligible": false,
+        "eligibilityReason": "low_relevance"
+      },
+      {
+        "url": "https://zhuanlan.zhihu.com/p/2025209898527461600",
+        "host": "zhuanlan.zhihu.com",
+        "title": "驾驭工程HarnessEngineering:2026年AI行业被遗忘的万亿金矿 - 知乎",
+        "status": "PARTIAL_TEXT",
+        "length": 1131,
+        "relevanceVerdict": "degrade",
+        "relevanceScore": 23,
+        "relevanceReason": "partial_body_match",
+        "eligible": false,
+        "eligibilityReason": "low_relevance"
+      }
+    ]
+  },
+  "ineligibleSamples": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/698629022",
+      "host": "zhuanlan.zhihu.com",
+      "title": "nodejs概述 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 771,
+      "relevanceVerdict": "reject",
+      "relevanceScore": 0,
+      "relevanceReason": "no_layer_match",
+      "eligible": false,
+      "eligibilityReason": "irrelevant"
+    },
+    {
+      "url": "https://www.zhihu.com/question/2106030066861700487/answer/2106041709465450263",
+      "host": "www.zhihu.com",
+      "title": "AI Agent 能参与大模型训练吗? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1052,
+      "relevanceVerdict": "reject",
+      "relevanceScore": 18,
+      "relevanceReason": "no_layer_match",
+      "eligible": false,
+      "eligibilityReason": "irrelevant"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+      "host": "zhuanlan.zhihu.com",
+      "title": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1033,
+      "relevanceVerdict": "degrade",
+      "relevanceScore": 26,
+      "relevanceReason": "partial_body_match",
+      "eligible": false,
+      "eligibilityReason": "low_relevance"
+    },
+    {
+      "url": "https://nodejs.cn/",
+      "host": "nodejs.cn",
+      "title": "Node .js 中文网",
+      "status": "FULL_TEXT",
+      "length": 1676,
+      "relevanceVerdict": "reject",
+      "relevanceScore": 0,
+      "relevanceReason": "no_layer_match",
+      "eligible": false,
+      "eligibilityReason": "irrelevant"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1919046969076195976",
+      "host": "zhuanlan.zhihu.com",
+      "title": "深入浅出完整解析AI Agent(AI智能体)的核心基础知识 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1057,
+      "relevanceVerdict": "degrade",
+      "relevanceScore": 23,
+      "relevanceReason": "partial_body_match",
+      "eligible": false,
+      "eligibilityReason": "low_relevance"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2025209898527461600",
+      "host": "zhuanlan.zhihu.com",
+      "title": "驾驭工程HarnessEngineering:2026年AI行业被遗忘的万亿金矿 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1131,
+      "relevanceVerdict": "degrade",
+      "relevanceScore": 23,
+      "relevanceReason": "partial_body_match",
+      "eligible": false,
+      "eligibilityReason": "low_relevance"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2105652584010855459",
+      "host": "zhuanlan.zhihu.com",
+      "title": "大模型发展的逻辑及方向(第二章 现状解构:大模型的“四层技术栈”) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1012,
+      "relevanceVerdict": "reject",
+      "relevanceScore": 13,
+      "relevanceReason": "no_layer_match",
+      "eligible": false,
+      "eligibilityReason": "irrelevant"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2045556443147920926",
+      "host": "zhuanlan.zhihu.com",
+      "title": "AI research - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1290,
+      "relevanceVerdict": "degrade",
+      "relevanceScore": 28,
+      "relevanceReason": "partial_body_match",
+      "eligible": false,
+      "eligibilityReason": "low_relevance"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+      "host": "zhuanlan.zhihu.com",
+      "title": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?对比 AiPy、Open Interpreter 与 Manus - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1034,
+      "relevanceVerdict": "reject",
+      "relevanceScore": 15,
+      "relevanceReason": "weak_match",
+      "eligible": false,
+      "eligibilityReason": "irrelevant"
+    },
+    {
+      "url": "https://ai.baidu.com/",
+      "host": "ai.baidu.com",
+      "title": "百度 AI 开放平台-全球领先的人工智能服务平台",
+      "status": "SUMMARY_ONLY",
+      "length": 62,
+      "relevanceVerdict": "reject",
+      "relevanceScore": 18,
+      "relevanceReason": "no_layer_match",
+      "eligible": false,
+      "eligibilityReason": "irrelevant"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2095524421255557442",
+      "host": "zhuanlan.zhihu.com",
+      "title": "从 BERT、GPT 到 Jev:一文看懂大模型架构的演进与分化 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1006,
+      "relevanceVerdict": "degrade",
+      "relevanceScore": 23,
+      "relevanceReason": "partial_body_match",
+      "eligible": false,
+      "eligibilityReason": "low_relevance"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2100634875346806501",
+      "host": "zhuanlan.zhihu.com",
+      "title": "大模型竞争进入下半场:速度正在成为新的竞争力 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1037,
+      "relevanceVerdict": "reject",
+      "relevanceScore": 15,
+      "relevanceReason": "no_layer_match",
+      "eligible": false,
+      "eligibilityReason": "irrelevant"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2094534231519188400",
+      "host": "zhuanlan.zhihu.com",
+      "title": "Agent 技术演进 从一个会聊天的大模型,到真正能够自主完成任务的智能体 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1012,
+      "relevanceVerdict": "reject",
+      "relevanceScore": 15,
+      "relevanceReason": "no_layer_match",
+      "eligible": false,
+      "eligibilityReason": "irrelevant"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2029637222589035459",
+      "host": "zhuanlan.zhihu.com",
+      "title": "AI智能体研究方向和趋势(二)--困难与挑战 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 563,
+      "relevanceVerdict": "degrade",
+      "relevanceScore": 23,
+      "relevanceReason": "partial_body_match",
+      "eligible": false,
+      "eligibilityReason": "low_relevance"
+    },
+    {
+      "url": "https://dictionary.cambridge.org/zhs/%E8%AF%8D%E5%85%B8/%E6%B1%89%E8%AF%AD-%E7%AE%80%E4%BD%93-%E8%8B%B1%E8%AF%AD/%E8%A1%A5%E5%85%85",
+      "host": "dictionary.cambridge.org",
+      "title": "补充 | 简体中文-英语翻译——剑桥词典",
+      "status": "FULL_TEXT",
+      "length": 19928,
+      "relevanceVerdict": "reject",
+      "relevanceScore": 3,
+      "relevanceReason": "no_layer_match",
+      "eligible": false,
+      "eligibilityReason": "irrelevant"
+    },
+    {
+      "url": "https://www.zhihu.com/question/2055670212880552363/answer/2109382162269089813",
+      "host": "www.zhihu.com",
+      "title": "有哪些适合从零学习、拆解源码的开源AI‑Agent项目?希望能区分入门、进阶、工程落地级? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1038,
+      "relevanceVerdict": "reject",
+      "relevanceScore": 18,
+      "relevanceReason": "no_layer_match",
+      "eligible": false,
+      "eligibilityReason": "irrelevant"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2055282539317798096",
+      "host": "zhuanlan.zhihu.com",
+      "title": "AI合规-全球主要大模型道德与法律约束全景 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1171,
+      "relevanceVerdict": "degrade",
+      "relevanceScore": 23,
+      "relevanceReason": "partial_body_match",
+      "eligible": false,
+      "eligibilityReason": "low_relevance"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2102043380343747136",
+      "host": "zhuanlan.zhihu.com",
+      "title": "AI 都会写代码了,还有必要学编程吗? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1040,
+      "relevanceVerdict": "degrade",
+      "relevanceScore": 28,
+      "relevanceReason": "partial_body_match",
+      "eligible": false,
+      "eligibilityReason": "low_relevance"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2096281441541820981",
+      "host": "zhuanlan.zhihu.com",
+      "title": "为什么 AI Agent 喊了两年,落地的还是少 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1585,
+      "relevanceVerdict": "reject",
+      "relevanceScore": 18,
+      "relevanceReason": "no_layer_match",
+      "eligible": false,
+      "eligibilityReason": "irrelevant"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2061465442733052266",
+      "host": "zhuanlan.zhihu.com",
+      "title": "十三种流行 AI Agent 架构模式完全指南(2026版) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1303,
+      "relevanceVerdict": "degrade",
+      "relevanceScore": 31,
+      "relevanceReason": "partial_match",
+      "eligible": false,
+      "eligibilityReason": "low_relevance"
+    }
+  ],
+  "scenarioStats": {
+    "ai_agent": {
+      "topic": "AI Agent 的主要技术架构及其局限性",
+      "eligible": 4,
+      "degraded": 65,
+      "rejected": 88,
+      "uncertain": 3
+    },
+    "nodejs_doc": {
+      "topic": "Node.js 官方文档",
+      "eligible": 2,
+      "degraded": 11,
+      "rejected": 147,
+      "uncertain": 0
+    },
+    "phone_review": {
+      "topic": "手机 评测 对比",
+      "eligible": 2,
+      "degraded": 8,
+      "rejected": 147,
+      "uncertain": 3
+    },
+    "remote_work": {
+      "topic": "远程办公 效率",
+      "eligible": 3,
+      "degraded": 4,
+      "rejected": 150,
+      "uncertain": 3
+    }
+  },
+  "classifierCheck": {
+    "dictionary": "unknown",
+    "encyclopedia": "encyclopedia",
+    "homepage": "homepage",
+    "officialDoc": "official_doc"
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "label": "product2",
+  "id": "research_3a2007c179db4f0db1704ca9",
+  "goal": "比较 iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验差异",
+  "maxSources": 6,
+  "sourceLimit": 6,
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 320745,
+  "sourceCount": 4,
+  "sources": [
+    {
+      "url": "https://www.apple.com.cn/iphone/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentType": "",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 11763,
+      "isTruncated": false,
+      "analysisStatus": "failed"
+    },
+    {
+      "url": "https://www.apple.com/iphone/",
+      "provider": "web",
+      "sourceType": "official",
+      "contentType": "",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 29999,
+      "isTruncated": false,
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://baike.baidu.com/item/iphone/238239",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentType": "",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 73,
+      "isTruncated": false,
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+      "provider": "zhihu",
+      "sourceType": "user_experience",
+      "contentType": "answer",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 622,
+      "isTruncated": true,
+      "analysisStatus": "pending"
+    }
+  ],
+  "sourceStats": {
+    "searchTotal": 3,
+    "rawResults": 9,
+    "addedSources": 4,
+    "rejectedByQuota": 4,
+    "webSearches": 1,
+    "zhihuSearches": 2,
+    "webFailed": 0
+  },
+  "searchAttempts": [
+    {
+      "provider": "web",
+      "query": "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验 比较对象在目标、成本、效果和适用条件上的关键差异是什么",
+      "returned": 3,
+      "added": 3,
+      "failed": false,
+      "error": "",
+      "reason": "web_first"
+    },
+    {
+      "provider": "zhihu",
+      "query": "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验 比较对象在目标、成本、效果和适用条件上的关键差异是什么",
+      "returned": 3,
+      "added": 1,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验 在不同场景和约束下应如何选择，依据是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    }
+  ],
+  "analyses": {
+    "total": 4,
+    "done": 3,
+    "failed": [
+      "当前没有可用模型"
+    ]
+  },
+  "adaptiveRounds": [
+    {
+      "round": 1,
+      "queries": [
+        {
+          "query": "iPhone 16 与华为 Mate 70",
+          "provider": "web",
+          "gapId": "gap_1ipz9cq",
+          "reason": "证据不足时需要扩展不同来源。"
+        }
+      ],
+      "zhihuSearches": 1,
+      "webSearches": 2,
+      "rejectedByQuota": 3,
+      "newSources": 0,
+      "newEvidence": 0
+    }
+  ],
+  "adaptiveStopReason": "no_new_value",
+  "citationChecks": {
+    "checked": 0,
+    "verified": 0,
+    "unverified": 0,
+    "missing_source": 0,
+    "missing_excerpt": 0,
+    "content_unavailable": 0,
+    "excerpt_mismatch": 0,
+    "url_mismatch": 0,
+    "evidence_checked": 2,
+    "evidence_verified": 0,
+    "evidence_unverified": 2,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 0
+  },
+  "quality": {
+    "v2": null,
+    "v3": 66,
+    "grade": "moderate"
+  },
+  "warnings": [
+    "单篇分析失败：iPhone - Apple (中国大陆)",
+    "部分分析仅基于官方摘要，未获取全文",
+    "报告基于部分正文，部分来源仅有摘要"
+  ]
+}

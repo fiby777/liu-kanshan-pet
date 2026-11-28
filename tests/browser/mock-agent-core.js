@@ -382,10 +382,24 @@ async function startMockAgentCore(options = {}) {
             sourceId: "src1",
             title: "测试来源",
             contentStatus: "SUMMARY_ONLY",
+            contentKind: "article",
+            evidenceEligible: true,
+            ineligibilityReason: "",
             summary: "测试观点",
             keyPoints: ["关键结论"],
             evidence: ["测试摘要"],
             limitations: ["仅有摘要"],
+          }, {
+            sourceId: "src9",
+            title: "百科词条样本",
+            contentStatus: "FULL_TEXT",
+            contentKind: "encyclopedia",
+            evidenceEligible: false,
+            ineligibilityReason: "low_relevance",
+            summary: "",
+            keyPoints: [],
+            evidence: [],
+            limitations: [],
           }],
           keyFindings: ["关键结论", "模型返回了非完整 JSON，未能提取结构化结论。"],
           comparison: [{ dimension: "观点", summary: "仅单一来源", sourceIds: ["src1"] }],
@@ -543,10 +557,28 @@ async function startMockAgentCore(options = {}) {
           coverage: { score: 55, subQuestionCoverage: 0.5, typeDiversity: 0.67, verifiableRatio: 0.5, requiredMissing: ["documentation"], reasons: ["仅 1/2 个子问题有可用来源", "缺少必需来源类型：documentation"], version: "source-quality-1.0" },
           gaps: [{ type: "missing_primary_source", description: "缺少 documentation 类型来源", preferredSource: "web", severity: "medium" }],
         };
+        task.sourceStats = {
+          version: "source-stats-1.0",
+          initialSearchCount: 2,
+          adaptiveSearchCount: 3,
+          totalSearchCount: 5,
+          zhihuSearchCount: 3,
+          webSearchCount: 2,
+          successfulSearchCount: 4,
+          failedSearchCount: 1,
+          rejectedByRelevance: 2,
+          rejectedByQuota: 4,
+          queryUnavailableCount: 0,
+          acceptedSourceCount: 2,
+          degradedSourceCount: 1,
+          rejectedSourceCount: 1,
+          rawResults: 18,
+          addedSources: 5,
+        };
         task.evidenceStats = { evidenceCount: 2, verifiedCount: 1, unverifiedCount: 1, contestedCount: 0, sourceGroups: 1 };
         task.adaptiveRounds = [
-          { round: 1, queries: ["Agent 架构 成本 证据"], queryPlan: [{ query: "Agent 架构 成本 证据", provider: "zhihu", gapId: "gap1", reason: "体验" }], searchCount: 2, zhihuSearches: 1, webSearches: 1, failedSearches: 0, newSources: 2, newIndependentSources: 1, newEvidence: 2, newAnalyses: 1, gapIds: ["gap0", "gap1", "gap2"], reason: "knowledge_gaps", sourceTypes: { user_experience: 1, official: 1 }, qualityBefore: 40, qualityAfter: 47, qualityDelta: 7, resolvedGapIds: ["gap0"], unresolvedGapIds: ["gap1", "gap2"], marginalBenefit: 0.62, failureReasons: [], elapsedMs: 12000 },
-          { round: 2, queries: ["模型能力 不同观点"], queryPlan: [{ query: "模型能力 不同观点", provider: "web", gapId: "gap2", reason: "官方" }], searchCount: 1, zhihuSearches: 0, webSearches: 1, failedSearches: 1, newSources: 0, newIndependentSources: 0, newEvidence: 0, newAnalyses: 1, gapIds: ["gap1", "gap2"], reason: "knowledge_gaps", sourceTypes: { official: 1 }, qualityBefore: 47, qualityAfter: 47, qualityDelta: 0, resolvedGapIds: [], unresolvedGapIds: ["gap1", "gap2"], marginalBenefit: 0, failureReasons: ["web_search_failed: 请求超时"], elapsedMs: 31000 },
+          { round: 1, queries: ["Agent 架构 成本 证据"], queryPlan: [{ query: "Agent 架构 成本 证据", provider: "zhihu", gapId: "gap1", reason: "体验" }], searchCount: 2, zhihuSearches: 1, webSearches: 1, failedSearches: 0, newSources: 2, newIndependentSources: 1, newEvidence: 2, newAnalyses: 1, gapIds: ["gap0", "gap1", "gap2"], reason: "knowledge_gaps", sourceTypes: { user_experience: 1, official: 1 }, qualityBefore: 40, qualityAfter: 47, qualityDelta: 7, resolvedGapIds: ["gap0"], unresolvedGapIds: ["gap1", "gap2"], marginalBenefit: 0.62, failureReasons: [], elapsedMs: 12000, effect: { positive: true, unmet: [] } },
+          { round: 2, queries: ["模型能力 不同观点"], queryPlan: [{ query: "模型能力 不同观点", provider: "web", gapId: "gap2", reason: "官方" }], searchCount: 1, zhihuSearches: 0, webSearches: 1, failedSearches: 1, newSources: 0, newIndependentSources: 0, newEvidence: 0, newAnalyses: 1, gapIds: ["gap1", "gap2"], reason: "knowledge_gaps", sourceTypes: { official: 1 }, qualityBefore: 47, qualityAfter: 47, qualityDelta: 0, resolvedGapIds: [], unresolvedGapIds: ["gap1", "gap2"], marginalBenefit: 0, failureReasons: ["web_search_failed: 请求超时"], elapsedMs: 31000, quotaBlocked: true, effect: { positive: false, unmet: ["no_new_source_or_evidence", "no_gap_resolved"] } },
         ];
         task.adaptiveStopReason = "no_new_value";
         task.gaps = [

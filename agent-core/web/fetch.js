@@ -108,8 +108,9 @@ export async function fetchPublicPage(rawUrl, options = {}) {
         redirect: "manual",
         signal: controller.signal,
         headers: {
-          "user-agent": "Mozilla/5.0 (compatible; LiuKanshan/1.0; +local)",
-          accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.1",
+          // 允许调用方覆盖 UA：Bing 等搜索页面对非浏览器 UA 会返回 302/空页或长时间不响应。
+          "user-agent": String(options.userAgent || "Mozilla/5.0 (compatible; LiuKanshan/1.0; +local)"),
+          accept: "text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8,*/*;q=0.1",
         },
       });
       if ([301, 302, 303, 307, 308].includes(response.status)) {
@@ -120,7 +121,9 @@ export async function fetchPublicPage(rawUrl, options = {}) {
       }
       if (!response.ok) throw new WebError("WEB_HTTP_ERROR", `网页返回 ${response.status}`, { status: response.status });
       const type = String(response.headers.get("content-type") || "").toLowerCase();
-      if (!type.includes("text/html") && !type.includes("text/plain") && !type.includes("application/xhtml")) {
+      const textual = ["text/html", "text/plain", "application/xhtml", "application/xml", "application/rss+xml", "text/xml"]
+        .some((kind) => type.includes(kind));
+      if (!textual) {
         throw new WebError("WEB_UNSUPPORTED_CONTENT", "不是可读取的文本网页");
       }
       const declared = Number(response.headers.get("content-length") || 0);

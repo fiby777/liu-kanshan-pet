@@ -168,6 +168,13 @@ let mockAgent;
       for (const label of ["质量评价 V3", "基本可用", "完整度 62", "证据可信度 55", "分析深度 60", "来源覆盖 50", "部分完成原因", "1 条来源只有部分正文或摘要。"]) {
         assert(traceText.includes(label), "质量 V3 缺少：" + label);
       }
+      // P1.6-B3：内容形态与“未进入证据分析”的原因必须显示，且历史缺字段时不冒充已评估
+      for (const label of ["百科词条样本", "· 百科", "未进入证据分析：主题相关性偏低", "测试来源 · 仅摘要 · 文章"]) {
+        assert(traceText.includes(label), "来源形态标记缺少：" + label);
+      }
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent.includes("逐篇观点与证据"))?.scrollIntoView({ block: "start" })');
+      await sleep(200);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-source-kind.png"));
       await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent.includes("质量评价 V3"))?.scrollIntoView({ block: "center" })');
       await sleep(200);
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-quality-v3.png"));
@@ -183,6 +190,10 @@ let mockAgent;
       // P1-4：轮次账本必须显示真实收益、质量变化、缺口消解与失败原因。
       for (const label of ["新增独立来源 1", "新证据 2", "质量 40→47", "变化 +7", "边际收益 62%", "消解缺口 1", "剩余缺口 2", "本轮失败：请求超时"]) {
         assert(adaptiveText.includes(label), "轮次账本缺少：" + label);
+      }
+      // P1.5-C：展示自适应正向收益判定与配额阻断。
+      for (const label of ["增量：正向（六条判据全部满足）", "增量：未满足 没有新来源或新证据、没有缺口被消解", "配额：有相关结果被来源上限拦下"]) {
+        assert(adaptiveText.includes(label), "轮次收益展示缺少：" + label);
       }
       // 缺口必须带类型、置信度与“观测到/规则推测”依据。
       for (const label of ["仅单一来源", "置信度 80%", "观测到", "缺少价格信息", "置信度 50%", "规则推测", "依据："]) {
@@ -210,6 +221,18 @@ await api.screenshot(path.join(__dirname, "shots", "37-workspace-report.png"));
       for (const label of ["来源评估", "独立 2", "已评估 1", "无法评估 1", "作者未知", "发布时间未知", "覆盖度", "缺少必需来源类型"]) {
         assert(assessmentText.includes(label), "来源评估缺少：" + label);
       }
+      await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent === "检索统计")?.scrollIntoView({ block: "center" })');
+      await sleep(200);
+      const statsText = (await api.evalPage('document.querySelector("#lks-ws-report-detail .lks-ws-stats")?.innerText || ""')).replace(/\s+/g, " ");
+      assert(statsText.includes("初始搜索 2"), "检索统计缺少初始搜索：" + statsText);
+      assert(statsText.includes("自适应搜索 3"), "检索统计缺少自适应搜索：" + statsText);
+      assert(statsText.includes("搜索总数 5"), "检索统计缺少搜索总数：" + statsText);
+      assert(statsText.includes("相关性拒绝 2"), "检索统计缺少相关性拒绝：" + statsText);
+      assert(statsText.includes("配额拦截 4"), "检索统计缺少配额拦截：" + statsText);
+      assert(statsText.includes("查询不可用 0"), "检索统计缺少查询不可用：" + statsText);
+      assert(statsText.includes("来源接受 2"), "检索统计缺少来源接受：" + statsText);
+      assert(statsText.includes("来源降级 1") && statsText.includes("来源拒绝 1"), "检索统计缺少降级/拒绝：" + statsText);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-search-stats.png"));
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-source-assessment.png"));
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-viewpoints.png"));
 

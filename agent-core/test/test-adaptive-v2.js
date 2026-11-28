@@ -199,7 +199,8 @@ test("缺口：商品研究缺价格 → missing_price 且标记受限原因", (
 test("规划：有缺口时生成带 provider 与 gapId 的查询计划", () => {
   const plan = planAdaptiveRound({
     round: 0,
-    gaps: [{ id: "gap_1", type: "missing_primary_source", queryCandidates: ["官方 文档"], preferredSource: "web" }],
+    // P1.6-B1 起“官方 文档”这种只有泛词的查询不再可执行，夹具改用带主题词的真实查询。
+    gaps: [{ id: "gap_1", type: "missing_primary_source", queryCandidates: ["AI Agent 官方 文档"], preferredSource: "web" }],
     history: [],
     researchType: { type: "technology" },
     budget: { toolCalls: 3, maxToolCalls: 20 },

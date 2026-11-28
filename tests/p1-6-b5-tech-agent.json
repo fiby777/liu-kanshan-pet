@@ -1,0 +1,161 @@
+{
+  "label": "tech-agent",
+  "id": "research_4d4dea09427a4cd48f66d426",
+  "goal": "AI Agent 的主要技术架构及其局限性",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 461220,
+  "sourceStats": {
+    "version": "source-stats-1.0",
+    "initialSearchCount": 7,
+    "adaptiveSearchCount": 7,
+    "totalSearchCount": 14,
+    "zhihuSearchCount": 8,
+    "webSearchCount": 6,
+    "successfulSearchCount": 8,
+    "failedSearchCount": 6,
+    "rejectedByRelevance": 0,
+    "rejectedByQuota": 21,
+    "queryUnavailableCount": 0,
+    "acceptedSourceCount": 2,
+    "degradedSourceCount": 0,
+    "rejectedSourceCount": 0,
+    "rawResults": 24,
+    "addedSources": 3
+  },
+  "sources": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2108579720824632965",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentKind": "article",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1014,
+      "relevance": {
+        "verdict": "reject",
+        "score": 18,
+        "reason": "no_layer_match"
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "irrelevant",
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2098454301756617959",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentKind": "article",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1098,
+      "relevance": {
+        "verdict": "accept",
+        "score": 55,
+        "reason": "title_match"
+      },
+      "evidenceEligible": true,
+      "ineligibilityReason": "ok",
+      "analysisStatus": "failed"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentKind": "article",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1102,
+      "relevance": {
+        "verdict": "accept",
+        "score": 55,
+        "reason": "title_match"
+      },
+      "evidenceEligible": true,
+      "ineligibilityReason": "ok",
+      "analysisStatus": "pending"
+    }
+  ],
+  "analyses": {
+    "done": 2,
+    "failed": 1,
+    "skipped": 0
+  },
+  "viewpoints": 5,
+  "evidence": {
+    "total": 5,
+    "verified": 0,
+    "unverified": 5
+  },
+  "citationChecks": {
+    "checked": 3,
+    "verified": 0,
+    "unverified": 3,
+    "missing_source": 0,
+    "missing_excerpt": 3,
+    "content_unavailable": 0,
+    "excerpt_mismatch": 0,
+    "url_mismatch": 0,
+    "evidence_checked": 5,
+    "evidence_verified": 0,
+    "evidence_unverified": 5,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 0
+  },
+  "quality": {
+    "v2": null,
+    "v3": 48,
+    "grade": "low",
+    "completeness": 42,
+    "evidenceReliability": 38
+  },
+  "partialReasons": [
+    "source_partial:medium",
+    "analysis_failed:high",
+    "citations_unverified:medium",
+    "evidence_insufficient:medium"
+  ],
+  "adaptive": {
+    "stopReason": "source_quota_exhausted",
+    "rounds": [
+      {
+        "round": 1,
+        "queries": [
+          "web:AI Agent 的主要技术架构及其局限性",
+          "web:同主题下出现相反倾向的主张",
+          "zhihu:争议 前提 证据"
+        ],
+        "newSources": 0,
+        "newEvidence": 0,
+        "searchCount": 7,
+        "quotaBlocked": true,
+        "effect": {
+          "positive": false,
+          "unmet": [
+            "no_new_source_or_evidence",
+            "no_clear_increment",
+            "no_gap_resolved"
+          ]
+        },
+        "qualityBefore": 64,
+        "qualityAfter": 64
+      }
+    ]
+  },
+  "searchAttempts": [
+    "zhihu|AI Agent 的主要技术架构及其局限性 当前主流技术路线和架构由哪些部分组成|added=3|quota=0|rel=0|failed=false",
+    "web|AI Agent 的主要技术架构及其局限性 官方 文档|added=0|quota=0|rel=0|failed=true",
+    "zhihu|AI Agent 的主要技术架构及其局限性 工具调用、记忆、规划或执行机制分别如何工作|added=0|quota=0|rel=0|failed=false",
+    "web|AI Agent 的主要技术架构及其局限性 官方 文档|added=0|quota=0|rel=0|failed=true",
+    "zhihu|AI Agent 的主要技术架构及其局限性 实际工程实现中的关键技术约束和取舍是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|AI Agent 的主要技术架构及其局限性 关于「AI Agent 的主要技术架构及其局限性」的其局限性，目前有哪些关键信息|added=0|quota=0|rel=0|failed=false",
+    "zhihu|AI Agent 的主要技术架构及其局限性 「AI Agent 的主要技术架构及其局限性」在其局限性方面有哪些不同观点和证据|added=0|quota=0|rel=0|failed=false"
+  ],
+  "warnings": [
+    "Web 初始检索失败：fetch failed",
+    "单篇分析失败：AI Agent主流架构全解析:从单Agent到企业级Workflow - 知乎",
+    "缺少可分析来源：归纳「其局限性」方向的观点、证据与限制",
+    "Web自适应检索失败：fetch failed",
+    "Web自适应检索失败：fetch failed",
+    "Web自适应检索失败：fetch failed",
+    "报告基于部分正文，未获取完整全文",
+    "缺少可分析来源：归纳「其局限性」方向的观点、证据与限制"
+  ]
+}

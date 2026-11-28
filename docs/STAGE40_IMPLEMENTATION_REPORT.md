@@ -269,3 +269,18 @@ P1-1 至 P1-5 完成后，第七阶段完成了三例真实研究、全量回归
   - `docs/STAGE40_P1_FINAL_REPORT.md`（完成情况、真实案例、成本、逐项结论、遗留问题）
 - 结论：整体 **PARTIAL**——能力与测试完整，但真实 Web 一手来源、真实论据覆盖度、真实“自适应提升质量”仍不足。
 - 未重建 0.40 安装包、未进入阶段四十一。
+
+## P1.5 真实研究质量专项（2026-11-27）
+
+在 P1 第七阶段之后，针对“Web 一手来源进不来、真实引用不可验证、自适应未证明正向提升”做了 A / A-2 / B / C 四个部分：
+
+- **A**：`agent-core/research/executor.js` 修掉单一全局来源上限（`reserveWebSlots`）、满额静默丢弃（`rejectedByQuota`）、全局一次性 Web 判断、`web_search` 参数名错误；新增 `searchAttempts`/`sourceStats` 可观测字段；`agent-core/research/schema.js` 同步规范化。
+- **A-2**：初始 Web 检索整形（`shapeInitialWebQuery`，>24 字整句改用“主题 + 官方 文档”）、首页识别（`isHomepageUrl`，站点首页只作摘要且不升级）、轮次预留两份 Web 槽位；同期修掉 `queryTokens` 丢弃两字母词、抓取只接受 `text/html`、provider 失败原因被吞三处真实检索缺陷。
+- **B**：`agent-core/research/evidence-coverage.js` 提供 10 项覆盖指标；`evidence-verify.js` 允许引用复用同来源已验证摘录（`excerptOrigin:"verified_evidence"`，仍逐字复核）；报告 prompt 增加“可逐字引用的原文片段”。只读重放 `research_aa792b9471b04bd9b4375fc5`：引用 verified 0→3，6→3 missing_excerpt，原文件未改写。
+- **C**：`agent-core/exploration/adaptive.js` 新增 `judgePositiveEffect`（六条判据）与停止原因 `source_quota_exhausted`；`executor.js` 写入轮次 `effect`/`quotaBlocked`；UI 显示增量判定与配额阻断。
+
+测试与验证：全后端 **817/817**（`tests/backend-c.log`）；`test-source-acquisition` 17/17、`test-web-search-relevance` 5/5、`test-evidence-coverage` 12/12、`test-adaptive-effect` 8/8、`test-evidence-verify` 17/17；浏览器 `stage37` 8/8、`stage35` 8/8；13 个真实任务 + 1 次只读重放（含 `tech8` 拿到 `ibm.com` official 全文 29928 字、`primary` 拿到 `nodejs.org/zh-cn` documentation 全文 3474 字、三类缺口任务全部 `positive:false`）。
+
+结论：一手来源进入与引用可验证摘录借用已真实成立；自适应“正向提升”仍未被真实数据证明，中文相关性闸门偏松等问题在最终报告中如实列出。未重建 0.40 发布包，未进入阶段四十一。
+
+文档索引：`docs/STAGE40_P1_5_AUDIT_REPORT.md`、`STAGE40_P1_5_IMPLEMENTATION_PLAN.md`、`STAGE40_P1_5_QUALITY_TEST_REPORT.md`、`STAGE40_P1_5_FINAL_REPORT.md`。

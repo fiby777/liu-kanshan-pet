@@ -1,0 +1,168 @@
+{
+  "label": "tech3",
+  "id": "research_6011e55009f44fb88eb1c2b4",
+  "goal": "AI Agent 的主要技术架构及其局限性",
+  "maxSources": 5,
+  "sourceLimit": 5,
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 491473,
+  "sourceCount": 4,
+  "sources": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2108579720824632965",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentType": "article",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1014,
+      "isTruncated": true,
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2098454301756617959",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentType": "article",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1098,
+      "isTruncated": true,
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentType": "article",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1102,
+      "isTruncated": true,
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://ai.baidu.com/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentType": "",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 62,
+      "isTruncated": false,
+      "analysisStatus": "pending"
+    }
+  ],
+  "sourceStats": {
+    "searchTotal": 6,
+    "rawResults": 16,
+    "addedSources": 4,
+    "rejectedByQuota": 12,
+    "webSearches": 1,
+    "zhihuSearches": 5,
+    "webFailed": 0
+  },
+  "searchAttempts": [
+    {
+      "provider": "zhihu",
+      "query": "AI Agent 的主要技术架构及其局限性 当前主流技术路线和架构由哪些部分组成",
+      "returned": 3,
+      "added": 3,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "web",
+      "query": "AI Agent 的主要技术架构及其局限性 当前主流技术路线和架构由哪些部分组成",
+      "returned": 1,
+      "added": 1,
+      "failed": false,
+      "error": "",
+      "reason": "after_zhihu"
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI Agent 的主要技术架构及其局限性 工具调用、记忆、规划或执行机制分别如何工作",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI Agent 的主要技术架构及其局限性 实际工程实现中的关键技术约束和取舍是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI Agent 的主要技术架构及其局限性 关于「AI Agent 的主要技术架构及其局限性」的其局限性，目前有哪些关键信息",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "AI Agent 的主要技术架构及其局限性 「AI Agent 的主要技术架构及其局限性」在其局限性方面有哪些不同观点和证据",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    }
+  ],
+  "analyses": {
+    "total": 4,
+    "done": 4,
+    "failed": []
+  },
+  "adaptiveRounds": [
+    {
+      "round": 1,
+      "queries": [
+        {
+          "query": "AI Agent 的主要技术架构及其局限性",
+          "provider": "web",
+          "gapId": "gap_1y9jmz1",
+          "reason": "证据不足时需要扩展不同来源。"
+        }
+      ],
+      "zhihuSearches": 1,
+      "webSearches": 2,
+      "rejectedByQuota": 3,
+      "newSources": 0,
+      "newEvidence": 0
+    }
+  ],
+  "adaptiveStopReason": "no_new_value",
+  "citationChecks": {
+    "checked": 3,
+    "verified": 0,
+    "unverified": 3,
+    "missing_source": 0,
+    "missing_excerpt": 3,
+    "content_unavailable": 0,
+    "excerpt_mismatch": 0,
+    "url_mismatch": 0,
+    "evidence_checked": 2,
+    "evidence_verified": 0,
+    "evidence_unverified": 2,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 0
+  },
+  "quality": {
+    "v2": null,
+    "v3": 45,
+    "grade": "low"
+  },
+  "warnings": [
+    "部分 Web 来源指向站点首页，已按摘要处理，不作为全文证据。",
+    "缺少可分析来源：归纳「其局限性」方向的观点、证据与限制",
+    "报告基于部分正文，未获取完整全文",
+    "缺少可分析来源：归纳「其局限性」方向的观点、证据与限制"
+  ]
+}

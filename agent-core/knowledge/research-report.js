@@ -167,6 +167,16 @@ export const RESEARCH_REPORT_SCHEMA = `返回一个 JSON 对象，不要 Markdow
  "references":[{"source_id":"","title":"","url":"","author":"","content_status":"","excerpt":""}]
 }`;
 
+/** 只列已验证且有摘录的证据，作为报告可逐字引用的白名单（最多 12 条）。 */
+function quotablePassages(evidence) {
+  const rows = (evidence || []).filter((item) => item && item.status === "verified" && String(item.excerpt || "").trim());
+  if (!rows.length) return "无（本次没有通过校验的逐字摘录，references 的 excerpt 必须留空）";
+  return rows.slice(0, 12).map((item) => {
+    const excerpt = String(item.excerpt).trim().replace(/\s+/g, " ").slice(0, 300);
+    return `- [${item.evidenceId || "ev"}] 来源 ${item.sourceId || "无"}｜${excerpt}`;
+  }).join("\n");
+}
+
 export function researchReportPrompt({ topic, question, sources, analyses, quality, viewpoints = [], evidence = [], claims = [], conflicts = [], citeMode = "strict" }) {
   const sourceList = (sources || []).map((source) => [
     `## 来源 ${source.id}`,
@@ -194,6 +204,8 @@ export function researchReportPrompt({ topic, question, sources, analyses, quali
     (viewpoints || []).slice(0, 16).map((viewpoint) => `- ${viewpoint.claim}（来源 ${ (viewpoint.sourceIds || []).join(",") || "未标注" }；范围 ${ (viewpoint.scope || []).join("、") || "未标注" }）`).join("\n") || "无",
     "可追溯证据（引用时保持来源一致）：",
     (evidence || []).slice(0, 16).map((item) => `- ${item.claim}（${item.status}；来源 ${item.sourceId || "无"}）`).join("\n") || "无",
+    "可逐字引用的原文片段（只能从这里挑选，不得改写；写进 references[].excerpt 时逐字复制，不加省略号）：",
+    quotablePassages(evidence),
     "结构化论据与论证风险（只可作为约束，不得自行补充论据）：",
     (claims || []).slice(0, 16).map((item) => {
       const risks = (item.risks || []).filter((risk) => risk.status !== "unknown")

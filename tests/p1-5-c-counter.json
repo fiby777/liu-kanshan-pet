@@ -1,0 +1,375 @@
+{
+  "label": "counter",
+  "id": "research_6a1796d2bdad4fc3a5f4f542",
+  "goal": "远程办公是否真的提升了生产力？请给出支持与反对两类证据",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 315910,
+  "researchType": "topic",
+  "sources": [
+    {
+      "url": "https://zhuanlan.zhihu.com/p/694989515",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1028
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/26412130062",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 937
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/2022702570385281272",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1040
+    },
+    {
+      "url": "https://www.todesk.com/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 63
+    },
+    {
+      "url": "https://sunlogin.oray.com/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 61
+    }
+  ],
+  "sourceStats": {
+    "searchTotal": 4,
+    "rawResults": 12,
+    "addedSources": 5,
+    "rejectedByQuota": 3,
+    "webSearches": 1,
+    "zhihuSearches": 3,
+    "webFailed": 0
+  },
+  "gaps": [
+    {
+      "id": "gap_1f11w8i",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_it1fbz",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_3jxqzo",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1evybj9",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_cblcj6",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_cwdcaa",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_kmpf65",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_6oklwr",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1b27jd8",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1fvger6",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_11y9jg7",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1xf9417",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1q3jouq",
+      "type": "missing_counterargument",
+      "status": "open",
+      "confidence": 0.7,
+      "preferredSource": "any",
+      "observed": true,
+      "basis": [
+        "有来源主张 12 条",
+        "反对关系 0 条"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 反方 观点",
+        "远程办公是否真的提升了生产力 质疑 反例"
+      ]
+    },
+    {
+      "id": "gap_19unm22",
+      "type": "missing_primary_source",
+      "status": "open",
+      "confidence": 0.85,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "community 3",
+        "unknown 2"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 官方 文档",
+        "远程办公是否真的提升了生产力 官方 说明"
+      ]
+    },
+    {
+      "id": "gap_188ctt",
+      "type": "incomplete_coverage",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "any",
+      "observed": true,
+      "basis": [
+        "coverage=58",
+        "subQuestionCoverage=0.33",
+        "仅 1/3 个子问题有可用来源"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "补充 该子问题 资料"
+      ]
+    },
+    {
+      "id": "gap_1bzecx3",
+      "type": "insufficient_context",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "any",
+      "observed": true,
+      "basis": [
+        "SUMMARY_ONLY/PARTIAL_TEXT=5",
+        "FULL_TEXT=0"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "远程办公是否真的提升了生产力 全文",
+        "远程办公是否真的提升了生产力 原文"
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "queries": [
+        "远程办公是否真的提升了生产力"
+      ],
+      "queryPlan": [
+        {
+          "query": "远程办公是否真的提升了生产力",
+          "provider": "web",
+          "gapId": "gap_1f11w8i"
+        }
+      ],
+      "searchCount": 3,
+      "zhihuSearches": 1,
+      "webSearches": 2,
+      "failedSearches": 0,
+      "newSources": 0,
+      "newIndependentSources": 0,
+      "newEvidence": 0,
+      "resolvedGapIds": [],
+      "unresolvedGapIds": [
+        "gap_1f11w8i",
+        "gap_it1fbz",
+        "gap_3jxqzo",
+        "gap_1evybj9",
+        "gap_cblcj6",
+        "gap_cwdcaa",
+        "gap_kmpf65",
+        "gap_6oklwr",
+        "gap_1b27jd8",
+        "gap_1fvger6",
+        "gap_11y9jg7",
+        "gap_1xf9417",
+        "gap_1q3jouq",
+        "gap_19unm22",
+        "gap_188ctt",
+        "gap_1bzecx3"
+      ],
+      "qualityBefore": 71,
+      "qualityAfter": 71,
+      "qualityDelta": 0,
+      "marginalBenefit": 0,
+      "quotaBlocked": true,
+      "effect": {
+        "positive": false,
+        "unmet": [
+          "no_new_source_or_evidence",
+          "no_clear_increment",
+          "no_gap_resolved"
+        ]
+      },
+      "failureReasons": []
+    }
+  ],
+  "adaptiveStopReason": "source_quota_exhausted",
+  "qualityV2": 65,
+  "qualityV3": null,
+  "qualityGrade": null,
+  "partialReasons": {
+    "reasons": [
+      {
+        "code": "source_partial",
+        "reason": "3 条来源只有部分正文或摘要。",
+        "severity": "medium"
+      }
+    ],
+    "partial": true,
+    "highestSeverity": "medium"
+  }
+}

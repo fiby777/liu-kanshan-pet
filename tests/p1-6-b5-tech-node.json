@@ -1,0 +1,198 @@
+{
+  "label": "tech-node",
+  "id": "research_1ae2da439ffd4d0eae55f372",
+  "goal": "Node.js 24 的官方发布说明与性能基准数据",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 616809,
+  "sourceStats": {
+    "version": "source-stats-1.0",
+    "initialSearchCount": 15,
+    "adaptiveSearchCount": 3,
+    "totalSearchCount": 18,
+    "zhihuSearchCount": 15,
+    "webSearchCount": 3,
+    "successfulSearchCount": 17,
+    "failedSearchCount": 1,
+    "rejectedByRelevance": 0,
+    "rejectedByQuota": 16,
+    "queryUnavailableCount": 0,
+    "acceptedSourceCount": 5,
+    "degradedSourceCount": 0,
+    "rejectedSourceCount": 0,
+    "rawResults": 51,
+    "addedSources": 5
+  },
+  "sources": [
+    {
+      "url": "https://nodejs.org/",
+      "provider": "web",
+      "sourceType": "documentation",
+      "contentKind": "homepage",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 127,
+      "relevance": {
+        "verdict": "accept",
+        "score": 55,
+        "reason": "title_match"
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "content_kind_homepage",
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://node.org.cn/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentKind": "homepage",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 78,
+      "relevance": {
+        "verdict": "accept",
+        "score": 55,
+        "reason": "title_match"
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "content_kind_homepage",
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://nodejs.cn/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentKind": "homepage",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 91,
+      "relevance": {
+        "verdict": "accept",
+        "score": 55,
+        "reason": "title_match"
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "content_kind_homepage",
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1916831666162365532",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentKind": "article",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 1169,
+      "relevance": {
+        "verdict": "degrade",
+        "score": 46,
+        "reason": "partial_body_match"
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "low_relevance",
+      "analysisStatus": "pending"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1904877293500892051",
+      "provider": "zhihu",
+      "sourceType": "community",
+      "contentKind": "unknown",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentLength": 586,
+      "relevance": {
+        "verdict": "accept",
+        "score": 55,
+        "reason": "title_match"
+      },
+      "evidenceEligible": true,
+      "ineligibilityReason": "ok",
+      "analysisStatus": "pending"
+    }
+  ],
+  "analyses": {
+    "done": 5,
+    "failed": 0,
+    "skipped": 0
+  },
+  "viewpoints": 8,
+  "evidence": {
+    "total": 4,
+    "verified": 0,
+    "unverified": 4
+  },
+  "citationChecks": {
+    "checked": 4,
+    "verified": 0,
+    "unverified": 4,
+    "missing_source": 0,
+    "missing_excerpt": 4,
+    "content_unavailable": 0,
+    "excerpt_mismatch": 0,
+    "url_mismatch": 0,
+    "evidence_checked": 4,
+    "evidence_verified": 0,
+    "evidence_unverified": 4,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 0
+  },
+  "quality": {
+    "v2": null,
+    "v3": 58,
+    "grade": "moderate",
+    "completeness": 69,
+    "evidenceReliability": 31
+  },
+  "partialReasons": [
+    "source_partial:medium",
+    "citations_unverified:medium",
+    "evidence_insufficient:medium"
+  ],
+  "adaptive": {
+    "stopReason": "source_quota_exhausted",
+    "rounds": [
+      {
+        "round": 1,
+        "queries": [
+          "web:Node js 24 的官方发布说明与性能基准数"
+        ],
+        "newSources": 0,
+        "newEvidence": 0,
+        "searchCount": 3,
+        "quotaBlocked": true,
+        "effect": {
+          "positive": false,
+          "unmet": [
+            "no_new_source_or_evidence",
+            "no_clear_increment",
+            "no_gap_resolved"
+          ]
+        },
+        "qualityBefore": 81,
+        "qualityAfter": 81
+      }
+    ]
+  },
+  "searchAttempts": [
+    "web|Node js 24 的官方发布说明与性能基准数 官方 文档|added=3|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 研究对象的核心定义、范围和边界是什么|added=2|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 它与相邻概念、传统方案或替代方案的关键区别是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 这个问题为什么值得研究，当前讨论的主要背景是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 当前主流技术路线和架构由哪些部分组成|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 工具调用、记忆、规划或执行机制分别如何工作|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 实际工程实现中的关键技术约束和取舍是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 有哪些典型应用场景，分别解决什么问题|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 有哪些可核验的实际案例、产品或用户反馈|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 这些场景的效果、适用条件和失败边界是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 当前最主要的问题、失败模式和争议是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 成本、可靠性、延迟和运维方面有哪些限制|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 隐私、安全、权限和合规风险如何体现|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 未来一到三年的主要技术或应用发展方向是什么|added=0|quota=0|rel=0|failed=false",
+    "zhihu|Node.js 24 的官方发布说明与性能基准数据 哪些条件会加速落地，哪些因素会阻碍发展|added=0|quota=0|rel=0|failed=false"
+  ],
+  "warnings": [
+    "部分 Web 来源指向站点首页，已按摘要处理，不作为全文证据。",
+    "单篇分析失败：栗子前端技术周刊第 80 期 - Node.js 24、VSCode 1.100、ESLint v9.26.0... - 知乎",
+    "缺少可分析来源：归纳「典型应用场景与案例」方向的观点、证据与限制",
+    "缺少可分析来源：归纳「未来发展趋势」方向的观点、证据与限制",
+    "Web自适应检索失败：fetch failed",
+    "报告基于部分正文，未获取完整全文",
+    "缺少可分析来源：归纳「典型应用场景与案例」方向的观点、证据与限制",
+    "缺少可分析来源：归纳「未来发展趋势」方向的观点、证据与限制"
+  ]
+}

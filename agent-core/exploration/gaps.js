@@ -13,21 +13,75 @@ const OUTDATED_MONTHS_FAST = 18;
 const OUTDATED_MONTHS_DEFAULT = 36;
 const PRIMARY_TYPES = ["primary", "official", "documentation", "academic"];
 
+function cutAtBoundary(value, limit) {
+  const text = String(value || "");
+  if (text.length <= limit) return text;
+  const clipped = text.slice(0, limit);
+  // 英文/数字主题（如 iPhone 16）截断后常留下半个词，退到最后一个空格更可检索。
+  const space = clipped.lastIndexOf(" ");
+  const candidate = space > limit / 2 ? clipped.slice(0, space) : clipped;
+  return candidate.trim();
+}
+
 function compact(value, limit = 24) {
-  return String(value || "")
-    .replace(/[\s\u3000]+/g, " ")
-    .replace(/[，。；：、！？“”"'（）()《》【】\[\],.!?;:]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, limit)
-    .trim();
+  return cutAtBoundary(
+    String(value || "")
+      .replace(/[\s\u3000]+/g, " ")
+      .replace(/[，。；：、！？“”"'（）()《》【】\[\],.!?;:]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim(),
+    limit,
+  );
 }
 
 /** 检索词以研究主题为主、主张关键词为辅；不把整句主张直接当搜索词。 */
-function topicOf(topic, researchType) {
+export function topicOf(topic, researchType) {
   const raw = compact(topic || researchType?.topic || researchType?.goal || "", 30);
   // 去掉“比较/如何/说明/请”等指令性开头，保留可用于检索的主题词。
-  return raw.replace(/^(请|帮我|比较一下|比较|分析一下|分析|说明|介绍一下|介绍|如何|怎样)\s*/u, "").slice(0, 24).trim();
+  return cutAtBoundary(raw.replace(/^(请|帮我|比较一下|比较|分析一下|分析|说明|介绍一下|介绍|如何|怎样)\s*/u, ""), 24);
+}
+
+// P1.6-B1：无效查询识别。
+// 背景：`incomplete_coverage` 曾经在缺少 missingQueries 时退化成固定占位串
+// “补充 该子问题 资料”，而它会被 A3 强制 Web 检索直接拿去搜索，命中词典/百科页面。
+// 这里把“泛词”列出来：只由泛词组成的查询视为不可执行，缺口标记 query_unavailable，
+// 但**不伪造成查询失败**、也不为了填字段编造研究问题。
+const GENERIC_QUERY_TOKENS = new Set([
+  "补充", "充该", "该子", "子问", "问题", "资料", "内容", "介绍", "说明", "情况",
+  "如何", "哪些", "什么", "相关", "信息", "研究", "究主", "主题", "官方", "文档",
+  "不同", "观点", "证据", "案例", "数据", "方面", "方法", "分析",
+]);
+
+const STOP_WORDS = new Set(["the", "and", "for", "with", "how", "what", "why", "are", "is", "of", "to", "in", "on", "vs", "a", "an"]);
+
+/** 查询是否包含至少一个“内容词”（非泛词、非停用词）。 */
+export function isUsableQuery(query) {
+  const value = String(query || "").replace(/\s+/g, " ").trim();
+  if (value.length < 4) return false;
+  const lower = value.toLowerCase();
+  let content = 0;
+  for (const word of lower.match(/[a-z][a-z0-9.+#-]{1,}/g) || []) {
+    if (!STOP_WORDS.has(word) && !GENERIC_QUERY_TOKENS.has(word)) content += 1;
+  }
+  for (const run of lower.replace(/[^\u4e00-\u9fff]+/g, " ").split(/\s+/)) {
+    if (run.length < 2) continue;
+    for (let i = 0; i + 1 < run.length; i += 1) {
+      if (!GENERIC_QUERY_TOKENS.has(run.slice(i, i + 2))) content += 1;
+    }
+  }
+  return content >= 1;
+}
+
+/** 只保留可执行、去重、不超过 3 条的查询；全部不可用时返回空数组。 */
+function gapQueries(candidates) {
+  const list = [];
+  for (const raw of candidates || []) {
+    const query = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!query || !isUsableQuery(query) || list.includes(query)) continue;
+    list.push(query.slice(0, 200));
+    if (list.length >= 3) break;
+  }
+  return list;
 }
 
 function queryFor(viewpoint, suffix, topic = "") {
@@ -66,7 +120,13 @@ export function detectGaps({
   const gaps = [];
   const add = (gap) => {
     if (!gap?.description) return;
-    gaps.push(normalizeGap(gap));
+    // 所有缺口统一在这里过一遍查询有效性：无效即 query_unavailable，绝不带占位串进入搜索。
+    const queries = gapQueries(gap.queryCandidates);
+    gaps.push(normalizeGap({
+      ...gap,
+      queryCandidates: queries,
+      queryStatus: queries.length ? "ready" : "query_unavailable",
+    }));
   };
   const researchTopic = topicOf(topic, researchType);
   const sourceList = Array.isArray(sources) ? sources : [];
@@ -120,7 +180,7 @@ export function detectGaps({
       add({
         type: "missing_price",
         description: "尚未获得可核实的公开价格；商品研究不能据此判断性价比。",
-        queryCandidates: [`${researchTopic || "产品"} 价格 官方`, `${researchTopic || "产品"} 配置 评测`].filter(Boolean),
+        queryCandidates: researchTopic ? [`${researchTopic} 价格 官方`, `${researchTopic} 配置 评测`].filter(Boolean) : [],
         priority: "medium",
         confidence: 0.8,
         blockedReason: "没有电商/价格 API，只能查询公开网页；不可伪造价格。",
@@ -217,7 +277,11 @@ export function detectGaps({
       requiredSourceTypes: Array.isArray(coverage.requiredMissing) ? coverage.requiredMissing : [],
       queryCandidates: Array.isArray(coverage.missingQueries) && coverage.missingQueries.length
         ? coverage.missingQueries.slice(0, 3)
-        : ["补充 该子问题 资料"].filter(Boolean),
+        // 没有具体缺失子问题时，只能用“真实主题 + 真实缺失类型”拼查询；
+        // 两者都没有就明确标记不可用，不使用占位串。
+        : (researchTopic && Array.isArray(coverage.requiredMissing) && coverage.requiredMissing.length
+          ? coverage.requiredMissing.slice(0, 3).map((type) => `${researchTopic} ${type === "documentation" ? "官方文档" : type === "official" ? "官方" : type === "academic" ? "论文 研究" : "评测 数据"}`.trim())
+          : []),
       priority: "medium",
       confidence: 0.8,
       provenance: {
@@ -297,5 +361,24 @@ export function detectGaps({
     const key = `${gap.type}|${gap.description}`;
     if (!unique.has(key)) unique.set(key, gap);
   }
-  return [...unique.values()].slice(0, MAX_GAPS);
+  // 跨缺口去重：同一条查询只保留一次，避免两个缺口把同一个搜索词各搜一遍。
+  const usedQueries = new Set();
+  const deduped = [];
+  for (const gap of unique.values()) {
+    const queries = [];
+    for (const query of gap.queryCandidates || []) {
+      const key = String(query || "").toLowerCase();
+      if (!key || usedQueries.has(key)) continue;
+      usedQueries.add(key);
+      queries.push(query);
+    }
+    // 原有候选但全部被前面的缺口用过 → 这是“重复查询”，不是“无法生成查询”，必须分开标。
+    const hadCandidates = (gap.queryCandidates || []).length > 0;
+    deduped.push({
+      ...gap,
+      queryCandidates: queries,
+      queryStatus: queries.length ? "ready" : (hadCandidates ? "duplicate" : "query_unavailable"),
+    });
+  }
+  return deduped.slice(0, MAX_GAPS);
 }

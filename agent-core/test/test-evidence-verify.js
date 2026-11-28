@@ -89,17 +89,33 @@ test("未命中正文的证据在两层都是 unverified/excerpt_mismatch", asyn
   assert.equal(report.references[0].evidenceId, report.evidence[0].evidenceId);
 });
 
-test("引用没有摘录时保持 missing_excerpt，不会被提升为 verified", async () => {
+test("引用没有摘录时复用同来源已验证摘录，并仍按原算法校验", async () => {
   const store = makeStore({ ref_a: BODY_A, ref_b: BODY_B });
   const report = makeReport();
   report.references[0].excerpt = "";
 
-  await unifyReportEvidence({ report, sources: makeSources(), contentStore: store });
+  const { checks } = await unifyReportEvidence({ report, sources: makeSources(), contentStore: store });
 
   assert.equal(report.evidence[0].verificationStatus, "verified");
+  assert.equal(report.references[0].verificationStatus, "verified");
+  assert.equal(report.references[0].excerptOrigin, "verified_evidence");
+  assert.equal(report.references[0].excerptEvidenceId, report.evidence[0].evidenceId);
+  assert.equal(report.references[0].evidenceId, report.evidence[0].evidenceId);
+  assert.equal(checks.excerpt_borrowed, 1);
+});
+
+test("没有同来源已验证摘录时，空摘录引用仍为 missing_excerpt", async () => {
+  const store = makeStore({ ref_a: BODY_A, ref_b: BODY_B });
+  const report = makeReport();
+  report.evidence[0].excerpt = "";
+  report.references[0].excerpt = "";
+
+  await unifyReportEvidence({ report, sources: makeSources(), contentStore: store });
+
+  assert.notEqual(report.evidence[0].verificationStatus, "verified");
   assert.equal(report.references[0].verificationStatus, "unverified");
   assert.equal(report.references[0].verificationReason, "missing_excerpt");
-  assert.equal(report.references[0].evidenceId, null);
+  assert.equal(report.references[0].excerptOrigin, undefined);
 });
 
 test("证据缺摘录时两层都给出 missing_excerpt", async () => {
@@ -262,8 +278,9 @@ test("统计摘要与 citationChecks 语义一致", async () => {
   assert.equal(checks.evidence_checked, 2);
   assert.equal(checks.evidence_verified, 2);
   assert.equal(checks.checked, 2);
-  assert.equal(checks.verified, 1);
-  assert.equal(checks.missing_excerpt, 1);
+  assert.equal(checks.verified, 2);
+  assert.equal(checks.missing_excerpt, 0);
+  assert.equal(checks.excerpt_borrowed, 1);
   assert.equal(checks.missing_source, 0);
 
   const summary = summarizeVerification({ index: { a: { verificationStatus: "verified" }, b: { verificationStatus: "unverified" }, c: { verificationStatus: "missing_source" } } });

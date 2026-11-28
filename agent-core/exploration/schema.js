@@ -209,6 +209,10 @@ export function normalizeGap(raw = {}) {
     relatedViewpointIds: sourceIds(item.relatedViewpointIds),
     relatedClaimIds: sourceIds(item.relatedClaimIds),
     queryCandidates: strings(item.queryCandidates, 5, 200),
+    // P1.6-B1：查询不可用时必须显式说明，不能靠空数组“看起来像没搜到”。
+    queryStatus: ["ready", "query_unavailable", "duplicate"].includes(item.queryStatus)
+      ? item.queryStatus
+      : (strings(item.queryCandidates, 5, 200).length ? "ready" : "query_unavailable"),
     requiredSourceTypes: strings(item.requiredSourceTypes, 8, 40),
     priority: ["high", "medium", "low"].includes(item.priority) ? item.priority : "medium",
     confidence: Number.isFinite(confidence) ? Math.min(1, Math.max(0, confidence)) : 0.5,

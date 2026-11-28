@@ -1039,15 +1039,53 @@
     return ({ open: "待补充", searching: "检索中", resolved: "已解决", blocked: "受限" })[value] || value || "待补充";
   }
 
+  // P1.6-B3：内容形态与“能否用于证据分析”的中文标签（历史任务缺字段时不显示）。
+  const CONTENT_KIND_LABELS = {
+    dictionary: "词典",
+    encyclopedia: "百科",
+    navigation: "导航页",
+    homepage: "站点首页",
+    official_doc: "官方文档",
+    paper: "论文",
+    product: "商品页",
+    video: "视频",
+    forum_answer: "问答",
+    article: "文章",
+    unknown: "未知形态",
+  };
+  const INELIGIBILITY_LABELS = {
+    irrelevant: "主题不相关",
+    relevance_uncertain: "相关性不确定",
+    low_relevance: "主题相关性偏低",
+    content_kind_dictionary: "词典页",
+    content_kind_encyclopedia: "百科页",
+    content_kind_navigation: "导航页",
+    content_kind_homepage: "站点首页",
+    summary_only: "只有官方摘要",
+    content_failed: "正文抓取失败",
+    too_short: "正文过短",
+    content_unavailable: "正文不可用",
+  };
+
   function contentStatusLabel(value) {
     return ({ FULL_TEXT: "全文", PARTIAL_TEXT: "部分正文", SUMMARY_ONLY: "仅摘要", FAILED: "获取失败", PENDING: "待处理" })[value] || value || "未知";
   }
+
+  const EFFECT_UNMET_LABEL = {
+    no_search: "未执行新搜索",
+    no_new_source_or_evidence: "没有新来源或新证据",
+    no_clear_increment: "增量不明确",
+    no_gap_resolved: "没有缺口被消解",
+    source_quality_dropped: "来源质量下降",
+    duplicate_only: "只有重复来源",
+  };
 
   function stopReasonLabel(value) {
     return ({
       question_covered: "问题已覆盖",
       key_evidence_sufficient: "关键证据已充分",
       no_new_value: "新搜索无价值",
+    source_quota_exhausted: "来源配额耗尽",
       marginal_benefit_low: "边际收益过低",
       budget_exhausted: "搜索预算耗尽",
       max_rounds: "达到探索轮次上限",
@@ -1059,6 +1097,7 @@
       search_budget: "达到搜索预算",
       no_new_queries: "没有新的检索问题",
       only_blocked_gaps: "剩余缺口均受限",
+      query_unavailable: "缺口缺少可检索的具体问题（查询不可用）",
     })[value] || value || "未知";
   }
 
@@ -1245,6 +1284,50 @@
       for (const reason of partial.reasons.slice(0, 8)) list.appendChild(el("li", "", `${reason.reason}（${reason.severity === "high" ? "高" : reason.severity === "medium" ? "中" : "低"}）`));
       detail.appendChild(list);
     }
+  }
+
+  // P1.6-B4：统一检索统计（历史任务缺字段显示“未记录”，不补 0）。
+  const SEARCH_STAT_ROWS = [
+    ["initialSearchCount", "初始搜索"],
+    ["adaptiveSearchCount", "自适应搜索"],
+    ["totalSearchCount", "搜索总数"],
+    ["zhihuSearchCount", "知乎"],
+    ["webSearchCount", "Web"],
+    ["successfulSearchCount", "成功"],
+    ["failedSearchCount", "失败"],
+    ["rejectedByRelevance", "相关性拒绝"],
+    ["rejectedByQuota", "配额拦截"],
+    ["queryUnavailableCount", "查询不可用"],
+    ["acceptedSourceCount", "来源接受"],
+    ["degradedSourceCount", "来源降级"],
+    ["rejectedSourceCount", "来源拒绝"],
+  ];
+
+  function statValue(stats, key) {
+    const value = stats?.[key];
+    return Number.isFinite(value) ? String(value) : "未记录";
+  }
+
+  function renderSearchStats(task, detail) {
+    const stats = task?.sourceStats;
+    detail.appendChild(el("h4", "", "检索统计"));
+    if (!stats || typeof stats !== "object") {
+      detail.appendChild(el("p", "lks-ws-muted", "该任务没有检索统计记录（历史任务不做补算）。"));
+      return;
+    }
+    const known = SEARCH_STAT_ROWS.filter(([key]) => Number.isFinite(stats[key]));
+    if (!known.length) {
+      detail.appendChild(el("p", "lks-ws-muted", "该任务没有检索统计记录（历史任务不做补算）。"));
+      return;
+    }
+    const grid = el("div", "lks-ws-stats");
+    for (const [key, label] of SEARCH_STAT_ROWS) {
+      const chip = el("span", "lks-ws-stat");
+      chip.appendChild(el("span", "lks-ws-stat-label", label));
+      chip.appendChild(el("strong", "lks-ws-stat-value", statValue(stats, key)));
+      grid.appendChild(chip);
+    }
+    detail.appendChild(grid);
   }
 
   function renderSourceAssessment(task, detail) {
@@ -1625,6 +1708,7 @@
       detail.appendChild(table);
     }
     renderEvidenceChain(task, detail);
+    renderSearchStats(task, detail);
     renderSourceAssessment(task, detail);
     renderTraceability(task, detail);
     renderReportSections(task, detail);
@@ -1633,7 +1717,7 @@
       detail.appendChild(el("h4", "", "自适应探索轮次"));
       const rounds = el("div", "lks-ws-evidence");
       for (const round of task.adaptiveRounds.slice(0, 3)) {
-        const row = el("div", "lks-ws-evidence-row");
+        const row = el("div", "lks-ws-round");
         row.appendChild(el("strong", "lks-ws-round-label", `第 ${round.round || 1} 轮`));
         const counts = `知乎搜索 ${round.zhihuSearches || 0} · Web 搜索 ${round.webSearches || 0} · 失败 ${round.failedSearches || 0} · 新增来源 ${round.newSources || 0} · 新增独立来源 ${round.newIndependentSources || 0} · 新证据 ${round.newEvidence || 0} · 新分析 ${round.newAnalyses || 0}`;
         const plan = Array.isArray(round.queryPlan) && round.queryPlan.length
@@ -1651,6 +1735,14 @@
         if (Array.isArray(round.resolvedGapIds) && round.resolvedGapIds.length) qualityBits.push(`消解缺口 ${round.resolvedGapIds.length}`);
         if (Array.isArray(round.unresolvedGapIds) && round.unresolvedGapIds.length) qualityBits.push(`剩余缺口 ${round.unresolvedGapIds.length}`);
         if (qualityBits.length) row.appendChild(el("span", "lks-ws-muted", qualityBits.join(" · ")));
+        if (round.effect && typeof round.effect === "object") {
+          const unmet = Array.isArray(round.effect.unmet) ? round.effect.unmet : [];
+          const text = round.effect.positive
+            ? "增量：正向（六条判据全部满足）"
+            : `增量：未满足 ${unmet.map((key) => EFFECT_UNMET_LABEL[key] || key).join("、")}`;
+          row.appendChild(el("span", "lks-ws-muted", text));
+        }
+        if (round.quotaBlocked) row.appendChild(el("span", "lks-ws-muted", "配额：有相关结果被来源上限拦下"));
         const failures = Array.isArray(round.failureReasons) && round.failureReasons.length
           ? `本轮失败：${round.failureReasons.slice(0, 3).map((reason) => String(reason).replace(/^[a-z_]+:\s*/, "")).join("；")}`
           : "";
@@ -1690,7 +1782,12 @@
       detail.appendChild(el("h4", "", "逐篇观点与证据"));
       for (const analysis of report.sourceAnalyses.slice(0, 10)) {
         const box = el("details", "lks-ws-analysis");
-        const summary = el("summary", "", `${analysis.title || analysis.sourceId || "来源"} · ${contentStatusLabel(analysis.contentStatus)}`);
+        const kindLabel = CONTENT_KIND_LABELS[analysis.contentKind] || "";
+        const skipLabel = analysis.evidenceEligible === false && analysis.ineligibilityReason
+          ? ` · 未进入证据分析：${INELIGIBILITY_LABELS[analysis.ineligibilityReason] || analysis.ineligibilityReason}`
+          : "";
+        const kindPart = kindLabel ? ` · ${kindLabel}` : "";
+        const summary = el("summary", "", `${analysis.title || analysis.sourceId || "来源"} · ${contentStatusLabel(analysis.contentStatus)}${kindPart}${skipLabel}`);
         box.appendChild(summary);
         if (analysis.summary) box.appendChild(el("p", "", isPlaceholderAnalysisText(analysis.summary) ? "该来源未形成可用的结构化结论。" : analysis.summary));
         if (Array.isArray(analysis.keyPoints) && analysis.keyPoints.length) {

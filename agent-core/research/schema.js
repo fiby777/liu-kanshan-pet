@@ -13,6 +13,7 @@ import {
 } from "./config.js";
 import { ResearchError } from "./errors.js";
 import { normalizeGap } from "../exploration/schema.js";
+import { normalizeSourceStats } from "./source-stats.js";
 
 const IMPORTANCE = new Set(["high", "medium", "low"]);
 const WORK_STATUS = new Set(["pending", "searching", "completed", "failed", "skipped"]);
@@ -208,6 +209,43 @@ function normalizeSourceItem(raw) {
       : "pending",
     analysisError: text(source.analysisError, 300),
     subQuestionIds: list(source.subQuestionIds, 8),
+    // P1.6-B3：内容形态与主题相关性必须落盘，否则保存一次就被白名单丢掉，
+    // 分析阶段看不到 evidenceEligible，跳过逻辑等于没生效。
+    pageKind: ["page", "homepage"].includes(source.pageKind) ? source.pageKind : "",
+    contentKind: CONTENT_KIND_VALUES.includes(source.contentKind) ? source.contentKind : "",
+    contentKindLabel: text(source.contentKindLabel, 20),
+    contentKindConfidence: clamp01(source.contentKindConfidence),
+    relevance: normalizeSourceRelevance(source.relevance),
+    evidenceEligible: typeof source.evidenceEligible === "boolean" ? source.evidenceEligible : null,
+    ineligibilityReason: text(source.ineligibilityReason, 60),
+    contentUnavailable: source.contentUnavailable === true,
+  };
+}
+
+const CONTENT_KIND_VALUES = [
+  "dictionary", "encyclopedia", "navigation", "homepage", "official_doc",
+  "paper", "product", "video", "forum_answer", "article", "unknown",
+];
+
+const RELEVANCE_VERDICT_VALUES = ["accept", "degrade", "reject", "uncertain"];
+
+function clamp01(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  if (!Number.isFinite(number)) return null;
+  return Math.max(0, Math.min(1, Math.round(number * 100) / 100));
+}
+
+function normalizeSourceRelevance(raw) {
+  const value = raw && typeof raw === "object" ? raw : null;
+  if (!value) return null;
+  return {
+    version: text(value.version, 20),
+    verdict: RELEVANCE_VERDICT_VALUES.includes(value.verdict) ? value.verdict : "",
+    score: Number.isFinite(Number(value.score)) ? Math.max(0, Math.min(100, Math.round(Number(value.score)))) : null,
+    reason: text(value.reason, 60),
+    titleCoverage: clamp01(value.titleCoverage),
+    bodyCoverage: clamp01(value.bodyCoverage),
   };
 }
 
@@ -451,6 +489,20 @@ export function normalizeResearchTask(raw) {
   task.adaptiveRounds = Array.isArray(source.adaptiveRounds) ? source.adaptiveRounds.slice(0, 6) : [];
   task.adaptiveRound = Math.max(0, Math.min(6, Math.round(Number(source.adaptiveRound) || 0)));
   task.adaptiveStopReason = text(source.adaptiveStopReason, 200);
+  task.searchAttempts = Array.isArray(source.searchAttempts)
+    ? source.searchAttempts.slice(-50).map((attempt) => ({
+      provider: attempt?.provider === "web" ? "web" : "zhihu",
+      query: text(attempt?.query, 80),
+      returned: Math.max(0, Math.round(Number(attempt?.returned) || 0)),
+      added: Math.max(0, Math.round(Number(attempt?.added) || 0)),
+      failed: attempt?.failed === true,
+      error: text(attempt?.error, 120),
+      reason: text(attempt?.reason, 40),
+    }))
+    : [];
+  // P1.6-B4：统计字段统一为一套（初始/自适应分开、相关性拒绝与配额拦截分开），
+  // 旧任务的历史字段按已知映射在读取层补齐，缺失保持 null（显示“未记录”，不伪造成 0）。
+  task.sourceStats = normalizeSourceStats(source.sourceStats);
   task.sourceAssessment = normalizeSourceAssessment(source.sourceAssessment);
   task.argumentAnalysis = normalizeArgumentAnalysis(source.argumentAnalysis);
   task.reportMeta = normalizeReportMeta(source.reportMeta, updatedAt);

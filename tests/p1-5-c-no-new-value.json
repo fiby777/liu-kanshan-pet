@@ -1,0 +1,256 @@
+{
+  "label": "no-new-value",
+  "id": "research_3e52b02388a949df9ace6f7c",
+  "goal": "Python 3.13 free-threading 模式的官方说明",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 150397,
+  "researchType": "topic",
+  "sources": [
+    {
+      "url": "https://www.python.org/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentStatus": "SUMMARY_ONLY",
+      "contentLength": 123
+    },
+    {
+      "url": "https://www.python.org/getit/",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 27928
+    },
+    {
+      "url": "https://www.runoob.com/python/python-tutorial.html",
+      "provider": "web",
+      "sourceType": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "contentLength": 7091
+    }
+  ],
+  "sourceStats": {
+    "searchTotal": 15,
+    "rawResults": 45,
+    "addedSources": 3,
+    "rejectedByQuota": 42,
+    "webSearches": 1,
+    "zhihuSearches": 14,
+    "webFailed": 0
+  },
+  "gaps": [
+    {
+      "id": "gap_1lt798o",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Python 3 13 free-threadi 不同观点"
+      ]
+    },
+    {
+      "id": "gap_wt970y",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Python 3 13 free-threadi 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1haa22p",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Python 3 13 free-threadi 不同观点"
+      ]
+    },
+    {
+      "id": "gap_eia87j",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Python 3 13 free-threadi 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1rscvdo",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Python 3 13 free-threadi 不同观点"
+      ]
+    },
+    {
+      "id": "gap_xelpxc",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Python 3 13 free-threadi 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1rp7cdu",
+      "type": "single_source",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "mixed",
+      "observed": true,
+      "basis": [
+        "独立来源 1 个"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Python 3 13 free-threadi 不同观点"
+      ]
+    },
+    {
+      "id": "gap_1ej1txo",
+      "type": "missing_counterargument",
+      "status": "open",
+      "confidence": 0.7,
+      "preferredSource": "any",
+      "observed": true,
+      "basis": [
+        "有来源主张 7 条",
+        "反对关系 0 条"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Python 3 13 free-threadi 反方 观点",
+        "Python 3 13 free-threadi 质疑 反例"
+      ]
+    },
+    {
+      "id": "gap_arkg4w",
+      "type": "missing_primary_source",
+      "status": "open",
+      "confidence": 0.85,
+      "preferredSource": "web",
+      "observed": true,
+      "basis": [
+        "unknown 3"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "Python 3 13 free-threadi 官方 文档",
+        "Python 3 13 free-threadi 官方 说明"
+      ]
+    },
+    {
+      "id": "gap_yn4m5j",
+      "type": "incomplete_coverage",
+      "status": "open",
+      "confidence": 0.8,
+      "preferredSource": "any",
+      "observed": true,
+      "basis": [
+        "coverage=37",
+        "subQuestionCoverage=0.07",
+        "仅 1/14 个子问题有可用来源"
+      ],
+      "blockedReason": null,
+      "queryCandidates": [
+        "补充 该子问题 资料"
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "queries": [
+        "Python 3 13 free-threadi"
+      ],
+      "queryPlan": [
+        {
+          "query": "Python 3 13 free-threadi",
+          "provider": "web",
+          "gapId": "gap_1lt798o"
+        }
+      ],
+      "searchCount": 3,
+      "zhihuSearches": 1,
+      "webSearches": 2,
+      "failedSearches": 0,
+      "newSources": 0,
+      "newIndependentSources": 0,
+      "newEvidence": 0,
+      "resolvedGapIds": [],
+      "unresolvedGapIds": [
+        "gap_1lt798o",
+        "gap_wt970y",
+        "gap_1haa22p",
+        "gap_eia87j",
+        "gap_1rscvdo",
+        "gap_xelpxc",
+        "gap_1rp7cdu",
+        "gap_1ej1txo",
+        "gap_arkg4w",
+        "gap_yn4m5j"
+      ],
+      "qualityBefore": 59,
+      "qualityAfter": 59,
+      "qualityDelta": 0,
+      "marginalBenefit": 0,
+      "quotaBlocked": true,
+      "effect": {
+        "positive": false,
+        "unmet": [
+          "no_new_source_or_evidence",
+          "no_clear_increment",
+          "no_gap_resolved"
+        ]
+      },
+      "failureReasons": []
+    }
+  ],
+  "adaptiveStopReason": "source_quota_exhausted",
+  "qualityV2": 43,
+  "qualityV3": null,
+  "qualityGrade": null,
+  "partialReasons": {
+    "reasons": [],
+    "partial": true,
+    "highestSeverity": "none"
+  }
+}

@@ -6,6 +6,7 @@
  * 预算沿用 ADAPTIVE_LIMITS 与 executor 的 toolCalls/maxToolCalls，不放宽。
  */
 import { normalizeGap } from "./schema.js";
+import { isUsableQuery } from "./gaps.js";
 import { planSourceRound } from "./sources.js";
 
 export const ADAPTIVE_LIMITS = Object.freeze({
@@ -20,6 +21,7 @@ export const STOP_REASONS = Object.freeze([
   "question_covered",
   "key_evidence_sufficient",
   "no_new_value",
+  "source_quota_exhausted",
   "marginal_benefit_low",
   "budget_exhausted",
   "max_rounds",
@@ -28,6 +30,7 @@ export const STOP_REASONS = Object.freeze([
   "tool_unavailable",
   "no_new_queries",
   "only_blocked_gaps",
+  "query_unavailable",
 ]);
 
 function normalizeQuery(value) {
@@ -93,22 +96,35 @@ export function planAdaptiveRound({
 
   const plan = planSourceRound({ round, gaps, history, researchType, limits: config });
   if (plan.action !== "search") {
-    return { ...plan, budget, gaps: plan.gaps || [] };
+    // P1.6-B1：planSourceRound 自己会在“没有可用查询”时返回 no_new_queries。
+    // 这里区分三种真实原因：缺口受限（blocked）、有缺口但没有可执行查询（query_unavailable）、
+    // 以及所有查询都与历史近义（no_new_queries）。
+    const openGaps = (gaps || []).filter((gap) => gap && gap.status !== "resolved");
+    const usableGaps = openGaps.filter((gap) => (gap.queryCandidates || []).some((query) => isUsableQuery(query)));
+    const reason = plan.reason === "no_new_queries" && openGaps.length > 0 && !usableGaps.length
+      ? "query_unavailable"
+      : plan.reason;
+    return { ...plan, reason, budget, gaps: plan.gaps || [] };
   }
 
   const usedQueries = (history || []).flatMap((entry) => entry.queries || []);
+  const planned = plan.queryPlan || [];
+  // P1.6-B1：只由泛词/占位词组成的查询不得进入搜索；这类缺口是“查询不可用”，不是搜索失败。
+  const usable = planned.filter((item) => isUsableQuery(item.query));
+  const unusable = planned.length - usable.length;
   const filtered = [];
-  for (const item of plan.queryPlan || []) {
+  for (const item of usable) {
     if (filtered.length >= config.maxSearchesPerRound) break;
     if (isNearDuplicateQuery(item.query, [...usedQueries, ...filtered.map((row) => row.query)])) continue;
     filtered.push(item);
   }
   if (!filtered.length) {
-    // 有候选查询但全部与历史近义 → 没有新的检索问题；完全无候选才算缺口受限。
-    const hadCandidates = (plan.queryPlan || []).length > 0;
+    // 全部可执行查询都与历史近义 → 没有新的检索问题；无可用查询 → 查询不可用；无候选才算缺口受限。
+    const hadCandidates = usable.length > 0;
+    const reason = hadCandidates ? "no_new_queries" : (unusable > 0 ? "query_unavailable" : "only_blocked_gaps");
     return {
       action: "stop",
-      reason: hadCandidates ? "no_new_queries" : "only_blocked_gaps",
+      reason,
       queries: [],
       queryPlan: [],
       gaps: plan.gaps || [],
@@ -190,12 +206,17 @@ export function decideAfterRound({
   maxElapsedMs = 0,
   cancelled = false,
   toolUnavailable = false,
+  quotaBlocked = false,
 } = {}) {
   if (cancelled) return { stop: true, reason: "cancelled", marginalBenefit: 0 };
   if (toolUnavailable) return { stop: true, reason: "tool_unavailable", marginalBenefit: 0 };
   if (maxElapsedMs > 0 && elapsedMs >= maxElapsedMs) return { stop: true, reason: "timeout", marginalBenefit: 0 };
   if (budgetExhausted) return { stop: true, reason: "budget_exhausted", marginalBenefit: 0 };
   if (round >= maxRounds) return { stop: true, reason: "max_rounds", marginalBenefit: 0 };
+  if (!newIndependentSources && !newEvidence && quotaBlocked) {
+    // 有相关结果但被来源配额拦下：这是“没位置”，不是“搜不到”，必须区分。
+    return { stop: true, reason: "source_quota_exhausted", marginalBenefit: 0 };
+  }
   if (!newIndependentSources && !newEvidence) return { stop: true, reason: "no_new_value", marginalBenefit: 0 };
   if (Number.isFinite(qualityDelta) && qualityDelta <= 0 && !newEvidence) {
     return { stop: true, reason: "marginal_benefit_low", marginalBenefit: 0.2 };
@@ -207,6 +228,22 @@ export function decideAfterRound({
     return { stop: true, reason: "question_covered", marginalBenefit: 0.6 };
   }
   return { stop: false, reason: "", marginalBenefit: null };
+}
+
+/**
+ * P1.5-C：自适应正向收益判定（六条同时满足才算 positive）。
+ * 未满足的条件写进 unmet，不做推断式加分。
+ */
+export function judgePositiveEffect(round = {}) {
+  const unmet = [];
+  if (!(Number(round.searchCount || round.searches || 0) > 0)) unmet.push("no_search");
+  if (!(Number(round.newSources || 0) >= 1 || Number(round.newEvidence || 0) >= 1)) unmet.push("no_new_source_or_evidence");
+  if (!(Number(round.newIndependentSources || 0) >= 1 || Number(round.newEvidence || 0) >= 1)) unmet.push("no_clear_increment");
+  const resolved = Array.isArray(round.resolvedGapIds) ? round.resolvedGapIds.length : 0;
+  if (resolved < 1) unmet.push("no_gap_resolved");
+  if (round.sourceQualityDropped === true) unmet.push("source_quality_dropped");
+  if (round.duplicateOnly === true) unmet.push("duplicate_only");
+  return { positive: unmet.length === 0, unmet };
 }
 
 /* ---------- 兼容旧接口（P0-3 之前的调用方与测试） ---------- */

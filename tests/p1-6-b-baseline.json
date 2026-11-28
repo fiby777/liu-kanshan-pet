@@ -1,0 +1,3345 @@
+{
+  "generatedAt": "2026-11-27T09:17:46.267Z",
+  "corpusDir": ".data/research-content",
+  "files": 160,
+  "kindCounts": {
+    "article": 135,
+    "homepage": 11,
+    "dictionary": 1,
+    "official_product": 3,
+    "app_store": 1,
+    "tool_directory": 3,
+    "documentation": 3,
+    "paper": 3
+  },
+  "statusCounts": {
+    "PARTIAL_TEXT": 137,
+    "FULL_TEXT": 16,
+    "SUMMARY_ONLY": 7
+  },
+  "homepageCount": 14,
+  "unknownSourceType": 18,
+  "queries": [
+    {
+      "id": "Q1-placeholder",
+      "query": "补充 该子问题 资料",
+      "note": "primary 任务真实用过的占位查询",
+      "total": 160,
+      "accepted": 3,
+      "byKind": {
+        "dictionary": 1,
+        "article": 2
+      },
+      "acceptedSamples": [
+        {
+          "kind": "dictionary",
+          "title": "补充 | 简体中文-英语翻译——剑桥词典",
+          "url": "https://dictionary.cambridge.org/zhs/%E8%AF%8D%E5%85%B8/%E6%B1%89%E8%AF%AD-%E7%AE%80%E4%BD",
+          "status": "FULL_TEXT",
+          "length": 19928,
+          "matched": [
+            "title:补充"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "(内含免费资料)2025-2026 AI Agent技术演进与发展趋势综述 - ",
+          "url": "https://zhuanlan.zhihu.com/p/2025598605478642681",
+          "status": "PARTIAL_TEXT",
+          "length": 1010,
+          "matched": [
+            "title:资料"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "300条AI科研轨迹,299条被检出问题!清华团队发布RIDAR - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2097730160174818328",
+          "status": "PARTIAL_TEXT",
+          "length": 1051,
+          "matched": [
+            "title:问题"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q2-node",
+      "query": "Node.js 24 的官方发布说明与性能基准数据",
+      "note": "primary 任务主题",
+      "total": 160,
+      "accepted": 4,
+      "byKind": {
+        "article": 3,
+        "documentation": 1
+      },
+      "acceptedSamples": [
+        {
+          "kind": "article",
+          "title": "Node.js 之父:代码交给 AI 以后,真正的工作变成担保 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2103431747539158816",
+          "status": "PARTIAL_TEXT",
+          "length": 1013,
+          "matched": [
+            "title:node.js"
+          ]
+        },
+        {
+          "kind": "documentation",
+          "title": "Node.js — 在任何地方运行 JavaScript",
+          "url": "https://nodejs.org/zh-cn",
+          "status": "FULL_TEXT",
+          "length": 3474,
+          "matched": [
+            "title:node.js"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Gartner发布2027十大技术趋势:非文本AI是核心主题,Harness是未",
+          "url": "https://zhuanlan.zhihu.com/p/2101086033911850524",
+          "status": "PARTIAL_TEXT",
+          "length": 1042,
+          "matched": [
+            "title:发布"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "300条AI科研轨迹,299条被检出问题!清华团队发布RIDAR - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2097730160174818328",
+          "status": "PARTIAL_TEXT",
+          "length": 1051,
+          "matched": [
+            "title:发布"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q3-phone",
+      "query": "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验差异",
+      "note": "product 任务主题",
+      "total": 160,
+      "accepted": 7,
+      "byKind": {
+        "article": 5,
+        "official_product": 2
+      },
+      "acceptedSamples": [
+        {
+          "kind": "article",
+          "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+          "url": "https://www.zhihu.com/question/669033840/answer/12803757105",
+          "status": "PARTIAL_TEXT",
+          "length": 857,
+          "matched": [
+            "title:iphone",
+            "title:mate",
+            "title:华为"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+          "url": "https://www.zhihu.com/question/666164907/answer/62803619598",
+          "status": "PARTIAL_TEXT",
+          "length": 349,
+          "matched": [
+            "title:iphone",
+            "title:mate",
+            "title:华为"
+          ]
+        },
+        {
+          "kind": "official_product",
+          "title": "iPhone - Apple (中国大陆)",
+          "url": "https://www.apple.com.cn/iphone/",
+          "status": "FULL_TEXT",
+          "length": 11763,
+          "matched": [
+            "title:iphone"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+          "url": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+          "status": "PARTIAL_TEXT",
+          "length": 622,
+          "matched": [
+            "title:iphone",
+            "title:mate",
+            "title:华为"
+          ]
+        },
+        {
+          "kind": "official_product",
+          "title": "iPhone - Apple",
+          "url": "https://www.apple.com/iphone/",
+          "status": "FULL_TEXT",
+          "length": 29999,
+          "matched": [
+            "title:iphone"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "华为和苹果手机哪个更好?华为mate70、iphone 16该怎么选? - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1909742928806519040",
+          "status": "PARTIAL_TEXT",
+          "length": 1011,
+          "matched": [
+            "title:iphone",
+            "title:mate",
+            "title:华为"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent产品评测与应用图谱 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1936910882207667389",
+          "status": "PARTIAL_TEXT",
+          "length": 874,
+          "matched": [
+            "title:评测",
+            "title:测与"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q4-agent",
+      "query": "AI Agent 的主要技术架构及其局限性",
+      "note": "tech 任务主题",
+      "total": 160,
+      "accepted": 116,
+      "byKind": {
+        "article": 106,
+        "homepage": 2,
+        "app_store": 1,
+        "tool_directory": 3,
+        "documentation": 1,
+        "paper": 2,
+        "official_product": 1
+      },
+      "acceptedSamples": [
+        {
+          "kind": "article",
+          "title": "AI Agent 能参与大模型训练吗? - 知乎",
+          "url": "https://www.zhihu.com/question/2106030066861700487/answer/2106041709465450263",
+          "status": "PARTIAL_TEXT",
+          "length": 1052,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+          "status": "PARTIAL_TEXT",
+          "length": 1033,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "深入浅出完整解析AI Agent(AI智能体)的核心基础知识 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1919046969076195976",
+          "status": "PARTIAL_TEXT",
+          "length": 1057,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "驾驭工程HarnessEngineering:2026年AI行业被遗忘的万亿金矿",
+          "url": "https://zhuanlan.zhihu.com/p/2025209898527461600",
+          "status": "PARTIAL_TEXT",
+          "length": 1131,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "大模型发展的逻辑及方向(第二章 现状解构:大模型的“四层技术栈”) - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2105652584010855459",
+          "status": "PARTIAL_TEXT",
+          "length": 1012,
+          "matched": [
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI research - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2045556443147920926",
+          "status": "PARTIAL_TEXT",
+          "length": 1290,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行",
+          "url": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+          "status": "PARTIAL_TEXT",
+          "length": 1034,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "homepage",
+          "title": "百度 AI 开放平台-全球领先的人工智能服务平台",
+          "url": "https://ai.baidu.com/",
+          "status": "SUMMARY_ONLY",
+          "length": 62,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从 BERT、GPT 到 Jev:一文看懂大模型架构的演进与分化 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2095524421255557442",
+          "status": "PARTIAL_TEXT",
+          "length": 1006,
+          "matched": [
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Agent 技术演进 从一个会聊天的大模型,到真正能够自主完成任务的智能体 - ",
+          "url": "https://zhuanlan.zhihu.com/p/2094534231519188400",
+          "status": "PARTIAL_TEXT",
+          "length": 1012,
+          "matched": [
+            "title:agent",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI智能体研究方向和趋势(二)--困难与挑战 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2029637222589035459",
+          "status": "PARTIAL_TEXT",
+          "length": 563,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "有哪些适合从零学习、拆解源码的开源AI‑Agent项目?希望能区分入门、进阶、工",
+          "url": "https://www.zhihu.com/question/2055670212880552363/answer/2109382162269089813",
+          "status": "PARTIAL_TEXT",
+          "length": 1038,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI合规-全球主要大模型道德与法律约束全景 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2055282539317798096",
+          "status": "PARTIAL_TEXT",
+          "length": 1171,
+          "matched": [
+            "title:ai",
+            "title:主要"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI 都会写代码了,还有必要学编程吗? - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2102043380343747136",
+          "status": "PARTIAL_TEXT",
+          "length": 1040,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "为什么 AI Agent 喊了两年,落地的还是少 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2096281441541820981",
+          "status": "PARTIAL_TEXT",
+          "length": 1585,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "十三种流行 AI Agent 架构模式完全指南(2026版) - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2061465442733052266",
+          "status": "PARTIAL_TEXT",
+          "length": 1303,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "【AI Agent 面试】6 个真实 Agent 失败案例:为什么 Demo 能",
+          "url": "https://zhuanlan.zhihu.com/p/2100617649361310514",
+          "status": "PARTIAL_TEXT",
+          "length": 995,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Agent目前最大的瓶颈是什么? - 知乎",
+          "url": "https://www.zhihu.com/question/1986872411988173762/answer/2039711105824577213",
+          "status": "PARTIAL_TEXT",
+          "length": 582,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "深度研究智能体(Deep Research Agent)全面综述:从技术架构到未",
+          "url": "https://zhuanlan.zhihu.com/p/1926055354426458199",
+          "status": "PARTIAL_TEXT",
+          "length": 1113,
+          "matched": [
+            "title:agent",
+            "title:技术",
+            "title:术架",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "未来AI智能真的会取代人类吗? - 知乎",
+          "url": "https://www.zhihu.com/question/2039825685275992452/answer/2105679596008092504",
+          "status": "PARTIAL_TEXT",
+          "length": 612,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "万字长文!吃透《AI Agents: The Definitive Guide》",
+          "url": "https://zhuanlan.zhihu.com/p/2100903057928229079",
+          "status": "PARTIAL_TEXT",
+          "length": 1285,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI会让工作岗位变多还是变少?两段相似的历史,给出了完全不同的答案 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2109418810512101570",
+          "status": "PARTIAL_TEXT",
+          "length": 1057,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "再论国内头部AI大模型和AI桌面 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2106617820809257408",
+          "status": "PARTIAL_TEXT",
+          "length": 1056,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "中小企业AI智能体平台选型与落地实操指南(2026) - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2109293929728364885",
+          "status": "PARTIAL_TEXT",
+          "length": 1144,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "搞懂这5个模块,你才真的懂AI Agent - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1949244324261914347",
+          "status": "PARTIAL_TEXT",
+          "length": 1059,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent主流架构全解析:从单Agent到企业级Workflow - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2098454301756617959",
+          "status": "PARTIAL_TEXT",
+          "length": 1054,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent Architecture 实战:从 Prompt 到生产级智能",
+          "url": "https://zhuanlan.zhihu.com/p/2074978421462000007",
+          "status": "PARTIAL_TEXT",
+          "length": 1009,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "能大致讲一下AI Agent的原理吗? - 知乎",
+          "url": "https://www.zhihu.com/question/4838236459/answer/2103809517507064157",
+          "status": "PARTIAL_TEXT",
+          "length": 1015,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "读懂AI Agent:基于大模型的智能体(类openclawd的框架通解) - ",
+          "url": "https://zhuanlan.zhihu.com/p/657937696",
+          "status": "PARTIAL_TEXT",
+          "length": 1048,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent主流架构全解析:从单Agent到企业级Workflow - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2098454301756617959",
+          "status": "PARTIAL_TEXT",
+          "length": 1098,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent开发路线图2025:从入门到精通,一文读懂智能体技术 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1985379253525697644",
+          "status": "PARTIAL_TEXT",
+          "length": 1115,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "为什么开发一个 AI Agent 看似容易,但真正让它「好用」却如此困难?技术瓶",
+          "url": "https://www.zhihu.com/question/1891113677651955809/answer/1939789651599679963",
+          "status": "PARTIAL_TEXT",
+          "length": 1050,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:主要",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Self-Improving Agent · 两篇综述文章 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2064718097500655950",
+          "status": "PARTIAL_TEXT",
+          "length": 1122,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "传统 Agent 框架已经被Skills取代 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2039105611418308885",
+          "status": "PARTIAL_TEXT",
+          "length": 1052,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "【事儿说】AI Agent核心架构深度解析 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2103244755803060022",
+          "status": "PARTIAL_TEXT",
+          "length": 1016,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "DeepSeek 发文探讨 Super-agent 架构,不再只是聊天工具,而应",
+          "url": "https://zhuanlan.zhihu.com/p/2100545496150549684",
+          "status": "PARTIAL_TEXT",
+          "length": 1084,
+          "matched": [
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent 详解:从入门到精通 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2100961324679411458",
+          "status": "PARTIAL_TEXT",
+          "length": 1137,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "在AI盛行到当下,学编程还有意义吗? - 知乎",
+          "url": "https://www.zhihu.com/question/1984606935199266380/answer/2018253537826620492",
+          "status": "PARTIAL_TEXT",
+          "length": 519,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent的技术演进与产业洞察 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1937541630711276272",
+          "status": "PARTIAL_TEXT",
+          "length": 1013,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Agent - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2096311821451932954",
+          "status": "PARTIAL_TEXT",
+          "length": 1020,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从聊天到办事:“华米荣OV”的AI助手之争 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2104338950500438723",
+          "status": "PARTIAL_TEXT",
+          "length": 1068,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "LLM 推理降本的六层技术栈:从硅片到工程的全链路解析 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2017238938901828205",
+          "status": "PARTIAL_TEXT",
+          "length": 1023,
+          "matched": [
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Agent案例分析:MiroMind研究智能体项目 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1975522479066861855",
+          "status": "PARTIAL_TEXT",
+          "length": 754,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "(内含免费资料)2025-2026 AI Agent技术演进与发展趋势综述 - ",
+          "url": "https://zhuanlan.zhihu.com/p/2025598605478642681",
+          "status": "PARTIAL_TEXT",
+          "length": 1010,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从痛点到落地:AI Agent如何用工具调用解决真实业务难题 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2102883097083695541",
+          "status": "PARTIAL_TEXT",
+          "length": 1062,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "面向科学的科学AI智能体:任务、架构、评估与挑战综述 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2099084036253787866",
+          "status": "PARTIAL_TEXT",
+          "length": 1006,
+          "matched": [
+            "title:ai",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从投研、短剧到知识检索,拆完这几个Agent,我才知道AI落地卡在哪 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2104320434477049033",
+          "status": "PARTIAL_TEXT",
+          "length": 1013,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "为什么 AI Agent 喊了两年,落地的还是少 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2096281441541820981",
+          "status": "PARTIAL_TEXT",
+          "length": 1296,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent 技术体系拆解:30个必须掌握的核心概念(附学习路径) - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1981745225950064790",
+          "status": "PARTIAL_TEXT",
+          "length": 822,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "为什么 Agent 是下一代人机交互的关键?一文看懂 Agent、传统编程与 W",
+          "url": "https://zhuanlan.zhihu.com/p/1987101754261780132",
+          "status": "PARTIAL_TEXT",
+          "length": 1050,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "【第一篇】LangGraph 实战教程:从 Python 代码理解 Agent ",
+          "url": "https://zhuanlan.zhihu.com/p/2104601030533068071",
+          "status": "PARTIAL_TEXT",
+          "length": 1056,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "万字图文逐章精读《An Illustrated Guide to AI Agen",
+          "url": "https://zhuanlan.zhihu.com/p/2099466381741896748",
+          "status": "PARTIAL_TEXT",
+          "length": 1029,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "深入了解 AI Agent 架构:完整技术解析 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2043615510366093718",
+          "status": "PARTIAL_TEXT",
+          "length": 852,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:技术",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Research Agents 与科研自动化:从文献阅读到实验设计 - 知",
+          "url": "https://zhuanlan.zhihu.com/p/2055731777050775619",
+          "status": "PARTIAL_TEXT",
+          "length": 2326,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI时代还有必要学编程吗? - 知乎",
+          "url": "https://www.zhihu.com/question/2011117101591589597/answer/2104560453196190820",
+          "status": "PARTIAL_TEXT",
+          "length": 579,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Node.js 之父:代码交给 AI 以后,真正的工作变成担保 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2103431747539158816",
+          "status": "PARTIAL_TEXT",
+          "length": 1013,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "一文搞懂Agent!AI智能体总结:LLM架构演进、设计模式解析与核心组件实战 ",
+          "url": "https://zhuanlan.zhihu.com/p/2001813606778565124",
+          "status": "PARTIAL_TEXT",
+          "length": 1025,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent 的典型应用场景有哪些? - 知乎",
+          "url": "https://www.zhihu.com/question/1930729478453191616/answer/1997789700015026470",
+          "status": "PARTIAL_TEXT",
+          "length": 699,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent 架构发展演进:从符号推理到神经生成的范式变革 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2039670412628451907",
+          "status": "PARTIAL_TEXT",
+          "length": 1041,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "app_store",
+          "title": "‎ DeepSeek - AI 智能助手 App - App Store",
+          "url": "https://apps.apple.com/cn/app/deepseek-ai-%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/id673759734",
+          "status": "FULL_TEXT",
+          "length": 13317,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "tool_directory",
+          "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+          "url": "https://ai-bot.cn/",
+          "status": "FULL_TEXT",
+          "length": 29654,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent 架构万字综述:从单循环 Agent 到多智能体协作 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2065835617074917857",
+          "status": "PARTIAL_TEXT",
+          "length": 990,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "如何高效使用AI大模型应用(二十三) - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2098018522681104056",
+          "status": "PARTIAL_TEXT",
+          "length": 1068,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent:热潮之下的理性审视 —— 从实践出发谈其边界与适配场景 - 知",
+          "url": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+          "status": "PARTIAL_TEXT",
+          "length": 894,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "WorkBuddy 深度技术拆解:腾讯「桌面 AI 同事」的架构哲学与工程实现 ",
+          "url": "https://zhuanlan.zhihu.com/p/2069832327576958704",
+          "status": "PARTIAL_TEXT",
+          "length": 1033,
+          "matched": [
+            "title:ai",
+            "title:技术",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "DeepSeek Super-agent 拆解:最值得抄的不是”自主”,是它给自",
+          "url": "https://zhuanlan.zhihu.com/p/2100920745840977298",
+          "status": "PARTIAL_TEXT",
+          "length": 1025,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent 抵达临界点:从能力竞赛到基建狂欢 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2027865683510269676",
+          "status": "PARTIAL_TEXT",
+          "length": 1096,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "tool_directory",
+          "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+          "url": "https://ai-bot.cn/",
+          "status": "SUMMARY_ONLY",
+          "length": 69,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent 的「长程任务能力」,究竟是靠更强的模型,还是靠更好的记忆、规划",
+          "url": "https://www.zhihu.com/question/2077824745517617230/answer/2080461113095894255",
+          "status": "PARTIAL_TEXT",
+          "length": 452,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "在AI快速迭代的今天,还有学编程的必要吗? - 知乎",
+          "url": "https://www.zhihu.com/question/2028491034863104183/answer/2043264336219600301",
+          "status": "PARTIAL_TEXT",
+          "length": 995,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Research Agents 与科研自动化:从文献阅读到实验设计 - 知",
+          "url": "https://zhuanlan.zhihu.com/p/2055731777050775619",
+          "status": "PARTIAL_TEXT",
+          "length": 1010,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "tool_directory",
+          "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+          "url": "https://ai-bot.cn/",
+          "status": "PARTIAL_TEXT",
+          "length": 29656,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Agent 架构七档:先定档位,再谈框架 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2096567277416140859",
+          "status": "PARTIAL_TEXT",
+          "length": 1023,
+          "matched": [
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Agent开发教程系列-(1)初识智能体 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2108579720824632965",
+          "status": "PARTIAL_TEXT",
+          "length": 1014,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高",
+          "url": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+          "status": "PARTIAL_TEXT",
+          "length": 1009,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "一张图看懂AIAgent的完整技术体系 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2099438375254103986",
+          "status": "PARTIAL_TEXT",
+          "length": 1014,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "万物皆可协同:深度解构 AI Agent Swarm 的架构演进、工程暗礁与未来",
+          "url": "https://zhuanlan.zhihu.com/p/2017265862168557106",
+          "status": "PARTIAL_TEXT",
+          "length": 1008,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "中小企业真的需要「AI Agent 协作」吗?一位数字化落地者的三年踩坑实录 -",
+          "url": "https://zhuanlan.zhihu.com/p/2103229649484505301",
+          "status": "PARTIAL_TEXT",
+          "length": 639,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "推理成本直降78%、API费用降低97%,aiXcoder开源aiXcompac",
+          "url": "https://zhuanlan.zhihu.com/p/2104267173107601821",
+          "status": "PARTIAL_TEXT",
+          "length": 1010,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "中国AI Agent行业研究报告(二) - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+          "status": "PARTIAL_TEXT",
+          "length": 825,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI学习Agent系列篇1:Agent本质与自主性设计——从LLM到自主决策系统",
+          "url": "https://zhuanlan.zhihu.com/p/2068108038150567398",
+          "status": "PARTIAL_TEXT",
+          "length": 993,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "不改权重的终身学习:AI Agent 的“可塑性”架构与技能自演进深度解构 - ",
+          "url": "https://zhuanlan.zhihu.com/p/2092254476023379538",
+          "status": "PARTIAL_TEXT",
+          "length": 1225,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI 是抢走了我们的工作,还是给了我们新的可能? - 知乎",
+          "url": "https://www.zhihu.com/question/2016889470092272129/answer/2109413489567592597",
+          "status": "PARTIAL_TEXT",
+          "length": 528,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Gartner发布2027十大技术趋势:非文本AI是核心主题,Harness是未",
+          "url": "https://zhuanlan.zhihu.com/p/2101086033911850524",
+          "status": "PARTIAL_TEXT",
+          "length": 1042,
+          "matched": [
+            "title:ai",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从 Bun 到 Deno,AI 时代的开发工具正在经历什么? - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2093014201618928200",
+          "status": "PARTIAL_TEXT",
+          "length": 1057,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从 Demo 到生产——AI Agent 的基础设施缺口 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2096284954023944837",
+          "status": "PARTIAL_TEXT",
+          "length": 1275,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent产品评测与应用图谱 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1936910882207667389",
+          "status": "PARTIAL_TEXT",
+          "length": 874,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从痛点到落地:AI Agent如何用工具调用解决真实业务难题 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2102883097083695541",
+          "status": "PARTIAL_TEXT",
+          "length": 1039,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+          "status": "PARTIAL_TEXT",
+          "length": 1014,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI时代下,学习一门编程语言是否还有意义? - 知乎",
+          "url": "https://www.zhihu.com/question/2081685100555677809/answer/2104590287020487526",
+          "status": "PARTIAL_TEXT",
+          "length": 886,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI 硬件和直接用 AI 大模型相比,改善工作流方面有啥根本区别?真能提升效率,",
+          "url": "https://www.zhihu.com/question/2100600459778057394/answer/2102911680191766777",
+          "status": "PARTIAL_TEXT",
+          "length": 578,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Harness:统一Agent记忆、技能与协议的架构范式 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2032784190639433132",
+          "status": "PARTIAL_TEXT",
+          "length": 1019,
+          "matched": [
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "【建议收藏】2026 AI Agent 智能体全景报告:技术架构、商业化路径与产",
+          "url": "https://zhuanlan.zhihu.com/p/2098155423744386988",
+          "status": "PARTIAL_TEXT",
+          "length": 438,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:技术",
+            "title:术架",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "四大 AI新方向 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2104661817188532515",
+          "status": "PARTIAL_TEXT",
+          "length": 751,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "全网最全的 DeepSeek 使用指南，99%的人都不知道的使用 ...",
+          "url": "https://www.aigc.cn/deepseek-guide",
+          "status": "FULL_TEXT",
+          "length": 4108,
+          "matched": [
+            "url:ai"
+          ]
+        },
+        {
+          "kind": "homepage",
+          "title": "百度 AI 开放平台-全球领先的人工智能服务平台",
+          "url": "https://ai.baidu.com/",
+          "status": "FULL_TEXT",
+          "length": 10713,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "documentation",
+          "title": "Making AI helpful for everyone - Google ",
+          "url": "https://developers.google.cn/ai/",
+          "status": "PARTIAL_TEXT",
+          "length": 18505,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent主流架构全解析:从单Agent到企业级Workflow - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2098454301756617959",
+          "status": "PARTIAL_TEXT",
+          "length": 1150,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Self-Improving Agent · 两篇综述文章 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2064718097500655950",
+          "status": "PARTIAL_TEXT",
+          "length": 1153,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "paper",
+          "title": "Agent综述论文火了,10大技术路径一文看尽 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1911396119721780653",
+          "status": "PARTIAL_TEXT",
+          "length": 1013,
+          "matched": [
+            "title:agent",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Agent 技术思考总结 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2079221579507152764",
+          "status": "PARTIAL_TEXT",
+          "length": 1023,
+          "matched": [
+            "title:agent",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "300条AI科研轨迹,299条被检出问题!清华团队发布RIDAR - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2097730160174818328",
+          "status": "PARTIAL_TEXT",
+          "length": 1051,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "paper",
+          "title": "9000篇AI Agent论文背后:我从中看到了Agent技术的三个趋势 - 知",
+          "url": "https://zhuanlan.zhihu.com/p/2073835311596049080",
+          "status": "PARTIAL_TEXT",
+          "length": 1021,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:技术"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "让 Agent 在真实环境中持续进化:从轨迹采集、模型微调到推理加速的工程闭环 ",
+          "url": "https://zhuanlan.zhihu.com/p/2104213204159221852",
+          "status": "PARTIAL_TEXT",
+          "length": 1766,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI 是抢走了我们的工作,还是给了我们新的可能? - 知乎",
+          "url": "https://www.zhihu.com/question/2016889470092272129/answer/2103768576423478378",
+          "status": "PARTIAL_TEXT",
+          "length": 869,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "跨界融合!百度 LoongFlow 打通 Agent 与进化计算,开创 AI 自",
+          "url": "https://zhuanlan.zhihu.com/p/2000616064283846144",
+          "status": "PARTIAL_TEXT",
+          "length": 1099,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "手搓 AI Agent 03:长出手脚——Tool 系统设计 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2103782206602754004",
+          "status": "PARTIAL_TEXT",
+          "length": 1066,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从试点到落地 跨越AI Agent 最后一公里鸿沟 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2092921985475010933",
+          "status": "PARTIAL_TEXT",
+          "length": 1021,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "认真说,ai可以取代人类吗? - 知乎",
+          "url": "https://www.zhihu.com/question/6782975731/answer/2051409597940895919",
+          "status": "PARTIAL_TEXT",
+          "length": 1038,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高",
+          "url": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+          "status": "PARTIAL_TEXT",
+          "length": 1102,
+          "matched": [
+            "title:ai",
+            "title:agent",
+            "title:架构"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "LLM之Agent(128)|从“会回答”到“能交付”:深度解读《AI Agen",
+          "url": "https://zhuanlan.zhihu.com/p/2108848006757881844",
+          "status": "PARTIAL_TEXT",
+          "length": 1041,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "official_product",
+          "title": "What is artificial intelligence ( AI )? ",
+          "url": "https://www.ibm.com/think/topics/artificial-intelligence",
+          "status": "PARTIAL_TEXT",
+          "length": 29639,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "【进化】中小企业 AI 引入的四个阶段与三类场景(下篇) - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2037295642536564667",
+          "status": "PARTIAL_TEXT",
+          "length": 1017,
+          "matched": [
+            "title:ai"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Agent系列10.2-多Agent框架格局 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2097230751393658679",
+          "status": "PARTIAL_TEXT",
+          "length": 1990,
+          "matched": [
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent 详解:从入门到精通 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2100961324679411458",
+          "status": "PARTIAL_TEXT",
+          "length": 1248,
+          "matched": [
+            "title:ai",
+            "title:agent"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "深度研究智能体(Deep Research Agent)全面综述:从技术架构到未",
+          "url": "https://zhuanlan.zhihu.com/p/1926055354426458199",
+          "status": "PARTIAL_TEXT",
+          "length": 1064,
+          "matched": [
+            "title:agent",
+            "title:技术",
+            "title:术架",
+            "title:架构"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q5-python",
+      "query": "Python 3.13 free-threading 的性能与兼容性",
+      "note": "no-new-value 任务主题",
+      "total": 160,
+      "accepted": 6,
+      "byKind": {
+        "article": 4,
+        "homepage": 1,
+        "documentation": 1
+      },
+      "acceptedSamples": [
+        {
+          "kind": "article",
+          "title": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行",
+          "url": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+          "status": "PARTIAL_TEXT",
+          "length": 1034,
+          "matched": [
+            "title:python"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "【第一篇】LangGraph 实战教程:从 Python 代码理解 Agent ",
+          "url": "https://zhuanlan.zhihu.com/p/2104601030533068071",
+          "status": "PARTIAL_TEXT",
+          "length": 1056,
+          "matched": [
+            "title:python"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Python 基础教程 | 菜鸟教程",
+          "url": "https://www.runoob.com/python/python-tutorial.html",
+          "status": "FULL_TEXT",
+          "length": 6855,
+          "matched": [
+            "title:python"
+          ]
+        },
+        {
+          "kind": "homepage",
+          "title": "Welcome to Python .org",
+          "url": "https://www.python.org/",
+          "status": "SUMMARY_ONLY",
+          "length": 123,
+          "matched": [
+            "title:python"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "Harness:统一Agent记忆、技能与协议的架构范式 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2032784190639433132",
+          "status": "PARTIAL_TEXT",
+          "length": 1019,
+          "matched": [
+            "title:能与"
+          ]
+        },
+        {
+          "kind": "documentation",
+          "title": "Download Python | Python .org",
+          "url": "https://www.python.org/getit/",
+          "status": "FULL_TEXT",
+          "length": 27858,
+          "matched": [
+            "title:python"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q6-remote",
+      "query": "远程办公生产力 工具 对比",
+      "note": "counter 任务主题",
+      "total": 160,
+      "accepted": 16,
+      "byKind": {
+        "article": 11,
+        "homepage": 2,
+        "tool_directory": 3
+      },
+      "acceptedSamples": [
+        {
+          "kind": "article",
+          "title": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行",
+          "url": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+          "status": "PARTIAL_TEXT",
+          "length": 1034,
+          "matched": [
+            "title:对比"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "【AI Agent 面试】6 个真实 Agent 失败案例:为什么 Demo 能",
+          "url": "https://zhuanlan.zhihu.com/p/2100617649361310514",
+          "status": "PARTIAL_TEXT",
+          "length": 995,
+          "matched": [
+            "title:生产"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "AI Agent Architecture 实战:从 Prompt 到生产级智能",
+          "url": "https://zhuanlan.zhihu.com/p/2074978421462000007",
+          "status": "PARTIAL_TEXT",
+          "length": 1009,
+          "matched": [
+            "title:生产"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "关于中国推行分布式远程办公模式的建议 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2022702570385281272",
+          "status": "PARTIAL_TEXT",
+          "length": 1040,
+          "matched": [
+            "title:远程",
+            "title:程办",
+            "title:办公"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "DeepSeek 发文探讨 Super-agent 架构,不再只是聊天工具,而应",
+          "url": "https://zhuanlan.zhihu.com/p/2100545496150549684",
+          "status": "PARTIAL_TEXT",
+          "length": 1084,
+          "matched": [
+            "title:工具"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "远程办公,效率高了还是低了?|《自然》长文 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/694989515",
+          "status": "PARTIAL_TEXT",
+          "length": 1028,
+          "matched": [
+            "title:远程",
+            "title:程办",
+            "title:办公"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从痛点到落地:AI Agent如何用工具调用解决真实业务难题 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2102883097083695541",
+          "status": "PARTIAL_TEXT",
+          "length": 1062,
+          "matched": [
+            "title:工具"
+          ]
+        },
+        {
+          "kind": "homepage",
+          "title": "贝锐向日葵 远程 控制软件- 远程 桌面连接控制- 远程 协助/ 远程 ...",
+          "url": "https://sunlogin.oray.com/",
+          "status": "SUMMARY_ONLY",
+          "length": 61,
+          "matched": [
+            "title:远程"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "探索未来工作模式:远程工作的优势与挑战 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/26412130062",
+          "status": "PARTIAL_TEXT",
+          "length": 937,
+          "matched": [
+            "title:远程"
+          ]
+        },
+        {
+          "kind": "tool_directory",
+          "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+          "url": "https://ai-bot.cn/",
+          "status": "FULL_TEXT",
+          "length": 29654,
+          "matched": [
+            "title:工具"
+          ]
+        },
+        {
+          "kind": "tool_directory",
+          "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+          "url": "https://ai-bot.cn/",
+          "status": "SUMMARY_ONLY",
+          "length": 69,
+          "matched": [
+            "title:工具"
+          ]
+        },
+        {
+          "kind": "tool_directory",
+          "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+          "url": "https://ai-bot.cn/",
+          "status": "PARTIAL_TEXT",
+          "length": 29656,
+          "matched": [
+            "title:工具"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从 Bun 到 Deno,AI 时代的开发工具正在经历什么? - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2093014201618928200",
+          "status": "PARTIAL_TEXT",
+          "length": 1057,
+          "matched": [
+            "title:工具"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从 Demo 到生产——AI Agent 的基础设施缺口 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2096284954023944837",
+          "status": "PARTIAL_TEXT",
+          "length": 1275,
+          "matched": [
+            "title:生产"
+          ]
+        },
+        {
+          "kind": "article",
+          "title": "从痛点到落地:AI Agent如何用工具调用解决真实业务难题 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2102883097083695541",
+          "status": "PARTIAL_TEXT",
+          "length": 1039,
+          "matched": [
+            "title:工具"
+          ]
+        },
+        {
+          "kind": "homepage",
+          "title": "ToDesk 远程 桌面软件-免费安全流畅的 远程 连接电脑手机",
+          "url": "https://www.todesk.com/",
+          "status": "SUMMARY_ONLY",
+          "length": 63,
+          "matched": [
+            "title:远程"
+          ]
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "file": "02a0ebfd6a1bd09f5128294320c99437d12a8df68c593ff665c3dd18c5977d97.json",
+      "url": "https://zhuanlan.zhihu.com/p/698629022",
+      "title": "nodejs概述 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 771,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "070f6f00aef5a9b1c087799a314326e93604741f11b469f398cba8e777f5bdf8.json",
+      "url": "https://www.zhihu.com/question/2106030066861700487/answer/2106041709465450263",
+      "title": "AI Agent 能参与大模型训练吗? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1052,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b.json",
+      "url": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+      "title": "AI智能体(二):Agent 前沿进展与关键瓶颈 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1033,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "085c2ba0e89623a908a18f75e05651e1ccfe01875cb611b965faed82a3b452b8.json",
+      "url": "https://nodejs.cn/",
+      "title": "Node .js 中文网",
+      "status": "FULL_TEXT",
+      "length": 1676,
+      "kind": "homepage",
+      "sourceType": "unknown",
+      "homepage": true
+    },
+    {
+      "file": "08bd4c76fecfc832ddfe7c286422f2041c3f9df425999e9e55f1fe43a0142436.json",
+      "url": "https://zhuanlan.zhihu.com/p/1919046969076195976",
+      "title": "深入浅出完整解析AI Agent(AI智能体)的核心基础知识 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1057,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "0c6b060d1b89e6857a0a36f5a8fd68c499b5de9cab6db993231412fc9826e7c2.json",
+      "url": "https://zhuanlan.zhihu.com/p/2025209898527461600",
+      "title": "驾驭工程HarnessEngineering:2026年AI行业被遗忘的万亿金矿 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1131,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "0d11e22f249766fdf8730d5fd758d8096b69367120676683b1f6abf9e6d97718.json",
+      "url": "https://zhuanlan.zhihu.com/p/2105652584010855459",
+      "title": "大模型发展的逻辑及方向(第二章 现状解构:大模型的“四层技术栈”) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1012,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "108646397ea8e4710e53c71b528298db050c978707ed88d79f5fe7794e90b25f.json",
+      "url": "https://zhuanlan.zhihu.com/p/2045556443147920926",
+      "title": "AI research - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1290,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674.json",
+      "url": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+      "title": "Python-Use 技术路线拆解:AI Agent 如何从自然语言走到真实执行?对比 AiPy、Open Interpreter 与 Manus - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1034,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "14e31af399a74a5587ebbe576c0b9ed47302b0e1d78e296d0fd0c7ec07905a98.json",
+      "url": "https://ai.baidu.com/",
+      "title": "百度 AI 开放平台-全球领先的人工智能服务平台",
+      "status": "SUMMARY_ONLY",
+      "length": 62,
+      "kind": "homepage",
+      "sourceType": "unknown",
+      "homepage": true
+    },
+    {
+      "file": "189291e719c449d256f0dbdc2349249ff77c911d745318f0d426b0e00d593aac.json",
+      "url": "https://zhuanlan.zhihu.com/p/2095524421255557442",
+      "title": "从 BERT、GPT 到 Jev:一文看懂大模型架构的演进与分化 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1006,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "1ce36a3d820f772095e79b4c94ee537848e077010fd06091c865682de8d2dfcf.json",
+      "url": "https://zhuanlan.zhihu.com/p/2100634875346806501",
+      "title": "大模型竞争进入下半场:速度正在成为新的竞争力 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1037,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "1eae962819c03efac32fd8d706756d9683e9c6b3810aa49875d5298e1703c893.json",
+      "url": "https://zhuanlan.zhihu.com/p/2094534231519188400",
+      "title": "Agent 技术演进 从一个会聊天的大模型,到真正能够自主完成任务的智能体 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1012,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "1f165527a07cb07eaa7cddef0f5e1eb250ae6f0237e6e9e44620cb800e0d3c9d.json",
+      "url": "https://zhuanlan.zhihu.com/p/2029637222589035459",
+      "title": "AI智能体研究方向和趋势(二)--困难与挑战 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 563,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "2030b4627d94ee6d5839e879799b367bfc1e492bb622d78f0d9e5aad2dd227c3.json",
+      "url": "https://dictionary.cambridge.org/zhs/%E8%AF%8D%E5%85%B8/%E6%B1%89%E8%AF%AD-%E7%AE%80%E4%BD%93-%E8%8B%B1%E8%AF%AD/%E8%A1%A5%E5%85%85",
+      "title": "补充 | 简体中文-英语翻译——剑桥词典",
+      "status": "FULL_TEXT",
+      "length": 19928,
+      "kind": "dictionary",
+      "sourceType": "unknown",
+      "homepage": false
+    },
+    {
+      "file": "21e0d1eaadf0f03271eb7e9267b7974ce1cda329cee5f030b59341392a356b2e.json",
+      "url": "https://www.zhihu.com/question/2055670212880552363/answer/2109382162269089813",
+      "title": "有哪些适合从零学习、拆解源码的开源AI‑Agent项目?希望能区分入门、进阶、工程落地级? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1038,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "2663a391596deda6c5110a97ac6c07840cbb869d7ba50f3408d1b02e882df187.json",
+      "url": "https://zhuanlan.zhihu.com/p/2055282539317798096",
+      "title": "AI合规-全球主要大模型道德与法律约束全景 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1171,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "26a7b518aa701d8c847b99e32d2189eeea044a3580e4968d3c1cc745b1884db7.json",
+      "url": "https://zhuanlan.zhihu.com/p/2102043380343747136",
+      "title": "AI 都会写代码了,还有必要学编程吗? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1040,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "26c0a10bb3d49cb42d93c78e2cfd8ea271fbafe211a7649d06ab4c9baa37c168.json",
+      "url": "https://zhuanlan.zhihu.com/p/2096281441541820981",
+      "title": "为什么 AI Agent 喊了两年,落地的还是少 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1585,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "2798b91d25889e03941c679aac81d749ed3046522a99b45b7ab6ea263c37a275.json",
+      "url": "https://zhuanlan.zhihu.com/p/2061465442733052266",
+      "title": "十三种流行 AI Agent 架构模式完全指南(2026版) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1303,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "299a337828ad4cb2a5871094d20298bbcff9af78a0d30f498e28ee08889b782a.json",
+      "url": "https://zhuanlan.zhihu.com/p/2100617649361310514",
+      "title": "【AI Agent 面试】6 个真实 Agent 失败案例:为什么 Demo 能跑通,生产环境却频频翻车? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 995,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "2a11e1c5d728301577184b8e55dffe5038f6a7f187967983bdd01d774454c750.json",
+      "url": "https://www.zhihu.com/question/1986872411988173762/answer/2039711105824577213",
+      "title": "Agent目前最大的瓶颈是什么? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 582,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e.json",
+      "url": "https://www.zhihu.com/question/669033840/answer/12803757105",
+      "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 857,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "308e81f3fc9a9baeb70f6ce4271c6cb2cc9bf5b267280d56dde5655cc1f5a2c3.json",
+      "url": "https://zhuanlan.zhihu.com/p/1926055354426458199",
+      "title": "深度研究智能体(Deep Research Agent)全面综述:从技术架构到未来挑战 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1113,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "30b548e6783f3578e60297879139dc77ec1f707ae1b2d8d6ec0ab25b5f69b9ac.json",
+      "url": "https://zhuanlan.zhihu.com/p/163265757",
+      "title": "node学习笔记 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1054,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "31397e684a882fbcb4cd18f5c0a6fd555a6eb8a180b5119d1993ce277c77daba.json",
+      "url": "https://www.zhihu.com/question/2039825685275992452/answer/2105679596008092504",
+      "title": "未来AI智能真的会取代人类吗? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 612,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "31aa88762c0f0a6111a2545a835ce13878915718fc997d8fcc3f9743cb823474.json",
+      "url": "https://zhuanlan.zhihu.com/p/2100903057928229079",
+      "title": "万字长文!吃透《AI Agents: The Definitive Guide》:从大模型走向高可靠智能体系统的终极工程全景 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1285,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "33710b5a4fd1addc240d608fa175f5977bba4a3ff11bd94da79ac7f810833961.json",
+      "url": "https://zhuanlan.zhihu.com/p/2106405147035420572",
+      "title": "蝴蝶VIS|经典芳碳,实力经久不衰! - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 642,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125.json",
+      "url": "https://www.zhihu.com/question/666164907/answer/62803619598",
+      "title": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 349,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "34674306476acfa0dd7ecc9d537616904564e906298d7169b90810c2341cf88e.json",
+      "url": "https://www.apple.com.cn/iphone/",
+      "title": "iPhone - Apple (中国大陆)",
+      "status": "FULL_TEXT",
+      "length": 11763,
+      "kind": "official_product",
+      "sourceType": "unknown",
+      "homepage": false
+    },
+    {
+      "file": "355f387dcf5b5bc93e8568c5002cee57728322c601f24823e29a71fb4a61d113.json",
+      "url": "https://zhuanlan.zhihu.com/p/2109418810512101570",
+      "title": "AI会让工作岗位变多还是变少?两段相似的历史,给出了完全不同的答案 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1057,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "35716d6e53d32daccec196d9d1a15826a265cf5a89f5afd5b93fc4ee8b580d79.json",
+      "url": "https://zhuanlan.zhihu.com/p/2106617820809257408",
+      "title": "再论国内头部AI大模型和AI桌面 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1056,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "396588832ada53bcd3848178a80eed293c87dea28b558bb7d0dc11ee00327435.json",
+      "url": "https://zhuanlan.zhihu.com/p/2109293929728364885",
+      "title": "中小企业AI智能体平台选型与落地实操指南(2026) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1144,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "39f63c646ebd18f9fe15b2bede251cd61fed5c71476636a2a422e215bf145175.json",
+      "url": "https://zhuanlan.zhihu.com/p/1949244324261914347",
+      "title": "搞懂这5个模块,你才真的懂AI Agent - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1059,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "3a5250d103443384b33b8a7ebbc025d447cf920d3f65e328fb769137ec4c0edf.json",
+      "url": "https://zhuanlan.zhihu.com/p/2098454301756617959",
+      "title": "AI Agent主流架构全解析:从单Agent到企业级Workflow - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1054,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "3a5323cc0583c8673839e5d0201ff4b0fadc52c459719c72373b3a870836751d.json",
+      "url": "https://zhuanlan.zhihu.com/p/1902489499805657053",
+      "title": "2025年新手乒乓球拍推荐!乒乓球拍如何选择?乒乓球拍那个牌子好?性价比哪家强?(蝴蝶/红双喜/帝斯蓝卡/克罗帝曼/斯帝卡) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1028,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "3afbc03bad3a6a59910d2a3c51340d802be48867998cb0c051a3270ff5e31f67.json",
+      "url": "https://zhuanlan.zhihu.com/p/2074978421462000007",
+      "title": "AI Agent Architecture 实战:从 Prompt 到生产级智能体系统的架构设计 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1009,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "3c80e9242f94f8652da799132306f5718ba994faa1972f954c3651f010de2782.json",
+      "url": "https://www.zhihu.com/question/4838236459/answer/2103809517507064157",
+      "title": "能大致讲一下AI Agent的原理吗? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1015,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "3ebb037254c1d8be479ea9c9f9624a906ed020071543067ab48146ba888423bd.json",
+      "url": "https://zhuanlan.zhihu.com/p/657937696",
+      "title": "读懂AI Agent:基于大模型的智能体(类openclawd的框架通解) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1048,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "405d0c2e0d8446a03cca48adfa8f01eb52f5d3ff9b6baf5b4e5cd303ab68b200.json",
+      "url": "https://zhuanlan.zhihu.com/p/2098454301756617959",
+      "title": "AI Agent主流架构全解析:从单Agent到企业级Workflow - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1098,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "45ebce9d80b7c253dd38aa8b3938959cf2d505eff89e7957179956b35e406c4d.json",
+      "url": "https://zhuanlan.zhihu.com/p/2022702570385281272",
+      "title": "关于中国推行分布式远程办公模式的建议 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1040,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "480b81f8310892e3ff0e198c5288a1e4b543caabcdf416cebc2ed41bfe39e860.json",
+      "url": "https://zhuanlan.zhihu.com/p/1985379253525697644",
+      "title": "AI Agent开发路线图2025:从入门到精通,一文读懂智能体技术 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1115,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "48f1c33c34027116d3baf1f4a079e3980fea74e31cfa32c203519f334a50168a.json",
+      "url": "https://www.zhihu.com/question/1891113677651955809/answer/1939789651599679963",
+      "title": "为什么开发一个 AI Agent 看似容易,但真正让它「好用」却如此困难?技术瓶颈主要在哪里? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1050,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "49ad613fd004508aba168f392933b04ec8633a77f1a613a9f698136977918c96.json",
+      "url": "https://zhuanlan.zhihu.com/p/2064718097500655950",
+      "title": "Self-Improving Agent · 两篇综述文章 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1122,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09.json",
+      "url": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+      "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 622,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "4b4cb5334f6653e4d940bae72eb939411df24c6419bed35ddbe1d59b31d2637b.json",
+      "url": "https://zhuanlan.zhihu.com/p/2039105611418308885",
+      "title": "传统 Agent 框架已经被Skills取代 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1052,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "4b51fca5a6a06971258857fa15954998a11758d1cdc3ac75ab8a76c7fd05f5b8.json",
+      "url": "https://www.zhihu.com/question/1999251492956312639/answer/2097059190502119185",
+      "title": "现在人工智能如此发达还有必要学习编程语言么? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 325,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "4b6847e20b2807234a0541f11f742fac36194da8e883b8464cde5cc9c5e06cd0.json",
+      "url": "https://zhuanlan.zhihu.com/p/2103244755803060022",
+      "title": "【事儿说】AI Agent核心架构深度解析 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1016,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "4b8dd70c9283f2eb228b927dba56bc4547ee8b357631b5b5f76c7e4d261d04d7.json",
+      "url": "https://zhuanlan.zhihu.com/p/2100545496150549684",
+      "title": "DeepSeek 发文探讨 Super-agent 架构,不再只是聊天工具,而应该走向自主协作 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1084,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "4c0060b281d07c24ec556d221c6da6862577a291cebec05d0375c6bc3d5ff4cf.json",
+      "url": "https://zhuanlan.zhihu.com/p/2100961324679411458",
+      "title": "AI Agent 详解:从入门到精通 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1137,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "4c362df4befeeed90327829267a5b45b1341827f9c5a02a534d2c12ce8934572.json",
+      "url": "https://www.zhihu.com/question/1984606935199266380/answer/2018253537826620492",
+      "title": "在AI盛行到当下,学编程还有意义吗? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 519,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "4e4c3258867aa01afb5e3d90f0e24f3c395be9670a1051a7dae7d4f72f85fe16.json",
+      "url": "https://zhuanlan.zhihu.com/p/1937541630711276272",
+      "title": "AI Agent的技术演进与产业洞察 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1013,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "4ecb1664bbc4d47f92857e4eeec4e9bf2a460cbc0197ccad215ef8c4df0df77e.json",
+      "url": "https://zhuanlan.zhihu.com/p/2096311821451932954",
+      "title": "Agent - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1020,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "51c2089b3b5a3774689bd60c6760690c7510e05a16168404c2e35e12d8f07ac4.json",
+      "url": "https://zhuanlan.zhihu.com/p/2104338950500438723",
+      "title": "从聊天到办事:“华米荣OV”的AI助手之争 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1068,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "52ce6f20a49845c957b6911206a675150e44371a74d9a91f9a8867c2d7013421.json",
+      "url": "https://zhuanlan.zhihu.com/p/250693346",
+      "title": "红双喜乒乓球拍推荐选择攻略(热销爆款) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1053,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "533fd71546cf176249f1fce5b51720b29b90f6dfc9999dfb1f6b6069cf7e1ec1.json",
+      "url": "https://zhuanlan.zhihu.com/p/2017238938901828205",
+      "title": "LLM 推理降本的六层技术栈:从硅片到工程的全链路解析 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1023,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "54a6d83059cf30500e57ab9ba9b5c884692b0e9d2b5bdd5bb319a9ae164e7ebc.json",
+      "url": "https://zhuanlan.zhihu.com/p/694989515",
+      "title": "远程办公,效率高了还是低了?|《自然》长文 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1028,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "552ecec3b0365ed285740471744c89b3b42905691f10ffbf2f1a56d6e7c691fb.json",
+      "url": "https://zhuanlan.zhihu.com/p/1975522479066861855",
+      "title": "Agent案例分析:MiroMind研究智能体项目 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 754,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "596d6880eff5d2289d3f8e36675350ee36cb2dcbbfeffb378fa2569b617eaafc.json",
+      "url": "https://zhuanlan.zhihu.com/p/2025598605478642681",
+      "title": "(内含免费资料)2025-2026 AI Agent技术演进与发展趋势综述 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1010,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "5e4cbe5da8571d49b9208048c52484924fdcee220c2ca03de313828227fc6f3e.json",
+      "url": "https://zhuanlan.zhihu.com/p/2102883097083695541",
+      "title": "从痛点到落地:AI Agent如何用工具调用解决真实业务难题 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1062,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "5e5e21caeeda5193ebf238d452d00ed2b75ce0ffd4166b8daa0a305505f350ba.json",
+      "url": "https://zhuanlan.zhihu.com/p/2099084036253787866",
+      "title": "面向科学的科学AI智能体:任务、架构、评估与挑战综述 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1006,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "6242f0862e8105dfca05f730909bed9226a5f3e79b3152794bcae5e80a484946.json",
+      "url": "https://zhuanlan.zhihu.com/p/2104320434477049033",
+      "title": "从投研、短剧到知识检索,拆完这几个Agent,我才知道AI落地卡在哪 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1013,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "6499d54b85afcdcc06b8cd550cc1841388ace064766787934fbcb56b21a2cfa9.json",
+      "url": "https://zhuanlan.zhihu.com/p/2096281441541820981",
+      "title": "为什么 AI Agent 喊了两年,落地的还是少 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1296,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "6520ec29408f34e333ea8e745f0d0a83a380802833ee77864de75f8dcd4dca7a.json",
+      "url": "https://mp.v.qq.com/",
+      "title": "腾讯视频创作平台 - 开放 共赢 创作好时光",
+      "status": "FULL_TEXT",
+      "length": 22,
+      "kind": "homepage",
+      "sourceType": "unknown",
+      "homepage": true
+    },
+    {
+      "file": "6698813ac9a68f68386303bb42935a649405dafff00ea3b2f87859a6ccffe336.json",
+      "url": "https://zhuanlan.zhihu.com/p/1981745225950064790",
+      "title": "AI Agent 技术体系拆解:30个必须掌握的核心概念(附学习路径) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 822,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "67c14215a046bb9b27c67e63820ff987146c39ef55f19dc07d0a1e1e9364157e.json",
+      "url": "https://zhuanlan.zhihu.com/p/1987101754261780132",
+      "title": "为什么 Agent 是下一代人机交互的关键?一文看懂 Agent、传统编程与 Workflow 的本质区别 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1050,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "6ab9d64ff174898b4b147ac7dec5d6e9704cf08f3b8fdf848a7c0699447b6e88.json",
+      "url": "https://zhuanlan.zhihu.com/p/2104601030533068071",
+      "title": "【第一篇】LangGraph 实战教程:从 Python 代码理解 Agent 运行机制(Graph、Loop、Tool) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1056,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "6c12cef4b6fb27ab2ab45ca965c0dbe953f44c81ea74c76df20594fefa5b725d.json",
+      "url": "https://zhuanlan.zhihu.com/p/2099466381741896748",
+      "title": "万字图文逐章精读《An Illustrated Guide to AI Agents》:Google DeepMind 专家手绘解构自主智能体全景 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1029,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "6dcd067f152b7e32a4edfa1804b0368bbf2e492c073df5ae61fb8cd12f84d5ea.json",
+      "url": "https://zhuanlan.zhihu.com/p/2043615510366093718",
+      "title": "深入了解 AI Agent 架构:完整技术解析 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 852,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "6f00e86715772cb64268206443334b3994f8c5782632eab5074c2545edc13bfe.json",
+      "url": "https://zhuanlan.zhihu.com/p/2055731777050775619",
+      "title": "AI Research Agents 与科研自动化:从文献阅读到实验设计 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 2326,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "6facaa6bcd0fcaa0622375811435d56001c6a9f75ae01368a14c9f0dc03e6a1e.json",
+      "url": "https://sunlogin.oray.com/",
+      "title": "贝锐向日葵 远程 控制软件- 远程 桌面连接控制- 远程 协助/ 远程 ...",
+      "status": "SUMMARY_ONLY",
+      "length": 61,
+      "kind": "homepage",
+      "sourceType": "unknown",
+      "homepage": true
+    },
+    {
+      "file": "71b86b6369cef50c5c9439dac7ce76653f38855ea25fb890fac2a05081927a2e.json",
+      "url": "https://www.zhihu.com/question/2011117101591589597/answer/2104560453196190820",
+      "title": "AI时代还有必要学编程吗? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 579,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "71d90da00e1aeba75e30bdd260cdfb27b0b912a1bed76fae51e06edae0c93176.json",
+      "url": "https://zhuanlan.zhihu.com/p/26412130062",
+      "title": "探索未来工作模式:远程工作的优势与挑战 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 937,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "7235eb23802f766a352f425a58df7706984695ebf39758e24629b11eb3534d71.json",
+      "url": "https://zhuanlan.zhihu.com/p/2103431747539158816",
+      "title": "Node.js 之父:代码交给 AI 以后,真正的工作变成担保 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1013,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "73dfbb28a41d0da1fd0c74dd806913841b9b3c11becf24806f5e739fdd5f50dc.json",
+      "url": "https://zhuanlan.zhihu.com/p/2001813606778565124",
+      "title": "一文搞懂Agent!AI智能体总结:LLM架构演进、设计模式解析与核心组件实战 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1025,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "758b737f8bf9ae33b18438c2102d1d97649389593ec2cbdfb80a77a9e54a257d.json",
+      "url": "https://www.zhihu.com/question/1930729478453191616/answer/1997789700015026470",
+      "title": "AI Agent 的典型应用场景有哪些? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 699,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "758f8f640bdc4f285cc258a28b4aa253b9e008c6e903548d79a6d8241f40befb.json",
+      "url": "https://zhuanlan.zhihu.com/p/2039670412628451907",
+      "title": "AI Agent 架构发展演进:从符号推理到神经生成的范式变革 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1041,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "76a928e9056d9e28b9414f7b66f77653b693ccc4b5f6f952948e68131ddb962b.json",
+      "url": "https://zhuanlan.zhihu.com/p/2101752157053641076",
+      "title": "近一年主流大模型结构创新分析 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1396,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "786dd1f1eee299597e3b6202fdaa11402d17e0ca4e095c9bea76b48ddaf6c6a6.json",
+      "url": "https://zhuanlan.zhihu.com/p/2031123931684451210",
+      "title": "1. JavaScript 学习总览 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1038,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "795b6f79418e9bcaeb142d914bc6634e60cc1c436a38c5c42dcc3841db0e1fc3.json",
+      "url": "https://zhuanlan.zhihu.com/p/1917609419543394092",
+      "title": "日常训练用的乒乓球拍都有哪些品牌?区别在哪里? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1054,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "799faab8bec20cf8d22730bd543d02baf2d9593f51bbdb3af54a260d9308c3bd.json",
+      "url": "https://v.qq.com/channel/sports_new",
+      "title": "腾讯视频-体育频道-足球篮球赛事直播集锦-高清正版在线观看 ...",
+      "status": "FULL_TEXT",
+      "length": 482,
+      "kind": "article",
+      "sourceType": "unknown",
+      "homepage": false
+    },
+    {
+      "file": "7a87ce89e3b611d0a9119534f6e56a56be2f3e2ee971408b16dba55d96f249e2.json",
+      "url": "https://apps.apple.com/cn/app/deepseek-ai-%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/id6737597349",
+      "title": "‎ DeepSeek - AI 智能助手 App - App Store",
+      "status": "FULL_TEXT",
+      "length": 13317,
+      "kind": "app_store",
+      "sourceType": "official",
+      "homepage": false
+    },
+    {
+      "file": "7c497e420b3b78b87b73bc9d44e9138aaebf0c07b1b80ffe6fbd1ef312b2a510.json",
+      "url": "https://ai-bot.cn/",
+      "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+      "status": "FULL_TEXT",
+      "length": 29654,
+      "kind": "tool_directory",
+      "sourceType": "commercial",
+      "homepage": true
+    },
+    {
+      "file": "800a65df1956e3b80e5b8a035789c5f9287f11f1ef68ec660ea81d6238c599c3.json",
+      "url": "https://www.apple.com/iphone/",
+      "title": "iPhone - Apple",
+      "status": "FULL_TEXT",
+      "length": 29999,
+      "kind": "official_product",
+      "sourceType": "official",
+      "homepage": false
+    },
+    {
+      "file": "86c062cca39b63a3123931b7d1ad3b94bc296edf1ecdea236d53aa22d4721090.json",
+      "url": "https://zhuanlan.zhihu.com/p/2065835617074917857",
+      "title": "AI Agent 架构万字综述:从单循环 Agent 到多智能体协作 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 990,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "8713a10cd3547feee389bbc4eae416978c8962f859b846e35bd1f245ba87666c.json",
+      "url": "https://zhuanlan.zhihu.com/p/2098018522681104056",
+      "title": "如何高效使用AI大模型应用(二十三) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1068,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "87e6e05a526810db8e92c8dfee9c9d4bac674db530ff135c41db1e36511aa3b1.json",
+      "url": "https://zhuanlan.zhihu.com/p/1963964408582612504",
+      "title": "AI Agent:热潮之下的理性审视 —— 从实践出发谈其边界与适配场景 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 894,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "8819beb10832755b435215842e0a0bf94b2843ada1fcbefd2e2bd86a1fb40f75.json",
+      "url": "https://zhuanlan.zhihu.com/p/2069832327576958704",
+      "title": "WorkBuddy 深度技术拆解:腾讯「桌面 AI 同事」的架构哲学与工程实现 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1033,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "885f18c76de6a57ac63196fcb1cebbd1cb3b37f8713521aec59e3b9785a915a9.json",
+      "url": "https://zhuanlan.zhihu.com/p/2100920745840977298",
+      "title": "DeepSeek Super-agent 拆解:最值得抄的不是”自主”,是它给自己立的规矩 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1025,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "8b1515b34a6e6b03e6bb3c9c7ac316d58c9b9e5911ad41dbf7b331d149498a67.json",
+      "url": "https://zhuanlan.zhihu.com/p/2027865683510269676",
+      "title": "AI Agent 抵达临界点:从能力竞赛到基建狂欢 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1096,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "8ceb00542d01b7e2e7d0c9e894fe4ba1edc1379e69ec9832a64a501577dcb491.json",
+      "url": "https://zhuanlan.zhihu.com/p/1970965550260810757",
+      "title": "底板和胶皮的一些特点,以及如何选择。 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1011,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "8f9b08953a9ff886a4dbcfb15e5321639b40cf27a061f830201a1226294768f3.json",
+      "url": "https://ai-bot.cn/",
+      "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+      "status": "SUMMARY_ONLY",
+      "length": 69,
+      "kind": "tool_directory",
+      "sourceType": "commercial",
+      "homepage": true
+    },
+    {
+      "file": "8f9f8796c373fd49302269d453b49a33aeb81fdb0ed3663f14fc26dfac94bfc9.json",
+      "url": "https://www.zhihu.com/question/2077824745517617230/answer/2080461113095894255",
+      "title": "AI Agent 的「长程任务能力」,究竟是靠更强的模型,还是靠更好的记忆、规划和反馈机制? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 452,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "8fba4febf293e96f56ec84811d789c1924d009ba6d0b8c3587c6c67fccf36bb0.json",
+      "url": "https://www.zhihu.com/question/2028491034863104183/answer/2043264336219600301",
+      "title": "在AI快速迭代的今天,还有学编程的必要吗? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 995,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "90144235f23c31ff58fa07f0fab30418540ad2729f36712f6394fc352976ccbe.json",
+      "url": "https://nodejs.org/zh-cn",
+      "title": "Node.js — 在任何地方运行 JavaScript",
+      "status": "FULL_TEXT",
+      "length": 3474,
+      "kind": "documentation",
+      "sourceType": "documentation",
+      "homepage": false
+    },
+    {
+      "file": "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e.json",
+      "url": "https://zhuanlan.zhihu.com/p/1909742928806519040",
+      "title": "华为和苹果手机哪个更好?华为mate70、iphone 16该怎么选? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1011,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "9069856531f107199cd9ecd8fcc64f398d1116535b54f50c22df73cdc2b02166.json",
+      "url": "https://zhuanlan.zhihu.com/p/2069418297657910233",
+      "title": "JavaScript 运行时之战:Node、Bun、Deno 到底在争什么? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1046,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "92544d17bb00bc3f80c7718e3e91894fa6286273ea0c0f15a72ec5ff1c1b0ac6.json",
+      "url": "https://zhuanlan.zhihu.com/p/2055731777050775619",
+      "title": "AI Research Agents 与科研自动化:从文献阅读到实验设计 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1010,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "92739c72f3cc792ac0c72fe164522b72b7b6feba7fbf633b6ff1ab5ab59e12d7.json",
+      "url": "https://zhuanlan.zhihu.com/p/359824810",
+      "title": "Node模块化 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1005,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "94bbf5c3dee8d1e0b9c8c208594f0baf5f4bc2bb808a451ede62659aa1dfd996.json",
+      "url": "https://ai-bot.cn/",
+      "title": "AI 工具集官网 | 1000+ AI 工具集合，国内外 AI 工具集导航大全",
+      "status": "PARTIAL_TEXT",
+      "length": 29656,
+      "kind": "tool_directory",
+      "sourceType": "commercial",
+      "homepage": true
+    },
+    {
+      "file": "9598af2ef71370f7edd6fa32d4b141fd7cdcf19d4fe987910d0c3b5520469982.json",
+      "url": "https://zhuanlan.zhihu.com/p/2096567277416140859",
+      "title": "Agent 架构七档:先定档位,再谈框架 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1023,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "984a1311acece3ace17f77f236db033b036db85f3ccb0f290772f1c174dd886f.json",
+      "url": "https://v.qq.com/",
+      "title": "腾讯视频频道 - 热门电影电视剧综艺动漫在线观看 - 腾讯视频",
+      "status": "FULL_TEXT",
+      "length": 509,
+      "kind": "homepage",
+      "sourceType": "unknown",
+      "homepage": true
+    },
+    {
+      "file": "9be8048d1d1529dec9bb70073791ca579e2b39c545c7caed20c2e9fab6648060.json",
+      "url": "https://zhuanlan.zhihu.com/p/2066286237523108653",
+      "title": "从 0.1 到 26:一个运行时的十七年进化史 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1053,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "9cac19011dfb0842bf9e28c41c314cf2c088ca513988557637e8faf48611470f.json",
+      "url": "https://zhuanlan.zhihu.com/p/2108579720824632965",
+      "title": "Agent开发教程系列-(1)初识智能体 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1014,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "9e8c35250575846800d76b28e934f95720a57713c1a8eb01d3dbd3030e0ca9be.json",
+      "url": "https://nodejs.cn/",
+      "title": "Node .js 中文网",
+      "status": "SUMMARY_ONLY",
+      "length": 91,
+      "kind": "homepage",
+      "sourceType": "unknown",
+      "homepage": true
+    },
+    {
+      "file": "9ec6184d7aa485c7d5abe0c3306d169fc5fc28917beda38412e2ec31b530099c.json",
+      "url": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+      "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1009,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "9f840f55ce5627d5a93dc898cbddf3883739e41dfbe2a4e423a7ba9295487b91.json",
+      "url": "https://www.runoob.com/python/python-tutorial.html",
+      "title": "Python 基础教程 | 菜鸟教程",
+      "status": "FULL_TEXT",
+      "length": 6855,
+      "kind": "article",
+      "sourceType": "unknown",
+      "homepage": false
+    },
+    {
+      "file": "a51b5efdd56982dc3d1aad22d4e263a8880815abe6db062cc824c6a7b0a6bfd8.json",
+      "url": "https://zhuanlan.zhihu.com/p/2099438375254103986",
+      "title": "一张图看懂AIAgent的完整技术体系 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1014,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "a56b238b2b7a9655169257df0980154852dc258382bb5a290804b24d3f12e814.json",
+      "url": "https://zhuanlan.zhihu.com/p/2017265862168557106",
+      "title": "万物皆可协同:深度解构 AI Agent Swarm 的架构演进、工程暗礁与未来 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1008,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "a694b6cde2af824e8166314c56df6933d1cb880a0c1d1996d8a2b8b431d6ab35.json",
+      "url": "https://zhuanlan.zhihu.com/p/2103229649484505301",
+      "title": "中小企业真的需要「AI Agent 协作」吗?一位数字化落地者的三年踩坑实录 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 639,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "a7526edf476ddf853ae7453842052ea1fa2b36806e9b8b93209410e487e0c58c.json",
+      "url": "https://zhuanlan.zhihu.com/p/2104267173107601821",
+      "title": "推理成本直降78%、API费用降低97%,aiXcoder开源aiXcompact-4B上下文压缩模型 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1010,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "a782f7c964c8ad2c511435029510d013652cf6a868e6b5b4c70549e54cb4fe5f.json",
+      "url": "https://zhuanlan.zhihu.com/p/1889436595997873671",
+      "title": "中国AI Agent行业研究报告(二) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 825,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "a845a4eb8099f66a40762668e91151af77e940e59e5fb08703fa47e5f0196310.json",
+      "url": "https://zhuanlan.zhihu.com/p/2068108038150567398",
+      "title": "AI学习Agent系列篇1:Agent本质与自主性设计——从LLM到自主决策系统 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 993,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "ac173d5cb52aa7de340b112f1278719bef6aaecdee605c2d10ed77f8f38d7046.json",
+      "url": "https://zhuanlan.zhihu.com/p/2092254476023379538",
+      "title": "不改权重的终身学习:AI Agent 的“可塑性”架构与技能自演进深度解构 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1225,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "afbe0afaaa1ab737d0ec86c61ffd673794c514f020d3ac269d6809a0fccfe884.json",
+      "url": "https://node.org.cn/",
+      "title": "Node .js — 在任何地方运行 JavaScript - Node .js 运行环境",
+      "status": "SUMMARY_ONLY",
+      "length": 78,
+      "kind": "homepage",
+      "sourceType": "unknown",
+      "homepage": true
+    },
+    {
+      "file": "b082dfea3c1fe92c452a0249be857b63a70634f459124a2d1335bb9e41250b04.json",
+      "url": "https://www.zhihu.com/question/2016889470092272129/answer/2109413489567592597",
+      "title": "AI 是抢走了我们的工作,还是给了我们新的可能? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 528,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "b0d9e7b175b80f25643dea01a3def6dd3657165a04397907cda8015eedf1ebff.json",
+      "url": "https://node.org.cn/",
+      "title": "Node .js — 在任何地方运行 JavaScript - Node .js 运行环境",
+      "status": "FULL_TEXT",
+      "length": 883,
+      "kind": "homepage",
+      "sourceType": "unknown",
+      "homepage": true
+    },
+    {
+      "file": "b1f458f2eb0e7b23a1088b488e0096e3b479950951fc9f5cb7d3f4af5b78d250.json",
+      "url": "https://zhuanlan.zhihu.com/p/2101086033911850524",
+      "title": "Gartner发布2027十大技术趋势:非文本AI是核心主题,Harness是未来1-3年重点 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1042,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "b4534ddaa2b790e3dd1792f6c1e3edccccbec23566c8d1e3ef82c883f79d2906.json",
+      "url": "https://zhuanlan.zhihu.com/p/2093014201618928200",
+      "title": "从 Bun 到 Deno,AI 时代的开发工具正在经历什么? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1057,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "b4e6f5127216716908ed6b009aa1aaed2a94fe5236942e934c6e8ae8a126727c.json",
+      "url": "https://zhuanlan.zhihu.com/p/2096284954023944837",
+      "title": "从 Demo 到生产——AI Agent 的基础设施缺口 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1275,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "b6d1779e26104d0fea5c637c599f6e8db2fc7d54ec4328c8fd97b3d785e75af4.json",
+      "url": "https://zhuanlan.zhihu.com/p/1936910882207667389",
+      "title": "AI Agent产品评测与应用图谱 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 874,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "b9530de515e7ce8620ad2203c7c381bda70ca7cbfb621ba5de6f90102125b1ba.json",
+      "url": "https://zhuanlan.zhihu.com/p/2087189260612920322",
+      "title": "从研究到实验:我们要搭一个什么样的算法研发智能体 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1006,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "bb0aa3b1e7d916849da2697802066bc0e53234ed6d5c364fff27960e8691e66f.json",
+      "url": "https://zhuanlan.zhihu.com/p/2102883097083695541",
+      "title": "从痛点到落地:AI Agent如何用工具调用解决真实业务难题 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1039,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "bc1db936795a9733e668e7a13a2e026a6245ab9acf4512f5fe28ff38a6237716.json",
+      "url": "https://zhuanlan.zhihu.com/p/2102724687017125414",
+      "title": "从大模型到AI Agent:2026智能体技术趋势与落地全景解读 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1014,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "bc5f7bf16ea89384e6995f779e0312b71f85b113ae8e162028061d8e504c947d.json",
+      "url": "https://www.python.org/",
+      "title": "Welcome to Python .org",
+      "status": "SUMMARY_ONLY",
+      "length": 123,
+      "kind": "homepage",
+      "sourceType": "unknown",
+      "homepage": true
+    },
+    {
+      "file": "be02ad8b45d1b38de35e4d734bee7908800d08c9a0dc18448e9c59deaf3151ac.json",
+      "url": "https://www.zhihu.com/question/2081685100555677809/answer/2104590287020487526",
+      "title": "AI时代下,学习一门编程语言是否还有意义? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 886,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "beedcdb3afebb4bddfa37ff445093f13c59fd2da7f58975cbc716231f763cb87.json",
+      "url": "https://www.zhihu.com/question/2100600459778057394/answer/2102911680191766777",
+      "title": "AI 硬件和直接用 AI 大模型相比,改善工作流方面有啥根本区别?真能提升效率,还是可有可无的大玩具? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 578,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "bf9bbb483daee542ce58ca815d5346c09aacdd1524aadc84d94a62b683be9ecf.json",
+      "url": "https://zhuanlan.zhihu.com/p/2032784190639433132",
+      "title": "Harness:统一Agent记忆、技能与协议的架构范式 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1019,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "c02c2a4e3c31f0e450abf2f95d49f6238b3fb23a46971e835139faa80fe40195.json",
+      "url": "https://zhuanlan.zhihu.com/p/2098155423744386988",
+      "title": "【建议收藏】2026 AI Agent 智能体全景报告:技术架构、商业化路径与产业机会 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 438,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "c2236835bf9ab6873ce9f9aec049c22a540694fa0edd3b702916450ac47d034f.json",
+      "url": "https://zhuanlan.zhihu.com/p/2104661817188532515",
+      "title": "四大 AI新方向 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 751,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "c272bd8e1cbffe6e5c9125f917c8f47f96879d9ff52e1342d19f113ac5eef0d5.json",
+      "url": "https://www.aigc.cn/deepseek-guide",
+      "title": "全网最全的 DeepSeek 使用指南，99%的人都不知道的使用 ...",
+      "status": "FULL_TEXT",
+      "length": 4108,
+      "kind": "article",
+      "sourceType": "unknown",
+      "homepage": false
+    },
+    {
+      "file": "c32b742951e627ac02c35cb33af400fc15fa5bdedee0bc958b86bf21927c5aa4.json",
+      "url": "https://ai.baidu.com/",
+      "title": "百度 AI 开放平台-全球领先的人工智能服务平台",
+      "status": "FULL_TEXT",
+      "length": 10713,
+      "kind": "homepage",
+      "sourceType": "unknown",
+      "homepage": true
+    },
+    {
+      "file": "c508eb9330464b99620855984fff72633eb417b86f3a408a3eb063d4a0ed32b7.json",
+      "url": "https://zhuanlan.zhihu.com/p/2087577427971256621",
+      "title": "乒乓球底板和胶皮的选择 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 599,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "c50c07df8f471b587e498664e7f95e87534669f71f242b7c700680abecb24416.json",
+      "url": "https://developers.google.cn/ai/",
+      "title": "Making AI helpful for everyone - Google AI - Google AI",
+      "status": "PARTIAL_TEXT",
+      "length": 18505,
+      "kind": "documentation",
+      "sourceType": "official",
+      "homepage": false
+    },
+    {
+      "file": "c50e852fdf8f984fa83ab2d45999344db2ba94a38cd1400997f2ff5e4863fd25.json",
+      "url": "https://zhuanlan.zhihu.com/p/2098454301756617959",
+      "title": "AI Agent主流架构全解析:从单Agent到企业级Workflow - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1150,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "c7d3e1cab3d7f36e39c35204e3544bd8546c6e67810efd210119878c33c302c5.json",
+      "url": "https://www.todesk.com/",
+      "title": "ToDesk 远程 桌面软件-免费安全流畅的 远程 连接电脑手机",
+      "status": "SUMMARY_ONLY",
+      "length": 63,
+      "kind": "homepage",
+      "sourceType": "unknown",
+      "homepage": true
+    },
+    {
+      "file": "cc806a1e02bf2b49118a78506764306d3f8a34ece4a0e0e4b3cf59e3e80cee0c.json",
+      "url": "https://zhuanlan.zhihu.com/p/2064718097500655950",
+      "title": "Self-Improving Agent · 两篇综述文章 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1153,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "cde291ed067968f77c1edcd0aa560389b7c0e2742dac6d8c4da79fa66d46d905.json",
+      "url": "https://zhuanlan.zhihu.com/p/1911396119721780653",
+      "title": "Agent综述论文火了,10大技术路径一文看尽 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1013,
+      "kind": "paper",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "d186c57471ba96bd37fab726c0e44ded94d108b79326d62f067d7d948387ce10.json",
+      "url": "https://www.zhihu.com/question/265266066/answer/2010381307570566845",
+      "title": "如何评价各个乒乓球拍的品牌? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1000,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "d935ddb9fb3b2463c542440697ab5e02b567ebd790f2d199d396687ad7763524.json",
+      "url": "https://zhuanlan.zhihu.com/p/2079221579507152764",
+      "title": "Agent 技术思考总结 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1023,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "dd53919d47412d590d91b965bc680beeb08be59ecef061d367f0d3aa06a23fe8.json",
+      "url": "https://zhuanlan.zhihu.com/p/2097730160174818328",
+      "title": "300条AI科研轨迹,299条被检出问题!清华团队发布RIDAR - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1051,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "dda2d6a8ae7f11d87f38e386939e8fd8aa3c25feba1b9a6c3a3ae63f89898b36.json",
+      "url": "https://zhuanlan.zhihu.com/p/2073835311596049080",
+      "title": "9000篇AI Agent论文背后:我从中看到了Agent技术的三个趋势 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1021,
+      "kind": "paper",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "e3a967fd6768232790065663160b9f0f95b57d920be930ec74d8570d550a9339.json",
+      "url": "https://zhuanlan.zhihu.com/p/2104213204159221852",
+      "title": "让 Agent 在真实环境中持续进化:从轨迹采集、模型微调到推理加速的工程闭环 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1766,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "e400b8d39e2c8e0a570556e67faa7c0a3d1f3e1c8742299a9f22d1f1de31c66f.json",
+      "url": "https://www.feitsui.com/zh-hans/lyrics/81",
+      "title": "Twins 《风筝与 风 》 粤语 发音 歌词 拼音注音 - 翡翠 粤语歌词",
+      "status": "FULL_TEXT",
+      "length": 3703,
+      "kind": "article",
+      "sourceType": "unknown",
+      "homepage": false
+    },
+    {
+      "file": "e564d8c0da36d7803267a7f376f3ac67289dbd7e86ad7873e2a12b212e76ed61.json",
+      "url": "https://www.zhihu.com/question/2016889470092272129/answer/2103768576423478378",
+      "title": "AI 是抢走了我们的工作,还是给了我们新的可能? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 869,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "e826ae7b3d4280d84957c9d640b698dee565c9cb18fa685aac3af52c159eeba7.json",
+      "url": "https://zhuanlan.zhihu.com/p/2000616064283846144",
+      "title": "跨界融合!百度 LoongFlow 打通 Agent 与进化计算,开创 AI 自主科研新赛道 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1099,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "e8e7260c215139a776fede637c3a35179118c77b0e13142c5a71bb4ab7e6104a.json",
+      "url": "https://zhuanlan.zhihu.com/p/2103782206602754004",
+      "title": "手搓 AI Agent 03:长出手脚——Tool 系统设计 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1066,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "eb7fbe5f50ec131945287d78e58e74e4adb0699bff5587724ad043eec5b97dde.json",
+      "url": "https://zhuanlan.zhihu.com/p/2092921985475010933",
+      "title": "从试点到落地 跨越AI Agent 最后一公里鸿沟 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1021,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "eb9f343606f2eb6659ca00398d63c4f4f5a763720370d7d05d48f9ae38eabb4b.json",
+      "url": "https://zhuanlan.zhihu.com/p/1977099746171720698",
+      "title": "Deno篇:Deno基础知识入门 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1018,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "ec3b2c77870bec7c05faa3ae7da25e3c0f2c691b12da5d16aed2643fbc2da478.json",
+      "url": "https://www.zhihu.com/question/6782975731/answer/2051409597940895919",
+      "title": "认真说,ai可以取代人类吗? - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1038,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b.json",
+      "url": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+      "title": "从 Agent Swarm 到 Single Agent:AI Agent 的高效架构,正在走向两条路 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1102,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "ed5a26aaa0c31fb2a7df74327f719accff896519350016eb941d7365d4d27165.json",
+      "url": "https://zhuanlan.zhihu.com/p/2108848006757881844",
+      "title": "LLM之Agent(128)|从“会回答”到“能交付”:深度解读《AI Agent Handbook》 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1041,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "ef0453b53316fab7121ad1c4f674c5547cddff2a1035df6371f44f23d10c6ae9.json",
+      "url": "https://www.ibm.com/think/topics/artificial-intelligence",
+      "title": "What is artificial intelligence ( AI )? - IBM",
+      "status": "PARTIAL_TEXT",
+      "length": 29639,
+      "kind": "official_product",
+      "sourceType": "official",
+      "homepage": false
+    },
+    {
+      "file": "ef1980cf829d23bbd4dba44a02848435de4d266ad66b4aa3ecacaf04b4fd7a99.json",
+      "url": "https://zhuanlan.zhihu.com/p/2037295642536564667",
+      "title": "【进化】中小企业 AI 引入的四个阶段与三类场景(下篇) - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1017,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "ef9341eadd2bfc067a8831815960f35c51d806ab3504cb6d6241252ded9e9bd4.json",
+      "url": "https://www.python.org/getit/",
+      "title": "Download Python | Python .org",
+      "status": "FULL_TEXT",
+      "length": 27858,
+      "kind": "documentation",
+      "sourceType": "unknown",
+      "homepage": false
+    },
+    {
+      "file": "f356844ac0045f0e220ba9226aba5b71d4f646f3d734564bbdf035497d3ae832.json",
+      "url": "https://zhuanlan.zhihu.com/p/2097230751393658679",
+      "title": "Agent系列10.2-多Agent框架格局 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1990,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "f51d8557f94a2d840d0e867122a89b739399d54d9cc53a04b22c738f74f1b25d.json",
+      "url": "https://zhuanlan.zhihu.com/p/2097438449909420397",
+      "title": "【论文学习】Step‑3:大而不贵——面向高性价比解码的模型‑系统协同设计 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1082,
+      "kind": "paper",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "f69fefbd1e104cbca7536523793e78eff365f77811b4568c3c94a1d95716fcdd.json",
+      "url": "https://zhuanlan.zhihu.com/p/508125557",
+      "title": "前端知识整理-模块化发展史 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1019,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "f73afc10796f43240e03a2450973de6084488e53b2906595184648e40b2358f9.json",
+      "url": "https://zhuanlan.zhihu.com/p/2100961324679411458",
+      "title": "AI Agent 详解:从入门到精通 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1248,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    },
+    {
+      "file": "fcdb3f4e7a933acb5407abda8bb2bf2fb26eccbffb4f87f71131ef5082846a7e.json",
+      "url": "https://zhuanlan.zhihu.com/p/1926055354426458199",
+      "title": "深度研究智能体(Deep Research Agent)全面综述:从技术架构到未来挑战 - 知乎",
+      "status": "PARTIAL_TEXT",
+      "length": 1064,
+      "kind": "article",
+      "sourceType": "community",
+      "homepage": false
+    }
+  ]
+}

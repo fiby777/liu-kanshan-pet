@@ -800,3 +800,38 @@
 .lks-ws-grade-moderate { background: #fdf3e1; color: #8a5b12; }
 .lks-ws-grade-low { background: #fbeaea; color: #8c2f2f; }
 .lks-ws-grade-insufficient { background: #f2f0ec; color: #6a6459; }
+
+/* 自适应轮次：多段信息纵向排列，避免被 flex 挤成窄列 */
+.lks-ws-round {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--lks-border, #ece7e1);
+}
+.lks-ws-round:last-child { border-bottom: 0; }
+.lks-ws-round .lks-ws-muted { white-space: normal; word-break: break-word; line-height: 1.5; }
+
+/* P1.6-B4：统一检索统计 */
+.lks-ws-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+
+.lks-ws-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border: 1px solid var(--lks-line, #e6e0d8);
+  border-radius: 999px;
+  background: var(--lks-surface, #fff);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.lks-ws-stat-label { color: var(--lks-muted, #8a8177); }
+.lks-ws-stat-value { font-variant-numeric: tabular-nums; }

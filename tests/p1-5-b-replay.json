@@ -1,0 +1,158 @@
+{
+  "generatedAt": "2026-11-27T06:39:57.552Z",
+  "tasks": [
+    {
+      "id": "research_aa792b9471b04bd9b4375fc5",
+      "title": "关于「AI Agent 技术路线的主要争议与官方技术规格对比」的研究",
+      "original": {
+        "citationChecks": {
+          "checked": 6,
+          "verified": 0,
+          "unverified": 6,
+          "missing_source": 0,
+          "missing_excerpt": 6,
+          "content_unavailable": 0,
+          "excerpt_mismatch": 3,
+          "url_mismatch": 0,
+          "evidence_checked": 6,
+          "evidence_verified": 3,
+          "evidence_unverified": 3,
+          "evidence_missing_source": 0,
+          "evidence_missing_evidence": 0
+        },
+        "coverage": {
+          "viewpointCount": 5,
+          "argumentCount": 0,
+          "evidenceCount": 6,
+          "verifiedCount": 3,
+          "mismatchCount": 3,
+          "missingExcerptCount": 6,
+          "unsupportedConclusionCount": null,
+          "partialTextSourceCount": 6,
+          "fullTextSourceCount": 0,
+          "conclusionTraceabilityStatus": "unavailable"
+        }
+      },
+      "replay": {
+        "citationChecks": {
+          "checked": 6,
+          "verified": 3,
+          "unverified": 3,
+          "missing_source": 0,
+          "missing_excerpt": 3,
+          "content_unavailable": 0,
+          "excerpt_mismatch": 0,
+          "url_mismatch": 0,
+          "evidence_checked": 6,
+          "evidence_verified": 3,
+          "evidence_unverified": 3,
+          "evidence_missing_source": 0,
+          "evidence_missing_evidence": 0,
+          "excerpt_borrowed": 3
+        },
+        "coverage": {
+          "viewpointCount": 5,
+          "argumentCount": 0,
+          "evidenceCount": 6,
+          "verifiedCount": 3,
+          "mismatchCount": 0,
+          "missingExcerptCount": 3,
+          "unsupportedConclusionCount": null,
+          "partialTextSourceCount": 6,
+          "fullTextSourceCount": 0,
+          "conclusionTraceabilityStatus": "unavailable"
+        },
+        "borrowedExcerpts": 3,
+        "borrowedSamples": [
+          {
+            "sourceId": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+            "excerptLength": 300,
+            "evidenceId": "ev_6549fa60874fae73"
+          },
+          {
+            "sourceId": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+            "excerptLength": 300,
+            "evidenceId": "ev_35c7aebfe381128b"
+          },
+          {
+            "sourceId": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+            "excerptLength": 300,
+            "evidenceId": "ev_33db7d43616f0d35"
+          }
+        ],
+        "stillUnverified": 3,
+        "unverifiedReasons": [
+          "missing_excerpt"
+        ]
+      },
+      "fileUnchanged": true
+    },
+    {
+      "id": "research_38dc2bce3c1e41119cd191b5",
+      "title": "关于「AI Agent 的主要技术架构及其局限性」的研究",
+      "original": {
+        "citationChecks": {
+          "checked": 4,
+          "verified": 4,
+          "unverified": 0,
+          "missing_source": 0,
+          "missing_excerpt": 0,
+          "content_unavailable": 0,
+          "excerpt_mismatch": 0,
+          "url_mismatch": 0,
+          "evidence_checked": 4,
+          "evidence_verified": 4,
+          "evidence_unverified": 0,
+          "evidence_missing_source": 0,
+          "evidence_missing_evidence": 0
+        },
+        "coverage": {
+          "viewpointCount": 8,
+          "argumentCount": 7,
+          "evidenceCount": 4,
+          "verifiedCount": 4,
+          "mismatchCount": 0,
+          "missingExcerptCount": 0,
+          "unsupportedConclusionCount": 2,
+          "partialTextSourceCount": 3,
+          "fullTextSourceCount": 0,
+          "conclusionTraceabilityStatus": "supported"
+        }
+      },
+      "replay": {
+        "citationChecks": {
+          "checked": 4,
+          "verified": 4,
+          "unverified": 0,
+          "missing_source": 0,
+          "missing_excerpt": 0,
+          "content_unavailable": 0,
+          "excerpt_mismatch": 0,
+          "url_mismatch": 0,
+          "evidence_checked": 4,
+          "evidence_verified": 4,
+          "evidence_unverified": 0,
+          "evidence_missing_source": 0,
+          "evidence_missing_evidence": 0
+        },
+        "coverage": {
+          "viewpointCount": 8,
+          "argumentCount": 7,
+          "evidenceCount": 4,
+          "verifiedCount": 4,
+          "mismatchCount": 0,
+          "missingExcerptCount": 0,
+          "unsupportedConclusionCount": 2,
+          "partialTextSourceCount": 3,
+          "fullTextSourceCount": 0,
+          "conclusionTraceabilityStatus": "supported"
+        },
+        "borrowedExcerpts": 0,
+        "borrowedSamples": [],
+        "stillUnverified": 0,
+        "unverifiedReasons": []
+      },
+      "fileUnchanged": true
+    }
+  ]
+}

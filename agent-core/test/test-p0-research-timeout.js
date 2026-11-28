@@ -85,9 +85,14 @@ test("取消后不再启动新的分析请求", async () => {
   const store = makeStore(makeTask());
   const tools = makeTools();
   const original = tools.execute;
+  let analyses = 0;
   tools.execute = async (name, args) => {
     const result = await original(name, args);
-    if (name === "knowledge_analyze_content" && String(args.url || "").includes("zhihu.com")) store.cancel();
+    // 与来源顺序无关：在第一次单篇分析返回后取消，之后不得再启动分析。
+    if (name === "knowledge_analyze_content") {
+      analyses += 1;
+      if (analyses === 1) store.cancel();
+    }
     return result;
   };
   const executor = createResearchExecutor({ store, tools, adaptive: true, maxSources: 3 });

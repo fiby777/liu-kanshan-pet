@@ -6,6 +6,9 @@
  */
 
 import { fetchPublicPage, WebError } from "./fetch.js";
+import { evaluateRelevance, isRelevant, filterRelevant, RELEVANCE_VERSION } from "./relevance.js";
+
+export { isRelevant, filterRelevant };
 
 const NAMED_ENTITIES = {
   amp: "&", quot: '"', apos: "'", lt: "<", gt: ">",
@@ -38,42 +41,6 @@ function targetUrl(href) {
   } catch {
     return "";
   }
-}
-
-const STOP_TOKENS = new Set(["the", "and", "for", "with", "how", "what", "why", "are", "is", "of", "to", "in", "on", "vs", "a", "an"]);
-
-/** 查询关键词：中英混合，中文用二元组，英文用词。 */
-function queryTokens(query) {
-  const text = String(query || "").toLowerCase();
-  const tokens = new Set();
-  for (const word of text.match(/[a-z][a-z0-9.+#-]{2,}/g) || []) {
-    if (!STOP_TOKENS.has(word)) tokens.add(word);
-  }
-  const cjk = text.replace(/[^\u4e00-\u9fff]+/g, " ");
-  for (const run of cjk.split(/\s+/)) {
-    if (run.length < 2) continue;
-    for (let i = 0; i + 1 < run.length; i += 1) tokens.add(run.slice(i, i + 2));
-  }
-  return tokens;
-}
-
-/**
- * 结果相关性闸门：标题/摘要与查询没有任何关键词重叠时丢弃。
- * Bing 在无 Cookie 的 zh-CN 页面偶尔返回与查询无关的结果（例如把技术查询
- * 解析成视频站首页）；宁可判定“没有相关结果”，也不能把垃圾页当来源。
- */
-export function isRelevant(query, item) {
-  const tokens = queryTokens(query);
-  if (!tokens.size) return true;
-  const haystack = `${item.title || ""} ${item.snippet || ""} ${item.url || ""}`.toLowerCase();
-  for (const token of tokens) {
-    if (haystack.includes(token)) return true;
-  }
-  return false;
-}
-
-export function filterRelevant(query, results) {
-  return (results || []).filter((item) => isRelevant(query, item));
 }
 
 function bingResults(html, limit) {
@@ -121,13 +88,17 @@ async function duckResults(text, limit, options) {
   return { results, source: "duckduckgo_html" };
 }
 
-async function bingSearch(text, limit, options) {
-  const url = `https://www.bing.com/search?q=${encodeURIComponent(text)}&setlang=zh-CN`;
-  const page = await fetchPublicPage(url, {
+// Bing 对非浏览器 UA 会返回 302 或长时间不响应；读取公开搜索结果页需要浏览器 UA。
+const BING_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+
+export async function bingSearch(text, limit, options) {
+  const encoded = encodeURIComponent(text);
+  const page = await fetchPublicPage(`https://www.bing.com/search?q=${encoded}&setlang=zh-CN`, {
     signal: options.signal,
     timeoutMs: 15_000,
     maxBytes: 900_000,
     maxChars: 250_000,
+    userAgent: BING_USER_AGENT,
   });
   return { results: bingResults(page.html || "", limit), source: "bing_html" };
 }
@@ -140,7 +111,11 @@ export async function webSearch(query, options = {}) {
   for (const provider of [bingSearch, duckResults]) {
     try {
       const data = await provider(text, limit, options);
-      const relevant = filterRelevant(text, data.results).slice(0, limit);
+      const judged = data.results.map((item) => ({
+        ...item,
+        relevance: evaluateRelevance({ query: text, title: item.title || "", snippet: item.snippet || "", url: item.url || "" }),
+      }));
+      const relevant = judged.filter((item) => item.relevance.verdict !== "reject").slice(0, limit);
       if (!data.results.length) throw new WebError("WEB_EMPTY", "搜索没有返回结果");
       if (!relevant.length) {
         throw new WebError("WEB_NO_RELEVANT", `搜索返回 ${data.results.length} 条结果，但没有与查询相关的页面`);
@@ -152,9 +127,15 @@ export async function webSearch(query, options = {}) {
         results: relevant,
         total: relevant.length,
         dropped: data.results.length - relevant.length,
+        rejectedByRelevance: judged.filter((item) => item.relevance.verdict === "reject").length,
+        degradedByRelevance: relevant.filter((item) => item.relevance.verdict === "degrade").length,
+        relevanceVersion: RELEVANCE_VERSION,
         source: data.source,
       };
     } catch (error) {
+      if (process.env.LKS_SEARCH_DEBUG === "1") {
+        console.error("[search-debug]", provider.name, error.code || "", error.message);
+      }
       if (options.signal?.aborted) throw error;
       lastError = error;
     }
