@@ -47,6 +47,26 @@ function normalizeReference(raw, sourceMap) {
   };
 }
 
+/**
+ * 来源 ID 白名单：只保留当前报告 sources 里真实存在的 ID。
+ * 不猜测、不按位置替换，也不把 single_source / source_id_1 这类占位符映射到任何来源。
+ */
+export function sanitizeEvidenceSourceIds(ids, validIds) {
+  const valid = validIds instanceof Set ? validIds : new Set(validIds || []);
+  const kept = [];
+  const dropped = [];
+  for (const raw of Array.isArray(ids) ? ids : []) {
+    const id = text(raw, 120);
+    if (!id) continue;
+    if (valid.has(id)) {
+      if (!kept.includes(id)) kept.push(id);
+    } else if (!dropped.includes(id)) {
+      dropped.push(id);
+    }
+  }
+  return { kept, dropped };
+}
+
 export function normalizeResearchReport(raw = {}, meta = {}) {
   const item = raw && typeof raw === "object" ? raw : {};
   const sources = Array.isArray(meta.sources) ? meta.sources : [];
@@ -70,14 +90,22 @@ export function normalizeResearchReport(raw = {}, meta = {}) {
   const references = (Array.isArray(item.references) ? item.references : [])
     .slice(0, 30).map((ref) => normalizeReference(ref, sourceMap))
     .filter((ref) => ref.sourceId || ref.title || ref.url);
+  const validSourceIds = new Set([...sourceMap.keys()]);
+  const invalidSourceIds = new Set();
   const evidence = (Array.isArray(item.evidence) ? item.evidence : []).slice(0, 40).map((entry, index) => {
     const value = entry && typeof entry === "object" ? entry : {};
-    const supporting = (Array.isArray(value.supporting_source_ids || value.supportingSourceIds)
+    const rawSupporting = (Array.isArray(value.supporting_source_ids || value.supportingSourceIds)
       ? value.supporting_source_ids || value.supportingSourceIds
       : []).map((id) => text(id, 120)).filter(Boolean);
-    const opposing = (Array.isArray(value.opposing_source_ids || value.opposingSourceIds)
+    const rawOpposing = (Array.isArray(value.opposing_source_ids || value.opposingSourceIds)
       ? value.opposing_source_ids || value.opposingSourceIds
       : []).map((id) => text(id, 120)).filter(Boolean);
+    const supportingCheck = sanitizeEvidenceSourceIds(rawSupporting, validSourceIds);
+    const opposingCheck = sanitizeEvidenceSourceIds(rawOpposing, validSourceIds);
+    const droppedIds = [...supportingCheck.dropped, ...opposingCheck.dropped];
+    for (const id of droppedIds) invalidSourceIds.add(id);
+    const supporting = supportingCheck.kept;
+    const opposing = opposingCheck.kept;
     return {
       evidenceId: text(value.evidence_id || value.evidenceId, 80) || `ev_${index + 1}`,
       claim: text(value.claim, 1500),
@@ -93,10 +121,15 @@ export function normalizeResearchReport(raw = {}, meta = {}) {
         : "unverified",
       verificationReason: text(value.verificationReason || value.verification_reason, 80),
       verifiedAgainst: text(value.verifiedAgainst || value.verified_against, 40),
+      // P1.6-E-C：身份新轨只做旁挂元数据，不参与 evidenceId 计算。
+      canonicalSourceIds: list(value.canonicalSourceIds || value.canonical_source_ids, 8).filter((id) => /^src_[0-9a-f]{16}$/.test(String(id))),
+      sourceIdentityVersion: Number.isFinite(Number(value.sourceIdentityVersion)) ? Math.max(0, Math.min(9, Math.trunc(Number(value.sourceIdentityVersion)))) : 0,
+      ...(droppedIds.length ? { invalidSourceIds: droppedIds } : {}),
     };
   }).filter((entry) => entry.claim);
   return {
     version: RESEARCH_REPORT_VERSION,
+    evidenceIdVersion: text(item.evidenceIdVersion, 40),
     title: text(item.title || meta.title || "研究报告", 240),
     createdAt: meta.createdAt || new Date().toISOString(),
     partial: Boolean(meta.partial || item.partial),
@@ -129,6 +162,9 @@ export function normalizeResearchReport(raw = {}, meta = {}) {
     quality: meta.quality || null,
     citationChecks: meta.citationChecks || null,
     modelInfo: meta.modelInfo || null,
+    ...(invalidSourceIds.size
+      ? { invalidSourceIds: [...invalidSourceIds], evidenceInvalidSourceCount: invalidSourceIds.size }
+      : {}),
   };
 }
 

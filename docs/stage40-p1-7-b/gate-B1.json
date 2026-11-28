@@ -1,0 +1,53 @@
+{
+  "topic": "B1",
+  "status": "PASS",
+  "failures": [],
+  "warnings": [
+    "p17b-B-B1-r1-979e82: 使用本地兜底报告"
+  ],
+  "order": [
+    "A",
+    "B"
+  ],
+  "runs": [
+    {
+      "arm": "A",
+      "experimentId": "p17b-A-B1-r1-584332",
+      "taskId": "research_73e47cb016df449190edcebf",
+      "completion": "partial",
+      "sources": 6,
+      "primarySources": 1,
+      "fullText": 3,
+      "relevanceCoverage": 1,
+      "citationChecked": null,
+      "citationVerified": 0,
+      "rounds": 0,
+      "positiveRounds": 0,
+      "qualityV3": null,
+      "grade": null,
+      "durationMs": 427308,
+      "toolCalls": 17,
+      "localFallback": false
+    },
+    {
+      "arm": "B",
+      "experimentId": "p17b-B-B1-r1-979e82",
+      "taskId": "research_5a6386560c394315b162970c",
+      "completion": "partial",
+      "sources": 6,
+      "primarySources": 1,
+      "fullText": 3,
+      "relevanceCoverage": 1,
+      "citationChecked": null,
+      "citationVerified": 5,
+      "rounds": 1,
+      "positiveRounds": 0,
+      "qualityV3": null,
+      "grade": null,
+      "durationMs": 484488,
+      "toolCalls": 21,
+      "localFallback": true
+    }
+  ],
+  "checkedAt": "2026-11-28T07:02:21.898Z"
+}

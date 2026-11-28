@@ -1,0 +1,51 @@
+{
+  "topic": "B5",
+  "status": "PASS",
+  "failures": [],
+  "warnings": [],
+  "order": [
+    "B",
+    "A"
+  ],
+  "runs": [
+    {
+      "arm": "B",
+      "experimentId": "p17b-B-B5-r1-7cb3f2",
+      "taskId": "research_8fe049e884624daa8dba2ab4",
+      "completion": "partial",
+      "sources": 5,
+      "primarySources": 0,
+      "fullText": 0,
+      "relevanceCoverage": 1,
+      "citationChecked": null,
+      "citationVerified": 0,
+      "rounds": 1,
+      "positiveRounds": 0,
+      "qualityV3": null,
+      "grade": null,
+      "durationMs": 571698,
+      "toolCalls": 18,
+      "localFallback": false
+    },
+    {
+      "arm": "A",
+      "experimentId": "p17b-A-B5-r1-e0180f",
+      "taskId": "research_6955f2071624420192ce6635",
+      "completion": "partial",
+      "sources": 5,
+      "primarySources": 0,
+      "fullText": 0,
+      "relevanceCoverage": 1,
+      "citationChecked": null,
+      "citationVerified": 0,
+      "rounds": 0,
+      "positiveRounds": 0,
+      "qualityV3": null,
+      "grade": null,
+      "durationMs": 604992,
+      "toolCalls": 16,
+      "localFallback": false
+    }
+  ],
+  "checkedAt": "2026-11-28T08:07:02.087Z"
+}

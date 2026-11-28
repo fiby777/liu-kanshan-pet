@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "runs": [
+    {
+      "experimentId": "p17b-A-B1-r1-731257",
+      "taskId": "research_ce71bdfa07a6414193bd8676",
+      "benchmarkId": "B1",
+      "arm": "A",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T06:36:01.907Z",
+      "finishedAt": "2026-11-28T06:36:35.132Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-A-B1-r1-731257.json"
+    },
+    {
+      "experimentId": "p17b-B-B1-r1-3ae86f",
+      "taskId": "research_044a661eab8f4f28ad316c7d",
+      "benchmarkId": "B1",
+      "arm": "B",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T06:36:35.272Z",
+      "finishedAt": "2026-11-28T06:37:05.489Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-B-B1-r1-3ae86f.json"
+    },
+    {
+      "experimentId": "p17b-A-B1-r1-584332",
+      "taskId": "research_73e47cb016df449190edcebf",
+      "benchmarkId": "B1",
+      "arm": "A",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T06:46:41.143Z",
+      "finishedAt": "2026-11-28T06:53:48.451Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-A-B1-r1-584332.json"
+    },
+    {
+      "experimentId": "p17b-B-B1-r1-979e82",
+      "taskId": "research_5a6386560c394315b162970c",
+      "benchmarkId": "B1",
+      "arm": "B",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T06:54:01.774Z",
+      "finishedAt": "2026-11-28T07:02:06.262Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-B-B1-r1-979e82.json"
+    },
+    {
+      "experimentId": "p17b-B-B2-r1-0b8f8d",
+      "taskId": "research_8643b8656a354370af1d453f",
+      "benchmarkId": "B2",
+      "arm": "B",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T07:02:22.105Z",
+      "finishedAt": "2026-11-28T07:10:38.698Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-B-B2-r1-0b8f8d.json"
+    },
+    {
+      "experimentId": "p17b-A-B2-r1-3c707e",
+      "taskId": "research_d0916fb38a8747c19b9ceda0",
+      "benchmarkId": "B2",
+      "arm": "A",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T07:10:38.819Z",
+      "finishedAt": "2026-11-28T07:21:07.731Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-A-B2-r1-3c707e.json"
+    },
+    {
+      "experimentId": "p17b-A-B3-r1-70fdae",
+      "taskId": "research_c61f7319b234447cafb3db2b",
+      "benchmarkId": "B3",
+      "arm": "A",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T07:21:07.885Z",
+      "finishedAt": "2026-11-28T07:26:32.913Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-A-B3-r1-70fdae.json"
+    },
+    {
+      "experimentId": "p17b-B-B3-r1-4ce60b",
+      "taskId": "research_7d0f33a6e0d7450d872c1200",
+      "benchmarkId": "B3",
+      "arm": "B",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T07:26:33.031Z",
+      "finishedAt": "2026-11-28T07:35:34.583Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-B-B3-r1-4ce60b.json"
+    },
+    {
+      "experimentId": "p17b-B-B4-r1-f8984e",
+      "taskId": "research_9530e4048df34418b0e447fa",
+      "benchmarkId": "B4",
+      "arm": "B",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T07:35:34.740Z",
+      "finishedAt": "2026-11-28T07:42:24.022Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-B-B4-r1-f8984e.json"
+    },
+    {
+      "experimentId": "p17b-A-B4-r1-0629eb",
+      "taskId": "research_b58128b108de47198a2005e5",
+      "benchmarkId": "B4",
+      "arm": "A",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T07:42:24.152Z",
+      "finishedAt": "2026-11-28T07:47:25.066Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-A-B4-r1-0629eb.json"
+    },
+    {
+      "experimentId": "p17b-B-B5-r1-7cb3f2",
+      "taskId": "research_8fe049e884624daa8dba2ab4",
+      "benchmarkId": "B5",
+      "arm": "B",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T07:47:25.221Z",
+      "finishedAt": "2026-11-28T07:56:56.919Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-B-B5-r1-7cb3f2.json"
+    },
+    {
+      "experimentId": "p17b-A-B5-r1-e0180f",
+      "taskId": "research_6955f2071624420192ce6635",
+      "benchmarkId": "B5",
+      "arm": "A",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T07:56:57.056Z",
+      "finishedAt": "2026-11-28T08:07:02.048Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-A-B5-r1-e0180f.json"
+    },
+    {
+      "experimentId": "p17b-B-B6-r1-96780b",
+      "taskId": "research_80c2337d2c174636a1376131",
+      "benchmarkId": "B6",
+      "arm": "B",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T08:07:02.192Z",
+      "finishedAt": "2026-11-28T08:12:36.325Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-B-B6-r1-96780b.json"
+    },
+    {
+      "experimentId": "p17b-A-B6-r1-85730d",
+      "taskId": "research_c25b5dc1880845d5b4868160",
+      "benchmarkId": "B6",
+      "arm": "A",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T08:12:36.456Z",
+      "finishedAt": "2026-11-28T08:17:40.459Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-A-B6-r1-85730d.json"
+    },
+    {
+      "experimentId": "p17b-B-B7-r1-bd00d2",
+      "taskId": "research_8f74bb0340af44799a4e204f",
+      "benchmarkId": "B7",
+      "arm": "B",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T08:17:40.602Z",
+      "finishedAt": "2026-11-28T08:23:20.652Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-B-B7-r1-bd00d2.json"
+    },
+    {
+      "experimentId": "p17b-A-B7-r1-ea428c",
+      "taskId": "research_e05b0567a6b04e09832d45c6",
+      "benchmarkId": "B7",
+      "arm": "A",
+      "repeatIndex": 1,
+      "startedAt": "2026-11-28T08:23:20.781Z",
+      "finishedAt": "2026-11-28T08:31:01.151Z",
+      "status": "completed",
+      "completion": "partial",
+      "runFile": "runs/p17b-A-B7-r1-ea428c.json"
+    }
+  ],
+  "frozen": {
+    "maxSources": 6,
+    "maxSearchCount": 3,
+    "maxToolCalls": 32,
+    "maxTaskMs": 600000,
+    "adaptivePerArm": {
+      "A": false,
+      "B": true
+    }
+  }
+}

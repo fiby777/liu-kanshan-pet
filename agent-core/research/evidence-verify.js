@@ -10,9 +10,16 @@
  * - 没有摘录、来源缺失、原文不可用分别给出可区分的状态与原因；
  * - 历史数据里的 verified 只有在摘录与原文命中时才保留，否则降级。
  */
-import { createHash } from "node:crypto";
+import { createHash } from "node:crypto";
+import { canonicalSourceIdsOfSources, SOURCE_IDENTITY_VERSION } from "./source-identity.js";
 
-export const EVIDENCE_ALGORITHM_VERSION = "ev-verify-1.0";
+export const EVIDENCE_ALGORITHM_VERSION = "ev-verify-1.1";
+
+/** 比较用规范化版本。只影响“是否视为同一段文字”，不改写展示文本。 */
+export const EVIDENCE_NORMALIZATION_VERSION = "norm-2.0";
+
+/** 摘录抽取状态：verbatim 逐字 / paraphrased 改写 / snippet_unlocated 摘要未定位 / summary_only 仅摘要 / legacy 历史。 */
+export const EXTRACTION_STATUSES = Object.freeze(["verbatim", "paraphrased", "snippet_unlocated", "summary_only", "legacy"]);
 
 export const EVIDENCE_VERIFICATION_STATUSES = Object.freeze([
   "verified",
@@ -32,6 +39,10 @@ export const EVIDENCE_VERIFICATION_REASONS = Object.freeze([
   "missing_evidence",
   "not_checked",
   "unverified_unified",
+  "invalid_source_id",
+  "summary_only_source",
+  "unsupported_content_type",
+  "historical_legacy",
 ]);
 
 function text(value, max = 4000) {
@@ -41,6 +52,29 @@ function text(value, max = 4000) {
 /** 只统一换行与首尾空白，不做大小写、标点或 Unicode 归一，避免误匹配。 */
 export function normalizeExcerpt(value) {
   return String(value == null ? "" : value).replace(/\r\n?/g, "\n").trim();
+}
+
+const HTML_ENTITIES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'", "&#x27;": "'", "&nbsp;": " " };
+
+function decodeEntities(value) {
+  return String(value || "").replace(/&(amp|lt|gt|quot|#39|#x27|nbsp);/gi, (match) => HTML_ENTITIES[match.toLowerCase()] || match);
+}
+
+/**
+ * 比较用规范化（norm-2.0）：NFKC、HTML 实体、零宽字符、连续空白。
+ *
+ * 只用于“是否同一段文字”的判断，绝不写回展示文本；必须与原文逐字一致才可能 verified。
+ * 不做同义词、翻译、标点删除或语义相似度替换。
+ */
+export function normalizeForCompare(value) {
+  return decodeEntities(String(value == null ? "" : value))
+    .normalize("NFKC")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u200b\u200c\u200d\ufeff]/g, "")
+    .replace(/[\u00a0\u3000]/g, " ")
+    .replace(/[ \t\f\v]+/g, " ")
+    .replace(/\s*\n\s*/g, " ")
+    .trim();
 }
 
 function uniqueIds(list) {
@@ -73,15 +107,21 @@ async function readContent(contentStore, source) {
  */
 export async function verifyEvidence({ sourceIds, excerpt, claim, sourcesById, contentStore, now = Date.now, verifiedAt } = {}) {
   const ids = uniqueIds(sourceIds);
-  const normalized = normalizeExcerpt(excerpt);
+  const raw = normalizeExcerpt(excerpt);
+  const comparable = normalizeForCompare(raw);
   const record = {
-    evidenceId: canonicalEvidenceId({ sourceIds: ids, excerpt: normalized, claim }),
+    evidenceId: canonicalEvidenceId({ sourceIds: ids, excerpt: raw, claim }),
     sourceIds: ids,
     sourceId: ids[0] || "",
-    excerpt: normalized,
-    excerptLength: normalized.length,
+    excerpt: raw,
+    excerptLength: raw.length,
+    excerptRaw: raw,
+    excerptNormalized: comparable,
+    normalizationVersion: EVIDENCE_NORMALIZATION_VERSION,
     verificationStatus: "unverified",
     verificationReason: "not_checked",
+    extractionStatus: raw ? "verbatim" : "",
+    matchMode: "",
     verifiedAgainst: "",
     algorithmVersion: EVIDENCE_ALGORITHM_VERSION,
     verifiedAt: "",
@@ -89,38 +129,61 @@ export async function verifyEvidence({ sourceIds, excerpt, claim, sourcesById, c
   const stamp = () => (verifiedAt || new Date(now()).toISOString());
   if (!ids.length) {
     record.verificationReason = "missing_evidence";
+    record.excerpt = "";
     return record;
   }
   const missing = ids.filter((id) => !sourcesById || !sourcesById.has(id));
   if (missing.length) {
     record.verificationStatus = "missing_source";
     record.verificationReason = "source_missing";
+    record.excerpt = "";
     return record;
   }
-  if (!normalized) {
+  if (!comparable) {
     record.verificationReason = "missing_excerpt";
+    record.excerpt = "";
     return record;
   }
   const candidates = ids.map((id) => sourcesById.get(id)).filter((source) => source && source.contentRef);
   if (!contentStore || !candidates.length) {
     record.verificationReason = "content_unavailable";
+    record.extractionStatus = "snippet_unlocated";
+    record.excerpt = "";
     return record;
   }
   let contentRead = false;
+  let mismatchAgainst = "";
   for (const source of candidates) {
     const content = await readContent(contentStore, source);
     if (content) contentRead = true;
-    if (content && content.includes(normalized)) {
+    if (content && content.includes(raw)) {
       record.verificationStatus = "verified";
       record.verificationReason = "exact_excerpt";
       record.sourceId = source.id;
       record.verifiedAgainst = source.contentStatus || "UNKNOWN";
+      record.matchMode = "exact";
+      record.extractionStatus = "verbatim";
       record.verifiedAt = stamp();
       return record;
     }
+    if (content && normalizeForCompare(content).includes(comparable)) {
+      record.verificationStatus = "verified";
+      record.verificationReason = "exact_excerpt";
+      record.sourceId = source.id;
+      record.verifiedAgainst = source.contentStatus || "UNKNOWN";
+      record.matchMode = "normalized";
+      record.extractionStatus = "verbatim";
+      record.verifiedAt = stamp();
+      return record;
+    }
+    if (content) mismatchAgainst = source.id;
   }
   // 区分“原文拿不到”与“原文拿到了但摘录不在其中”，避免把不可用说成不匹配。
   record.verificationReason = contentRead ? "excerpt_mismatch" : "content_unavailable";
+  record.extractionStatus = contentRead ? "paraphrased" : "snippet_unlocated";
+  record.mismatchAgainst = mismatchAgainst;
+  // 非逐字文本不得作为引用展示：保留到 excerptRaw 供审计，正式字段置空。
+  record.excerpt = "";
   return record;
 }
 
@@ -147,6 +210,10 @@ function applyRecord(target, record) {
   target.evidenceId = record.evidenceId;
   target.excerpt = record.excerpt;
   target.excerptLength = record.excerptLength;
+  if (record.excerptRaw && record.excerptRaw !== record.excerpt) target.excerptRaw = record.excerptRaw;
+  target.extractionStatus = record.extractionStatus || "";
+  target.matchMode = record.matchMode || "";
+  target.normalizationVersion = record.normalizationVersion || "";
   target.verificationStatus = record.verificationStatus;
   target.verificationReason = record.verificationReason;
   target.verifiedAgainst = record.verifiedAgainst || "";
@@ -165,12 +232,30 @@ function emptyChecks() {
     content_unavailable: 0,
     excerpt_mismatch: 0,
     url_mismatch: 0,
+    excerpt_hidden: 0,
+    invalid_source_id: 0,
+    summary_only_source: 0,
+    unsupported_content_type: 0,
+    excerpt_borrowed: 0,
     evidence_checked: 0,
+    evidence_hidden: 0,
     evidence_verified: 0,
     evidence_unverified: 0,
     evidence_missing_source: 0,
     evidence_missing_evidence: 0,
+    evidence_invalid_source_id: 0,
   };
+}
+
+/** 只保留确实存在于 sources 的来源 ID；占位符（single_source / source_id_1）不会被猜测成真实来源。 */
+function sanitizeIds(ids, sourcesById) {
+  const kept = [];
+  const dropped = [];
+  for (const id of uniqueIds(ids)) {
+    if (sourcesById.has(id)) kept.push(id);
+    else dropped.push(id);
+  }
+  return { kept, dropped };
 }
 
 /**
@@ -188,19 +273,48 @@ export async function unifyReportEvidence({ report, sources = [], contentStore, 
     if (!item || typeof item !== "object") continue;
     const legacyId = text(item.evidenceId || item.evidence_id, 80);
     const legacyStatus = text(item.verificationStatus, 40);
+    const rawSourceIds = evidenceSourceIds(item);
+    const { kept, dropped } = sanitizeIds(rawSourceIds, sourcesById);
+    if (dropped.length) {
+      item.invalidSourceIds = dropped;
+      checks.invalid_source_id += dropped.length;
+      checks.evidence_invalid_source_id += 1;
+    }
+    // 混合合法/非法 ID 时：合法关系仍要验证，非法关系只记录不猜测。
     const record = await verifyEvidence({
-      sourceIds: evidenceSourceIds(item),
+      sourceIds: kept.length ? kept : rawSourceIds,
       excerpt: item.excerpt,
       claim: item.claim,
       sourcesById,
       contentStore,
       now,
     });
+    const boundSources = (kept.length ? kept : rawSourceIds)
+      .map((id) => sourcesById.get(id))
+      .filter(Boolean);
+    // P1.6-E-C：身份新轨只作旁挂元数据，绝不参与 evidenceId / 校验结论。
+    item.canonicalSourceIds = canonicalSourceIdsOfSources(boundSources);
+    item.sourceIdentityVersion = item.canonicalSourceIds.length ? SOURCE_IDENTITY_VERSION : 0;
+    const ineligible = boundSources.find((source) => source.evidenceEligible === false);
+    if (ineligible && record.verificationStatus === "verified") {
+      // 来源形态不允许作为证据：即便摘录能在（摘要型）正文里命中，也不得计为已验证。
+      record.verificationStatus = "unverified";
+      record.verificationReason =
+        ineligible.contentStatus === "SUMMARY_ONLY" ? "summary_only_source" : "unsupported_content_type";
+      record.excerptRaw = record.excerptRaw || normalizeForCompare(record.excerpt || "");
+      record.excerpt = "";
+      record.excerptLength = 0;
+      record.extractionStatus = ineligible.contentStatus === "SUMMARY_ONLY" ? "summary_only" : "paraphrased";
+      checks.evidence_hidden += 1;
+    }
     if (!record.verifiedAt) record.verifiedAt = new Date(now()).toISOString();
     index[record.evidenceId] = index[record.evidenceId] || record;
     applyRecord(item, record);
     if (legacyId && legacyId !== record.evidenceId) item.legacyEvidenceId = legacyId;
     if (legacyStatus && legacyStatus !== record.verificationStatus) item.legacyVerificationStatus = legacyStatus;
+    if (dropped.length && !kept.length) {
+      item.invalidSourceId = true;
+    }
 
     checks.evidence_checked += 1;
     if (record.verificationStatus === "verified") checks.evidence_verified += 1;
@@ -251,10 +365,24 @@ export async function unifyReportEvidence({ report, sources = [], contentStore, 
       checks.missing_source += 1;
       continue;
     }
+    if (source.evidenceEligible === false) {
+      reference.excerptRaw = reference.excerpt;
+      reference.excerpt = "";
+      reference.excerptLength = 0;
+      reference.verificationStatus = "unverified";
+      reference.verificationReason = "unsupported_content_type";
+      reference.extractionStatus = "summary_only";
+      reference.evidenceId = null;
+      checks.unverified += 1;
+      checks.unsupported_content_type += 1;
+      if (legacyStatus && legacyStatus !== "unverified") reference.legacyVerificationStatus = legacyStatus;
+      continue;
+    }
     if (!reference.excerpt) {
       reference.verificationStatus = "unverified";
       reference.verificationReason = "missing_excerpt";
       reference.evidenceId = null;
+      if (legacyStatus && legacyStatus !== "unverified") reference.legacyVerificationStatus = legacyStatus;
       checks.unverified += 1;
       checks.missing_excerpt += 1;
       continue;
@@ -279,6 +407,12 @@ export async function unifyReportEvidence({ report, sources = [], contentStore, 
     applyRecord(reference, record);
     if (reference.evidenceId !== record.evidenceId) reference.evidenceId = record.evidenceId;
     if (legacyStatus && legacyStatus !== record.verificationStatus) reference.legacyVerificationStatus = legacyStatus;
+    if (record.verificationReason === "content_unavailable" && source.contentStatus === "SUMMARY_ONLY") {
+      reference.verificationReason = "summary_only_source";
+      reference.extractionStatus = "summary_only";
+      checks.summary_only_source += 1;
+    }
+    if (record.verificationReason === "excerpt_mismatch") checks.excerpt_hidden += 1;
     if (record.verificationStatus === "verified") checks.verified += 1;
     else {
       checks.unverified += 1;

@@ -1155,11 +1155,23 @@
   function citationCheckOf(ref) {
     const status = String(ref?.verificationStatus || "");
     const excerpt = String(ref?.excerpt || "").trim();
+    const reason = String(ref?.verificationReason || "");
+    const hidden = Boolean(ref?.excerptRaw) && !excerpt;
     if (status === "missing_source" || !ref?.sourceId) {
-      return { key: "missing_source", label: "来源缺失", reason: ref?.verificationReason || "source_id_missing", tone: "warn" };
+      return { key: "missing_source", label: "来源缺失", reason: reason || "source_id_missing", tone: "warn", hidden: false };
     }
-    if (!excerpt) return { key: "missing_excerpt", label: "无摘录", reason: "missing_excerpt", tone: "warn" };
-    if (status === "verified") return { key: "verified", label: "已验证", reason: ref?.verificationReason || "exact_excerpt", tone: "ok" };
+    if (!excerpt) {
+      const labels = {
+        excerpt_mismatch: "非原文摘录",
+        summary_only_source: "仅摘要来源",
+        unsupported_content_type: "来源形态不支持",
+        invalid_source_id: "来源 ID 无效",
+        content_unavailable: "无法核验原文",
+      };
+      const key = reason && labels[reason] ? reason : "missing_excerpt";
+      return { key, label: labels[reason] || "无摘录", reason: reason || "missing_excerpt", tone: "warn", hidden };
+    }
+    if (status === "verified") return { key: "verified", label: "已验证", reason: reason || "exact_excerpt", tone: "ok", hidden: false };
     const labels = {
       content_unavailable: "无法核验原文",
       excerpt_mismatch: "摘录不匹配",
@@ -1167,7 +1179,7 @@
       missing_excerpt: "无摘录",
       not_checked: "未核验",
     };
-    return { key: status || "unverified", label: labels[status] || "未验证", reason: ref?.verificationReason || status || "unverified", tone: "warn" };
+    return { key: status || "unverified", label: labels[status] || "未验证", reason: reason || status || "unverified", tone: "warn", hidden };
   }
 
   function evidenceIdLabel(value) {
@@ -1181,7 +1193,7 @@
     if (status === "verified") return { label: "已验证", tone: "ok", reason: row?.verificationReason || "exact_excerpt" };
     if (status === "missing_source") return { label: "来源缺失", tone: "warn", reason: row?.verificationReason || "source_missing" };
     if (status === "unverified") {
-      const labels = { missing_excerpt: "无摘录", excerpt_mismatch: "摘录不匹配", content_unavailable: "原文不可用", url_mismatch: "URL 不匹配", unverified_unified: "未核验" };
+      const labels = { missing_excerpt: "无摘录", excerpt_mismatch: "非原文摘录", content_unavailable: "原文不可用", url_mismatch: "URL 不匹配", unverified_unified: "未核验", summary_only_source: "仅摘要来源", unsupported_content_type: "来源形态不支持", invalid_source_id: "来源 ID 无效" };
       return { label: labels[row?.verificationReason] || "未验证", tone: "warn", reason: row?.verificationReason || "unverified" };
     }
     const legacy = { multiple_sources: "多来源（历史）", single_source: "单来源（历史）", contested: "有争议（历史）", unverified: "未验证（历史）", insufficient: "证据不足（历史）", source_unavailable: "来源不可用（历史）", source_missing: "来源缺失（历史）" };
@@ -1373,6 +1385,10 @@
       const author = source.author || "作者未知";
       const published = source.publishedAt || "发布时间未知";
       row.appendChild(el("span", "lks-ws-muted", `${type} · ${score} · ${author} · ${published}`));
+      // P1.6-E-C：来源身份新轨只作辅助展示，缺失时如实标“未记录”。
+      const identity = source.canonicalSourceId ? `来源 ${source.canonicalSourceId.slice(4, 12)}` : "来源身份未记录";
+      row.appendChild(el("span", "lks-ws-muted", identity));
+      if (source.deepLinkUrl) row.appendChild(el("span", "lks-ws-muted", `深链 ${String(source.deepLinkUrl).slice(0, 80)}`));
       if (Array.isArray(evaluation.reasons) && evaluation.reasons.length) {
         row.appendChild(el("span", "lks-ws-muted", evaluation.reasons.slice(0, 2).join("；")));
       }
@@ -1815,6 +1831,9 @@
         const refId = evidenceIdLabel(ref.evidenceId);
         if (refId) item.appendChild(el("span", "lks-ws-evidence-id", refId));
         item.appendChild(el("span", "lks-ws-muted", `摘录 ${ref.excerptLength ?? String(ref.excerpt || "").trim().length} 字 · ${check.reason}`));
+        if (check.hidden) {
+          item.appendChild(el("span", "lks-ws-muted", "模型概述（非原文，已隐藏）"));
+        }
         if (ref.legacyVerificationStatus && ref.legacyVerificationStatus !== ref.verificationStatus) {
           item.appendChild(el("span", "lks-ws-muted", `历史标记 ${ref.legacyVerificationStatus}，已按统一核验重判`));
         }

@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { KBError } from "./errors.js";
 import { researchReportMarkdown } from "../knowledge/research-report.js";
 import { canonicalEvidenceId, EVIDENCE_ALGORITHM_VERSION, isCanonicalEvidenceId } from "../research/evidence-verify.js";
+import { canonicalSourceIdsOfSources, sourceIdentityMetadata } from "../research/source-identity.js";
 import { buildCrossReportLink, classifyDuplicate, computeFreshness, findCrossReportLinks as computeCrossReportLinks, CROSS_REPORT_VERSION } from "./graph-links.js";
 
 function nowIso(now) { return new Date(now()).toISOString(); }
@@ -679,7 +680,7 @@ function usageCounts(state) {
           topicIds: reportAsset.topicIds,
           confidence: "medium",
           evidenceStatus: "cited",
-          metadata: { researchTaskId: taskId, graphKey: `source|${taskId}|${url}`, sourceId: String(source.id || ""), sourceType: source.sourceType || "unknown", sourceTypeLabel: source.sourceTypeLabel || "", contentType: source.contentType || "", contentStatus: source.contentStatus || "", contentOrigin: source.contentOrigin || "", contentRef: source.contentRef || "", url },
+          metadata: { researchTaskId: taskId, graphKey: `source|${taskId}|${url}`, sourceId: String(source.id || ""), ...sourceIdentityMetadata(source), sourceType: source.sourceType || "unknown", sourceTypeLabel: source.sourceTypeLabel || "", contentType: source.contentType || "", contentStatus: source.contentStatus || "", contentOrigin: source.contentOrigin || "", contentRef: source.contentRef || "", url },
         };
         node = normalizeAsset(payload, now);
         if (!state.assets.some((asset) => asset.id === node.id)) state.assets.push(node);
@@ -725,7 +726,7 @@ function usageCounts(state) {
           topicIds: reportAsset.topicIds,
           confidence: verificationStatus === "verified" ? "high" : "low",
           evidenceStatus: verificationStatus === "verified" ? "verified" : verificationStatus === "unverified" ? "inferred" : "cited",
-          metadata: { researchTaskId: taskId, graphKey: `evidence|${key}`, evidenceId: key, legacyEvidenceId: reportedId && reportedId !== key ? reportedId : text(evidence.legacyEvidenceId, 80), claim: claimText, excerpt, excerptLength: excerpt.length, verificationStatus, reason: verificationReason, verifiedAt: text(evidence.verifiedAt, 40), algorithmVersion: text(evidence.algorithmVersion, 40) || EVIDENCE_ALGORITHM_VERSION, verificationSource: "report", sourceIds, sourceNodeIds, type: evidence.type || "", createdAt: evidence.createdAt || nowIso(now) },
+          metadata: { researchTaskId: taskId, graphKey: `evidence|${key}`, evidenceId: key, legacyEvidenceId: reportedId && reportedId !== key ? reportedId : text(evidence.legacyEvidenceId, 80), claim: claimText, excerpt, excerptLength: excerpt.length, verificationStatus, reason: verificationReason, verifiedAt: text(evidence.verifiedAt, 40), algorithmVersion: text(evidence.algorithmVersion, 40) || EVIDENCE_ALGORITHM_VERSION, verificationSource: "report", sourceIds, sourceNodeIds, canonicalSourceIds: canonicalSourceIdsOfSources(sourceIds.map((id) => (task.sources || []).find((item) => String(item.id || "") === id) || { url: id })), type: evidence.type || "", createdAt: evidence.createdAt || nowIso(now) },
         };
         node = normalizeAsset(payload, now);
         if (!state.assets.some((asset) => asset.id === node.id)) state.assets.push(node);

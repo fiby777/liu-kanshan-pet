@@ -1,0 +1,298 @@
+{
+  "experimentId": "p17b-B-B3-r1-4ce60b",
+  "benchmarkId": "B3",
+  "benchmarkKind": "官方文档/版本",
+  "query": "Python 3.13 free-threading 模式的官方说明",
+  "arm": "B",
+  "adaptive": true,
+  "repeatIndex": 1,
+  "taskId": "research_7d0f33a6e0d7450d872c1200",
+  "codeVersions": {
+    "evidenceVerify": "ev-verify-1.1",
+    "normalization": "norm-2.0",
+    "sourceIdentity": 1,
+    "quality": {
+      "v2": "2.0",
+      "v3": "quality-v3.0"
+    },
+    "adaptiveLimits": {
+      "maxRounds": 3,
+      "maxSearchesPerRound": 3,
+      "maxTotalSearches": 6
+    },
+    "arms": {
+      "A": {
+        "adaptive": false,
+        "initialWebSearch": true
+      },
+      "B": {
+        "adaptive": true,
+        "initialWebSearch": true
+      }
+    },
+    "frozen": {
+      "maxSources": 6,
+      "maxSearchCount": 3,
+      "maxToolCalls": 32,
+      "maxTaskMs": 600000
+    },
+    "git": {
+      "head": "773e6f20cb391a031db14daab4ec26f348ccbe1a",
+      "dirtyCount": 94,
+      "dirtyFiles": [
+        " M agent-core/agent/tools.js",
+        " M agent-core/kb/service.js",
+        " M agent-core/knowledge/research-report.js",
+        " M agent-core/package.json",
+        " M agent-core/research/evidence-verify.js",
+        " M agent-core/research/executor.js",
+        " M agent-core/research/schema.js",
+        " M agent-core/research/source-stats.js",
+        " M agent-core/test/test-research-executor.js",
+        " M agent-core/test/test-source-acquisition.js",
+        " M agent-core/web/fetch.js",
+        " M css/knowledge-workspace.css",
+        " M js/knowledge-workspace.js",
+        " M tests/browser/mock-agent-core.js",
+        " M tests/browser/result-stage38-lifecycle.json",
+        " M tests/browser/results-functional.json",
+        " M tests/browser/results-stage35.json",
+        " M tests/browser/results-stage37.json",
+        " M tests/browser/shots/01-initial.png",
+        " M tests/browser/shots/02-panel-open.png",
+        " M tests/browser/shots/03-state-happy.png",
+        " M tests/browser/shots/05-page-article.png",
+        " M tests/browser/shots/06-task-edit.png",
+        " M tests/browser/shots/35-cross-report-links.png",
+        " M tests/browser/shots/35-evidence-chain.png",
+        " M tests/browser/shots/35-knowledge-detail.png",
+        " M tests/browser/shots/35-knowledge-space.png",
+        " M tests/browser/shots/35-topic-count-after-delete.png",
+        " M tests/browser/shots/37-workspace-arguments.png",
+        " M tests/browser/shots/37-workspace-citations.png",
+        " M tests/browser/shots/37-workspace-discover.png",
+        " M tests/browser/shots/37-workspace-evidence.png",
+        " M tests/browser/shots/37-workspace-exploration.png",
+        " M tests/browser/shots/37-workspace-home.png",
+        " M tests/browser/shots/37-workspace-onboarding.png",
+        " M tests/browser/shots/37-workspace-quality-v3.png",
+        " M tests/browser/shots/37-workspace-quality.png",
+        " M tests/browser/shots/37-workspace-report-favorite.png",
+        " M tests/browser/shots/37-workspace-report-meta.png",
+        " M tests/browser/shots/37-workspace-report-topic.png",
+        " M tests/browser/shots/37-workspace-report.png",
+        " M tests/browser/shots/37-workspace-research.png",
+        " M tests/browser/shots/37-workspace-rounds-p1-4.png",
+        " M tests/browser/shots/37-workspace-search-stats.png",
+        " M tests/browser/shots/37-workspace-small.png",
+        " M tests/browser/shots/37-workspace-source-assessment.png",
+        " M tests/browser/shots/37-workspace-source-kind.png",
+        " M tests/browser/shots/37-workspace-source-routing.png",
+        " M tests/browser/shots/37-workspace-viewpoints.png",
+        " M tests/browser/shots/38-lifecycle-after-refresh.png",
+        " M tests/browser/shots/38-lifecycle-before-refresh.png",
+        " M tests/browser/stage37.js",
+        "?? agent-core/research/source-identity.js",
+        "?? agent-core/scripts/p1-6-c-real-check.mjs",
+        "?? agent-core/scripts/p1-6-db-model-check.mjs",
+        "?? agent-core/scripts/p1-6-db-real-check.mjs",
+        "?? agent-core/scripts/p1-6-db-replay.mjs",
+        "?? agent-core/scripts/p1-6-e-a-identity.mjs",
+        "?? agent-core/scripts/p1-6-e-c-historical.mjs",
+        "?? agent-core/scripts/p1-6-e-c-real.mjs"
+      ]
+    }
+  },
+  "startedAt": "2026-11-28T07:26:33.031Z",
+  "finishedAt": "2026-11-28T07:35:34.583Z",
+  "executionStatus": "completed",
+  "completion": "partial",
+  "statusDetail": {
+    "currentStage": "completed",
+    "stopReason": null,
+    "adaptiveStopReason": "source_quota_exhausted",
+    "warnings": [
+      "Web 初始检索失败：fetch failed",
+      "Web 初始检索失败：fetch failed",
+      "单篇分析失败：Python3.0到3.14的一些重要特性 - 知乎",
+      "Web自适应检索失败：fetch failed",
+      "报告基于部分正文，未获取完整全文"
+    ]
+  },
+  "A_sourceQuality": {
+    "totalSources": 4,
+    "zhihuSources": 4,
+    "webSources": 0,
+    "unknownProviderSources": 0,
+    "primarySources": 0,
+    "primaryRatio": 0,
+    "fullTextSources": 0,
+    "partialTextSources": 4,
+    "summaryOnlySources": 0,
+    "relevanceAccept": 1,
+    "relevanceDegrade": 2,
+    "relevanceReject": 1,
+    "relevanceCoverage": 1,
+    "eligibleSources": 1,
+    "eligibleCoverage": 1,
+    "contentLengthMedian": 966,
+    "typeDiversity": 1,
+    "bySourceType": {
+      "community": 4
+    }
+  },
+  "B_evidenceQuality": {
+    "totalEvidence": 1,
+    "verified": 0,
+    "unverified": 1,
+    "missingSource": 0,
+    "reasons": {
+      "missing_excerpt": 1,
+      "exact_excerpt": 0,
+      "excerpt_mismatch": 0,
+      "source_missing": 0,
+      "content_unavailable": 0
+    },
+    "excerptLengthMedian": 0,
+    "invalidSourceIdCount": 0,
+    "verifiedRatio": 0,
+    "traceableSources": 1
+  },
+  "C_citationQuality": {
+    "checked": 4,
+    "verified": 0,
+    "missingExcerpt": 1,
+    "contentUnavailable": 0,
+    "mismatch": 0,
+    "hidden": 0,
+    "invalidSourceId": 0,
+    "verifiedRate": 0,
+    "missingRate": 0.25,
+    "mismatchRate": 0
+  },
+  "D_viewpointQuality": {
+    "viewpoints": 12,
+    "viewpointsWithEvidence": 0,
+    "viewpointsWithEvidenceRatio": 0,
+    "claimIdCoverage": 1,
+    "argumentCount": 10,
+    "riskCount": 2,
+    "conflictCount": 0,
+    "opposingPairs": 0,
+    "relationCount": 60,
+    "relationTypes": {
+      "supplements": 13,
+      "different_premises": 31,
+      "unrelated": 16
+    },
+    "relationEvidenceBound": 60
+  },
+  "E_adaptive": {
+    "roundCount": 1,
+    "rounds": [
+      {
+        "round": 1,
+        "searchCount": 3,
+        "queries": 1,
+        "newSources": 0,
+        "newIndependentSources": 0,
+        "newEvidence": 0,
+        "qualityBefore": 82,
+        "qualityAfter": 82,
+        "qualityDelta": 0,
+        "resolvedGapIds": 0,
+        "unresolvedGapIds": 15,
+        "marginalBenefit": 0,
+        "elapsedMs": 22840,
+        "failureReasons": [
+          "web_search_failed:fetch failed",
+          "web_search_failed:fetch failed"
+        ],
+        "stopReason": "knowledge_gaps",
+        "budgetCapped": true,
+        "storedEffect": {
+          "positive": false,
+          "unmet": [
+            "no_new_source_or_evidence",
+            "no_clear_increment",
+            "no_gap_resolved"
+          ]
+        },
+        "judgedEffect": {
+          "positive": false,
+          "unmet": [
+            "no_new_source_or_evidence",
+            "no_clear_increment",
+            "no_gap_resolved"
+          ]
+        }
+      }
+    ],
+    "positiveRounds": 0,
+    "qualityDeltaSum": 0,
+    "newSourcesSum": 0,
+    "newEvidenceSum": 0,
+    "resolvedGapSum": 0
+  },
+  "F_reportQuality": {
+    "sectionsPresent": 12,
+    "sectionsTotal": 14,
+    "sectionCoverage": 86,
+    "missingSections": [
+      "unsolved",
+      "limitations"
+    ],
+    "traceTotal": 4,
+    "traceSupported": 0,
+    "traceUnverifiable": 2,
+    "traceSupportRate": 0,
+    "qualityV2": null,
+    "qualityV2Status": null,
+    "qualityV3": 58,
+    "qualityV3Grade": "moderate",
+    "qualityV3GradeLabel": "基本可用",
+    "partialReasons": [
+      "source_partial",
+      "analysis_failed",
+      "citations_unverified",
+      "evidence_insufficient"
+    ],
+    "partialSeverity": "high",
+    "localFallback": false,
+    "generationMethod": null
+  },
+  "G_cost": {
+    "toolCalls": 26,
+    "searchAttempts": 16,
+    "searchFailed": 2,
+    "searchReturned": 42,
+    "sourceStats": {
+      "version": "source-stats-1.0",
+      "initialSearchCount": 16,
+      "adaptiveSearchCount": 3,
+      "totalSearchCount": 19,
+      "zhihuSearchCount": 15,
+      "webSearchCount": 4,
+      "successfulSearchCount": 15,
+      "failedSearchCount": 4,
+      "rejectedByRelevance": 0,
+      "rejectedByQuota": 30,
+      "queryUnavailableCount": 0,
+      "acceptedSourceCount": 3,
+      "degradedSourceCount": 0,
+      "rejectedSourceCount": 0,
+      "rawResults": 45,
+      "addedSources": 4,
+      "linkDiscoveryAttemptCount": 0,
+      "linkCandidateCount": 0,
+      "linkFetchedCount": 0,
+      "linkAcceptedCount": 0,
+      "linkRejectedCount": 0,
+      "linkFailedCount": 0
+    },
+    "usage": null,
+    "tokenUsage": "unavailable",
+    "timings": null,
+    "durationMs": 541552
+  }
+}

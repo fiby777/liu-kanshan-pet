@@ -141,6 +141,30 @@ test("配额拒绝被记录，不再静默丢弃", async () => {
   assert.equal(result.sourceStats.rawResults >= 5, true);
 });
 
+test("P1.7-B 实验开关：关闭自适应但开启初始 Web 检索时仍会搜 Web，且不进入自适应轮次", async () => {
+  const tools = makeTools({ zhihuCount: 5, webCount: 2 });
+  const result = await run(makeTask(), tools, { adaptive: false, initialWebSearch: true, maxSources: 5 });
+  const web = result.sources.filter((source) => source.sourceProvider === "web");
+  const zhihu = result.sources.filter((source) => source.sourceProvider === "zhihu");
+  assert.equal(web.length >= 1, true);
+  assert.equal(zhihu.length >= 1, true);
+  assert.equal(result.sources.length <= 5, true);
+  assert.equal(tools.calls.some((call) => call.name === "web_search"), true);
+  assert.equal(Array.isArray(result.adaptiveRounds) ? result.adaptiveRounds.length : 0, 0);
+});
+
+test("P1.7-B 实验开关：initialWebSearch 默认跟随 adaptive，未传参时行为不变", async () => {
+  const toolsOff = makeTools({ zhihuCount: 2, webCount: 2 });
+  const off = await run(makeTask(), toolsOff, { adaptive: false, maxSources: 5 });
+  assert.equal(toolsOff.calls.some((call) => call.name === "web_search"), false);
+  assert.equal(off.sources.filter((source) => source.sourceProvider === "web").length, 0);
+
+  const toolsOn = makeTools({ zhihuCount: 2, webCount: 2 });
+  const on = await run(makeTask(), toolsOn, { adaptive: true, maxSources: 5 });
+  assert.equal(toolsOn.calls.some((call) => call.name === "web_search"), true);
+  assert.equal(on.sources.filter((source) => source.sourceProvider === "web").length >= 1, true);
+});
+
 test("非自适应任务不预留配额，行为与旧版一致", async () => {
   const tools = makeTools({ zhihuCount: 5, webCount: 2 });
   const result = await run(makeTask(), tools, { adaptive: false, maxSources: 5 });

@@ -8,73 +8,73 @@
     {
       "name": "扩展加载与桌宠注入",
       "status": "PASS",
-      "durationMs": 3056,
+      "durationMs": 3017,
       "detail": ""
     },
     {
       "name": "点击桌宠打开/关闭面板与 Escape",
       "status": "PASS",
-      "durationMs": 592,
+      "durationMs": 560,
       "detail": ""
     },
     {
       "name": "九种姿态切换、图片与装饰",
       "status": "PASS",
-      "durationMs": 7626,
+      "durationMs": 7556,
       "detail": ""
     },
     {
       "name": "呼吸动画、眨眼与 reduced-motion",
       "status": "PASS",
-      "durationMs": 11137,
+      "durationMs": 10483,
       "detail": ""
     },
     {
       "name": "状态图片加载失败降级",
       "status": "PASS",
-      "durationMs": 6619,
+      "durationMs": 6620,
       "detail": ""
     },
     {
       "name": "聊天欢迎语、Agent Core 回复与姿态联动",
       "status": "PASS",
-      "durationMs": 5093,
+      "durationMs": 5099,
       "detail": ""
     },
     {
       "name": "聊天空输入与不可信文本安全处理",
       "status": "PASS",
-      "durationMs": 3818,
+      "durationMs": 3851,
       "detail": ""
     },
     {
       "name": "今日任务添加/完成/删除/刷新持久化",
       "status": "PASS",
-      "durationMs": 9236,
+      "durationMs": 8482,
       "detail": ""
     },
     {
       "name": "今日任务文本编辑：保存/取消/空值/完成状态/持久化",
       "status": "PASS",
-      "durationMs": 9095,
+      "durationMs": 9085,
       "detail": ""
     },
     {
       "name": "任务输入边界与 50 条上限",
       "status": "PASS",
-      "durationMs": 13668,
+      "durationMs": 13641,
       "detail": ""
     },
     {
       "name": "任务文本修改能力",
       "status": "PASS",
-      "durationMs": 3959,
+      "durationMs": 3949,
       "detail": ""
     },
     {
       "name": "跨天任务重置与损坏数据容错",
       "status": "PASS",
-      "durationMs": 6772,
+      "durationMs": 6747,
       "detail": ""
     },
     {
@@ -86,61 +86,61 @@
     {
       "name": "番茄钟设置持久化与非法值",
       "status": "PASS",
-      "durationMs": 6592,
+      "durationMs": 6602,
       "detail": ""
     },
     {
       "name": "番茄钟阶段结束与休眠恢复（模块级）",
       "status": "PASS",
-      "durationMs": 2958,
+      "durationMs": 2959,
       "detail": ""
     },
     {
       "name": "番茄钟整分钟端到端结束",
       "status": "PASS",
-      "durationMs": 66203,
+      "durationMs": 66197,
       "detail": ""
     },
     {
       "name": "知识纸条打开/切换/关闭/重开",
       "status": "PASS",
-      "durationMs": 5013,
+      "durationMs": 5034,
       "detail": ""
     },
     {
       "name": "情绪签到四种选择、姿态与持久化",
       "status": "PASS",
-      "durationMs": 6638,
+      "durationMs": 6584,
       "detail": ""
     },
     {
       "name": "情绪历史显示与损坏数据",
       "status": "PASS",
-      "durationMs": 7090,
+      "durationMs": 7080,
       "detail": ""
     },
     {
       "name": "文章页面读取与 AI 摘要卡片",
       "status": "PASS",
-      "durationMs": 4061,
+      "durationMs": 4077,
       "detail": ""
     },
     {
       "name": "回答读取与问题描述兜底",
       "status": "PASS",
-      "durationMs": 7939,
+      "durationMs": 7925,
       "detail": ""
     },
     {
       "name": "无正文页面读取失败",
       "status": "PASS",
-      "durationMs": 7515,
+      "durationMs": 7480,
       "detail": ""
     },
     {
       "name": "长文分段总结与完整性",
       "status": "PASS",
-      "durationMs": 3978,
+      "durationMs": 3994,
       "detail": ""
     },
     {
@@ -152,7 +152,7 @@
     {
       "name": "SPA 跳转清除旧摘要",
       "status": "PASS",
-      "durationMs": 5292,
+      "durationMs": 5283,
       "detail": ""
     },
     {
@@ -164,13 +164,13 @@
     {
       "name": "复制摘要",
       "status": "PASS",
-      "durationMs": 4585,
+      "durationMs": 4559,
       "detail": ""
     },
     {
       "name": "读取时过滤隐藏/脚本/图片内容",
       "status": "PASS",
-      "durationMs": 3983,
+      "durationMs": 3977,
       "detail": ""
     }
   ]

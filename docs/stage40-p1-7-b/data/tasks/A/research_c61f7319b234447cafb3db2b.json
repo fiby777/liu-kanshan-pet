@@ -1,0 +1,5951 @@
+{
+  "schemaVersion": 1,
+  "taskId": "research_c61f7319b234447cafb3db2b",
+  "title": "关于「Python 3.13 free-threading 模式的官方说明」的研究",
+  "originalQuery": "Python 3.13 free-threading 模式的官方说明",
+  "normalizedGoal": "Python 3.13 free-threading 模式的官方说明",
+  "topic": "Python 3.13 free-threading 模式的官方说明",
+  "scope": {
+    "domains": [],
+    "timeRange": "",
+    "geography": "",
+    "exclusions": []
+  },
+  "focusAreas": [
+    "基本概念与范围",
+    "核心机制与技术路线",
+    "典型应用场景与案例",
+    "当前问题与限制",
+    "未来发展趋势"
+  ],
+  "subQuestions": [
+    {
+      "id": "q1",
+      "question": "研究对象的核心定义、范围和边界是什么？",
+      "priority": 1,
+      "importance": "high",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d1",
+      "rationale": "覆盖方向「基本概念与范围」中的「核心定义与边界」。"
+    },
+    {
+      "id": "q2",
+      "question": "它与相邻概念、传统方案或替代方案的关键区别是什么？",
+      "priority": 2,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d1",
+      "rationale": "覆盖方向「基本概念与范围」中的「与相邻概念的区别」。"
+    },
+    {
+      "id": "q3",
+      "question": "这个问题为什么值得研究，当前讨论的主要背景是什么？",
+      "priority": 3,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d1",
+      "rationale": "覆盖方向「基本概念与范围」中的「为什么值得研究」。"
+    },
+    {
+      "id": "q4",
+      "question": "当前主流技术路线和架构由哪些部分组成？",
+      "priority": 4,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d2",
+      "rationale": "覆盖方向「核心机制与技术路线」中的「主流技术路线」。"
+    },
+    {
+      "id": "q5",
+      "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+      "priority": 5,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d2",
+      "rationale": "覆盖方向「核心机制与技术路线」中的「关键运行机制」。"
+    },
+    {
+      "id": "q6",
+      "question": "实际工程实现中的关键技术约束和取舍是什么？",
+      "priority": 6,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d2",
+      "rationale": "覆盖方向「核心机制与技术路线」中的「工程约束」。"
+    },
+    {
+      "id": "q7",
+      "question": "有哪些典型应用场景，分别解决什么问题？",
+      "priority": 7,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d3",
+      "rationale": "覆盖方向「典型应用场景与案例」中的「典型场景」。"
+    },
+    {
+      "id": "q8",
+      "question": "有哪些可核验的实际案例、产品或用户反馈？",
+      "priority": 8,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d3",
+      "rationale": "覆盖方向「典型应用场景与案例」中的「实际案例」。"
+    },
+    {
+      "id": "q9",
+      "question": "这些场景的效果、适用条件和失败边界是什么？",
+      "priority": 9,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d3",
+      "rationale": "覆盖方向「典型应用场景与案例」中的「场景限制」。"
+    },
+    {
+      "id": "q10",
+      "question": "当前最主要的问题、失败模式和争议是什么？",
+      "priority": 10,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d4",
+      "rationale": "覆盖方向「当前问题与限制」中的「主要问题」。"
+    },
+    {
+      "id": "q11",
+      "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+      "priority": 11,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d4",
+      "rationale": "覆盖方向「当前问题与限制」中的「成本与可靠性」。"
+    },
+    {
+      "id": "q12",
+      "question": "隐私、安全、权限和合规风险如何体现？",
+      "priority": 12,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d4",
+      "rationale": "覆盖方向「当前问题与限制」中的「隐私与安全」。"
+    },
+    {
+      "id": "q13",
+      "question": "未来一到三年的主要技术或应用发展方向是什么？",
+      "priority": 13,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d5",
+      "rationale": "覆盖方向「未来发展趋势」中的「近期方向」。"
+    },
+    {
+      "id": "q14",
+      "question": "哪些条件会加速落地，哪些因素会阻碍发展？",
+      "priority": 14,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d5",
+      "rationale": "覆盖方向「未来发展趋势」中的「推动与阻碍」。"
+    }
+  ],
+  "directions": [
+    {
+      "directionId": "d1",
+      "title": "基本概念与范围",
+      "summary": "围绕「Python 3.13 free-threading 模式的官方说明」的基本概念与范围形成 3 个可检索问题。",
+      "priority": 1,
+      "subQuestionIds": [
+        "q1",
+        "q2",
+        "q3"
+      ]
+    },
+    {
+      "directionId": "d2",
+      "title": "核心机制与技术路线",
+      "summary": "围绕「Python 3.13 free-threading 模式的官方说明」的核心机制与技术路线形成 3 个可检索问题。",
+      "priority": 2,
+      "subQuestionIds": [
+        "q4",
+        "q5",
+        "q6"
+      ]
+    },
+    {
+      "directionId": "d3",
+      "title": "典型应用场景与案例",
+      "summary": "围绕「Python 3.13 free-threading 模式的官方说明」的典型应用场景与案例形成 3 个可检索问题。",
+      "priority": 3,
+      "subQuestionIds": [
+        "q7",
+        "q8",
+        "q9"
+      ]
+    },
+    {
+      "directionId": "d4",
+      "title": "当前问题与限制",
+      "summary": "围绕「Python 3.13 free-threading 模式的官方说明」的当前问题与限制形成 3 个可检索问题。",
+      "priority": 4,
+      "subQuestionIds": [
+        "q10",
+        "q11",
+        "q12"
+      ]
+    },
+    {
+      "directionId": "d5",
+      "title": "未来发展趋势",
+      "summary": "围绕「Python 3.13 free-threading 模式的官方说明」的未来发展趋势形成 2 个可检索问题。",
+      "priority": 5,
+      "subQuestionIds": [
+        "q13",
+        "q14"
+      ]
+    }
+  ],
+  "decomposition": {
+    "source": "local_rules",
+    "version": 1,
+    "createdAt": "2026-11-28T07:21:07.986Z"
+  },
+  "status": "completed",
+  "currentStage": "completed",
+  "explorationPlan": [
+    {
+      "stepId": "s1",
+      "stepType": "search",
+      "relatedSubQuestion": "q1",
+      "relatedSubQuestions": [
+        "q1"
+      ],
+      "objective": "检索并收集子问题的公开信息：研究对象的核心定义、范围和边界是什么？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 研究对象的核心定义、范围和边界是什么",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「基本概念与范围」中的「核心定义与边界」。",
+      "priority": 1,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s2",
+      "stepType": "search",
+      "relatedSubQuestion": "q2",
+      "relatedSubQuestions": [
+        "q2"
+      ],
+      "objective": "检索并收集子问题的公开信息：它与相邻概念、传统方案或替代方案的关键区别是什么？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 它与相邻概念、传统方案或替代方案的关键区别是什么",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「基本概念与范围」中的「与相邻概念的区别」。",
+      "priority": 2,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s3",
+      "stepType": "search",
+      "relatedSubQuestion": "q3",
+      "relatedSubQuestions": [
+        "q3"
+      ],
+      "objective": "检索并收集子问题的公开信息：这个问题为什么值得研究，当前讨论的主要背景是什么？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 这个问题为什么值得研究，当前讨论的主要背景是什么",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「基本概念与范围」中的「为什么值得研究」。",
+      "priority": 3,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s4",
+      "stepType": "search",
+      "relatedSubQuestion": "q4",
+      "relatedSubQuestions": [
+        "q4"
+      ],
+      "objective": "检索并收集子问题的公开信息：当前主流技术路线和架构由哪些部分组成？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 当前主流技术路线和架构由哪些部分组成",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「核心机制与技术路线」中的「主流技术路线」。",
+      "priority": 4,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s5",
+      "stepType": "search",
+      "relatedSubQuestion": "q5",
+      "relatedSubQuestions": [
+        "q5"
+      ],
+      "objective": "检索并收集子问题的公开信息：工具调用、记忆、规划或执行机制分别如何工作？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 工具调用、记忆、规划或执行机制分别如何工作",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「核心机制与技术路线」中的「关键运行机制」。",
+      "priority": 5,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s6",
+      "stepType": "search",
+      "relatedSubQuestion": "q6",
+      "relatedSubQuestions": [
+        "q6"
+      ],
+      "objective": "检索并收集子问题的公开信息：实际工程实现中的关键技术约束和取舍是什么？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 实际工程实现中的关键技术约束和取舍是什么",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「核心机制与技术路线」中的「工程约束」。",
+      "priority": 6,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s7",
+      "stepType": "search",
+      "relatedSubQuestion": "q7",
+      "relatedSubQuestions": [
+        "q7"
+      ],
+      "objective": "检索并收集子问题的公开信息：有哪些典型应用场景，分别解决什么问题？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 有哪些典型应用场景，分别解决什么问题",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「典型应用场景与案例」中的「典型场景」。",
+      "priority": 7,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s8",
+      "stepType": "search",
+      "relatedSubQuestion": "q8",
+      "relatedSubQuestions": [
+        "q8"
+      ],
+      "objective": "检索并收集子问题的公开信息：有哪些可核验的实际案例、产品或用户反馈？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 有哪些可核验的实际案例、产品或用户反馈",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「典型应用场景与案例」中的「实际案例」。",
+      "priority": 8,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s9",
+      "stepType": "search",
+      "relatedSubQuestion": "q9",
+      "relatedSubQuestions": [
+        "q9"
+      ],
+      "objective": "检索并收集子问题的公开信息：这些场景的效果、适用条件和失败边界是什么？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 这些场景的效果、适用条件和失败边界是什么",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「典型应用场景与案例」中的「场景限制」。",
+      "priority": 9,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s10",
+      "stepType": "search",
+      "relatedSubQuestion": "q10",
+      "relatedSubQuestions": [
+        "q10"
+      ],
+      "objective": "检索并收集子问题的公开信息：当前最主要的问题、失败模式和争议是什么？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 当前最主要的问题、失败模式和争议是什么",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「当前问题与限制」中的「主要问题」。",
+      "priority": 10,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s11",
+      "stepType": "search",
+      "relatedSubQuestion": "q11",
+      "relatedSubQuestions": [
+        "q11"
+      ],
+      "objective": "检索并收集子问题的公开信息：成本、可靠性、延迟和运维方面有哪些限制？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 成本、可靠性、延迟和运维方面有哪些限制",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「当前问题与限制」中的「成本与可靠性」。",
+      "priority": 11,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s12",
+      "stepType": "search",
+      "relatedSubQuestion": "q12",
+      "relatedSubQuestions": [
+        "q12"
+      ],
+      "objective": "检索并收集子问题的公开信息：隐私、安全、权限和合规风险如何体现？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 隐私、安全、权限和合规风险如何体现",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「当前问题与限制」中的「隐私与安全」。",
+      "priority": 12,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s13",
+      "stepType": "search",
+      "relatedSubQuestion": "q13",
+      "relatedSubQuestions": [
+        "q13"
+      ],
+      "objective": "检索并收集子问题的公开信息：未来一到三年的主要技术或应用发展方向是什么？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 未来一到三年的主要技术或应用发展方向是什么",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「未来发展趋势」中的「近期方向」。",
+      "priority": 13,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s14",
+      "stepType": "search",
+      "relatedSubQuestion": "q14",
+      "relatedSubQuestions": [
+        "q14"
+      ],
+      "objective": "检索并收集子问题的公开信息：哪些条件会加速落地，哪些因素会阻碍发展？",
+      "searchQuery": "Python 3.13 free-threading 模式的官方说明 哪些条件会加速落地，哪些因素会阻碍发展",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「未来发展趋势」中的「推动与阻碍」。",
+      "priority": 14,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s15",
+      "stepType": "analysis",
+      "relatedSubQuestion": "q1",
+      "relatedSubQuestions": [
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "objective": "归纳「基本概念与范围」方向的观点、证据与限制",
+      "searchQuery": "",
+      "selectedTool": "knowledge_compare_answers",
+      "expectedInformation": "针对方向「基本概念与范围」形成可引用的结构化结论，并保留来源。",
+      "priority": 31,
+      "status": "completed",
+      "dependencies": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "inputFrom": [
+        "q1",
+        "q2",
+        "q3"
+      ]
+    },
+    {
+      "stepId": "s16",
+      "stepType": "analysis",
+      "relatedSubQuestion": "q4",
+      "relatedSubQuestions": [
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "objective": "归纳「核心机制与技术路线」方向的观点、证据与限制",
+      "searchQuery": "",
+      "selectedTool": "knowledge_compare_answers",
+      "expectedInformation": "针对方向「核心机制与技术路线」形成可引用的结构化结论，并保留来源。",
+      "priority": 32,
+      "status": "completed",
+      "dependencies": [
+        "s4",
+        "s5",
+        "s6"
+      ],
+      "inputFrom": [
+        "q4",
+        "q5",
+        "q6"
+      ]
+    },
+    {
+      "stepId": "s17",
+      "stepType": "analysis",
+      "relatedSubQuestion": "q7",
+      "relatedSubQuestions": [
+        "q7",
+        "q8",
+        "q9"
+      ],
+      "objective": "归纳「典型应用场景与案例」方向的观点、证据与限制",
+      "searchQuery": "",
+      "selectedTool": "knowledge_compare_answers",
+      "expectedInformation": "针对方向「典型应用场景与案例」形成可引用的结构化结论，并保留来源。",
+      "priority": 33,
+      "status": "completed",
+      "dependencies": [
+        "s7",
+        "s8",
+        "s9"
+      ],
+      "inputFrom": [
+        "q7",
+        "q8",
+        "q9"
+      ]
+    },
+    {
+      "stepId": "s18",
+      "stepType": "analysis",
+      "relatedSubQuestion": "q10",
+      "relatedSubQuestions": [
+        "q10",
+        "q11",
+        "q12"
+      ],
+      "objective": "归纳「当前问题与限制」方向的观点、证据与限制",
+      "searchQuery": "",
+      "selectedTool": "knowledge_compare_answers",
+      "expectedInformation": "针对方向「当前问题与限制」形成可引用的结构化结论，并保留来源。",
+      "priority": 34,
+      "status": "completed",
+      "dependencies": [
+        "s10",
+        "s11",
+        "s12"
+      ],
+      "inputFrom": [
+        "q10",
+        "q11",
+        "q12"
+      ]
+    },
+    {
+      "stepId": "s19",
+      "stepType": "analysis",
+      "relatedSubQuestion": "q13",
+      "relatedSubQuestions": [
+        "q13",
+        "q14"
+      ],
+      "objective": "归纳「未来发展趋势」方向的观点、证据与限制",
+      "searchQuery": "",
+      "selectedTool": "knowledge_compare_answers",
+      "expectedInformation": "针对方向「未来发展趋势」形成可引用的结构化结论，并保留来源。",
+      "priority": 35,
+      "status": "completed",
+      "dependencies": [
+        "s13",
+        "s14"
+      ],
+      "inputFrom": [
+        "q13",
+        "q14"
+      ]
+    },
+    {
+      "stepId": "s20",
+      "stepType": "report",
+      "relatedSubQuestion": "",
+      "relatedSubQuestions": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8"
+      ],
+      "objective": "综合全部分析结果生成最终研究报告",
+      "searchQuery": "",
+      "selectedTool": "knowledge_generate_report",
+      "expectedInformation": "输出包含核心结论、观点差异、证据、信息缺口和来源的最终报告。",
+      "priority": 90,
+      "status": "completed",
+      "dependencies": [
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19"
+      ],
+      "inputFrom": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8"
+      ]
+    }
+  ],
+  "planMeta": {
+    "version": 1,
+    "source": "local_rules",
+    "confirmationMode": "confirm",
+    "createdAt": "2026-11-28T07:21:08.004Z",
+    "estimatedCalls": 20
+  },
+  "constraints": {},
+  "expectedOutput": "report",
+  "depth": "standard",
+  "sourceLimit": 6,
+  "ambiguities": [],
+  "createdAt": "2026-11-28T07:21:07.953Z",
+  "updatedAt": "2026-11-28T07:26:32.594Z",
+  "sources": [
+    {
+      "id": "c235db1c88d9fd932042d0eacfe6692223f4ded9d0a02fd7efdf99b3fad0f72a",
+      "url": "https://zhuanlan.zhihu.com/p/2084313450377917798",
+      "title": "并发编程(二):语言内存模型——程序员可以依赖的规则 · ThinkerQAQ - 知乎",
+      "snippet": "同样拆成：\nThread A Thread B\n\ncounter = 1\nready = True read ready == True\n │\n ▼\n read counter\n同样，这里没有对应的规则说明，那我们就应该把这种操作看作是不确定的，既然不确定，那就是不满足 Ordering 的\n2.3.2 Free-threaded 模式\n从 Python 3.13 开始，CPython 提供可以禁用 GIL 的 Free-threaded 构建。\nGIL-enabled CPython 中：\nThread A ──┐\n │\n ├── GIL ───> Python Code\n │\nThread B ──┘\n而在 Free-threaded CPython 中：\nThread A ─────────────> CPU Core 0\n\nThread B ─────────────> CPU Core 1\n多个线程可以真正并行执行 Python 代码。\n但是，去掉 GIL 并不意味着 CPython 不再需要保护自己的对象和 Runtime 状态。\nPython 官方的 Free-threa",
+      "contentType": "article",
+      "typeLabel": "",
+      "author": "ThinkerQAQ",
+      "sourceMethod": "official_api",
+      "sourceProvider": "zhihu",
+      "sourceType": "community",
+      "sourceTypeLabel": "社区讨论",
+      "availability": "summary",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentOrigin": "official_api",
+      "contentLength": 915,
+      "isTruncated": true,
+      "textScope": "",
+      "extractionMethod": "official_search_content",
+      "extractionTime": "2026-11-28T07:21:19.805Z",
+      "extractionError": "",
+      "contentHash": "c235db1c88d9fd932042d0eacfe6692223f4ded9d0a02fd7efdf99b3fad0f72a",
+      "contentRef": "c235db1c88d9fd932042d0eacfe6692223f4ded9d0a02fd7efdf99b3fad0f72a",
+      "fullAttempted": false,
+      "analysisStatus": "pending",
+      "analysisError": "",
+      "subQuestionIds": [
+        "q1",
+        "q2",
+        "q4",
+        "q5",
+        "q6",
+        "q11",
+        "q12"
+      ],
+      "pageKind": "page",
+      "contentKind": "article",
+      "contentKindLabel": "文章",
+      "contentKindConfidence": 0.6,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "accept",
+        "score": 76,
+        "reason": "body_relevant_title_mismatch",
+        "titleCoverage": 0,
+        "bodyCoverage": 0.76
+      },
+      "evidenceEligible": true,
+      "ineligibilityReason": "ok",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_00d4024f6cb17c31",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+      "url": "https://zhuanlan.zhihu.com/p/2054510112748975844",
+      "title": "深入理解 Python GIL - 知乎",
+      "snippet": "importtime\nimportthreading\nimportmultiprocessing\nimportasyncio\nfromconcurrent.futuresimportProcessPoolExecutor\n\ndefcpu_bound_task(n: int)-> int:\n \"\"\"CPU 密集型：斐波那契计算\"\"\"\n count =0\n foriinrange(n):\n count += i * i\n returncount\n\nasyncdefasync_io_task()-> str:\n \"\"\"使用 asyncio 进行 I/O 模拟。\"\"\"\n awaitasyncio.sleep(0.1)\n return\"async done\"\n\ndefbenchmark():\n \"\"\"比较 threading, multiprocessing, 和 async.\"\"\"\n n =1000000\n tasks =8\n # 单线程基线\n start = time.perf_counter()\n for_inrange(tasks):\n cpu_bound_task(n)\n baseli",
+      "contentType": "article",
+      "typeLabel": "",
+      "author": "俞凡",
+      "sourceMethod": "official_api",
+      "sourceProvider": "zhihu",
+      "sourceType": "community",
+      "sourceTypeLabel": "社区讨论",
+      "availability": "summary",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentOrigin": "official_api",
+      "contentLength": 923,
+      "isTruncated": true,
+      "textScope": "",
+      "extractionMethod": "official_search_content",
+      "extractionTime": "2026-11-28T07:21:19.805Z",
+      "extractionError": "",
+      "contentHash": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+      "contentRef": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+      "fullAttempted": false,
+      "analysisStatus": "pending",
+      "analysisError": "",
+      "subQuestionIds": [
+        "q1",
+        "q9",
+        "q10"
+      ],
+      "pageKind": "page",
+      "contentKind": "article",
+      "contentKindLabel": "文章",
+      "contentKindConfidence": 0.6,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "reject",
+        "score": 12,
+        "reason": "no_layer_match",
+        "titleCoverage": 0.12,
+        "bodyCoverage": 0.09
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "irrelevant",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_61552fd30eab6429",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "06824c9eb647b96a4175ed8d66de1704927ef278ef888c15a01304aef1e3f5f3",
+      "url": "https://zhuanlan.zhihu.com/p/1997325287948562522",
+      "title": "Python3.0到3.14的一些重要特性 - 知乎",
+      "snippet": "・特性： None, True, False 等全局单例的引用计数不再变化。\n・目的： 避免多核 CPU 修改同一内存地址导致的 Cache 失效，是未来移除 GIL 的关键前置条件。\n1.Per-Interpreter GIL (子解释器并行)\n・特性： 允许单进程内启动多个解释器，每个解释器有独立的 GIL。\n・价值： 让 Python 能够真正利用多核 CPU（类似多进程，但开销更小）。\n1.@override 装饰器\n・特性： 显式标记子类重写了父类方法。\n・C++ 类比： 等同于 C++11 的 override 关键字，写错函数名时静态检查会报错。\n总结\n・Python 3.11 是一次“免费的性能午餐”，利用运行时信息（Runtime Profiling）实现了代码的动态加速。\n・Python 3.12 是一次“语法的现代化改造”，特别是泛型语法的引入和 F-string 的灵活性，同时在底层为多核并行（No-GIL）打下了坚实的地基。\nPython 3.13 & 3.14\n这一阶段被称为 “并行与编译纪元”，核心目标是将 Python 从一个“慢速解释器”改造成一个“高",
+      "contentType": "article",
+      "typeLabel": "",
+      "author": "Herio",
+      "sourceMethod": "official_api",
+      "sourceProvider": "zhihu",
+      "sourceType": "community",
+      "sourceTypeLabel": "社区讨论",
+      "availability": "summary",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentOrigin": "official_api",
+      "contentLength": 1009,
+      "isTruncated": true,
+      "textScope": "",
+      "extractionMethod": "official_search_content",
+      "extractionTime": "2026-11-28T07:21:19.805Z",
+      "extractionError": "",
+      "contentHash": "06824c9eb647b96a4175ed8d66de1704927ef278ef888c15a01304aef1e3f5f3",
+      "contentRef": "06824c9eb647b96a4175ed8d66de1704927ef278ef888c15a01304aef1e3f5f3",
+      "fullAttempted": false,
+      "analysisStatus": "pending",
+      "analysisError": "",
+      "subQuestionIds": [
+        "q1"
+      ],
+      "pageKind": "page",
+      "contentKind": "article",
+      "contentKindLabel": "文章",
+      "contentKindConfidence": 0.6,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "degrade",
+        "score": 38,
+        "reason": "partial_body_match",
+        "titleCoverage": 0,
+        "bodyCoverage": 0.38
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "low_relevance",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_2fb3e51bb1cfd267",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+      "url": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+      "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+      "snippet": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。不要用“单线程 / 多线程”或单次 microbenchmark 替代端到端负载测试。\n本轮时效性与准确性审阅记录\n1.Bun 实现语言：Bun v1.3.14 是最后一个以 Zig 编写的版本；v1.4.0（2026-08-20）开始，Bun 自有 Runtime / 转译器为 Rust。JavaScript 引擎是 C++ 实现的 JavaScriptCore（JSC），代码库还包含 C/C++ 组件。\n2.Bun 分配器变化：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。JSC 仍负责 JS 对象可达性与 GC；mimalloc 是底层分配器，不是 JavaScript tracing GC。当前 Bun.gc() API 页面还描述了对非 JSC Heap 分配区域的 mimalloc 碎片清理路径；因此应区分“对象回收算法”和“不同内存域所用的分配器”，",
+      "contentType": "article",
+      "typeLabel": "",
+      "author": "feuyeux",
+      "sourceMethod": "official_api",
+      "sourceProvider": "zhihu",
+      "sourceType": "community",
+      "sourceTypeLabel": "社区讨论",
+      "availability": "summary",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentOrigin": "official_api",
+      "contentLength": 1075,
+      "isTruncated": true,
+      "textScope": "",
+      "extractionMethod": "official_search_content",
+      "extractionTime": "2026-11-28T07:21:31.668Z",
+      "extractionError": "",
+      "contentHash": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+      "contentRef": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+      "fullAttempted": false,
+      "analysisStatus": "pending",
+      "analysisError": "",
+      "subQuestionIds": [
+        "q2",
+        "q5",
+        "q10",
+        "q14"
+      ],
+      "pageKind": "page",
+      "contentKind": "article",
+      "contentKindLabel": "文章",
+      "contentKindConfidence": 0.6,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "degrade",
+        "score": 49,
+        "reason": "partial_body_match",
+        "titleCoverage": 0.12,
+        "bodyCoverage": 0.56
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "low_relevance",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_7ed9e1d99b38acf8",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    }
+  ],
+  "progress": {
+    "phase": "completed",
+    "percent": 100,
+    "currentStep": "",
+    "message": "研究部分完成",
+    "updatedAt": "2026-11-28T07:26:32.594Z"
+  },
+  "evaluations": [
+    {
+      "sourceCount": 4,
+      "fullSources": 0,
+      "partialSources": 4,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 100,
+      "citationRate": 0,
+      "evidenceCount": 6,
+      "summaryOnly": false,
+      "partial": true,
+      "legacyScore": 60,
+      "scoreVersion": "2.0",
+      "scoreHeuristic": true,
+      "completeness": {
+        "score": 48,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "fullSources": 0,
+        "partialSources": 4,
+        "summarySources": 0,
+        "failedSources": 0,
+        "truncatedSources": 4,
+        "failedAnalyses": 0,
+        "reasons": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "4 条来源存在正文截断。"
+        ]
+      },
+      "evidenceReliability": {
+        "score": 0,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "checked": 5,
+        "verified": 0,
+        "verifiedReferences": 0,
+        "totalReferences": 4,
+        "verifiedEvidence": 0,
+        "totalEvidence": 1,
+        "legacyReferences": 0,
+        "legacyEvidence": 0,
+        "algorithmVersion": "ev-verify-1.0",
+        "missingExcerpt": 1,
+        "missingSource": 0,
+        "unavailableContent": 0,
+        "unverified": 5,
+        "reasons": [
+          "1 条引用缺少可核验摘录。",
+          "所有证据行均未通过真实性核验。"
+        ]
+      },
+      "topicCoverage": {
+        "score": 54,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "questionCount": 14,
+        "coveredCount": 10,
+        "fullCount": 10,
+        "questions": [
+          {
+            "id": "q1",
+            "question": "研究对象的核心定义、范围和边界是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q2",
+            "question": "它与相邻概念、传统方案或替代方案的关键区别是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q3",
+            "question": "这个问题为什么值得研究，当前讨论的主要背景是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q4",
+            "question": "当前主流技术路线和架构由哪些部分组成？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q5",
+            "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q6",
+            "question": "实际工程实现中的关键技术约束和取舍是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q7",
+            "question": "有哪些典型应用场景，分别解决什么问题？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q8",
+            "question": "有哪些可核验的实际案例、产品或用户反馈？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q9",
+            "question": "这些场景的效果、适用条件和失败边界是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q10",
+            "question": "当前最主要的问题、失败模式和争议是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q11",
+            "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q12",
+            "question": "隐私、安全、权限和合规风险如何体现？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q13",
+            "question": "未来一到三年的主要技术或应用发展方向是什么？",
+            "hasSources": false,
+            "hasContent": false,
+            "hasAnalysis": false,
+            "hasEvidence": false,
+            "score": 0
+          },
+          {
+            "id": "q14",
+            "question": "哪些条件会加速落地，哪些因素会阻碍发展？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          }
+        ],
+        "reasons": [
+          "4 个子问题没有完成“来源→正文→分析→证据”全链路。"
+        ]
+      },
+      "overall": {
+        "score": 28,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "algorithm": "stage40-quality-v2",
+        "warnings": [
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。"
+        ]
+      },
+      "score": 28,
+      "qualityLabel": "证据不足",
+      "warnings": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。",
+        "1 条引用缺少可核验摘录。",
+        "所有证据行均未通过真实性核验。",
+        "4 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ],
+      "coverage": 54,
+      "completedSteps": 20,
+      "totalSteps": 20,
+      "failedSteps": 0,
+      "gaps": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。",
+        "1 条引用缺少可核验摘录。",
+        "所有证据行均未通过真实性核验。",
+        "4 个子问题没有完成“来源→正文→分析→证据”全链路。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。",
+        "部分引用缺少可核验摘录"
+      ],
+      "viewpointCount": 6,
+      "rounds": 0,
+      "generatedAt": "2026-11-28T07:26:32.566Z"
+    }
+  ],
+  "evaluation": {
+    "sourceCount": 4,
+    "fullSources": 0,
+    "partialSources": 4,
+    "summarySources": 0,
+    "failedSources": 0,
+    "fullTextRate": 0,
+    "effectiveTextRate": 100,
+    "analysisRate": 100,
+    "citationRate": 0,
+    "evidenceCount": 6,
+    "summaryOnly": false,
+    "partial": true,
+    "legacyScore": 60,
+    "scoreVersion": "2.0",
+    "scoreHeuristic": true,
+    "completeness": {
+      "score": 48,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "fullSources": 0,
+      "partialSources": 4,
+      "summarySources": 0,
+      "failedSources": 0,
+      "truncatedSources": 4,
+      "failedAnalyses": 0,
+      "reasons": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。"
+      ]
+    },
+    "evidenceReliability": {
+      "score": 0,
+      "status": "low",
+      "label": "证据不足",
+      "heuristic": true,
+      "checked": 5,
+      "verified": 0,
+      "verifiedReferences": 0,
+      "totalReferences": 4,
+      "verifiedEvidence": 0,
+      "totalEvidence": 1,
+      "legacyReferences": 0,
+      "legacyEvidence": 0,
+      "algorithmVersion": "ev-verify-1.0",
+      "missingExcerpt": 1,
+      "missingSource": 0,
+      "unavailableContent": 0,
+      "unverified": 5,
+      "reasons": [
+        "1 条引用缺少可核验摘录。",
+        "所有证据行均未通过真实性核验。"
+      ]
+    },
+    "topicCoverage": {
+      "score": 54,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "questionCount": 14,
+      "coveredCount": 10,
+      "fullCount": 10,
+      "questions": [
+        {
+          "id": "q1",
+          "question": "研究对象的核心定义、范围和边界是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q2",
+          "question": "它与相邻概念、传统方案或替代方案的关键区别是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q3",
+          "question": "这个问题为什么值得研究，当前讨论的主要背景是什么？",
+          "hasSources": false,
+          "hasContent": false,
+          "hasAnalysis": false,
+          "hasEvidence": false,
+          "score": 0
+        },
+        {
+          "id": "q4",
+          "question": "当前主流技术路线和架构由哪些部分组成？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q5",
+          "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q6",
+          "question": "实际工程实现中的关键技术约束和取舍是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q7",
+          "question": "有哪些典型应用场景，分别解决什么问题？",
+          "hasSources": false,
+          "hasContent": false,
+          "hasAnalysis": false,
+          "hasEvidence": false,
+          "score": 0
+        },
+        {
+          "id": "q8",
+          "question": "有哪些可核验的实际案例、产品或用户反馈？",
+          "hasSources": false,
+          "hasContent": false,
+          "hasAnalysis": false,
+          "hasEvidence": false,
+          "score": 0
+        },
+        {
+          "id": "q9",
+          "question": "这些场景的效果、适用条件和失败边界是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q10",
+          "question": "当前最主要的问题、失败模式和争议是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q11",
+          "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q12",
+          "question": "隐私、安全、权限和合规风险如何体现？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q13",
+          "question": "未来一到三年的主要技术或应用发展方向是什么？",
+          "hasSources": false,
+          "hasContent": false,
+          "hasAnalysis": false,
+          "hasEvidence": false,
+          "score": 0
+        },
+        {
+          "id": "q14",
+          "question": "哪些条件会加速落地，哪些因素会阻碍发展？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        }
+      ],
+      "reasons": [
+        "4 个子问题没有完成“来源→正文→分析→证据”全链路。"
+      ]
+    },
+    "overall": {
+      "score": 28,
+      "status": "low",
+      "label": "证据不足",
+      "heuristic": true,
+      "algorithm": "stage40-quality-v2",
+      "warnings": [
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ]
+    },
+    "score": 28,
+    "qualityLabel": "证据不足",
+    "warnings": [
+      "没有获取到完整正文，内容完整度不能评为良好。",
+      "4 条来源存在正文截断。",
+      "1 条引用缺少可核验摘录。",
+      "所有证据行均未通过真实性核验。",
+      "4 个子问题没有完成“来源→正文→分析→证据”全链路。",
+      "证据可信度很低，综合分被限制。",
+      "没有完整正文，综合结论应视为部分完成。"
+    ],
+    "coverage": 54,
+    "completedSteps": 20,
+    "totalSteps": 20,
+    "failedSteps": 0,
+    "gaps": [
+      "没有获取到完整正文，内容完整度不能评为良好。",
+      "4 条来源存在正文截断。",
+      "1 条引用缺少可核验摘录。",
+      "所有证据行均未通过真实性核验。",
+      "4 个子问题没有完成“来源→正文→分析→证据”全链路。",
+      "证据可信度很低，综合分被限制。",
+      "没有完整正文，综合结论应视为部分完成。",
+      "部分引用缺少可核验摘录"
+    ],
+    "viewpointCount": 6,
+    "rounds": 0,
+    "generatedAt": "2026-11-28T07:26:32.566Z"
+  },
+  "analyses": {},
+  "sourceAnalyses": {
+    "c235db1c88d9fd932042d0eacfe6692223f4ded9d0a02fd7efdf99b3fad0f72a": {
+      "sourceId": "c235db1c88d9fd932042d0eacfe6692223f4ded9d0a02fd7efdf99b3fad0f72a",
+      "status": "done",
+      "summaryOnly": false,
+      "analyzedChars": 915,
+      "truncated": false,
+      "analysis": {
+        "version": 1,
+        "kind": "single",
+        "summary": {
+          "topic": "并发编程(二):语言内存模型——程序员可以依赖的规则 · ThinkerQAQ - 知乎",
+          "main_point": "从GIL到Free-threaded模型，Python的并发编程模型变得更加复杂，但仍然需要同步机制来保护运行时状态。",
+          "value": "",
+          "conclusion": ""
+        },
+        "structure": {
+          "sections": [],
+          "argument_order": "",
+          "conclusion": ""
+        },
+        "viewpoints": [],
+        "concepts": [],
+        "questions": [],
+        "classifications": [],
+        "sources": [
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2084313450377917798",
+            "sourceType": "generic_text",
+            "title": "并发编程(二):语言内存模型——程序员可以依赖的规则 · ThinkerQAQ - 知乎",
+            "author": "",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "",
+            "located": false
+          }
+        ],
+        "partial": true,
+        "warnings": [
+          "模型返回非 JSON，已保留纯文本要点，未生成结构化观点。"
+        ],
+        "model_info": {
+          "mode": "default",
+          "task": "knowledge",
+          "task_label": "知识问答",
+          "selected_model_id": "glm",
+          "selected_model_label": "智谱 GLM",
+          "reason": "使用默认模型 智谱 GLM",
+          "requested_model_id": null,
+          "fallback_allowed": true,
+          "fallback_used": false,
+          "warnings": [
+            "模型返回非结构化文本，已降级为纯文本摘要，未生成结构化观点。"
+          ],
+          "final_provider": "glm"
+        },
+        "analyzed": {
+          "chars": 901,
+          "truncated": false
+        },
+        "verbatimCheck": {
+          "checked": 0,
+          "kept": 0,
+          "dropped": 0,
+          "excerptChecked": 0,
+          "excerptKept": 0,
+          "excerptDropped": 0
+        }
+      },
+      "contentOrigin": "official_api",
+      "analyzedAt": "2026-11-28T07:23:03.916Z"
+    },
+    "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9": {
+      "sourceId": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+      "status": "done",
+      "summaryOnly": false,
+      "analyzedChars": 923,
+      "truncated": false,
+      "analysis": {
+        "version": 1,
+        "kind": "single",
+        "summary": {
+          "topic": "深入理解 Python GIL",
+          "main_point": "比较 threading, multiprocessing, 和 async 在处理 CPU 密集型任务时的性能差异",
+          "value": "Python GIL 限制了多线程的性能，而多进程可以有效地利用多核处理器",
+          "conclusion": "在 CPU 密集型任务中，使用多进程比使用多线程更有效"
+        },
+        "structure": {
+          "sections": [
+            {
+              "title": "引言",
+              "summary": "介绍 Python GIL 和任务类型",
+              "argument_sequence": []
+            },
+            {
+              "title": "方法",
+              "summary": "描述使用的测试方法和任务",
+              "argument_sequence": [
+                "比较 threading, multiprocessing, 和 async."
+              ]
+            }
+          ],
+          "argument_order": "",
+          "conclusion": "多进程在 CPU 密集型任务中比多线程更有效"
+        },
+        "viewpoints": [
+          {
+            "viewpointId": "vp_7sdzvlu",
+            "content": "Python GIL 限制了多线程的性能",
+            "explanation": "GIL (Global Interpreter Lock) 阻止了Python在同一时刻只能有一个线程执行Python字节码",
+            "author": "未提供",
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2054510112748975844",
+            "sourceMethod": "official_api",
+            "viewpointType": "opinion",
+            "supportingArguments": [],
+            "originalEvidence": [],
+            "limitations": [],
+            "confidence": "high",
+            "source": {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2054510112748975844",
+              "sourceType": "",
+              "title": "深入理解 Python GIL - 知乎",
+              "author": "未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "",
+              "located": false
+            }
+          }
+        ],
+        "concepts": [
+          {
+            "term": "GIL (Global Interpreter Lock)",
+            "meaning": "一个互斥锁，用于保护Python对象在多线程中的共享状态",
+            "relation": ""
+          }
+        ],
+        "questions": [],
+        "classifications": [
+          {
+            "claim": "在 CPU 密集型任务中，使用多进程比使用多线程更有效",
+            "type": "fact",
+            "status": "source_present",
+            "excerpt": "",
+            "paragraphIndex": null,
+            "sources": [],
+            "note": ""
+          }
+        ],
+        "sources": [
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2054510112748975844",
+            "sourceType": "generic_text",
+            "title": "深入理解 Python GIL - 知乎",
+            "author": "未提供",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "GIL (Global Interpreter Lock) 阻止了Python在同一时刻只能有一个线程执行Python字节码",
+            "located": false
+          }
+        ],
+        "partial": false,
+        "warnings": [],
+        "model_info": {
+          "mode": "default",
+          "task": "knowledge",
+          "task_label": "知识问答",
+          "selected_model_id": "glm",
+          "selected_model_label": "智谱 GLM",
+          "reason": "使用默认模型 智谱 GLM",
+          "requested_model_id": null,
+          "fallback_allowed": true,
+          "fallback_used": false,
+          "warnings": [],
+          "final_provider": "glm"
+        },
+        "analyzed": {
+          "chars": 889,
+          "truncated": false
+        },
+        "verbatimCheck": {
+          "checked": 0,
+          "kept": 0,
+          "dropped": 0,
+          "excerptChecked": 0,
+          "excerptKept": 0,
+          "excerptDropped": 0
+        }
+      },
+      "contentOrigin": "official_api",
+      "analyzedAt": "2026-11-28T07:23:21.868Z"
+    },
+    "06824c9eb647b96a4175ed8d66de1704927ef278ef888c15a01304aef1e3f5f3": {
+      "sourceId": "06824c9eb647b96a4175ed8d66de1704927ef278ef888c15a01304aef1e3f5f3",
+      "status": "done",
+      "summaryOnly": false,
+      "analyzedChars": 1009,
+      "truncated": false,
+      "analysis": {
+        "version": 1,
+        "kind": "single",
+        "summary": {
+          "topic": "Python3.0到3.14的一些重要特性 - 知乎",
+          "main_point": "None, True, False等全局单例的引用计数不再变化，Per-Interpreter GIL，@override装饰器等特性。",
+          "value": "",
+          "conclusion": ""
+        },
+        "structure": {
+          "sections": [],
+          "argument_order": "",
+          "conclusion": ""
+        },
+        "viewpoints": [],
+        "concepts": [],
+        "questions": [],
+        "classifications": [],
+        "sources": [
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/1997325287948562522",
+            "sourceType": "generic_text",
+            "title": "Python3.0到3.14的一些重要特性 - 知乎",
+            "author": "",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "",
+            "located": false
+          }
+        ],
+        "partial": true,
+        "warnings": [
+          "模型返回非 JSON，已保留纯文本要点，未生成结构化观点。"
+        ],
+        "model_info": {
+          "mode": "default",
+          "task": "knowledge",
+          "task_label": "知识问答",
+          "selected_model_id": "glm",
+          "selected_model_label": "智谱 GLM",
+          "reason": "使用默认模型 智谱 GLM",
+          "requested_model_id": null,
+          "fallback_allowed": true,
+          "fallback_used": false,
+          "warnings": [
+            "模型返回非结构化文本，已降级为纯文本摘要，未生成结构化观点。"
+          ],
+          "final_provider": "glm"
+        },
+        "analyzed": {
+          "chars": 1009,
+          "truncated": false
+        },
+        "verbatimCheck": {
+          "checked": 0,
+          "kept": 0,
+          "dropped": 0,
+          "excerptChecked": 0,
+          "excerptKept": 0,
+          "excerptDropped": 0
+        }
+      },
+      "contentOrigin": "official_api",
+      "analyzedAt": "2026-11-28T07:24:15.693Z"
+    },
+    "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3": {
+      "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+      "status": "done",
+      "summaryOnly": false,
+      "analyzedChars": 1075,
+      "truncated": false,
+      "analysis": {
+        "version": 1,
+        "kind": "single",
+        "summary": {
+          "topic": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比",
+          "main_point": "根据不同的瓶颈选择合适的并发模型和GC调优方式，并对比了Bun、Python、Java和Node.js的版本和特性。",
+          "value": "深入了解各种编程语言的垃圾回收和并发机制，以便根据具体需求做出最佳选择。",
+          "conclusion": "选择编程语言时，应考虑其垃圾回收和并发机制，并结合具体应用场景进行优化。"
+        },
+        "structure": {
+          "sections": [
+            {
+              "title": "选型原则",
+              "summary": "根据瓶颈选择并发模型和GC调优方式。",
+              "argument_sequence": []
+            },
+            {
+              "title": "Bun",
+              "summary": "Bun的版本更新和内存分配器变化。",
+              "argument_sequence": []
+            },
+            {
+              "title": "Python",
+              "summary": "Python的版本更新和垃圾回收机制。",
+              "argument_sequence": []
+            },
+            {
+              "title": "Java",
+              "summary": "Java的版本更新和垃圾回收机制。",
+              "argument_sequence": []
+            },
+            {
+              "title": "Node.js",
+              "summary": "Node.js的版本和事件循环。",
+              "argument_sequence": []
+            }
+          ],
+          "argument_order": "",
+          "conclusion": ""
+        },
+        "viewpoints": [
+          {
+            "viewpointId": "vp_r8h28yw",
+            "content": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+            "explanation": "根据不同的瓶颈选择合适的并发模型和GC调优方式。",
+            "author": "原文未提供",
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+            "sourceMethod": "official_api",
+            "viewpointType": "opinion",
+            "supportingArguments": [
+              "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。"
+            ],
+            "originalEvidence": [],
+            "limitations": [],
+            "confidence": "high",
+            "source": {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+              "sourceType": "",
+              "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+              "author": "原文未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+              "located": false
+            },
+            "argumentOrigin": "verbatim_excerpt"
+          },
+          {
+            "viewpointId": "vp_u9aalgq",
+            "content": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+            "explanation": "Bun的内存分配器变化。",
+            "author": "原文未提供",
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+            "sourceMethod": "official_api",
+            "viewpointType": "opinion",
+            "supportingArguments": [
+              "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。"
+            ],
+            "originalEvidence": [],
+            "limitations": [],
+            "confidence": "high",
+            "source": {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+              "sourceType": "",
+              "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+              "author": "原文未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+              "located": false
+            },
+            "argumentOrigin": "verbatim_excerpt"
+          },
+          {
+            "viewpointId": "vp_9zjwtz5",
+            "content": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+            "explanation": "Python的垃圾回收机制更新。",
+            "author": "原文未提供",
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+            "sourceMethod": "official_api",
+            "viewpointType": "opinion",
+            "supportingArguments": [
+              "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。"
+            ],
+            "originalEvidence": [],
+            "limitations": [],
+            "confidence": "high",
+            "source": {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+              "sourceType": "",
+              "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+              "author": "原文未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+              "located": false
+            },
+            "argumentOrigin": "verbatim_excerpt"
+          },
+          {
+            "viewpointId": "vp_qqd6r5k",
+            "content": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+            "explanation": "Java的垃圾回收机制更新。",
+            "author": "原文未提供",
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+            "sourceMethod": "official_api",
+            "viewpointType": "opinion",
+            "supportingArguments": [
+              "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。"
+            ],
+            "originalEvidence": [],
+            "limitations": [],
+            "confidence": "high",
+            "source": {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+              "sourceType": "",
+              "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+              "author": "原文未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+              "located": false
+            },
+            "argumentOrigin": "verbatim_excerpt"
+          },
+          {
+            "viewpointId": "vp_dfnkpa1",
+            "content": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+            "explanation": "Node.js的事件循环和垃圾回收机制。",
+            "author": "原文未提供",
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+            "sourceMethod": "official_api",
+            "viewpointType": "opinion",
+            "supportingArguments": [
+              "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。"
+            ],
+            "originalEvidence": [],
+            "limitations": [],
+            "confidence": "high",
+            "source": {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+              "sourceType": "",
+              "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+              "author": "原文未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+              "located": false
+            },
+            "argumentOrigin": "verbatim_excerpt"
+          }
+        ],
+        "concepts": [
+          {
+            "term": "垃圾回收机制",
+            "meaning": "管理内存分配和释放的机制，以避免内存泄漏和碎片化。",
+            "relation": "涉及内存管理，是编程语言中重要的性能优化手段。"
+          },
+          {
+            "term": "并发机制",
+            "meaning": "允许多个任务同时执行的技术，提高程序执行效率。",
+            "relation": "涉及多线程或异步编程，是现代编程语言中常见的特性。"
+          },
+          {
+            "term": "Bun",
+            "meaning": "一种基于Rust的JavaScript运行时环境。",
+            "relation": "Bun使用Rust和C++实现，具有高效的垃圾回收和内存管理。"
+          },
+          {
+            "term": "Python",
+            "meaning": "一种解释型、面向对象的编程语言。",
+            "relation": "Python具有多种垃圾回收机制，如分代循环GC和非分代全堆扫描。"
+          },
+          {
+            "term": "Java",
+            "meaning": "一种强类型的、面向对象的编程语言。",
+            "relation": "Java有多种垃圾回收器，如ZGC和G1，适用于不同的应用场景。"
+          },
+          {
+            "term": "Node.js",
+            "meaning": "一个基于Chrome V8引擎的JavaScript运行时环境。",
+            "relation": "Node.js使用V8引擎，具有事件循环和异步编程特性。"
+          }
+        ],
+        "questions": [],
+        "classifications": [
+          {
+            "claim": "根据瓶颈选择合适的并发模型和GC调优方式。",
+            "type": "advice",
+            "status": "source_present",
+            "excerpt": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+            "paragraphIndex": null,
+            "sources": [],
+            "note": "根据提供的文本，这是一条基于经验的选择建议。"
+          },
+          {
+            "claim": "Bun的内存分配器从libpas切换为mimalloc。",
+            "type": "fact",
+            "status": "source_present",
+            "excerpt": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+            "paragraphIndex": null,
+            "sources": [],
+            "note": "这是Bun版本更新的事实信息。"
+          },
+          {
+            "claim": "Python 3.15的gc.get_stats()新增duration和candidates指标。",
+            "type": "fact",
+            "status": "source_present",
+            "excerpt": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+            "paragraphIndex": null,
+            "sources": [],
+            "note": "这是Python垃圾回收机制更新的事实信息。"
+          },
+          {
+            "claim": "Java的ZGC固化为Generational ZGC，非分代模式移除。",
+            "type": "fact",
+            "status": "source_present",
+            "excerpt": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+            "paragraphIndex": null,
+            "sources": [],
+            "note": "这是Java垃圾回收机制更新的事实信息。"
+          },
+          {
+            "claim": "Node.js使用V8引擎，具有事件循环和异步编程特性。",
+            "type": "fact",
+            "status": "source_present",
+            "excerpt": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+            "paragraphIndex": null,
+            "sources": [],
+            "note": "这是Node.js的技术特性描述。"
+          }
+        ],
+        "sources": [
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+            "sourceType": "generic_text",
+            "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+            "author": "原文未提供",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+            "located": false
+          },
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+            "sourceType": "generic_text",
+            "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+            "author": "原文未提供",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+            "located": false
+          },
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+            "sourceType": "generic_text",
+            "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+            "author": "原文未提供",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+            "located": false
+          },
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+            "sourceType": "generic_text",
+            "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+            "author": "原文未提供",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+            "located": false
+          },
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+            "sourceType": "generic_text",
+            "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+            "author": "原文未提供",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+            "located": false
+          }
+        ],
+        "partial": false,
+        "warnings": [],
+        "model_info": {
+          "mode": "default",
+          "task": "knowledge",
+          "task_label": "知识问答",
+          "selected_model_id": "glm",
+          "selected_model_label": "智谱 GLM",
+          "reason": "使用默认模型 智谱 GLM",
+          "requested_model_id": null,
+          "fallback_allowed": true,
+          "fallback_used": false,
+          "warnings": [],
+          "final_provider": "glm"
+        },
+        "analyzed": {
+          "chars": 1075,
+          "truncated": false
+        },
+        "verbatimCheck": {
+          "checked": 5,
+          "kept": 5,
+          "dropped": 0,
+          "excerptChecked": 5,
+          "excerptKept": 5,
+          "excerptDropped": 0,
+          "promoted": 5
+        }
+      },
+      "contentOrigin": "official_api",
+      "analyzedAt": "2026-11-28T07:25:42.883Z"
+    }
+  },
+  "evidenceMatrix": [
+    {
+      "evidenceId": "ev_03f9276b186205eb",
+      "claim": "Python GIL限制了多线程的性能",
+      "supportingSourceIds": [
+        "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9"
+      ],
+      "opposingSourceIds": [],
+      "excerpt": "",
+      "excerptLength": 0,
+      "type": "unknown",
+      "verificationStatus": "unverified",
+      "verificationReason": "missing_excerpt",
+      "verifiedAgainst": "",
+      "canonicalSourceIds": [
+        "src_61552fd30eab6429"
+      ],
+      "sourceIdentityVersion": 1,
+      "extractionStatus": "",
+      "matchMode": "",
+      "normalizationVersion": "norm-2.0",
+      "sourceId": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+      "algorithmVersion": "ev-verify-1.1",
+      "verifiedAt": "2026-11-28T07:26:32.540Z",
+      "legacyEvidenceId": "fact_1"
+    }
+  ],
+  "report": {
+    "version": 1,
+    "evidenceIdVersion": "",
+    "title": "Python 3.13 free-threading 模式官方说明研究",
+    "createdAt": "2026-11-28T07:26:32.538Z",
+    "partial": true,
+    "summaryOnly": false,
+    "abstract": "本研究分析了Python 3.13中free-threading模式的官方说明，但未找到具体的官方文档或详细说明。",
+    "background": "Python 3.13引入了free-threading模式，旨在提高多线程程序的并发性能。",
+    "method": "通过分析知乎专栏文章，了解free-threading模式的相关信息。",
+    "sourceOverview": "共分析了4个来源，其中部分正文4个。",
+    "sourceAnalyses": [
+      {
+        "sourceId": "c235db1c88d9fd932042d0eacfe6692223f4ded9d0a02fd7efdf99b3fad0f72a",
+        "title": "并发编程(二):语言内存模型——程序员可以依赖的规则",
+        "contentStatus": "PARTIAL_TEXT",
+        "summary": "介绍了free-threading模式的概念，但没有具体说明Python 3.13的free-threading模式。",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": []
+      },
+      {
+        "sourceId": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+        "title": "深入理解 Python GIL",
+        "contentStatus": "PARTIAL_TEXT",
+        "summary": "讨论了Python GIL对多线程性能的影响，但没有涉及Python 3.13的free-threading模式。",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": []
+      },
+      {
+        "sourceId": "06824c9eb647b96a4175ed8d66de1704927ef278ef888c15a01304aef1e3f5f3",
+        "title": "Python3.0到3.14的一些重要特性",
+        "contentStatus": "PARTIAL_TEXT",
+        "summary": "概述了Python 3.0到3.14的一些重要特性，但没有具体说明Python 3.13的free-threading模式。",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": []
+      },
+      {
+        "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+        "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比",
+        "contentStatus": "PARTIAL_TEXT",
+        "summary": "对比了不同语言的垃圾回收机制和并发机制，但没有具体说明Python 3.13的free-threading模式。",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": []
+      }
+    ],
+    "keyFindings": [
+      "未找到Python 3.13 free-threading模式的官方详细说明。"
+    ],
+    "comparison": [
+      {
+        "dimension": "free-threading模式的意义",
+        "summary": "提高多线程程序的并发性能，但具体实现和官方说明未找到。",
+        "sourceIds": []
+      }
+    ],
+    "evidence": [
+      {
+        "evidenceId": "ev_03f9276b186205eb",
+        "claim": "Python GIL限制了多线程的性能",
+        "supportingSourceIds": [
+          "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "",
+        "excerptLength": 0,
+        "type": "unknown",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAgainst": "",
+        "canonicalSourceIds": [
+          "src_61552fd30eab6429"
+        ],
+        "sourceIdentityVersion": 1,
+        "extractionStatus": "",
+        "matchMode": "",
+        "normalizationVersion": "norm-2.0",
+        "sourceId": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T07:26:32.540Z",
+        "legacyEvidenceId": "fact_1"
+      }
+    ],
+    "discussion": "由于缺乏官方详细说明，无法对free-threading模式进行深入讨论。",
+    "conclusion": "Python 3.13的free-threading模式可能有助于提高多线程程序的并发性能，但具体信息需要官方文档提供。",
+    "limitations": [
+      "缺乏官方详细说明"
+    ],
+    "futureResearch": [
+      "寻找Python 3.13 free-threading模式的官方文档或详细说明"
+    ],
+    "references": [
+      {
+        "sourceId": "c235db1c88d9fd932042d0eacfe6692223f4ded9d0a02fd7efdf99b3fad0f72a",
+        "title": "并发编程(二):语言内存模型——程序员可以依赖的规则",
+        "url": "https://zhuanlan.zhihu.com/p/2084313450377917798",
+        "author": "ThinkerQAQ",
+        "contentType": "article",
+        "contentStatus": "PARTIAL_TEXT",
+        "excerpt": "",
+        "excerptLength": 0,
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAgainst": "",
+        "evidenceId": null
+      },
+      {
+        "sourceId": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+        "title": "深入理解 Python GIL",
+        "url": "https://zhuanlan.zhihu.com/p/2054510112748975844",
+        "author": "俞凡",
+        "contentType": "article",
+        "contentStatus": "PARTIAL_TEXT",
+        "excerpt": "",
+        "excerptLength": 0,
+        "verificationStatus": "unverified",
+        "verificationReason": "unsupported_content_type",
+        "verifiedAgainst": "",
+        "excerptRaw": "",
+        "extractionStatus": "summary_only",
+        "evidenceId": null
+      },
+      {
+        "sourceId": "06824c9eb647b96a4175ed8d66de1704927ef278ef888c15a01304aef1e3f5f3",
+        "title": "Python3.0到3.14的一些重要特性",
+        "url": "https://zhuanlan.zhihu.com/p/1997325287948562522",
+        "author": "Herio",
+        "contentType": "article",
+        "contentStatus": "PARTIAL_TEXT",
+        "excerpt": "",
+        "excerptLength": 0,
+        "verificationStatus": "unverified",
+        "verificationReason": "unsupported_content_type",
+        "verifiedAgainst": "",
+        "excerptRaw": "",
+        "extractionStatus": "summary_only",
+        "evidenceId": null
+      },
+      {
+        "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+        "title": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比",
+        "url": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+        "author": "feuyeux",
+        "contentType": "article",
+        "contentStatus": "PARTIAL_TEXT",
+        "excerpt": "",
+        "excerptLength": 0,
+        "verificationStatus": "unverified",
+        "verificationReason": "unsupported_content_type",
+        "verifiedAgainst": "",
+        "excerptRaw": "",
+        "extractionStatus": "summary_only",
+        "evidenceId": null
+      }
+    ],
+    "sourceCount": 4,
+    "fullTextCount": 0,
+    "partialTextCount": 4,
+    "summaryOnlyCount": 0,
+    "failedCount": 0,
+    "quality": {
+      "sourceCount": 4,
+      "fullSources": 0,
+      "partialSources": 4,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 100,
+      "citationRate": 0,
+      "evidenceCount": 0,
+      "summaryOnly": false,
+      "partial": true,
+      "v3": {
+        "version": "quality-v3.0",
+        "algorithm": "stage40-quality-v3",
+        "heuristic": true,
+        "score": 56,
+        "status": "partial",
+        "grade": "moderate",
+        "gradeLabel": "基本可用",
+        "weights": {
+          "completeness": 0.3,
+          "evidenceReliability": 0.4,
+          "analysisDepth": 0.15,
+          "sourceCoverage": 0.15
+        },
+        "completeness": {
+          "name": "completeness",
+          "label": "研究完整度",
+          "score": 78,
+          "status": "partial",
+          "statusLabel": "部分完成",
+          "metrics": {
+            "questionCoverage": {
+              "value": 71,
+              "status": "available",
+              "basis": "10/14 个子问题获得可用来源。"
+            },
+            "sourceTypeCoverage": {
+              "value": 69,
+              "status": "available",
+              "basis": "来自 P1-1 来源评估的来源类型与必需类型覆盖。"
+            },
+            "subQuestionCoverage": {
+              "value": 71,
+              "status": "available",
+              "basis": "来源评估中的子问题覆盖率。"
+            },
+            "sectionCoverage": {
+              "value": 100,
+              "status": "available",
+              "basis": "报告 14/14 个章节有实质内容。"
+            }
+          },
+          "usedMetrics": [
+            "questionCoverage",
+            "sourceTypeCoverage",
+            "subQuestionCoverage",
+            "sectionCoverage"
+          ],
+          "reason": ""
+        },
+        "evidenceReliability": {
+          "name": "evidenceReliability",
+          "label": "证据可信度",
+          "score": 26,
+          "status": "low",
+          "statusLabel": "证据不足",
+          "metrics": {
+            "verifiedCitationRatio": {
+              "value": 0,
+              "status": "available",
+              "basis": "0/4 条引用通过逐字校验。"
+            },
+            "excerptQuality": {
+              "value": 0,
+              "status": "available",
+              "basis": "0/3 条结论带有可定位摘录。"
+            },
+            "independentSources": {
+              "value": 100,
+              "status": "available",
+              "basis": "4/4 条来源判定为独立来源。"
+            },
+            "counterEvidenceHandled": {
+              "value": null,
+              "status": "unavailable",
+              "basis": "没有反向证据，无法评估处理情况。"
+            },
+            "claimEvidenceAlignment": {
+              "value": 33,
+              "status": "available",
+              "basis": "1/3 条结论能对应到具体证据。"
+            }
+          },
+          "usedMetrics": [
+            "verifiedCitationRatio",
+            "excerptQuality",
+            "independentSources",
+            "claimEvidenceAlignment"
+          ],
+          "reason": ""
+        },
+        "analysisDepth": {
+          "name": "analysisDepth",
+          "label": "分析深度",
+          "score": 92,
+          "status": "good",
+          "statusLabel": "良好",
+          "metrics": {
+            "viewpointQuality": {
+              "value": 100,
+              "status": "available",
+              "basis": "6/6 条观点带稳定 claimId。"
+            },
+            "argumentQuality": {
+              "value": 100,
+              "status": "available",
+              "basis": "共 5 条论据。"
+            },
+            "conflictExplanation": {
+              "value": null,
+              "status": "unavailable",
+              "basis": "没有识别到观点冲突，无法评估冲突解释。"
+            },
+            "conclusionSynthesis": {
+              "value": 100,
+              "status": "available",
+              "basis": "报告给出了综合结论。"
+            },
+            "limitationAwareness": {
+              "value": 55,
+              "status": "available",
+              "basis": "报告声明了 1 条局限性。"
+            }
+          },
+          "usedMetrics": [
+            "viewpointQuality",
+            "argumentQuality",
+            "conclusionSynthesis",
+            "limitationAwareness"
+          ],
+          "reason": ""
+        },
+        "sourceCoverage": {
+          "name": "sourceCoverage",
+          "label": "来源覆盖度",
+          "score": 56,
+          "status": "partial",
+          "statusLabel": "部分完成",
+          "metrics": {
+            "sourceTypeDiversity": {
+              "value": 25,
+              "status": "available",
+              "basis": "识别到 1 种来源类型。"
+            },
+            "requiredTypes": {
+              "value": 69,
+              "status": "available",
+              "basis": "P1-1 来源评估的必需类型覆盖。"
+            }
+          },
+          "usedMetrics": [
+            "sourceTypeDiversity",
+            "requiredTypes"
+          ],
+          "reason": ""
+        },
+        "warnings": []
+      }
+    },
+    "citationChecks": {
+      "checked": 4,
+      "verified": 0,
+      "unverified": 4,
+      "missing_source": 0,
+      "missing_excerpt": 1,
+      "content_unavailable": 0,
+      "excerpt_mismatch": 0,
+      "url_mismatch": 0,
+      "excerpt_hidden": 0,
+      "invalid_source_id": 0,
+      "summary_only_source": 0,
+      "unsupported_content_type": 3,
+      "excerpt_borrowed": 0,
+      "evidence_checked": 1,
+      "evidence_hidden": 0,
+      "evidence_verified": 0,
+      "evidence_unverified": 1,
+      "evidence_missing_source": 0,
+      "evidence_missing_evidence": 0,
+      "evidence_invalid_source_id": 0
+    },
+    "modelInfo": {
+      "mode": "default",
+      "task": "reasoning",
+      "task_label": "复杂推理",
+      "selected_model_id": "glm",
+      "selected_model_label": "智谱 GLM",
+      "reason": "使用默认模型 智谱 GLM",
+      "requested_model_id": null,
+      "fallback_allowed": true,
+      "fallback_used": false,
+      "warnings": [],
+      "final_provider": "glm",
+      "latency_ms": 49417,
+      "degraded": false
+    },
+    "kind": "research_report",
+    "tool": "research_generate_report",
+    "generatedAt": "2026-11-28T07:26:32.539Z",
+    "evidenceIndex": {
+      "ev_03f9276b186205eb": {
+        "evidenceId": "ev_03f9276b186205eb",
+        "sourceIds": [
+          "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9"
+        ],
+        "sourceId": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+        "excerpt": "",
+        "excerptLength": 0,
+        "excerptRaw": "",
+        "excerptNormalized": "",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "extractionStatus": "",
+        "matchMode": "",
+        "verifiedAgainst": "",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T07:26:32.540Z"
+      }
+    },
+    "verificationAlgorithm": "ev-verify-1.1",
+    "verifiedAt": "2026-11-28T07:26:32.540Z",
+    "viewpoints": [
+      {
+        "id": "vp_7sdzvlu",
+        "claimId": "clm_5bec6573941d",
+        "claim": "Python GIL 限制了多线程的性能",
+        "subject": "",
+        "premises": [],
+        "argumentOrigin": "",
+        "quoteCoverage": null,
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "深入理解 Python GIL - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2054510112748975844",
+        "verified": true
+      },
+      {
+        "id": "vp_r8h28yw",
+        "claimId": "clm_2c8cb84a95dd",
+        "claim": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+        "subject": "",
+        "premises": [
+          "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。"
+        ],
+        "argumentOrigin": "verbatim_excerpt",
+        "quoteCoverage": null,
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+        "verified": true
+      },
+      {
+        "id": "vp_u9aalgq",
+        "claimId": "clm_0ae5441ed607",
+        "claim": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+        "subject": "",
+        "premises": [
+          "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。"
+        ],
+        "argumentOrigin": "verbatim_excerpt",
+        "quoteCoverage": null,
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+        "verified": true
+      },
+      {
+        "id": "vp_9zjwtz5",
+        "claimId": "clm_40771da79cb3",
+        "claim": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+        "subject": "",
+        "premises": [
+          "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。"
+        ],
+        "argumentOrigin": "verbatim_excerpt",
+        "quoteCoverage": null,
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+        "verified": true
+      },
+      {
+        "id": "vp_qqd6r5k",
+        "claimId": "clm_7bbff505fe23",
+        "claim": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+        "subject": "",
+        "premises": [
+          "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。"
+        ],
+        "argumentOrigin": "verbatim_excerpt",
+        "quoteCoverage": null,
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+        "verified": true
+      },
+      {
+        "id": "vp_dfnkpa1",
+        "claimId": "clm_4149035e4815",
+        "claim": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+        "subject": "",
+        "premises": [
+          "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。"
+        ],
+        "argumentOrigin": "verbatim_excerpt",
+        "quoteCoverage": null,
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+        "verified": true
+      }
+    ],
+    "viewpointRelations": [
+      {
+        "id": "rel_aqv30j",
+        "relationId": "rel_aqv30j",
+        "from": "vp_7sdzvlu",
+        "to": "vp_r8h28yw",
+        "sourceViewpointId": "vp_7sdzvlu",
+        "targetViewpointId": "vp_r8h28yw",
+        "type": "unrelated",
+        "relationType": "unrelated",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_d69aded54e1e9ed3",
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "unrelated",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_c5sqx5",
+          "ev_1wx59er"
+        ]
+      },
+      {
+        "id": "rel_1lbeelf",
+        "relationId": "rel_1lbeelf",
+        "from": "vp_7sdzvlu",
+        "to": "vp_u9aalgq",
+        "sourceViewpointId": "vp_7sdzvlu",
+        "targetViewpointId": "vp_u9aalgq",
+        "type": "unrelated",
+        "relationType": "unrelated",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_d69aded54e1e9ed3",
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "unrelated",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_c5sqx5",
+          "ev_1jirbi3"
+        ]
+      },
+      {
+        "id": "rel_13z7axi",
+        "relationId": "rel_13z7axi",
+        "from": "vp_7sdzvlu",
+        "to": "vp_9zjwtz5",
+        "sourceViewpointId": "vp_7sdzvlu",
+        "targetViewpointId": "vp_9zjwtz5",
+        "type": "unrelated",
+        "relationType": "unrelated",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_d69aded54e1e9ed3",
+          "ev_f67e47b3968ae1e1"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "unrelated",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_c5sqx5",
+          "ev_1acpexs"
+        ]
+      },
+      {
+        "id": "rel_1va1qf5",
+        "relationId": "rel_1va1qf5",
+        "from": "vp_7sdzvlu",
+        "to": "vp_qqd6r5k",
+        "sourceViewpointId": "vp_7sdzvlu",
+        "targetViewpointId": "vp_qqd6r5k",
+        "type": "unrelated",
+        "relationType": "unrelated",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_d69aded54e1e9ed3",
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "unrelated",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_c5sqx5",
+          "ev_ki0tc4"
+        ]
+      },
+      {
+        "id": "rel_kpm1me",
+        "relationId": "rel_kpm1me",
+        "from": "vp_7sdzvlu",
+        "to": "vp_dfnkpa1",
+        "sourceViewpointId": "vp_7sdzvlu",
+        "targetViewpointId": "vp_dfnkpa1",
+        "type": "unrelated",
+        "relationType": "unrelated",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_d69aded54e1e9ed3",
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "unrelated",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_c5sqx5",
+          "ev_x2tzd7"
+        ]
+      },
+      {
+        "id": "rel_9dfm0h",
+        "relationId": "rel_9dfm0h",
+        "from": "vp_r8h28yw",
+        "to": "vp_u9aalgq",
+        "sourceViewpointId": "vp_r8h28yw",
+        "targetViewpointId": "vp_u9aalgq",
+        "type": "different_premises",
+        "relationType": "different_premises",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "medium",
+        "confidenceScore": 0.52,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "depends_on",
+        "premiseDiff": true,
+        "scopeDiff": false,
+        "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_1wx59er",
+          "ev_1jirbi3"
+        ]
+      },
+      {
+        "id": "rel_go9a92",
+        "relationId": "rel_go9a92",
+        "from": "vp_r8h28yw",
+        "to": "vp_9zjwtz5",
+        "sourceViewpointId": "vp_r8h28yw",
+        "targetViewpointId": "vp_9zjwtz5",
+        "type": "different_premises",
+        "relationType": "different_premises",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "medium",
+        "confidenceScore": 0.52,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_9497611187ed2b4b",
+          "ev_f67e47b3968ae1e1"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "depends_on",
+        "premiseDiff": true,
+        "scopeDiff": false,
+        "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_1wx59er",
+          "ev_1acpexs"
+        ]
+      },
+      {
+        "id": "rel_ya85zj",
+        "relationId": "rel_ya85zj",
+        "from": "vp_r8h28yw",
+        "to": "vp_qqd6r5k",
+        "sourceViewpointId": "vp_r8h28yw",
+        "targetViewpointId": "vp_qqd6r5k",
+        "type": "different_premises",
+        "relationType": "different_premises",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "medium",
+        "confidenceScore": 0.52,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "depends_on",
+        "premiseDiff": true,
+        "scopeDiff": false,
+        "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_1wx59er",
+          "ev_ki0tc4"
+        ]
+      },
+      {
+        "id": "rel_1xkrldc",
+        "relationId": "rel_1xkrldc",
+        "from": "vp_r8h28yw",
+        "to": "vp_dfnkpa1",
+        "sourceViewpointId": "vp_r8h28yw",
+        "targetViewpointId": "vp_dfnkpa1",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "high",
+        "confidenceScore": 0.72,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "extends",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_1wx59er",
+          "ev_x2tzd7"
+        ]
+      },
+      {
+        "id": "rel_tdrfke",
+        "relationId": "rel_tdrfke",
+        "from": "vp_u9aalgq",
+        "to": "vp_9zjwtz5",
+        "sourceViewpointId": "vp_u9aalgq",
+        "targetViewpointId": "vp_9zjwtz5",
+        "type": "different_premises",
+        "relationType": "different_premises",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "medium",
+        "confidenceScore": 0.52,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_9497611187ed2b4b",
+          "ev_f67e47b3968ae1e1"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "depends_on",
+        "premiseDiff": true,
+        "scopeDiff": false,
+        "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_1jirbi3",
+          "ev_1acpexs"
+        ]
+      },
+      {
+        "id": "rel_cf5f5z",
+        "relationId": "rel_cf5f5z",
+        "from": "vp_u9aalgq",
+        "to": "vp_qqd6r5k",
+        "sourceViewpointId": "vp_u9aalgq",
+        "targetViewpointId": "vp_qqd6r5k",
+        "type": "different_premises",
+        "relationType": "different_premises",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "medium",
+        "confidenceScore": 0.52,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "depends_on",
+        "premiseDiff": true,
+        "scopeDiff": false,
+        "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_1jirbi3",
+          "ev_ki0tc4"
+        ]
+      },
+      {
+        "id": "rel_6mxel2",
+        "relationId": "rel_6mxel2",
+        "from": "vp_u9aalgq",
+        "to": "vp_dfnkpa1",
+        "sourceViewpointId": "vp_u9aalgq",
+        "targetViewpointId": "vp_dfnkpa1",
+        "type": "different_premises",
+        "relationType": "different_premises",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "medium",
+        "confidenceScore": 0.52,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "depends_on",
+        "premiseDiff": true,
+        "scopeDiff": false,
+        "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_1jirbi3",
+          "ev_x2tzd7"
+        ]
+      },
+      {
+        "id": "rel_ewcmfy",
+        "relationId": "rel_ewcmfy",
+        "from": "vp_9zjwtz5",
+        "to": "vp_qqd6r5k",
+        "sourceViewpointId": "vp_9zjwtz5",
+        "targetViewpointId": "vp_qqd6r5k",
+        "type": "different_premises",
+        "relationType": "different_premises",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "medium",
+        "confidenceScore": 0.52,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_f67e47b3968ae1e1",
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "depends_on",
+        "premiseDiff": true,
+        "scopeDiff": false,
+        "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_1acpexs",
+          "ev_ki0tc4"
+        ]
+      },
+      {
+        "id": "rel_fgclsr",
+        "relationId": "rel_fgclsr",
+        "from": "vp_9zjwtz5",
+        "to": "vp_dfnkpa1",
+        "sourceViewpointId": "vp_9zjwtz5",
+        "targetViewpointId": "vp_dfnkpa1",
+        "type": "different_premises",
+        "relationType": "different_premises",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "medium",
+        "confidenceScore": 0.52,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_f67e47b3968ae1e1",
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "depends_on",
+        "premiseDiff": true,
+        "scopeDiff": false,
+        "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_1acpexs",
+          "ev_x2tzd7"
+        ]
+      },
+      {
+        "id": "rel_nxbl48",
+        "relationId": "rel_nxbl48",
+        "from": "vp_qqd6r5k",
+        "to": "vp_dfnkpa1",
+        "sourceViewpointId": "vp_qqd6r5k",
+        "targetViewpointId": "vp_dfnkpa1",
+        "type": "different_premises",
+        "relationType": "different_premises",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "medium",
+        "confidenceScore": 0.52,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_9497611187ed2b4b"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "depends_on",
+        "premiseDiff": true,
+        "scopeDiff": false,
+        "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_ki0tc4",
+          "ev_x2tzd7"
+        ]
+      }
+    ],
+    "argumentAnalysis": {
+      "version": "arguments-1.0",
+      "computedAt": "2026-11-28T07:26:32.542Z",
+      "claims": {
+        "clm_5bec6573941d": {
+          "claimId": "clm_5bec6573941d",
+          "viewpointId": "vp_7sdzvlu",
+          "claim": "Python GIL 限制了多线程的性能",
+          "argumentOrigin": "model",
+          "quoteCoverage": null,
+          "retrievedArgumentCount": 0,
+          "arguments": [],
+          "risks": [],
+          "score": 100,
+          "unavailable": null,
+          "argumentCount": 0,
+          "evidenceCount": 1,
+          "sourceCount": 1,
+          "verifiedEvidence": 0,
+          "evidenceStrength": [
+            {
+              "evidenceId": "ev_c5sqx5",
+              "directness": "single_source",
+              "primarySource": true,
+              "verifiable": true,
+              "hasData": false,
+              "counterEvidence": false,
+              "crossConfirmed": false,
+              "score": 70,
+              "reasons": [
+                "只有单一来源支持。",
+                "证据带有可追溯来源链接。",
+                "摘录长度足以核对原文。"
+              ]
+            }
+          ],
+          "averageStrength": 70
+        },
+        "clm_2c8cb84a95dd": {
+          "claimId": "clm_2c8cb84a95dd",
+          "viewpointId": "vp_r8h28yw",
+          "claim": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+          "argumentOrigin": "verbatim_excerpt",
+          "quoteCoverage": null,
+          "retrievedArgumentCount": 0,
+          "arguments": [
+            {
+              "argumentId": "arg_e7ee277b87a5",
+              "claimId": "clm_2c8cb84a95dd",
+              "type": "premise",
+              "text": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+              "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+              "excerpt": "",
+              "basis": "",
+              "origin": "verbatim_excerpt",
+              "verifiedBy": ""
+            }
+          ],
+          "risks": [],
+          "score": 100,
+          "unavailable": null,
+          "argumentCount": 1,
+          "evidenceCount": 1,
+          "sourceCount": 1,
+          "verifiedEvidence": 0,
+          "evidenceStrength": [
+            {
+              "evidenceId": "ev_1wx59er",
+              "directness": "single_source",
+              "primarySource": true,
+              "verifiable": true,
+              "hasData": false,
+              "counterEvidence": false,
+              "crossConfirmed": false,
+              "score": 70,
+              "reasons": [
+                "只有单一来源支持。",
+                "证据带有可追溯来源链接。",
+                "摘录长度足以核对原文。"
+              ]
+            }
+          ],
+          "averageStrength": 70
+        },
+        "clm_0ae5441ed607": {
+          "claimId": "clm_0ae5441ed607",
+          "viewpointId": "vp_u9aalgq",
+          "claim": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+          "argumentOrigin": "verbatim_excerpt",
+          "quoteCoverage": null,
+          "retrievedArgumentCount": 0,
+          "arguments": [
+            {
+              "argumentId": "arg_da95611037d0",
+              "claimId": "clm_0ae5441ed607",
+              "type": "premise",
+              "text": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+              "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+              "excerpt": "",
+              "basis": "",
+              "origin": "verbatim_excerpt",
+              "verifiedBy": ""
+            }
+          ],
+          "risks": [],
+          "score": 100,
+          "unavailable": null,
+          "argumentCount": 1,
+          "evidenceCount": 1,
+          "sourceCount": 1,
+          "verifiedEvidence": 0,
+          "evidenceStrength": [
+            {
+              "evidenceId": "ev_1jirbi3",
+              "directness": "single_source",
+              "primarySource": true,
+              "verifiable": true,
+              "hasData": false,
+              "counterEvidence": false,
+              "crossConfirmed": false,
+              "score": 70,
+              "reasons": [
+                "只有单一来源支持。",
+                "证据带有可追溯来源链接。",
+                "摘录长度足以核对原文。"
+              ]
+            }
+          ],
+          "averageStrength": 70
+        },
+        "clm_40771da79cb3": {
+          "claimId": "clm_40771da79cb3",
+          "viewpointId": "vp_9zjwtz5",
+          "claim": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+          "argumentOrigin": "verbatim_excerpt",
+          "quoteCoverage": null,
+          "retrievedArgumentCount": 0,
+          "arguments": [
+            {
+              "argumentId": "arg_db2bf41580ca",
+              "claimId": "clm_40771da79cb3",
+              "type": "premise",
+              "text": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+              "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+              "excerpt": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+              "basis": "",
+              "origin": "verbatim_excerpt",
+              "verifiedBy": ""
+            }
+          ],
+          "risks": [],
+          "score": 100,
+          "unavailable": null,
+          "argumentCount": 1,
+          "evidenceCount": 1,
+          "sourceCount": 1,
+          "verifiedEvidence": 0,
+          "evidenceStrength": [
+            {
+              "evidenceId": "ev_1acpexs",
+              "directness": "single_source",
+              "primarySource": true,
+              "verifiable": true,
+              "hasData": false,
+              "counterEvidence": false,
+              "crossConfirmed": false,
+              "score": 70,
+              "reasons": [
+                "只有单一来源支持。",
+                "证据带有可追溯来源链接。",
+                "摘录长度足以核对原文。"
+              ]
+            }
+          ],
+          "averageStrength": 70
+        },
+        "clm_7bbff505fe23": {
+          "claimId": "clm_7bbff505fe23",
+          "viewpointId": "vp_qqd6r5k",
+          "claim": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+          "argumentOrigin": "verbatim_excerpt",
+          "quoteCoverage": null,
+          "retrievedArgumentCount": 0,
+          "arguments": [
+            {
+              "argumentId": "arg_5535bb50867a",
+              "claimId": "clm_7bbff505fe23",
+              "type": "premise",
+              "text": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+              "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+              "excerpt": "",
+              "basis": "",
+              "origin": "verbatim_excerpt",
+              "verifiedBy": ""
+            }
+          ],
+          "risks": [],
+          "score": 100,
+          "unavailable": null,
+          "argumentCount": 1,
+          "evidenceCount": 1,
+          "sourceCount": 1,
+          "verifiedEvidence": 0,
+          "evidenceStrength": [
+            {
+              "evidenceId": "ev_ki0tc4",
+              "directness": "single_source",
+              "primarySource": true,
+              "verifiable": true,
+              "hasData": false,
+              "counterEvidence": false,
+              "crossConfirmed": false,
+              "score": 70,
+              "reasons": [
+                "只有单一来源支持。",
+                "证据带有可追溯来源链接。",
+                "摘录长度足以核对原文。"
+              ]
+            }
+          ],
+          "averageStrength": 70
+        },
+        "clm_4149035e4815": {
+          "claimId": "clm_4149035e4815",
+          "viewpointId": "vp_dfnkpa1",
+          "claim": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+          "argumentOrigin": "verbatim_excerpt",
+          "quoteCoverage": null,
+          "retrievedArgumentCount": 0,
+          "arguments": [
+            {
+              "argumentId": "arg_3d486cb7b102",
+              "claimId": "clm_4149035e4815",
+              "type": "premise",
+              "text": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+              "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+              "excerpt": "",
+              "basis": "",
+              "origin": "verbatim_excerpt",
+              "verifiedBy": ""
+            }
+          ],
+          "risks": [],
+          "score": 100,
+          "unavailable": null,
+          "argumentCount": 1,
+          "evidenceCount": 1,
+          "sourceCount": 1,
+          "verifiedEvidence": 0,
+          "evidenceStrength": [
+            {
+              "evidenceId": "ev_x2tzd7",
+              "directness": "single_source",
+              "primarySource": true,
+              "verifiable": true,
+              "hasData": false,
+              "counterEvidence": false,
+              "crossConfirmed": false,
+              "score": 70,
+              "reasons": [
+                "只有单一来源支持。",
+                "证据带有可追溯来源链接。",
+                "摘录长度足以核对原文。"
+              ]
+            }
+          ],
+          "averageStrength": 70
+        }
+      },
+      "conflicts": [],
+      "counts": {
+        "claims": 6,
+        "arguments": 5,
+        "confirmedRisks": 0,
+        "suspectedRisks": 0,
+        "conflicts": 0,
+        "riskCounts": {}
+      }
+    },
+    "evidenceChain": [
+      {
+        "id": "ev_c5sqx5",
+        "claim": "Python GIL 限制了多线程的性能",
+        "sourceId": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+        "sourceTitle": "深入理解 Python GIL - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2054510112748975844",
+        "sourceType": "article",
+        "author": "俞凡",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "importtime\nimportthreading\nimportmultiprocessing\nimportasyncio\nfromconcurrent.futuresimportProcessPoolExecutor\n\ndefcpu_bound_task(n: int)-> int:\n \"\"\"CPU 密集型：斐波那契计算\"\"\"\n count =0\n foriinrange(n):\n count += i * i\n returncount\n\nasyncdefasync_io_task()-> str:\n \"\"\"使用 asyncio 进行 I/O 模拟。\"\"\"\n awaitasyncio.sleep(0.1)\n return\"async done\"\n\ndefbenchmark():\n \"\"\"比较 threading, multiprocessing, 和 async.\"\"\"\n n =1000000\n tasks =8\n # 单线程基线\n start = time.perf_counter()\n for_inrange(tasks):\n cpu_bound_task(n)\n baseli",
+        "supportsViewpoints": [
+          "vp_7sdzvlu"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion",
+        "legacyEvidenceId": "ev_c5sqx5",
+        "evidenceId": "ev_d69aded54e1e9ed3",
+        "verificationStatus": "unverified",
+        "verificationReason": "unverified_unified",
+        "verifiedAt": "",
+        "legacyStatus": "single_source"
+      },
+      {
+        "id": "ev_1wx59er",
+        "claim": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+        "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+        "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+        "sourceType": "article",
+        "author": "feuyeux",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。不要用“单线程 / 多线程”或单次 microbenchmark 替代端到端负载测试。\n本轮时效性与准确性审阅记录\n1.Bun 实现语言：Bun v1.3.14 是最后一个以 Zig 编写的版本；v1.4.0（2026-08-20）开始，Bun 自有 Runtime / 转译器为 Rust。JavaScript 引擎是 C++ 实现的 JavaScriptCore（JSC），代码库还包含 C/C++ 组件。\n2.Bun 分配器变化：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。JSC 仍负责 JS 对象可达性与 GC；mimalloc 是底层分配器，不是 JavaScript tracing GC。当前 Bun.gc() API 页面还描述了对非 JSC Heap 分配区域的 mimalloc 碎片清理路径；因此应区分“对象回收算法”和“不同内存域所用的分配器”，",
+        "supportsViewpoints": [
+          "vp_r8h28yw"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion",
+        "legacyEvidenceId": "ev_1wx59er",
+        "evidenceId": "ev_9497611187ed2b4b",
+        "verificationStatus": "unverified",
+        "verificationReason": "unverified_unified",
+        "verifiedAt": "",
+        "legacyStatus": "single_source"
+      },
+      {
+        "id": "ev_1jirbi3",
+        "claim": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+        "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+        "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+        "sourceType": "article",
+        "author": "feuyeux",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。不要用“单线程 / 多线程”或单次 microbenchmark 替代端到端负载测试。\n本轮时效性与准确性审阅记录\n1.Bun 实现语言：Bun v1.3.14 是最后一个以 Zig 编写的版本；v1.4.0（2026-08-20）开始，Bun 自有 Runtime / 转译器为 Rust。JavaScript 引擎是 C++ 实现的 JavaScriptCore（JSC），代码库还包含 C/C++ 组件。\n2.Bun 分配器变化：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。JSC 仍负责 JS 对象可达性与 GC；mimalloc 是底层分配器，不是 JavaScript tracing GC。当前 Bun.gc() API 页面还描述了对非 JSC Heap 分配区域的 mimalloc 碎片清理路径；因此应区分“对象回收算法”和“不同内存域所用的分配器”，",
+        "supportsViewpoints": [
+          "vp_u9aalgq"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion",
+        "legacyEvidenceId": "ev_1jirbi3",
+        "evidenceId": "ev_9497611187ed2b4b",
+        "verificationStatus": "unverified",
+        "verificationReason": "unverified_unified",
+        "verifiedAt": "",
+        "legacyStatus": "single_source"
+      },
+      {
+        "id": "ev_1acpexs",
+        "claim": "Python 3.15的gc.get_stats()新增duration和candidates指标。",
+        "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+        "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+        "sourceType": "article",
+        "author": "feuyeux",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+        "supportsViewpoints": [
+          "vp_9zjwtz5"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "fact",
+        "legacyEvidenceId": "ev_1acpexs",
+        "evidenceId": "ev_f67e47b3968ae1e1",
+        "verificationStatus": "unverified",
+        "verificationReason": "unverified_unified",
+        "verifiedAt": "",
+        "legacyStatus": "single_source"
+      },
+      {
+        "id": "ev_ki0tc4",
+        "claim": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+        "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+        "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+        "sourceType": "article",
+        "author": "feuyeux",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。不要用“单线程 / 多线程”或单次 microbenchmark 替代端到端负载测试。\n本轮时效性与准确性审阅记录\n1.Bun 实现语言：Bun v1.3.14 是最后一个以 Zig 编写的版本；v1.4.0（2026-08-20）开始，Bun 自有 Runtime / 转译器为 Rust。JavaScript 引擎是 C++ 实现的 JavaScriptCore（JSC），代码库还包含 C/C++ 组件。\n2.Bun 分配器变化：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。JSC 仍负责 JS 对象可达性与 GC；mimalloc 是底层分配器，不是 JavaScript tracing GC。当前 Bun.gc() API 页面还描述了对非 JSC Heap 分配区域的 mimalloc 碎片清理路径；因此应区分“对象回收算法”和“不同内存域所用的分配器”，",
+        "supportsViewpoints": [
+          "vp_qqd6r5k"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion",
+        "legacyEvidenceId": "ev_ki0tc4",
+        "evidenceId": "ev_9497611187ed2b4b",
+        "verificationStatus": "unverified",
+        "verificationReason": "unverified_unified",
+        "verifiedAt": "",
+        "legacyStatus": "single_source"
+      },
+      {
+        "id": "ev_x2tzd7",
+        "claim": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+        "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+        "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+        "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+        "sourceType": "article",
+        "author": "feuyeux",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。不要用“单线程 / 多线程”或单次 microbenchmark 替代端到端负载测试。\n本轮时效性与准确性审阅记录\n1.Bun 实现语言：Bun v1.3.14 是最后一个以 Zig 编写的版本；v1.4.0（2026-08-20）开始，Bun 自有 Runtime / 转译器为 Rust。JavaScript 引擎是 C++ 实现的 JavaScriptCore（JSC），代码库还包含 C/C++ 组件。\n2.Bun 分配器变化：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。JSC 仍负责 JS 对象可达性与 GC；mimalloc 是底层分配器，不是 JavaScript tracing GC。当前 Bun.gc() API 页面还描述了对非 JSC Heap 分配区域的 mimalloc 碎片清理路径；因此应区分“对象回收算法”和“不同内存域所用的分配器”，",
+        "supportsViewpoints": [
+          "vp_dfnkpa1"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "single_source",
+        "type": "opinion",
+        "legacyEvidenceId": "ev_x2tzd7",
+        "evidenceId": "ev_9497611187ed2b4b",
+        "verificationStatus": "unverified",
+        "verificationReason": "unverified_unified",
+        "verifiedAt": "",
+        "legacyStatus": "single_source"
+      }
+    ],
+    "evidenceStats": {
+      "evidenceCount": 6,
+      "verifiedCount": 6,
+      "unverifiedCount": 0,
+      "contestedCount": 0,
+      "sourceMissingCount": 0,
+      "sourceGroups": 4
+    },
+    "gaps": [
+      {
+        "id": "gap_q5ji3n",
+        "gapId": "gap_q5ji3n",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：Python GIL 限制了多线程的性能",
+        "relatedViewpointIds": [
+          "vp_7sdzvlu"
+        ],
+        "relatedClaimIds": [
+          "clm_5bec6573941d"
+        ],
+        "queryCandidates": [
+          "Python 3 13 free-threadi 不同观点"
+        ],
+        "queryStatus": "ready",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：Python GIL 限制了多线程的性能",
+        "provenance": {
+          "detector": "rule:single-source",
+          "observed": true,
+          "basis": [
+            "独立来源 1 个"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_jxxa9m",
+        "gapId": "gap_jxxa9m",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+        "relatedViewpointIds": [
+          "vp_r8h28yw"
+        ],
+        "relatedClaimIds": [
+          "clm_2c8cb84a95dd"
+        ],
+        "queryCandidates": [],
+        "queryStatus": "duplicate",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+        "provenance": {
+          "detector": "rule:single-source",
+          "observed": true,
+          "basis": [
+            "独立来源 1 个"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_1py8vyr",
+        "gapId": "gap_1py8vyr",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能",
+        "relatedViewpointIds": [
+          "vp_u9aalgq"
+        ],
+        "relatedClaimIds": [
+          "clm_0ae5441ed607"
+        ],
+        "queryCandidates": [],
+        "queryStatus": "duplicate",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能",
+        "provenance": {
+          "detector": "rule:single-source",
+          "observed": true,
+          "basis": [
+            "独立来源 1 个"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_r7yzrr",
+        "gapId": "gap_r7yzrr",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+        "relatedViewpointIds": [
+          "vp_9zjwtz5"
+        ],
+        "relatedClaimIds": [
+          "clm_40771da79cb3"
+        ],
+        "queryCandidates": [],
+        "queryStatus": "duplicate",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+        "provenance": {
+          "detector": "rule:single-source",
+          "observed": true,
+          "basis": [
+            "独立来源 1 个"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_kojhz0",
+        "gapId": "gap_kojhz0",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synch",
+        "relatedViewpointIds": [
+          "vp_qqd6r5k"
+        ],
+        "relatedClaimIds": [
+          "clm_7bbff505fe23"
+        ],
+        "queryCandidates": [],
+        "queryStatus": "duplicate",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synch",
+        "provenance": {
+          "detector": "rule:single-source",
+          "observed": true,
+          "basis": [
+            "独立来源 1 个"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_mdnktq",
+        "gapId": "gap_mdnktq",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+        "relatedViewpointIds": [
+          "vp_dfnkpa1"
+        ],
+        "relatedClaimIds": [
+          "clm_4149035e4815"
+        ],
+        "queryCandidates": [],
+        "queryStatus": "duplicate",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "web",
+        "sourceReason": "该缺口需要官方文档、规格或公告核实。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+        "provenance": {
+          "detector": "rule:single-source",
+          "observed": true,
+          "basis": [
+            "独立来源 1 个"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_xzn2hf",
+        "gapId": "gap_xzn2hf",
+        "type": "missing_counterargument",
+        "description": "已识别 6 条有来源的主张，但没有任何反对观点，可能存在确认偏误。",
+        "relatedViewpointIds": [
+          "vp_7sdzvlu",
+          "vp_r8h28yw",
+          "vp_u9aalgq",
+          "vp_9zjwtz5",
+          "vp_qqd6r5k"
+        ],
+        "relatedClaimIds": [],
+        "queryCandidates": [
+          "Python 3 13 free-threadi 反方 观点",
+          "Python 3 13 free-threadi 质疑 反例"
+        ],
+        "queryStatus": "ready",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.7,
+        "blockedReason": "",
+        "preferredSource": "any",
+        "sourceReason": "没有足够信息限定单一来源。",
+        "status": "open",
+        "relatedQuestion": "已识别 6 条有来源的主张，但没有任何反对观点，可能存在确认偏误。",
+        "provenance": {
+          "detector": "rule:counterargument",
+          "observed": true,
+          "basis": [
+            "有来源主张 6 条",
+            "反对关系 0 条"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_1tvvtkv",
+        "gapId": "gap_1tvvtkv",
+        "type": "missing_primary_source",
+        "description": "当前 4 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。",
+        "relatedViewpointIds": [],
+        "relatedClaimIds": [],
+        "queryCandidates": [
+          "Python 3 13 free-threadi 官方 文档",
+          "Python 3 13 free-threadi 官方 说明"
+        ],
+        "queryStatus": "ready",
+        "requiredSourceTypes": [
+          "primary",
+          "official",
+          "documentation",
+          "academic"
+        ],
+        "priority": "high",
+        "confidence": 0.85,
+        "blockedReason": "",
+        "preferredSource": "web",
+        "sourceReason": "该缺口需要官方文档、规格或公告核实。",
+        "status": "open",
+        "relatedQuestion": "当前 4 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。",
+        "provenance": {
+          "detector": "rule:primary-source",
+          "observed": true,
+          "basis": [
+            "community 4"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_17e9lac",
+        "gapId": "gap_17e9lac",
+        "type": "insufficient_context",
+        "description": "4 个来源只有摘要或部分正文，没有任何全文来源，证据细节不足。",
+        "relatedViewpointIds": [],
+        "relatedClaimIds": [],
+        "queryCandidates": [
+          "Python 3 13 free-threadi 全文",
+          "Python 3 13 free-threadi 原文"
+        ],
+        "queryStatus": "ready",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "any",
+        "sourceReason": "没有足够信息限定单一来源。",
+        "status": "open",
+        "relatedQuestion": "4 个来源只有摘要或部分正文，没有任何全文来源，证据细节不足。",
+        "provenance": {
+          "detector": "rule:content-status",
+          "observed": true,
+          "basis": [
+            "SUMMARY_ONLY/PARTIAL_TEXT=4",
+            "FULL_TEXT=0"
+          ],
+          "observedAt": ""
+        }
+      }
+    ],
+    "researchType": {
+      "type": "topic",
+      "confidence": "medium",
+      "dimensions": [
+        "主要观点",
+        "关键论据",
+        "前提",
+        "适用范围",
+        "争议",
+        "证据"
+      ],
+      "missingSlots": [],
+      "assumptions": []
+    },
+    "adaptiveRounds": [],
+    "adaptiveStopReason": "",
+    "traceability": {
+      "version": "claim-trace-1.0",
+      "computedAt": "2026-11-28T07:26:32.543Z",
+      "claims": [
+        {
+          "claimId": "clm_07b252edd2d4",
+          "text": "Python 3.13的free-threading模式可能有助于提高多线程程序的并发性能，但具体信息需要官方文档提供。",
+          "kind": "conclusion",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [
+            "ev_03f9276b186205eb"
+          ],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_03f9276b186205eb",
+              "kind": "model_inference"
+            }
+          ],
+          "warnings": [
+            "存在文本相近但未直接对应的证据，仅作候选提示，不计入证据。"
+          ]
+        },
+        {
+          "claimId": "clm_c6f131049700",
+          "text": "未找到Python 3.13 free-threading模式的官方详细说明。",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_5c689a01e54a",
+          "text": "Python GIL限制了多线程的性能",
+          "kind": "evidence",
+          "status": "partial",
+          "reason": "存在对应证据记录，但未通过逐字校验（或有摘录缺失）。",
+          "evidenceIds": [
+            "ev_03f9276b186205eb"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [
+            "clm_5bec6573941d"
+          ],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_03f9276b186205eb",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+              "kind": "evidence"
+            },
+            {
+              "from": "claim",
+              "to": "viewpoint",
+              "targetId": "clm_5bec6573941d",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        }
+      ],
+      "counts": {
+        "total": 3,
+        "supported": 0,
+        "partial": 1,
+        "insufficient": 0,
+        "countered": 0,
+        "unverifiable": 2,
+        "withEvidence": 1,
+        "withExcerpt": 0,
+        "evidenceRatio": 33,
+        "excerptRatio": 0
+      },
+      "warnings": []
+    },
+    "sections": {
+      "version": "report-sections-1.0",
+      "sections": [
+        {
+          "key": "topic",
+          "title": "研究主题",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "Python 3.13 free-threading 模式官方说明研究"
+          ]
+        },
+        {
+          "key": "oneLineConclusion",
+          "title": "一句话结论",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "Python 3.13的free-threading模式可能有助于提高多线程程序的并发性能，但具体信息需要官方文档提供。"
+          ]
+        },
+        {
+          "key": "scope",
+          "title": "研究范围",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "Python 3.13引入了free-threading模式，旨在提高多线程程序的并发性能。"
+          ]
+        },
+        {
+          "key": "method",
+          "title": "研究方法",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "通过分析知乎专栏文章，了解free-threading模式的相关信息。"
+          ]
+        },
+        {
+          "key": "findings",
+          "title": "主要发现",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "未找到Python 3.13 free-threading模式的官方详细说明。"
+          ]
+        },
+        {
+          "key": "viewpointComparison",
+          "title": "多观点比较",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "提高多线程程序的并发性能，但具体实现和官方说明未找到。"
+          ]
+        },
+        {
+          "key": "evidenceAnalysis",
+          "title": "证据分析",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "Python GIL限制了多线程的性能"
+          ]
+        },
+        {
+          "key": "supportOppose",
+          "title": "支持与反对关系",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "反向证据 0 条",
+            "观点关系 15 条"
+          ]
+        },
+        {
+          "key": "unsolved",
+          "title": "尚未解决的问题",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "寻找Python 3.13 free-threading模式的官方文档或详细说明"
+          ]
+        },
+        {
+          "key": "limitations",
+          "title": "研究局限性",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "缺乏官方详细说明"
+          ]
+        },
+        {
+          "key": "conclusion",
+          "title": "综合结论",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "Python 3.13的free-threading模式可能有助于提高多线程程序的并发性能，但具体信息需要官方文档提供。"
+          ]
+        },
+        {
+          "key": "sources",
+          "title": "来源列表",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "并发编程(二):语言内存模型——程序员可以依赖的规则",
+            "深入理解 Python GIL",
+            "Python3.0到3.14的一些重要特性",
+            "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比"
+          ]
+        },
+        {
+          "key": "citationMap",
+          "title": "引用与证据对应",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "结论 3 条：有证据 0，部分 1，证据不足 0，反向 0，无法验证 2"
+          ]
+        },
+        {
+          "key": "quality",
+          "title": "质量评价",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "基本可用（56）"
+          ]
+        }
+      ],
+      "missingCount": 0,
+      "missingKeys": [],
+      "presentCount": 14,
+      "coverage": 100
+    },
+    "partialReasons": {
+      "reasons": [
+        {
+          "code": "source_partial",
+          "reason": "4 条来源只有部分正文或摘要。",
+          "severity": "medium"
+        },
+        {
+          "code": "citations_unverified",
+          "reason": "4 条引用均未通过逐字校验。",
+          "severity": "medium"
+        },
+        {
+          "code": "evidence_insufficient",
+          "reason": "证据可信度低于 40 分。",
+          "severity": "medium"
+        }
+      ],
+      "partial": true,
+      "highestSeverity": "medium"
+    }
+  },
+  "researchType": {
+    "type": "topic",
+    "confidence": "medium",
+    "dimensions": [
+      "主要观点",
+      "关键论据",
+      "前提",
+      "适用范围",
+      "争议",
+      "证据"
+    ],
+    "missingSlots": [],
+    "assumptions": []
+  },
+  "viewpoints": [
+    {
+      "id": "vp_7sdzvlu",
+      "claimId": "clm_5bec6573941d",
+      "claim": "Python GIL 限制了多线程的性能",
+      "subject": "",
+      "premises": [],
+      "argumentOrigin": "",
+      "quoteCoverage": null,
+      "arguments": [],
+      "examples": [],
+      "scope": [],
+      "sourceIds": [
+        "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9"
+      ],
+      "evidenceIds": [],
+      "confidence": "high",
+      "limitations": [],
+      "viewpointType": "opinion",
+      "sourceTitle": "深入理解 Python GIL - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2054510112748975844",
+      "verified": true
+    },
+    {
+      "id": "vp_r8h28yw",
+      "claimId": "clm_2c8cb84a95dd",
+      "claim": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+      "subject": "",
+      "premises": [
+        "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。"
+      ],
+      "argumentOrigin": "verbatim_excerpt",
+      "quoteCoverage": null,
+      "arguments": [],
+      "examples": [],
+      "scope": [],
+      "sourceIds": [
+        "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3"
+      ],
+      "evidenceIds": [],
+      "confidence": "high",
+      "limitations": [],
+      "viewpointType": "opinion",
+      "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+      "verified": true
+    },
+    {
+      "id": "vp_u9aalgq",
+      "claimId": "clm_0ae5441ed607",
+      "claim": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+      "subject": "",
+      "premises": [
+        "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。"
+      ],
+      "argumentOrigin": "verbatim_excerpt",
+      "quoteCoverage": null,
+      "arguments": [],
+      "examples": [],
+      "scope": [],
+      "sourceIds": [
+        "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3"
+      ],
+      "evidenceIds": [],
+      "confidence": "high",
+      "limitations": [],
+      "viewpointType": "opinion",
+      "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+      "verified": true
+    },
+    {
+      "id": "vp_9zjwtz5",
+      "claimId": "clm_40771da79cb3",
+      "claim": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+      "subject": "",
+      "premises": [
+        "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。"
+      ],
+      "argumentOrigin": "verbatim_excerpt",
+      "quoteCoverage": null,
+      "arguments": [],
+      "examples": [],
+      "scope": [],
+      "sourceIds": [
+        "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3"
+      ],
+      "evidenceIds": [],
+      "confidence": "high",
+      "limitations": [],
+      "viewpointType": "opinion",
+      "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+      "verified": true
+    },
+    {
+      "id": "vp_qqd6r5k",
+      "claimId": "clm_7bbff505fe23",
+      "claim": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+      "subject": "",
+      "premises": [
+        "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。"
+      ],
+      "argumentOrigin": "verbatim_excerpt",
+      "quoteCoverage": null,
+      "arguments": [],
+      "examples": [],
+      "scope": [],
+      "sourceIds": [
+        "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3"
+      ],
+      "evidenceIds": [],
+      "confidence": "high",
+      "limitations": [],
+      "viewpointType": "opinion",
+      "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+      "verified": true
+    },
+    {
+      "id": "vp_dfnkpa1",
+      "claimId": "clm_4149035e4815",
+      "claim": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+      "subject": "",
+      "premises": [
+        "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。"
+      ],
+      "argumentOrigin": "verbatim_excerpt",
+      "quoteCoverage": null,
+      "arguments": [],
+      "examples": [],
+      "scope": [],
+      "sourceIds": [
+        "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3"
+      ],
+      "evidenceIds": [],
+      "confidence": "high",
+      "limitations": [],
+      "viewpointType": "opinion",
+      "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+      "verified": true
+    }
+  ],
+  "viewpointRelations": [
+    {
+      "id": "rel_aqv30j",
+      "relationId": "rel_aqv30j",
+      "from": "vp_7sdzvlu",
+      "to": "vp_r8h28yw",
+      "sourceViewpointId": "vp_7sdzvlu",
+      "targetViewpointId": "vp_r8h28yw",
+      "type": "unrelated",
+      "relationType": "unrelated",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_d69aded54e1e9ed3",
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "unrelated",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_c5sqx5",
+        "ev_1wx59er"
+      ]
+    },
+    {
+      "id": "rel_1lbeelf",
+      "relationId": "rel_1lbeelf",
+      "from": "vp_7sdzvlu",
+      "to": "vp_u9aalgq",
+      "sourceViewpointId": "vp_7sdzvlu",
+      "targetViewpointId": "vp_u9aalgq",
+      "type": "unrelated",
+      "relationType": "unrelated",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_d69aded54e1e9ed3",
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "unrelated",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_c5sqx5",
+        "ev_1jirbi3"
+      ]
+    },
+    {
+      "id": "rel_13z7axi",
+      "relationId": "rel_13z7axi",
+      "from": "vp_7sdzvlu",
+      "to": "vp_9zjwtz5",
+      "sourceViewpointId": "vp_7sdzvlu",
+      "targetViewpointId": "vp_9zjwtz5",
+      "type": "unrelated",
+      "relationType": "unrelated",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_d69aded54e1e9ed3",
+        "ev_f67e47b3968ae1e1"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "unrelated",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_c5sqx5",
+        "ev_1acpexs"
+      ]
+    },
+    {
+      "id": "rel_1va1qf5",
+      "relationId": "rel_1va1qf5",
+      "from": "vp_7sdzvlu",
+      "to": "vp_qqd6r5k",
+      "sourceViewpointId": "vp_7sdzvlu",
+      "targetViewpointId": "vp_qqd6r5k",
+      "type": "unrelated",
+      "relationType": "unrelated",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_d69aded54e1e9ed3",
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "unrelated",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_c5sqx5",
+        "ev_ki0tc4"
+      ]
+    },
+    {
+      "id": "rel_kpm1me",
+      "relationId": "rel_kpm1me",
+      "from": "vp_7sdzvlu",
+      "to": "vp_dfnkpa1",
+      "sourceViewpointId": "vp_7sdzvlu",
+      "targetViewpointId": "vp_dfnkpa1",
+      "type": "unrelated",
+      "relationType": "unrelated",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_d69aded54e1e9ed3",
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "unrelated",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_c5sqx5",
+        "ev_x2tzd7"
+      ]
+    },
+    {
+      "id": "rel_9dfm0h",
+      "relationId": "rel_9dfm0h",
+      "from": "vp_r8h28yw",
+      "to": "vp_u9aalgq",
+      "sourceViewpointId": "vp_r8h28yw",
+      "targetViewpointId": "vp_u9aalgq",
+      "type": "different_premises",
+      "relationType": "different_premises",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "depends_on",
+      "premiseDiff": true,
+      "scopeDiff": false,
+      "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_1wx59er",
+        "ev_1jirbi3"
+      ]
+    },
+    {
+      "id": "rel_go9a92",
+      "relationId": "rel_go9a92",
+      "from": "vp_r8h28yw",
+      "to": "vp_9zjwtz5",
+      "sourceViewpointId": "vp_r8h28yw",
+      "targetViewpointId": "vp_9zjwtz5",
+      "type": "different_premises",
+      "relationType": "different_premises",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_9497611187ed2b4b",
+        "ev_f67e47b3968ae1e1"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "depends_on",
+      "premiseDiff": true,
+      "scopeDiff": false,
+      "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_1wx59er",
+        "ev_1acpexs"
+      ]
+    },
+    {
+      "id": "rel_ya85zj",
+      "relationId": "rel_ya85zj",
+      "from": "vp_r8h28yw",
+      "to": "vp_qqd6r5k",
+      "sourceViewpointId": "vp_r8h28yw",
+      "targetViewpointId": "vp_qqd6r5k",
+      "type": "different_premises",
+      "relationType": "different_premises",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "depends_on",
+      "premiseDiff": true,
+      "scopeDiff": false,
+      "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_1wx59er",
+        "ev_ki0tc4"
+      ]
+    },
+    {
+      "id": "rel_1xkrldc",
+      "relationId": "rel_1xkrldc",
+      "from": "vp_r8h28yw",
+      "to": "vp_dfnkpa1",
+      "sourceViewpointId": "vp_r8h28yw",
+      "targetViewpointId": "vp_dfnkpa1",
+      "type": "supplements",
+      "relationType": "supplements",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "high",
+      "confidenceScore": 0.72,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "extends",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "同一来源中的不同侧面，属于补充关系。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_1wx59er",
+        "ev_x2tzd7"
+      ]
+    },
+    {
+      "id": "rel_tdrfke",
+      "relationId": "rel_tdrfke",
+      "from": "vp_u9aalgq",
+      "to": "vp_9zjwtz5",
+      "sourceViewpointId": "vp_u9aalgq",
+      "targetViewpointId": "vp_9zjwtz5",
+      "type": "different_premises",
+      "relationType": "different_premises",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_9497611187ed2b4b",
+        "ev_f67e47b3968ae1e1"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "depends_on",
+      "premiseDiff": true,
+      "scopeDiff": false,
+      "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_1jirbi3",
+        "ev_1acpexs"
+      ]
+    },
+    {
+      "id": "rel_cf5f5z",
+      "relationId": "rel_cf5f5z",
+      "from": "vp_u9aalgq",
+      "to": "vp_qqd6r5k",
+      "sourceViewpointId": "vp_u9aalgq",
+      "targetViewpointId": "vp_qqd6r5k",
+      "type": "different_premises",
+      "relationType": "different_premises",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "depends_on",
+      "premiseDiff": true,
+      "scopeDiff": false,
+      "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_1jirbi3",
+        "ev_ki0tc4"
+      ]
+    },
+    {
+      "id": "rel_6mxel2",
+      "relationId": "rel_6mxel2",
+      "from": "vp_u9aalgq",
+      "to": "vp_dfnkpa1",
+      "sourceViewpointId": "vp_u9aalgq",
+      "targetViewpointId": "vp_dfnkpa1",
+      "type": "different_premises",
+      "relationType": "different_premises",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "depends_on",
+      "premiseDiff": true,
+      "scopeDiff": false,
+      "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_1jirbi3",
+        "ev_x2tzd7"
+      ]
+    },
+    {
+      "id": "rel_ewcmfy",
+      "relationId": "rel_ewcmfy",
+      "from": "vp_9zjwtz5",
+      "to": "vp_qqd6r5k",
+      "sourceViewpointId": "vp_9zjwtz5",
+      "targetViewpointId": "vp_qqd6r5k",
+      "type": "different_premises",
+      "relationType": "different_premises",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_f67e47b3968ae1e1",
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "depends_on",
+      "premiseDiff": true,
+      "scopeDiff": false,
+      "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_1acpexs",
+        "ev_ki0tc4"
+      ]
+    },
+    {
+      "id": "rel_fgclsr",
+      "relationId": "rel_fgclsr",
+      "from": "vp_9zjwtz5",
+      "to": "vp_dfnkpa1",
+      "sourceViewpointId": "vp_9zjwtz5",
+      "targetViewpointId": "vp_dfnkpa1",
+      "type": "different_premises",
+      "relationType": "different_premises",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_f67e47b3968ae1e1",
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "depends_on",
+      "premiseDiff": true,
+      "scopeDiff": false,
+      "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_1acpexs",
+        "ev_x2tzd7"
+      ]
+    },
+    {
+      "id": "rel_nxbl48",
+      "relationId": "rel_nxbl48",
+      "from": "vp_qqd6r5k",
+      "to": "vp_dfnkpa1",
+      "sourceViewpointId": "vp_qqd6r5k",
+      "targetViewpointId": "vp_dfnkpa1",
+      "type": "different_premises",
+      "relationType": "different_premises",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_9497611187ed2b4b"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "depends_on",
+      "premiseDiff": true,
+      "scopeDiff": false,
+      "rationale": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两者依赖的前提不同，需分别验证前提。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_ki0tc4",
+        "ev_x2tzd7"
+      ]
+    }
+  ],
+  "evidenceChain": [
+    {
+      "id": "ev_c5sqx5",
+      "claim": "Python GIL 限制了多线程的性能",
+      "sourceId": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+      "sourceTitle": "深入理解 Python GIL - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2054510112748975844",
+      "sourceType": "article",
+      "author": "俞凡",
+      "publishedAt": "",
+      "retrievedAt": "",
+      "excerpt": "importtime\nimportthreading\nimportmultiprocessing\nimportasyncio\nfromconcurrent.futuresimportProcessPoolExecutor\n\ndefcpu_bound_task(n: int)-> int:\n \"\"\"CPU 密集型：斐波那契计算\"\"\"\n count =0\n foriinrange(n):\n count += i * i\n returncount\n\nasyncdefasync_io_task()-> str:\n \"\"\"使用 asyncio 进行 I/O 模拟。\"\"\"\n awaitasyncio.sleep(0.1)\n return\"async done\"\n\ndefbenchmark():\n \"\"\"比较 threading, multiprocessing, 和 async.\"\"\"\n n =1000000\n tasks =8\n # 单线程基线\n start = time.perf_counter()\n for_inrange(tasks):\n cpu_bound_task(n)\n baseli",
+      "supportsViewpoints": [
+        "vp_7sdzvlu"
+      ],
+      "opposesViewpoints": [],
+      "limitations": [],
+      "status": "single_source",
+      "type": "opinion",
+      "legacyEvidenceId": "ev_c5sqx5",
+      "evidenceId": "ev_d69aded54e1e9ed3",
+      "verificationStatus": "unverified",
+      "verificationReason": "unverified_unified",
+      "verifiedAt": "",
+      "legacyStatus": "single_source"
+    },
+    {
+      "id": "ev_1wx59er",
+      "claim": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+      "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+      "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+      "sourceType": "article",
+      "author": "feuyeux",
+      "publishedAt": "",
+      "retrievedAt": "",
+      "excerpt": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。不要用“单线程 / 多线程”或单次 microbenchmark 替代端到端负载测试。\n本轮时效性与准确性审阅记录\n1.Bun 实现语言：Bun v1.3.14 是最后一个以 Zig 编写的版本；v1.4.0（2026-08-20）开始，Bun 自有 Runtime / 转译器为 Rust。JavaScript 引擎是 C++ 实现的 JavaScriptCore（JSC），代码库还包含 C/C++ 组件。\n2.Bun 分配器变化：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。JSC 仍负责 JS 对象可达性与 GC；mimalloc 是底层分配器，不是 JavaScript tracing GC。当前 Bun.gc() API 页面还描述了对非 JSC Heap 分配区域的 mimalloc 碎片清理路径；因此应区分“对象回收算法”和“不同内存域所用的分配器”，",
+      "supportsViewpoints": [
+        "vp_r8h28yw"
+      ],
+      "opposesViewpoints": [],
+      "limitations": [],
+      "status": "single_source",
+      "type": "opinion",
+      "legacyEvidenceId": "ev_1wx59er",
+      "evidenceId": "ev_9497611187ed2b4b",
+      "verificationStatus": "unverified",
+      "verificationReason": "unverified_unified",
+      "verifiedAt": "",
+      "legacyStatus": "single_source"
+    },
+    {
+      "id": "ev_1jirbi3",
+      "claim": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+      "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+      "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+      "sourceType": "article",
+      "author": "feuyeux",
+      "publishedAt": "",
+      "retrievedAt": "",
+      "excerpt": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。不要用“单线程 / 多线程”或单次 microbenchmark 替代端到端负载测试。\n本轮时效性与准确性审阅记录\n1.Bun 实现语言：Bun v1.3.14 是最后一个以 Zig 编写的版本；v1.4.0（2026-08-20）开始，Bun 自有 Runtime / 转译器为 Rust。JavaScript 引擎是 C++ 实现的 JavaScriptCore（JSC），代码库还包含 C/C++ 组件。\n2.Bun 分配器变化：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。JSC 仍负责 JS 对象可达性与 GC；mimalloc 是底层分配器，不是 JavaScript tracing GC。当前 Bun.gc() API 页面还描述了对非 JSC Heap 分配区域的 mimalloc 碎片清理路径；因此应区分“对象回收算法”和“不同内存域所用的分配器”，",
+      "supportsViewpoints": [
+        "vp_u9aalgq"
+      ],
+      "opposesViewpoints": [],
+      "limitations": [],
+      "status": "single_source",
+      "type": "opinion",
+      "legacyEvidenceId": "ev_1jirbi3",
+      "evidenceId": "ev_9497611187ed2b4b",
+      "verificationStatus": "unverified",
+      "verificationReason": "unverified_unified",
+      "verifiedAt": "",
+      "legacyStatus": "single_source"
+    },
+    {
+      "id": "ev_1acpexs",
+      "claim": "Python 3.15的gc.get_stats()新增duration和candidates指标。",
+      "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+      "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+      "sourceType": "article",
+      "author": "feuyeux",
+      "publishedAt": "",
+      "retrievedAt": "",
+      "excerpt": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+      "supportsViewpoints": [
+        "vp_9zjwtz5"
+      ],
+      "opposesViewpoints": [],
+      "limitations": [],
+      "status": "single_source",
+      "type": "fact",
+      "legacyEvidenceId": "ev_1acpexs",
+      "evidenceId": "ev_f67e47b3968ae1e1",
+      "verificationStatus": "unverified",
+      "verificationReason": "unverified_unified",
+      "verifiedAt": "",
+      "legacyStatus": "single_source"
+    },
+    {
+      "id": "ev_ki0tc4",
+      "claim": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+      "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+      "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+      "sourceType": "article",
+      "author": "feuyeux",
+      "publishedAt": "",
+      "retrievedAt": "",
+      "excerpt": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。不要用“单线程 / 多线程”或单次 microbenchmark 替代端到端负载测试。\n本轮时效性与准确性审阅记录\n1.Bun 实现语言：Bun v1.3.14 是最后一个以 Zig 编写的版本；v1.4.0（2026-08-20）开始，Bun 自有 Runtime / 转译器为 Rust。JavaScript 引擎是 C++ 实现的 JavaScriptCore（JSC），代码库还包含 C/C++ 组件。\n2.Bun 分配器变化：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。JSC 仍负责 JS 对象可达性与 GC；mimalloc 是底层分配器，不是 JavaScript tracing GC。当前 Bun.gc() API 页面还描述了对非 JSC Heap 分配区域的 mimalloc 碎片清理路径；因此应区分“对象回收算法”和“不同内存域所用的分配器”，",
+      "supportsViewpoints": [
+        "vp_qqd6r5k"
+      ],
+      "opposesViewpoints": [],
+      "limitations": [],
+      "status": "single_source",
+      "type": "opinion",
+      "legacyEvidenceId": "ev_ki0tc4",
+      "evidenceId": "ev_9497611187ed2b4b",
+      "verificationStatus": "unverified",
+      "verificationReason": "unverified_unified",
+      "verifiedAt": "",
+      "legacyStatus": "single_source"
+    },
+    {
+      "id": "ev_x2tzd7",
+      "claim": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+      "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+      "sourceTitle": "Java、Python、Node.js、Bun:垃圾回收机制与并发机制深度对比 - 知乎",
+      "sourceUrl": "https://zhuanlan.zhihu.com/p/2104196814719152143",
+      "sourceType": "article",
+      "author": "feuyeux",
+      "publishedAt": "",
+      "retrievedAt": "",
+      "excerpt": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。不要用“单线程 / 多线程”或单次 microbenchmark 替代端到端负载测试。\n本轮时效性与准确性审阅记录\n1.Bun 实现语言：Bun v1.3.14 是最后一个以 Zig 编写的版本；v1.4.0（2026-08-20）开始，Bun 自有 Runtime / 转译器为 Rust。JavaScript 引擎是 C++ 实现的 JavaScriptCore（JSC），代码库还包含 C/C++ 组件。\n2.Bun 分配器变化：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。JSC 仍负责 JS 对象可达性与 GC；mimalloc 是底层分配器，不是 JavaScript tracing GC。当前 Bun.gc() API 页面还描述了对非 JSC Heap 分配区域的 mimalloc 碎片清理路径；因此应区分“对象回收算法”和“不同内存域所用的分配器”，",
+      "supportsViewpoints": [
+        "vp_dfnkpa1"
+      ],
+      "opposesViewpoints": [],
+      "limitations": [],
+      "status": "single_source",
+      "type": "opinion",
+      "legacyEvidenceId": "ev_x2tzd7",
+      "evidenceId": "ev_9497611187ed2b4b",
+      "verificationStatus": "unverified",
+      "verificationReason": "unverified_unified",
+      "verifiedAt": "",
+      "legacyStatus": "single_source"
+    }
+  ],
+  "evidenceRelations": [],
+  "evidenceGroups": [],
+  "evidenceStats": {
+    "evidenceCount": 6,
+    "verifiedCount": 6,
+    "unverifiedCount": 0,
+    "contestedCount": 0,
+    "sourceMissingCount": 0,
+    "sourceGroups": 4
+  },
+  "gaps": [
+    {
+      "id": "gap_q5ji3n",
+      "gapId": "gap_q5ji3n",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：Python GIL 限制了多线程的性能",
+      "relatedViewpointIds": [
+        "vp_7sdzvlu"
+      ],
+      "relatedClaimIds": [
+        "clm_5bec6573941d"
+      ],
+      "queryCandidates": [
+        "Python 3 13 free-threadi 不同观点"
+      ],
+      "queryStatus": "ready",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "mixed",
+      "sourceReason": "证据不足时需要扩展不同来源。",
+      "status": "open",
+      "relatedQuestion": "观点只有单一来源支持：Python GIL 限制了多线程的性能",
+      "provenance": {
+        "detector": "rule:single-source",
+        "observed": true,
+        "basis": [
+          "独立来源 1 个"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_jxxa9m",
+      "gapId": "gap_jxxa9m",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+      "relatedViewpointIds": [
+        "vp_r8h28yw"
+      ],
+      "relatedClaimIds": [
+        "clm_2c8cb84a95dd"
+      ],
+      "queryCandidates": [],
+      "queryStatus": "duplicate",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "mixed",
+      "sourceReason": "证据不足时需要扩展不同来源。",
+      "status": "open",
+      "relatedQuestion": "观点只有单一来源支持：选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+      "provenance": {
+        "detector": "rule:single-source",
+        "observed": true,
+        "basis": [
+          "独立来源 1 个"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_1py8vyr",
+      "gapId": "gap_1py8vyr",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能",
+      "relatedViewpointIds": [
+        "vp_u9aalgq"
+      ],
+      "relatedClaimIds": [
+        "clm_0ae5441ed607"
+      ],
+      "queryCandidates": [],
+      "queryStatus": "duplicate",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "mixed",
+      "sourceReason": "证据不足时需要扩展不同来源。",
+      "status": "open",
+      "relatedQuestion": "观点只有单一来源支持：Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能",
+      "provenance": {
+        "detector": "rule:single-source",
+        "observed": true,
+        "basis": [
+          "独立来源 1 个"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_r7yzrr",
+      "gapId": "gap_r7yzrr",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+      "relatedViewpointIds": [
+        "vp_9zjwtz5"
+      ],
+      "relatedClaimIds": [
+        "clm_40771da79cb3"
+      ],
+      "queryCandidates": [],
+      "queryStatus": "duplicate",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "mixed",
+      "sourceReason": "证据不足时需要扩展不同来源。",
+      "status": "open",
+      "relatedQuestion": "观点只有单一来源支持：Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+      "provenance": {
+        "detector": "rule:single-source",
+        "observed": true,
+        "basis": [
+          "独立来源 1 个"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_kojhz0",
+      "gapId": "gap_kojhz0",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synch",
+      "relatedViewpointIds": [
+        "vp_qqd6r5k"
+      ],
+      "relatedClaimIds": [
+        "clm_7bbff505fe23"
+      ],
+      "queryCandidates": [],
+      "queryStatus": "duplicate",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "mixed",
+      "sourceReason": "证据不足时需要扩展不同来源。",
+      "status": "open",
+      "relatedQuestion": "观点只有单一来源支持：JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synch",
+      "provenance": {
+        "detector": "rule:single-source",
+        "observed": true,
+        "basis": [
+          "独立来源 1 个"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_mdnktq",
+      "gapId": "gap_mdnktq",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+      "relatedViewpointIds": [
+        "vp_dfnkpa1"
+      ],
+      "relatedClaimIds": [
+        "clm_4149035e4815"
+      ],
+      "queryCandidates": [],
+      "queryStatus": "duplicate",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "web",
+      "sourceReason": "该缺口需要官方文档、规格或公告核实。",
+      "status": "open",
+      "relatedQuestion": "观点只有单一来源支持：Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+      "provenance": {
+        "detector": "rule:single-source",
+        "observed": true,
+        "basis": [
+          "独立来源 1 个"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_xzn2hf",
+      "gapId": "gap_xzn2hf",
+      "type": "missing_counterargument",
+      "description": "已识别 6 条有来源的主张，但没有任何反对观点，可能存在确认偏误。",
+      "relatedViewpointIds": [
+        "vp_7sdzvlu",
+        "vp_r8h28yw",
+        "vp_u9aalgq",
+        "vp_9zjwtz5",
+        "vp_qqd6r5k"
+      ],
+      "relatedClaimIds": [],
+      "queryCandidates": [
+        "Python 3 13 free-threadi 反方 观点",
+        "Python 3 13 free-threadi 质疑 反例"
+      ],
+      "queryStatus": "ready",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.7,
+      "blockedReason": "",
+      "preferredSource": "any",
+      "sourceReason": "没有足够信息限定单一来源。",
+      "status": "open",
+      "relatedQuestion": "已识别 6 条有来源的主张，但没有任何反对观点，可能存在确认偏误。",
+      "provenance": {
+        "detector": "rule:counterargument",
+        "observed": true,
+        "basis": [
+          "有来源主张 6 条",
+          "反对关系 0 条"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_1tvvtkv",
+      "gapId": "gap_1tvvtkv",
+      "type": "missing_primary_source",
+      "description": "当前 4 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。",
+      "relatedViewpointIds": [],
+      "relatedClaimIds": [],
+      "queryCandidates": [
+        "Python 3 13 free-threadi 官方 文档",
+        "Python 3 13 free-threadi 官方 说明"
+      ],
+      "queryStatus": "ready",
+      "requiredSourceTypes": [
+        "primary",
+        "official",
+        "documentation",
+        "academic"
+      ],
+      "priority": "high",
+      "confidence": 0.85,
+      "blockedReason": "",
+      "preferredSource": "web",
+      "sourceReason": "该缺口需要官方文档、规格或公告核实。",
+      "status": "open",
+      "relatedQuestion": "当前 4 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。",
+      "provenance": {
+        "detector": "rule:primary-source",
+        "observed": true,
+        "basis": [
+          "community 4"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_17e9lac",
+      "gapId": "gap_17e9lac",
+      "type": "insufficient_context",
+      "description": "4 个来源只有摘要或部分正文，没有任何全文来源，证据细节不足。",
+      "relatedViewpointIds": [],
+      "relatedClaimIds": [],
+      "queryCandidates": [
+        "Python 3 13 free-threadi 全文",
+        "Python 3 13 free-threadi 原文"
+      ],
+      "queryStatus": "ready",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "any",
+      "sourceReason": "没有足够信息限定单一来源。",
+      "status": "open",
+      "relatedQuestion": "4 个来源只有摘要或部分正文，没有任何全文来源，证据细节不足。",
+      "provenance": {
+        "detector": "rule:content-status",
+        "observed": true,
+        "basis": [
+          "SUMMARY_ONLY/PARTIAL_TEXT=4",
+          "FULL_TEXT=0"
+        ],
+        "observedAt": ""
+      }
+    }
+  ],
+  "adaptiveRounds": [],
+  "adaptiveRound": 0,
+  "adaptiveStopReason": "",
+  "searchAttempts": [
+    {
+      "provider": "web",
+      "query": "Python 3 13 free-threadi 官方 文档",
+      "returned": 0,
+      "added": 0,
+      "failed": true,
+      "error": "fetch failed",
+      "reason": "web_first"
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 研究对象的核心定义、范围和边界是什么",
+      "returned": 3,
+      "added": 3,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "web",
+      "query": "Python 3 13 free-threadi 官方 文档",
+      "returned": 0,
+      "added": 0,
+      "failed": true,
+      "error": "fetch failed",
+      "reason": "web_first"
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 它与相邻概念、传统方案或替代方案的关键区别是什么",
+      "returned": 3,
+      "added": 1,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 这个问题为什么值得研究，当前讨论的主要背景是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 当前主流技术路线和架构由哪些部分组成",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 工具调用、记忆、规划或执行机制分别如何工作",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 实际工程实现中的关键技术约束和取舍是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 有哪些典型应用场景，分别解决什么问题",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 有哪些可核验的实际案例、产品或用户反馈",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 这些场景的效果、适用条件和失败边界是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 当前最主要的问题、失败模式和争议是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 成本、可靠性、延迟和运维方面有哪些限制",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 隐私、安全、权限和合规风险如何体现",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 未来一到三年的主要技术或应用发展方向是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Python 3.13 free-threading 模式的官方说明 哪些条件会加速落地，哪些因素会阻碍发展",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    }
+  ],
+  "sourceStats": {
+    "version": "source-stats-1.0",
+    "initialSearchCount": 16,
+    "adaptiveSearchCount": 0,
+    "totalSearchCount": 16,
+    "zhihuSearchCount": 14,
+    "webSearchCount": 2,
+    "successfulSearchCount": 14,
+    "failedSearchCount": 2,
+    "rejectedByRelevance": 0,
+    "rejectedByQuota": 27,
+    "queryUnavailableCount": 0,
+    "acceptedSourceCount": 4,
+    "degradedSourceCount": 0,
+    "rejectedSourceCount": 0,
+    "rawResults": 42,
+    "addedSources": 4,
+    "linkDiscoveryAttemptCount": 0,
+    "linkCandidateCount": 0,
+    "linkFetchedCount": 0,
+    "linkAcceptedCount": 0,
+    "linkRejectedCount": 0,
+    "linkFailedCount": 0
+  },
+  "sourceAssessment": {
+    "version": "source-quality-1.0",
+    "computedAt": "2026-11-28T07:25:43.074Z",
+    "researchType": "topic",
+    "summary": {
+      "total": 4,
+      "assessed": 4,
+      "partial": 0,
+      "unavailable": 0,
+      "averageScore": 59,
+      "independentCount": 4,
+      "typeDistribution": {
+        "community": 4
+      }
+    },
+    "sources": {
+      "c235db1c88d9fd932042d0eacfe6692223f4ded9d0a02fd7efdf99b3fad0f72a": {
+        "score": 59,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 38,
+          "authority": 55,
+          "completeness": 55,
+          "verifiability": 80,
+          "attribution": 70,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "attribution",
+          "originality"
+        ],
+        "unavailable": [
+          "recency"
+        ],
+        "reasons": [
+          "正文被截断，完整性下降",
+          "缺少发布时间，无法判断时效"
+        ],
+        "version": "source-quality-1.0"
+      },
+      "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9": {
+        "score": 59,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 36,
+          "authority": 55,
+          "completeness": 55,
+          "verifiability": 80,
+          "attribution": 70,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "attribution",
+          "originality"
+        ],
+        "unavailable": [
+          "recency"
+        ],
+        "reasons": [
+          "正文被截断，完整性下降",
+          "缺少发布时间，无法判断时效"
+        ],
+        "version": "source-quality-1.0"
+      },
+      "06824c9eb647b96a4175ed8d66de1704927ef278ef888c15a01304aef1e3f5f3": {
+        "score": 59,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 39,
+          "authority": 55,
+          "completeness": 55,
+          "verifiability": 80,
+          "attribution": 70,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "attribution",
+          "originality"
+        ],
+        "unavailable": [
+          "recency"
+        ],
+        "reasons": [
+          "正文被截断，完整性下降",
+          "缺少发布时间，无法判断时效"
+        ],
+        "version": "source-quality-1.0"
+      },
+      "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3": {
+        "score": 59,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 37,
+          "authority": 55,
+          "completeness": 55,
+          "verifiability": 80,
+          "attribution": 70,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "attribution",
+          "originality"
+        ],
+        "unavailable": [
+          "recency"
+        ],
+        "reasons": [
+          "正文被截断，完整性下降",
+          "缺少发布时间，无法判断时效"
+        ],
+        "version": "source-quality-1.0"
+      }
+    },
+    "independence": {
+      "pairs": [
+        {
+          "a": "c235db1c88d9fd932042d0eacfe6692223f4ded9d0a02fd7efdf99b3fad0f72a",
+          "b": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+          "relation": "independent",
+          "similarity": 0.04,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "c235db1c88d9fd932042d0eacfe6692223f4ded9d0a02fd7efdf99b3fad0f72a",
+          "b": "06824c9eb647b96a4175ed8d66de1704927ef278ef888c15a01304aef1e3f5f3",
+          "relation": "independent",
+          "similarity": 0.04,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "c235db1c88d9fd932042d0eacfe6692223f4ded9d0a02fd7efdf99b3fad0f72a",
+          "b": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+          "relation": "independent",
+          "similarity": 0.02,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+          "b": "06824c9eb647b96a4175ed8d66de1704927ef278ef888c15a01304aef1e3f5f3",
+          "relation": "independent",
+          "similarity": 0.03,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "53978d9ff84128009a695fac0e42eb4929a4b01a5997d7a90eedfb8deb6bceb9",
+          "b": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+          "relation": "independent",
+          "similarity": 0.02,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "06824c9eb647b96a4175ed8d66de1704927ef278ef888c15a01304aef1e3f5f3",
+          "b": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+          "relation": "independent",
+          "similarity": 0.01,
+          "basis": [
+            "low_similarity"
+          ]
+        }
+      ],
+      "clusters": [],
+      "uncertain": [],
+      "independentCount": 4
+    },
+    "coverage": {
+      "score": 69,
+      "subQuestionCoverage": 0.71,
+      "typeDiversity": 0.33,
+      "verifiableRatio": 1,
+      "distribution": {
+        "community": 4
+      },
+      "requiredMissing": [],
+      "reasons": [
+        "子问题覆盖与来源类型基本齐全"
+      ],
+      "version": "source-quality-1.0"
+    },
+    "gaps": [],
+    "error": ""
+  },
+  "argumentAnalysis": {
+    "version": "arguments-1.0",
+    "computedAt": "2026-11-28T07:26:32.542Z",
+    "claims": {
+      "clm_5bec6573941d": {
+        "claimId": "clm_5bec6573941d",
+        "viewpointId": "vp_7sdzvlu",
+        "claim": "Python GIL 限制了多线程的性能",
+        "arguments": [],
+        "risks": [],
+        "score": 100,
+        "unavailable": "",
+        "argumentCount": 0,
+        "evidenceCount": 1,
+        "sourceCount": 1,
+        "averageStrength": 70,
+        "evidenceStrength": [
+          {
+            "evidenceId": "ev_c5sqx5",
+            "score": 70,
+            "directness": "single_source",
+            "primarySource": true,
+            "verifiable": true,
+            "hasData": false,
+            "counterEvidence": false,
+            "crossConfirmed": false,
+            "reasons": [
+              "只有单一来源支持。",
+              "证据带有可追溯来源链接。",
+              "摘录长度足以核对原文。"
+            ]
+          }
+        ]
+      },
+      "clm_2c8cb84a95dd": {
+        "claimId": "clm_2c8cb84a95dd",
+        "viewpointId": "vp_r8h28yw",
+        "claim": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+        "arguments": [
+          {
+            "argumentId": "arg_e7ee277b87a5",
+            "claimId": "clm_2c8cb84a95dd",
+            "type": "premise",
+            "text": "选型原则：先识别瓶颈是 I/O 等待、CPU 计算、对象分配还是内存驻留，再选择并发模型和 GC 调优方式。",
+            "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+            "excerpt": "",
+            "basis": ""
+          }
+        ],
+        "risks": [],
+        "score": 100,
+        "unavailable": "",
+        "argumentCount": 1,
+        "evidenceCount": 1,
+        "sourceCount": 1,
+        "averageStrength": 70,
+        "evidenceStrength": [
+          {
+            "evidenceId": "ev_1wx59er",
+            "score": 70,
+            "directness": "single_source",
+            "primarySource": true,
+            "verifiable": true,
+            "hasData": false,
+            "counterEvidence": false,
+            "crossConfirmed": false,
+            "reasons": [
+              "只有单一来源支持。",
+              "证据带有可追溯来源链接。",
+              "摘录长度足以核对原文。"
+            ]
+          }
+        ]
+      },
+      "clm_0ae5441ed607": {
+        "claimId": "clm_0ae5441ed607",
+        "viewpointId": "vp_u9aalgq",
+        "claim": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+        "arguments": [
+          {
+            "argumentId": "arg_da95611037d0",
+            "claimId": "clm_0ae5441ed607",
+            "type": "premise",
+            "text": "Bun v1.4 把 Bun 内嵌 JSC 的分配器从 libpas 切换为 mimalloc，并扩展了 mimalloc 的页回收 / scavenger 能力。",
+            "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+            "excerpt": "",
+            "basis": ""
+          }
+        ],
+        "risks": [],
+        "score": 100,
+        "unavailable": "",
+        "argumentCount": 1,
+        "evidenceCount": 1,
+        "sourceCount": 1,
+        "averageStrength": 70,
+        "evidenceStrength": [
+          {
+            "evidenceId": "ev_1jirbi3",
+            "score": 70,
+            "directness": "single_source",
+            "primarySource": true,
+            "verifiable": true,
+            "hasData": false,
+            "counterEvidence": false,
+            "crossConfirmed": false,
+            "reasons": [
+              "只有单一来源支持。",
+              "证据带有可追溯来源链接。",
+              "摘录长度足以核对原文。"
+            ]
+          }
+        ]
+      },
+      "clm_40771da79cb3": {
+        "claimId": "clm_40771da79cb3",
+        "viewpointId": "vp_9zjwtz5",
+        "claim": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+        "arguments": [
+          {
+            "argumentId": "arg_db2bf41580ca",
+            "claimId": "clm_40771da79cb3",
+            "type": "premise",
+            "text": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+            "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+            "excerpt": "Python 3.15 的 gc.get_stats() 新增 duration 和 candidates 指标。",
+            "basis": ""
+          }
+        ],
+        "risks": [],
+        "score": 100,
+        "unavailable": "",
+        "argumentCount": 1,
+        "evidenceCount": 1,
+        "sourceCount": 1,
+        "averageStrength": 70,
+        "evidenceStrength": [
+          {
+            "evidenceId": "ev_1acpexs",
+            "score": 70,
+            "directness": "single_source",
+            "primarySource": true,
+            "verifiable": true,
+            "hasData": false,
+            "counterEvidence": false,
+            "crossConfirmed": false,
+            "reasons": [
+              "只有单一来源支持。",
+              "证据带有可追溯来源链接。",
+              "摘录长度足以核对原文。"
+            ]
+          }
+        ]
+      },
+      "clm_7bbff505fe23": {
+        "claimId": "clm_7bbff505fe23",
+        "viewpointId": "vp_qqd6r5k",
+        "claim": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+        "arguments": [
+          {
+            "argumentId": "arg_5535bb50867a",
+            "claimId": "clm_7bbff505fe23",
+            "type": "premise",
+            "text": "JDK 27 已 GA；JDK 24 起 ZGC 固定为 Generational ZGC，非分代模式移除；JDK 24 的 JEP 491 改变了 synchronized 与虚拟线程 pinning 的关系。",
+            "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+            "excerpt": "",
+            "basis": ""
+          }
+        ],
+        "risks": [],
+        "score": 100,
+        "unavailable": "",
+        "argumentCount": 1,
+        "evidenceCount": 1,
+        "sourceCount": 1,
+        "averageStrength": 70,
+        "evidenceStrength": [
+          {
+            "evidenceId": "ev_ki0tc4",
+            "score": 70,
+            "directness": "single_source",
+            "primarySource": true,
+            "verifiable": true,
+            "hasData": false,
+            "counterEvidence": false,
+            "crossConfirmed": false,
+            "reasons": [
+              "只有单一来源支持。",
+              "证据带有可追溯来源链接。",
+              "摘录长度足以核对原文。"
+            ]
+          }
+        ]
+      },
+      "clm_4149035e4815": {
+        "claimId": "clm_4149035e4815",
+        "viewpointId": "vp_dfnkpa1",
+        "claim": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+        "arguments": [
+          {
+            "argumentId": "arg_3d486cb7b102",
+            "claimId": "clm_4149035e4815",
+            "type": "premise",
+            "text": "Node.js 的事件循环 / libuv 说明按官方文档描述；V8 的内部 GC 算法会随引擎版本变化，不把概念模型当作固定实现契约。",
+            "sourceId": "1b661c2cf1cf131b2bebc23b6f35eef57eed20e6d56d7b3a977c262ba821efb3",
+            "excerpt": "",
+            "basis": ""
+          }
+        ],
+        "risks": [],
+        "score": 100,
+        "unavailable": "",
+        "argumentCount": 1,
+        "evidenceCount": 1,
+        "sourceCount": 1,
+        "averageStrength": 70,
+        "evidenceStrength": [
+          {
+            "evidenceId": "ev_x2tzd7",
+            "score": 70,
+            "directness": "single_source",
+            "primarySource": true,
+            "verifiable": true,
+            "hasData": false,
+            "counterEvidence": false,
+            "crossConfirmed": false,
+            "reasons": [
+              "只有单一来源支持。",
+              "证据带有可追溯来源链接。",
+              "摘录长度足以核对原文。"
+            ]
+          }
+        ]
+      }
+    },
+    "conflicts": [],
+    "counts": {
+      "claims": 6,
+      "arguments": 5,
+      "confirmedRisks": 0,
+      "suspectedRisks": 0,
+      "conflicts": 0,
+      "riskCounts": {}
+    }
+  },
+  "reportMeta": {
+    "title": "",
+    "favorite": false,
+    "topicId": "",
+    "tags": [],
+    "savedAt": "",
+    "updatedAt": ""
+  },
+  "quality": {
+    "sourceCount": 4,
+    "fullSources": 0,
+    "partialSources": 4,
+    "summarySources": 0,
+    "failedSources": 0,
+    "fullTextRate": 0,
+    "effectiveTextRate": 100,
+    "analysisRate": 100,
+    "citationRate": 0,
+    "evidenceCount": 6,
+    "summaryOnly": false,
+    "partial": true,
+    "legacyScore": 60,
+    "scoreVersion": "2.0",
+    "scoreHeuristic": true,
+    "completeness": {
+      "score": 48,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "fullSources": 0,
+      "partialSources": 4,
+      "summarySources": 0,
+      "failedSources": 0,
+      "truncatedSources": 4,
+      "failedAnalyses": 0,
+      "reasons": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。"
+      ]
+    },
+    "evidenceReliability": {
+      "score": 0,
+      "status": "low",
+      "label": "证据不足",
+      "heuristic": true,
+      "checked": 5,
+      "verified": 0,
+      "verifiedReferences": 0,
+      "totalReferences": 4,
+      "verifiedEvidence": 0,
+      "totalEvidence": 1,
+      "legacyReferences": 0,
+      "legacyEvidence": 0,
+      "algorithmVersion": "ev-verify-1.0",
+      "missingExcerpt": 1,
+      "missingSource": 0,
+      "unavailableContent": 0,
+      "unverified": 5,
+      "reasons": [
+        "1 条引用缺少可核验摘录。",
+        "所有证据行均未通过真实性核验。"
+      ]
+    },
+    "topicCoverage": {
+      "score": 54,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "questionCount": 14,
+      "coveredCount": 10,
+      "fullCount": 10,
+      "questions": [
+        {
+          "id": "q1",
+          "question": "研究对象的核心定义、范围和边界是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q2",
+          "question": "它与相邻概念、传统方案或替代方案的关键区别是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q3",
+          "question": "这个问题为什么值得研究，当前讨论的主要背景是什么？",
+          "hasSources": false,
+          "hasContent": false,
+          "hasAnalysis": false,
+          "hasEvidence": false,
+          "score": 0
+        },
+        {
+          "id": "q4",
+          "question": "当前主流技术路线和架构由哪些部分组成？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q5",
+          "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q6",
+          "question": "实际工程实现中的关键技术约束和取舍是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q7",
+          "question": "有哪些典型应用场景，分别解决什么问题？",
+          "hasSources": false,
+          "hasContent": false,
+          "hasAnalysis": false,
+          "hasEvidence": false,
+          "score": 0
+        },
+        {
+          "id": "q8",
+          "question": "有哪些可核验的实际案例、产品或用户反馈？",
+          "hasSources": false,
+          "hasContent": false,
+          "hasAnalysis": false,
+          "hasEvidence": false,
+          "score": 0
+        },
+        {
+          "id": "q9",
+          "question": "这些场景的效果、适用条件和失败边界是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q10",
+          "question": "当前最主要的问题、失败模式和争议是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q11",
+          "question": "成本、可靠性、延迟和运维方面有哪些限制？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q12",
+          "question": "隐私、安全、权限和合规风险如何体现？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q13",
+          "question": "未来一到三年的主要技术或应用发展方向是什么？",
+          "hasSources": false,
+          "hasContent": false,
+          "hasAnalysis": false,
+          "hasEvidence": false,
+          "score": 0
+        },
+        {
+          "id": "q14",
+          "question": "哪些条件会加速落地，哪些因素会阻碍发展？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        }
+      ],
+      "reasons": [
+        "4 个子问题没有完成“来源→正文→分析→证据”全链路。"
+      ]
+    },
+    "overall": {
+      "score": 28,
+      "status": "low",
+      "label": "证据不足",
+      "heuristic": true,
+      "algorithm": "stage40-quality-v2",
+      "warnings": [
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ]
+    },
+    "score": 28,
+    "qualityLabel": "证据不足",
+    "warnings": [
+      "没有获取到完整正文，内容完整度不能评为良好。",
+      "4 条来源存在正文截断。",
+      "1 条引用缺少可核验摘录。",
+      "所有证据行均未通过真实性核验。",
+      "4 个子问题没有完成“来源→正文→分析→证据”全链路。",
+      "证据可信度很低，综合分被限制。",
+      "没有完整正文，综合结论应视为部分完成。"
+    ],
+    "coverage": 54,
+    "completedSteps": 20,
+    "totalSteps": 20,
+    "failedSteps": 0,
+    "gaps": [
+      "没有获取到完整正文，内容完整度不能评为良好。",
+      "4 条来源存在正文截断。",
+      "1 条引用缺少可核验摘录。",
+      "所有证据行均未通过真实性核验。",
+      "4 个子问题没有完成“来源→正文→分析→证据”全链路。",
+      "证据可信度很低，综合分被限制。",
+      "没有完整正文，综合结论应视为部分完成。",
+      "部分引用缺少可核验摘录"
+    ],
+    "viewpointCount": 6,
+    "rounds": 0,
+    "generatedAt": "2026-11-28T07:26:32.566Z"
+  },
+  "usage": null,
+  "stopReason": "",
+  "rounds": 0,
+  "toolCalls": 21,
+  "warnings": [
+    "Web 初始检索失败：fetch failed",
+    "Web 初始检索失败：fetch failed",
+    "报告基于部分正文，未获取完整全文"
+  ],
+  "completion": "partial"
+}

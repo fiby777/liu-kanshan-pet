@@ -1,0 +1,54 @@
+{
+  "topic": "B4",
+  "status": "PASS",
+  "failures": [],
+  "warnings": [
+    "p17b-B-B4-r1-f8984e: 使用本地兜底报告",
+    "p17b-A-B4-r1-0629eb: 使用本地兜底报告"
+  ],
+  "order": [
+    "B",
+    "A"
+  ],
+  "runs": [
+    {
+      "arm": "B",
+      "experimentId": "p17b-B-B4-r1-f8984e",
+      "taskId": "research_9530e4048df34418b0e447fa",
+      "completion": "partial",
+      "sources": 4,
+      "primarySources": 0,
+      "fullText": 0,
+      "relevanceCoverage": 1,
+      "citationChecked": null,
+      "citationVerified": 2,
+      "rounds": 1,
+      "positiveRounds": 0,
+      "qualityV3": null,
+      "grade": null,
+      "durationMs": 409282,
+      "toolCalls": 17,
+      "localFallback": true
+    },
+    {
+      "arm": "A",
+      "experimentId": "p17b-A-B4-r1-0629eb",
+      "taskId": "research_b58128b108de47198a2005e5",
+      "completion": "partial",
+      "sources": 4,
+      "primarySources": 0,
+      "fullText": 0,
+      "relevanceCoverage": 1,
+      "citationChecked": null,
+      "citationVerified": 2,
+      "rounds": 0,
+      "positiveRounds": 0,
+      "qualityV3": null,
+      "grade": null,
+      "durationMs": 300914,
+      "toolCalls": 13,
+      "localFallback": true
+    }
+  ],
+  "checkedAt": "2026-11-28T07:47:25.122Z"
+}

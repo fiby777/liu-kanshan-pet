@@ -12,6 +12,61 @@ import net from "node:net";
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_REDIRECTS = 4;
 const TIMEOUT_MS = 15_000;
+// P1.6-C P0：首页 HTML 复用缓存。工具层只回传正文，深链发现需要同一份 HTML；
+// 这里按“本次请求 URL + 最终 URL”暂存原始 HTML（60s、最多 8 份、单份 ≤200KB），
+// 让执行器在不重复抓取首页的前提下解析链接。缓存只在进程内存中，不落盘。
+const HTML_CACHE_TTL_MS = 60_000;
+const HTML_CACHE_MAX_ENTRIES = 4;
+const HTML_CACHE_MAX_CHARS = 1_000_000;
+const htmlCache = new Map();
+
+function rememberedHtmlKey(value) {
+  try {
+    const url = new URL(value);
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return "";
+  }
+}
+
+function rememberHtml(keys, html) {
+  if (!html || html.length > HTML_CACHE_MAX_CHARS) return;
+  const now = Date.now();
+  for (const key of keys) {
+    if (!key) continue;
+    htmlCache.set(key, { html, at: now });
+  }
+  while (htmlCache.size > HTML_CACHE_MAX_ENTRIES) {
+    const oldest = [...htmlCache.entries()].sort((a, b) => a[1].at - b[1].at)[0];
+    if (!oldest) break;
+    htmlCache.delete(oldest[0]);
+  }
+}
+
+/** 取出最近一次抓取留下的 HTML（仅用于刚抓过的页面，过期或不存在返回空串）。 */
+export function takeCachedHtml(value, options = {}) {
+  const key = rememberedHtmlKey(value);
+  if (!key) return "";
+  const hit = htmlCache.get(key);
+  if (!hit) return "";
+  const maxAge = Number(options.maxAgeMs) || HTML_CACHE_TTL_MS;
+  if (Date.now() - hit.at > maxAge) {
+    htmlCache.delete(key);
+    return "";
+  }
+  return hit.html;
+}
+
+/** 测试与诊断用：手工放入一份 HTML（不发起网络请求）。 */
+export function primeHtmlCache(url, html) {
+  rememberHtml([rememberedHtmlKey(url)], String(html || ""));
+}
+
+/** 测试与诊断用：清空 HTML 缓存。 */
+export function clearHtmlCache() {
+  htmlCache.clear();
+}
 
 export class WebError extends Error {
   constructor(code, message, details = {}) {
@@ -98,7 +153,9 @@ export async function fetchPublicPage(rawUrl, options = {}) {
   const maxBytes = Math.min(MAX_BYTES, Number(options.maxBytes) || MAX_BYTES);
   const signal = options.signal;
   let current = await assertPublicUrl(rawUrl);
+  const redirectChain = [];
   for (let redirect = 0; redirect <= MAX_REDIRECTS; redirect += 1) {
+    redirectChain.push(current.toString());
     const controller = new AbortController();
     const onAbort = () => controller.abort();
     signal?.addEventListener("abort", onAbort, { once: true });
@@ -132,11 +189,17 @@ export async function fetchPublicPage(rawUrl, options = {}) {
       if (buffer.byteLength > maxBytes) throw new WebError("WEB_TOO_LARGE", "网页内容超过大小限制");
       const raw = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
       const text = type.includes("text/plain") ? raw.trim() : htmlToText(raw);
+      const htmlBody = type.includes("text/html") ? raw.slice(0, maxBytes) : "";
+      if (htmlBody) {
+        rememberHtml([rememberedHtmlKey(rawUrl), rememberedHtmlKey(current.toString())], htmlBody);
+      }
       return {
         url: current.toString(),
+        finalUrl: current.toString(),
+        redirectChain: redirectChain.slice(0, MAX_REDIRECTS + 1),
         title: (raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "").replace(/\s+/g, " ").trim().slice(0, 200),
         content: text.slice(0, Number(options.maxChars) || 60_000),
-        html: type.includes("text/html") ? raw.slice(0, maxBytes) : "",
+        html: htmlBody,
         contentType: type.split(";")[0],
         bytes: buffer.byteLength,
       };

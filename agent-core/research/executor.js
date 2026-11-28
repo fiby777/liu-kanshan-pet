@@ -19,10 +19,14 @@ import { normalizeGap } from "../exploration/schema.js";
 import { ADAPTIVE_LIMITS, decideAfterRound, evaluateRound, judgePositiveEffect, planAdaptiveRound } from "../exploration/adaptive.js";
 import { buildQuality, buildQualityV3, capQualityGrade } from "../exploration/quality.js";
 import { classifySourceType, sourceTypeLabel, sourcePreferenceForGap, planSourceRound, summarizeSourceStats } from "../exploration/sources.js";
-import { mapRelationEvidenceIds, normalizeExcerpt, syncEvidenceChain, unifyReportEvidence } from "./evidence-verify.js";
+import { mapRelationEvidenceIds, normalizeExcerpt, normalizeForCompare, syncEvidenceChain, unifyReportEvidence } from "./evidence-verify.js";
 import { buildClaimTraces } from "./claim-trace.js";
 import { buildPartialReasons, buildReportSections } from "./report-sections.js";
-import { outcomeOfReason, recordSearch, recordSourceOutcome } from "./source-stats.js";
+import { outcomeOfReason, recordLinkDiscovery, recordSearch, recordSourceOutcome } from "./source-stats.js";
+
+import { identityFieldsOf } from "./source-identity.js";
+import { discoverDeepLinks, DEEP_LINK_VERSION } from "../web/deep-link-discovery.js";
+import { takeCachedHtml } from "../web/fetch.js";
 
 export const RESEARCH_EXECUTION_VERSION = 1;
 
@@ -44,14 +48,41 @@ function asToolError(result) {
   );
 }
 
+// P1.6-C P1：重定向可能让两条搜索结果落到同一页面；去重必须以最终 URL 为准。
+export function normalizeSourceUrl(value) {
+  try {
+    const url = new URL(String(value || ""));
+    url.hash = "";
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+    return `${host}${path}${url.search}`;
+  } catch {
+    return "";
+  }
+}
+
 const PRIMARY_SOURCE_TYPES = new Set(["technology", "product", "commodity", "academic"]);
 
-/** 站点首页（而非具体文章）的正文通常是导航，判定上单独标记。 */
+// P1.6-C P1：语言根路径（/zh-cn、/en、/zh …）同样是站点首页，不能因为多了一段就当成文章。
+// 只有“唯一的语言段”才算首页；/en/docs/latest/api/ 这类深链必须保持深层页面。
+const LOCALE_ROOTS = new Set([
+  "zh", "zh-cn", "zh-hans", "zh-hant", "zh-tw", "zh-hk", "zh-sg",
+  "en", "en-us", "en-gb", "en-au", "en-ca",
+  "ja", "ja-jp", "ko", "ko-kr", "de", "de-de", "fr", "fr-fr",
+  "es", "es-es", "pt", "pt-br", "ru", "ru-ru", "it", "it-it", "nl", "pl", "tr",
+]);
+
 export function isHomepageUrl(value) {
   try {
     const parsed = new URL(String(value || ""));
-    const path = parsed.pathname.replace(/\/+$/, "");
-    return path === "" || path === "/index.html" || path === "/index.htm" || path === "/default.html";
+    const segments = parsed.pathname.split("/").filter(Boolean);
+    if (!segments.length) return true;
+    if (segments.length === 1) {
+      const only = segments[0].toLowerCase();
+      if (/^index\.html?$/.test(only) || only === "default.html") return true;
+      if (LOCALE_ROOTS.has(only)) return true;
+    }
+    return false;
   } catch {
     return false;
   }
@@ -87,6 +118,72 @@ export function shapeAdaptiveQuery(query, provider, gaps = []) {
   return candidate ? String(candidate) : text;
 }
 
+const EXCERPT_MAX_CHARS = 300;
+const SNIPPET_NEEDLE_CHARS = 40;
+
+/** 在正文中定位候选摘录，只返回正文里真实存在的连续片段；定位不到就返回空。 */
+export function locateSnippetInBody(body, snippet, maxChars = EXCERPT_MAX_CHARS) {
+  const haystack = String(body || "");
+  const needleRaw = String(snippet || "").trim().slice(0, SNIPPET_NEEDLE_CHARS);
+  if (!haystack || !needleRaw) return "";
+  const direct = haystack.indexOf(needleRaw);
+  if (direct >= 0) return haystack.slice(direct, direct + maxChars).trim();
+  const squash = (value) => normalizeForCompare(value).replace(/\s+/g, "");
+  const candidates = [];
+  for (const size of [SNIPPET_NEEDLE_CHARS, 24, 16]) {
+    const part = squash(needleRaw.slice(0, size));
+    if (part.length >= 8 && !candidates.includes(part)) candidates.push(part);
+  }
+  if (!candidates.length) return "";
+  const lines = haystack.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+  for (const line of lines) {
+    if (line.length > 1200) continue;
+    const squashed = squash(line);
+    if (candidates.some((part) => squashed.includes(part))) return line.slice(0, maxChars);
+  }
+  const windowSize = Math.min(600, haystack.length);
+  const step = Math.max(40, Math.floor(windowSize / 12));
+  for (let start = 0; start + 1 < haystack.length; start += step) {
+    const window = haystack.slice(start, start + windowSize);
+    const squashed = squash(window);
+    if (candidates.some((part) => squashed.includes(part))) return window.trim().slice(0, maxChars);
+  }
+  return "";
+}
+
+/** 从正文里挑一句与主张最相关的真实句子；相关度不足返回空（宁缺毋滥）。 */
+export function bestBodySentence(body, claim, { minScore = 0.35, maxChars = 300 } = {}) {
+  const haystack = String(body || "");
+  const target = String(claim || "").trim();
+  if (!haystack || !target) return "";
+  const bigrams = (value) => {
+    const text = normalizeForCompare(value).replace(/\s+/g, "");
+    const set = new Set();
+    for (let i = 0; i + 1 < text.length; i += 1) set.add(text.slice(i, i + 2));
+    return set;
+  };
+  const want = bigrams(target);
+  if (!want.size) return "";
+  const sentences = haystack
+    .split(/(?<=[。！？!?；;\n])/)
+    .map((line) => line.trim())
+    .filter((line) => line.length >= 20 && line.length <= 600);
+  let best = "";
+  let bestScore = 0;
+  for (const sentence of sentences) {
+    const have = bigrams(sentence);
+    if (!have.size) continue;
+    let hit = 0;
+    for (const gram of want) if (have.has(gram)) hit += 1;
+    const score = hit / want.size;
+    if (score > bestScore) {
+      bestScore = score;
+      best = sentence;
+    }
+  }
+  return bestScore >= minScore ? best.slice(0, maxChars) : "";
+}
+
 export function createResearchExecutor({
   store,
   tools,
@@ -97,6 +194,7 @@ export function createResearchExecutor({
   maxSources = 50,
   maxSearchCount = 3,
   adaptive = false,
+  initialWebSearch = adaptive,
   maxTaskMs = 0,
 } = {}) {
   if (!store) throw new Error("createResearchExecutor 需要 Task Store");
@@ -185,7 +283,7 @@ export function createResearchExecutor({
   // P1.5-A：自适应研究为 Web 来源预留配额，避免知乎先用满总上限后 Web 结果被静默丢弃。
   // 非 adaptive 任务不预留，行为与旧版一致。
   function reserveWebSlots(limit) {
-    if (!adaptive) return 0;
+    if (!initialWebSearch) return 0;
     if (Number(limit) < 4) return 0;
     return Math.min(2, Math.max(1, Math.floor(Number(limit) / 2)));
   }
@@ -206,7 +304,14 @@ export function createResearchExecutor({
     for (const item of items) {
       const url = String(item?.url || "").trim();
       if (!url) continue;
-      const known = next.some((source) => source.url === url);
+      // 已知 URL 判定要包含“首页快照地址”和“原始搜索地址”：
+      // 深链采纳后来源 URL 已换成深链，如果只比对 source.url，后续轮次会把同一个首页再收一遍。
+      const urlKey = normalizeSourceUrl(url);
+      const known = next.some((source) => source.url === url
+        || source.originalUrl === url
+        || source.homepage?.url === url
+        || (urlKey && [source.url, source.originalUrl, source.homepage?.url]
+          .some((row) => row && normalizeSourceUrl(row) === urlKey)));
       if (!known && next.length >= sourceLimit) {
         if (metrics) metrics.rejectedByQuota += 1;
         break;
@@ -225,7 +330,12 @@ export function createResearchExecutor({
       const resolvedLabel = item.sourceTypeLabel || sourceTypeLabel(resolvedType);
       const persisted = await persistSourceContent(item, status);
       const contentHash = String(item.contentHash || persisted.contentHash || "");
-      const existing = next.find((source) => source.url === url);
+      // 同一页面的其它身份（深链来源的首页快照、原始搜索地址）也算已存在，不能再 push 一条。
+      const existing = next.find((source) => source.url === url
+        || source.originalUrl === url
+        || source.homepage?.url === url
+        || (urlKey && [source.url, source.originalUrl, source.homepage?.url]
+          .some((row) => row && normalizeSourceUrl(row) === urlKey)));
       if (existing) {
         const oldRank = CONTENT_STATUS_RANK[existing.contentStatus] || 0;
         const newRank = CONTENT_STATUS_RANK[status] || 0;
@@ -249,6 +359,9 @@ export function createResearchExecutor({
         existing.sourceProvider = existing.sourceProvider || resolvedProvider;
         existing.sourceType = existing.sourceType || resolvedType;
         existing.sourceTypeLabel = existing.sourceTypeLabel || resolvedLabel;
+        if (!existing.canonicalSourceId && !existing.deepLinkUrl) {
+          Object.assign(existing, identityFieldsOf({ url: existing.finalUrl || existing.url }));
+        }
         continue;
       }
       const meta = normalizeSourceMeta({ ...item, url });
@@ -265,6 +378,8 @@ export function createResearchExecutor({
         sourceType: resolvedType,
         sourceTypeLabel: resolvedLabel,
         pageKind: resolvedProvider === "web" && isHomepageUrl(url) ? "homepage" : "page",
+        // P1.6-E-C：来源身份新轨（旁挂）。只写新字段，绝不改写 id。
+        ...identityFieldsOf({ url }),
         sourceMethod: String(item.sourceMethod || item.contentOrigin || (resolvedProvider === "web" ? "web_search" : "official_api")),
         availability: status === "FULL_TEXT" ? "full" : status === "FAILED" ? "unavailable" : "summary",
         contentStatus: status,
@@ -353,10 +468,10 @@ export function createResearchExecutor({
   async function executeSearch(task, step, signal) {
     let current = markStep(task, step.stepId, { status: "running" });
     current = await progress(current, "searching", "正在检索：" + step.objective.slice(0, 80), step.stepId);
-    const preference = adaptive
+    const preference = initialWebSearch
       ? sourcePreferenceForGap({ description: step.objective, queryCandidates: [step.searchQuery] }, current.researchType || {})
       : { preferredSource: "zhihu" };
-    const webAllowed = adaptive && ["web", "mixed", "any"].includes(preference.preferredSource);
+    const webAllowed = initialWebSearch && ["web", "mixed", "any"].includes(preference.preferredSource);
     const webFirst = webAllowed && preference.preferredSource === "web";
     const attempts = [];
     const metrics = acquisitionMetrics();
@@ -501,6 +616,110 @@ export function createResearchExecutor({
     return insight;
   }
 
+  /**
+   * P1.6-C P0：首页已抓取到的 HTML 里找同域深链，最多抓 2 条。
+   * 只有通过现有 analyzeSource 资格检查的深链才替换来源记录；
+   * 首页本身降为 SUMMARY_ONLY 快照，保留在 source.homepage 里，不参与证据。
+   * 不重复抓首页（HTML 来自 fetch 层缓存），不增加搜索槽位，抓取计入工具预算。
+   */
+  async function tryDeepLink(task, source) {
+    const outcome = { task, body: "", sourceId: source.id };
+    if (source.discovery?.attempted) return outcome;
+    const discovered = {
+      version: DEEP_LINK_VERSION,
+      attempted: true,
+      homepageUrl: source.url,
+      candidateCount: 0,
+      fetchedCount: 0,
+      acceptedUrl: "",
+      reason: "",
+      rejected: [],
+    };
+    const finish = async (reason, counts = {}) => {
+      discovered.reason = discovered.reason || reason;
+      source.discovery = discovered;
+      task.sourceStats = recordLinkDiscovery(task.sourceStats, {
+        attempted: 1,
+        candidates: discovered.candidateCount,
+        fetched: discovered.fetchedCount,
+        accepted: counts.accepted ? 1 : 0,
+        rejected: discovered.rejected.length,
+        failed: counts.failed || 0,
+      });
+      outcome.task = await save(task);
+      return outcome;
+    };
+    const html = takeCachedHtml(source.url) || takeCachedHtml(source.originalUrl || "");
+    if (!html) return finish("html_unavailable");
+    const result = discoverDeepLinks(html, source.url, { limit: 2 });
+    discovered.candidateCount = result.top.length;
+    if (!result.top.length) return finish("no_same_site_deep_link");
+    let failed = 0;
+    for (const candidate of result.top) {
+      if (!canCall(task) || deadlinePassed()) return finish("budget_exhausted", { failed });
+      discovered.fetchedCount += 1;
+      try {
+        const data = await callTool(task, "web_fetch", { url: candidate.candidateUrl });
+        const item = (data.items && data.items[0]) ? data.items[0] : data;
+        const deepBody = String(item && item.content || "").trim();
+        if (!deepBody) {
+          discovered.rejected.push({ url: candidate.candidateUrl, reason: "empty_body" });
+          continue;
+        }
+        const finalUrl = String(item.finalUrl || item.url || candidate.candidateUrl);
+        const probeTitle = String(item.title || candidate.anchorText || "").slice(0, 200);
+        const insight = analyzeSource({
+          url: finalUrl,
+          title: probeTitle,
+          content: deepBody,
+          contentStatus: "FULL_TEXT",
+          sourceType: source.sourceType || "unknown",
+          topic: task.topic || task.originalQuery || "",
+          question: task.originalQuery || "",
+        });
+        if (!insight.evidenceEligible) {
+          discovered.rejected.push({ url: finalUrl, reason: insight.eligibilityReason || "not_eligible" });
+          continue;
+        }
+        // 采纳：来源记录改指向深链，首页快照留在 homepage 字段里，不重复计一条来源。
+        source.originalUrl = source.originalUrl || discovered.homepageUrl;
+        source.url = finalUrl;
+        source.finalUrl = finalUrl;
+        if (Array.isArray(item.redirectChain) && item.redirectChain.length) source.redirectChain = item.redirectChain.slice(0, 5);
+        source.title = probeTitle || source.title;
+        source.snippet = deepBody.slice(0, 300);
+        source.contentStatus = "FULL_TEXT";
+        source.availability = "full";
+        source.textScope = "page";
+        source.extractionMethod = "html_to_text";
+        source.contentLength = deepBody.length;
+        source.isTruncated = false;
+        source.pageKind = "page";
+        // P1.6-E-C：深链采纳后身份跟随真实内容页；历史 id 保持不变，首页快照仍在 homepage。
+        source.deepLinkUrl = finalUrl;
+        Object.assign(source, identityFieldsOf({ url: finalUrl, finalUrl, deepLinkUrl: finalUrl }));
+        source.sourceType = classifySourceType({ url: finalUrl, provider: "web", contentType: item.contentType });
+        source.sourceTypeLabel = sourceTypeLabel(source.sourceType);
+        const persisted = await persistSourceContent(
+          { ...item, url: finalUrl, title: source.title, contentOrigin: "web_fetch", isTruncated: false },
+          "FULL_TEXT",
+        );
+        source.contentRef = persisted.contentRef || "";
+        source.contentHash = persisted.contentHash || "";
+        discovered.acceptedUrl = finalUrl;
+        discovered.reason = "deep_link_adopted";
+        task.warnings = [...(task.warnings || []), `站点首页已解析出可用的同域深链：${finalUrl.slice(0, 120)}`];
+        const finished = await finish("deep_link_adopted", { accepted: true, failed });
+        finished.body = deepBody;
+        return finished;
+      } catch (error) {
+        failed += 1;
+        discovered.rejected.push({ url: candidate.candidateUrl, reason: String(error?.message || "fetch_failed").slice(0, 60) });
+      }
+    }
+    return finish("no_eligible_deep_link", { failed });
+  }
+
   async function sourceText(current, source) {
     if (source.contentRef && contentStore && typeof contentStore.get === "function") {
       const saved = await contentStore.get(source.contentRef);
@@ -515,13 +734,35 @@ export function createResearchExecutor({
       try {
         const data = await callTool(current, "web_fetch", { url: source.url });
         const item = data.items && data.items[0] ? data.items[0] : data;
-        let body = String(item && (item.content || item.summary) || "").trim();
+        const body = String(item && (item.content || item.summary) || "").trim();
+        // P1.6-C P1：HTTP 重定向后的最终 URL 才是这份正文的真实地址。
+        // 保留 originalUrl 追溯搜索来源，但首页识别、来源类型、去重都以最终 URL 为准。
+        const finalUrl = String(item?.finalUrl || item?.url || "").trim();
+        if (finalUrl && finalUrl !== source.url && /^https?:\/\//i.test(finalUrl)) {
+          source.originalUrl = source.originalUrl || source.url;
+          source.url = finalUrl;
+          source.finalUrl = finalUrl;
+          if (Array.isArray(item.redirectChain) && item.redirectChain.length) {
+            source.redirectChain = item.redirectChain.slice(0, 5);
+          }
+          source.sourceType = classifySourceType({ url: finalUrl, provider: "web", contentType: item.contentType });
+          source.sourceTypeLabel = sourceTypeLabel(source.sourceType);
+          source.pageKind = isHomepageUrl(finalUrl) ? "homepage" : "page";
+        }
         if (!body) return { body: "", origin: "" };
         if (isHomepageUrl(source.url)) {
           // 首页正文通常是导航与推广文案，不能当成文章正文参与分析。
           const snippet = String(source.snippet || "").trim();
           const homepageBody = snippet || body.slice(0, 500);
           const persistedHome = await persistSourceContent({ ...item, content: homepageBody, url: source.url, title: source.title, contentOrigin: "web_fetch", isTruncated: false }, "SUMMARY_ONLY");
+          // 首页快照只用于追溯，证据分析只看深链（若有）。
+          source.homepage = {
+            url: source.url,
+            contentStatus: "SUMMARY_ONLY",
+            textScope: "homepage",
+            contentRef: persistedHome.contentRef || "",
+            contentLength: homepageBody.length,
+          };
           source.contentStatus = "SUMMARY_ONLY";
           source.availability = "summary";
           source.contentOrigin = "web_fetch";
@@ -536,7 +777,15 @@ export function createResearchExecutor({
           if (!(current.warnings || []).some((row) => String(row).includes("站点首页"))) {
             current.warnings = [...(current.warnings || []), "部分 Web 来源指向站点首页，已按摘要处理，不作为全文证据。"];
           }
-          applySourceInsight(current, source, homepageBody);
+          // P1.6-C P0：首页不再直接结束，先尝试同域深链；采纳后来源记录指向深链。
+          const deep = await tryDeepLink(current, source);
+          current = deep.task;
+          const fresh = (current.sources || []).find((row) => row.id === source.id) || source;
+          if (deep.body) {
+            applySourceInsight(current, fresh, deep.body);
+            return { body: deep.body, origin: "web_fetch" };
+          }
+          applySourceInsight(current, fresh, homepageBody);
           return { body: homepageBody, origin: "web_fetch" };
         }
         // P1-2 全文验证：web_fetch 返回的是整页可读文本（html_to_text）。
@@ -709,6 +958,17 @@ export function createResearchExecutor({
 
   async function analyzeOneSource(current, source) {
     const loaded = await sourceText(current, source);
+    // 抓取后才知道最终 URL：重定向/深链采纳可能让这条来源指向已经分析过的页面，
+    // 此时不再调用模型，直接标记重复，避免同一页面被分析两次、计两次去向。
+    const resolvedKey = normalizeSourceUrl(source.url);
+    if (resolvedKey) {
+      const twin = (current.sources || []).find((row) => row.id !== source.id
+        && normalizeSourceUrl(row.url) === resolvedKey
+        && ["done", "skipped"].includes((current.sourceAnalyses || {})[row.id]?.status));
+      if (twin) {
+        return { sourceId: source.id, status: "skipped", reason: "duplicate_url", analyzedChars: 0, analysis: null };
+      }
+    }
     let body = loaded.body;
     let summaryOnly = false;
     if (!body) {
@@ -1126,27 +1386,63 @@ export function createResearchExecutor({
     // 每个来源只分析一次、只计一次去向：多个分析步骤常引用同一批来源，
     // 重复分析既烧模型调用，也会把 accepted 计数翻倍（3 条来源记成 9）。
     const newlyAccepted = { count: 0 };
+    // 重定向可能让两条搜索命中同一页面：下面按“已经分析过的最终 URL”实时判重。
     for (const source of sources) {
       const previous = analyses[source.id];
       if (previous && (previous.status === "done" || previous.status === "skipped")) {
         if (previous.status === "done") done += 1;
         continue;
       }
+      // 用任务里的实时来源（save() 之后旧数组已过期），最终 URL 相同且已处理过的只跳过。
+      const live = (current.sources || []).find((row) => row.id === source.id) || source;
+      const urlKey = normalizeSourceUrl(live.url);
+      const duplicate = urlKey
+        ? (current.sources || []).find((row) => row.id !== source.id
+          && normalizeSourceUrl(row.url) === urlKey
+          && ["done", "skipped"].includes((current.sourceAnalyses || {})[row.id]?.status))
+        : null;
+      if (duplicate) {
+        // 合并到任务里的实时分析表；本地的 analyses 是循环开始时的快照，
+        // 直接覆盖会把前面已经分析完的来源记录抹掉。
+        current.sourceAnalyses = {
+          ...(current.sourceAnalyses || {}),
+          [source.id]: {
+            sourceId: source.id,
+            status: "skipped",
+            reason: "duplicate_url",
+            analyzedChars: 0,
+            analysis: null,
+          },
+        };
+        const freshSkip = (current.sources || []).find((row) => row.id === source.id);
+        if (freshSkip) {
+          freshSkip.analysisStatus = "skipped";
+          freshSkip.analysisError = "";
+        }
+        skipped += 1;
+        current = await save(current);
+        continue;
+      }
       if (source.evidenceEligible === false && source.ineligibilityReason
         && source.ineligibilityReason !== "content_unavailable") {
-        analyses[source.id] = {
-          sourceId: source.id,
-          status: "skipped",
-          reason: source.ineligibilityReason,
-          analyzedChars: 0,
-          analysis: null,
+        current.sourceAnalyses = {
+          ...(current.sourceAnalyses || {}),
+          [source.id]: {
+            sourceId: source.id,
+            status: "skipped",
+            reason: source.ineligibilityReason,
+            analyzedChars: 0,
+            analysis: null,
+          },
         };
-        source.analysisStatus = "skipped";
-        source.analysisError = "";
+        const freshIneligible = (current.sources || []).find((row) => row.id === source.id);
+        if (freshIneligible) {
+          freshIneligible.analysisStatus = "skipped";
+          freshIneligible.analysisError = "";
+        }
         skipped += 1;
         const outcome = outcomeOfReason(source.ineligibilityReason);
         if (outcome) skippedByOutcome[outcome] += 1;
-        current.sourceAnalyses = { ...analyses };
         current = await save(current);
         continue;
       }
@@ -1233,8 +1529,36 @@ export function createResearchExecutor({
     return !/非完整\s*JSON|未能提取结构化结论|没有可用模型|工具没有返回任务\s*ID/i.test(text) ? text : "";
   }
 
-  function localReport(task, quality) {
+  /** 本地兜底摘录只允许来自正文；搜索摘要 snippet 不是正文，不能直接当摘录。 */
+  async function excerptFromSource(source, claim = "") {
+    if (!source || !source.contentRef || !contentStore || typeof contentStore.get !== "function") {
+      return { excerpt: "", excerptOrigin: "content_unavailable" };
+    }
+    const saved = await contentStore.get(source.contentRef).catch(() => null);
+    const body = saved && typeof saved.content === "string" ? saved.content : "";
+    if (!body) return { excerpt: "", excerptOrigin: "content_unavailable" };
+    const verifiedQuote = String(source.verifiedExcerpt || "").trim();
+    if (verifiedQuote) {
+      const locatedVerified = locateSnippetInBody(body, verifiedQuote, Math.max(EXCERPT_MAX_CHARS, verifiedQuote.length));
+      if (locatedVerified) return { excerpt: locatedVerified, excerptOrigin: "verified_excerpt" };
+    }
+    const located = locateSnippetInBody(body, source.snippet);
+    if (located) return { excerpt: located, excerptOrigin: "located_snippet" };
+    const sentence = bestBodySentence(body, claim || source.title || "");
+    if (sentence) return { excerpt: sentence, excerptOrigin: "body_sentence" };
+    return { excerpt: "", excerptOrigin: "snippet_unlocated" };
+  }
+
+  async function localReport(task, quality) {
     const sources = uniqueByUrl(task.sources || []).slice(0, 40);
+    const excerptBySource = new Map();
+    const analysisMap = task.sourceAnalyses || {};
+    for (const source of sources) {
+      const record = analysisMap[source.id] || {};
+      const summary = record.analysis?.summary || {};
+      const claim = summary.main_point || summary.topic || source.title || "";
+      excerptBySource.set(source.id, await excerptFromSource(source, claim));
+    }
     const analyses = task.sourceAnalyses || {};
     const entries = sources.map((source) => {
       const record = analyses[source.id] || {};
@@ -1267,7 +1591,8 @@ export function createResearchExecutor({
           claim: usableAnalysisText(summary.main_point) || usableAnalysisText(summary.topic) || source.title || "",
           supportingSourceIds: [source.id],
           opposingSourceIds: [],
-          excerpt: String(source.snippet || "").slice(0, 300),
+          excerpt: excerptBySource.get(source.id)?.excerpt || "",
+          excerptOrigin: excerptBySource.get(source.id)?.excerptOrigin || "content_unavailable",
           type: "opinion",
         };
       }).filter((entry) => entry.claim),
@@ -1289,8 +1614,9 @@ export function createResearchExecutor({
           url: source.url,
           author: source.author || "",
           contentStatus: source.contentStatus || "SUMMARY_ONLY",
-          // 引用与证据使用同一段真实摘录，避免“证据已验证、引用却是空摘录”的假矛盾。
-          excerpt: claim && source.snippet ? String(source.snippet).slice(0, 300) : "",
+          // 引用与证据使用同一段真实正文摘录；定位失败就留空，由最终闸门标记 missing_excerpt。
+          excerpt: excerptBySource.get(source.id)?.excerpt || "",
+          excerptOrigin: excerptBySource.get(source.id)?.excerptOrigin || "content_unavailable",
         };
       }),
       partial: true,
@@ -1361,7 +1687,7 @@ export function createResearchExecutor({
     if (stopped) return stopped;
     let report = data && data.items && data.items[0] ? data.items[0] : null;
     if (!report) {
-      report = localReport(current, quality);
+      report = await localReport(current, quality);
       current.warnings = [...current.warnings, "报告模型不可用，已基于逐篇分析生成本地综合报告"];
       if (lastError) current.warnings = [...current.warnings, lastError.message];
     }
@@ -1373,20 +1699,25 @@ export function createResearchExecutor({
       generatedAt: nowIso(),
     };
     if (!Array.isArray(report.evidence) || report.evidence.length === 0) {
-      report.evidence = sources.map((source) => {
+      const derivedEvidence = [];
+      for (const source of sources) {
         const analysis = (current.sourceAnalyses || {})[source.id]?.analysis || {};
         const summary = analysis.summary || {};
         const claim = summary.main_point || summary.topic || source.title || "";
-        return {
+        if (!claim) continue;
+        const located = await excerptFromSource(source, claim);
+        derivedEvidence.push({
           evidenceId: `ev_${source.id}`,
           claim,
           supportingSourceIds: [source.id],
           opposingSourceIds: [],
-          excerpt: String(source.snippet || "").slice(0, 300),
+          excerpt: located.excerpt,
+          excerptOrigin: located.excerptOrigin,
           type: "opinion",
           verificationStatus: "unverified",
-        };
-      }).filter((entry) => entry.claim).slice(0, 12);
+        });
+      }
+      report.evidence = derivedEvidence.slice(0, 12);
       if (report.evidence.length) report.evidenceDerived = "source_analyses";
     }
     await validateReportCitations(report, sources);

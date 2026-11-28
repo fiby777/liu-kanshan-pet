@@ -16,6 +16,10 @@ import { normalizeGap } from "../exploration/schema.js";
 import { normalizeSourceStats } from "./source-stats.js";
 
 const IMPORTANCE = new Set(["high", "medium", "low"]);
+// P1.6-E-C：来源身份新轨（旁挂元数据）。只做校验与持久化，不参与任何历史 ID 计算。
+const CANONICAL_SOURCE_ID_PATTERN = /^src_[0-9a-f]{16}$/;
+const IDENTITY_STATUS_VALUES = new Set(["resolved", "missing_url", "invalid_url", "unsupported_scheme", "unresolved"]);
+const IDENTITY_FLAG_VALUES = new Set(["http_scheme", "tracking_params_removed", "percent_normalized", "unresolved_ambiguous"]);
 const WORK_STATUS = new Set(["pending", "searching", "completed", "failed", "skipped"]);
 const ANALYSIS_STATUS = new Set(["pending", "analyzing", "completed", "failed", "skipped"]);
 export const SOURCE_CONTENT_STATUSES = Object.freeze([
@@ -219,6 +223,48 @@ function normalizeSourceItem(raw) {
     evidenceEligible: typeof source.evidenceEligible === "boolean" ? source.evidenceEligible : null,
     ineligibilityReason: text(source.ineligibilityReason, 60),
     contentUnavailable: source.contentUnavailable === true,
+    // P1.6-C P1：原始搜索 URL 与重定向后的最终 URL 必须同时保留。
+    // 首页识别、来源类型、去重都以 finalUrl 为准，originalUrl 只用于追溯。
+    originalUrl: text(source.originalUrl, 500),
+    finalUrl: text(source.finalUrl, 500),
+    redirectChain: list(source.redirectChain, 5).filter((row) => /^https?:\/\//i.test(row)).map((row) => row.slice(0, 500)),
+    // P1.6-C P0：首页深链发现的结果摘要（不含 HTML、不含正文）。
+    discovery: normalizeDiscovery(source.discovery),
+    homepage: normalizeHomepage(source.homepage),
+    // P1.6-E-C：身份新轨。缺失或非法一律回落为空/0，绝不猜测。
+    deepLinkUrl: text(source.deepLinkUrl, 500),
+    canonicalSourceId: CANONICAL_SOURCE_ID_PATTERN.test(String(source.canonicalSourceId || "")) ? String(source.canonicalSourceId) : "",
+    canonicalSourceIdStatus: IDENTITY_STATUS_VALUES.has(String(source.canonicalSourceIdStatus || "")) ? String(source.canonicalSourceIdStatus) : "",
+    identityVersion: Number.isFinite(Number(source.identityVersion)) ? Math.max(0, Math.min(9, Math.trunc(Number(source.identityVersion)))) : 0,
+    identityFlags: [...new Set(list(source.identityFlags, 12).filter((flag) => IDENTITY_FLAG_VALUES.has(String(flag))).map((flag) => String(flag)))].slice(0, 6),
+  };
+}
+
+function normalizeDiscovery(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  return {
+    version: text(raw.version, 20),
+    attempted: raw.attempted === true,
+    homepageUrl: text(raw.homepageUrl, 500),
+    candidateCount: Math.max(0, Math.min(20, Math.round(Number(raw.candidateCount) || 0))),
+    fetchedCount: Math.max(0, Math.min(2, Math.round(Number(raw.fetchedCount) || 0))),
+    acceptedUrl: text(raw.acceptedUrl, 500),
+    reason: text(raw.reason, 60),
+    rejected: list(raw.rejected, 2).map((row) => ({
+      url: text(row && row.url, 500),
+      reason: text(row && row.reason, 60),
+    })),
+  };
+}
+
+function normalizeHomepage(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  return {
+    url: text(raw.url, 500),
+    contentStatus: text(raw.contentStatus, 20),
+    textScope: text(raw.textScope, 20),
+    contentRef: text(raw.contentRef, 80),
+    contentLength: Math.max(0, Math.min(200000, Math.round(Number(raw.contentLength) || 0))),
   };
 }
 

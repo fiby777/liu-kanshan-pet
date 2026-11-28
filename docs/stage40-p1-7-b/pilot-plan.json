@@ -1,0 +1,62 @@
+{
+  "seed": "20261128",
+  "startedAt": "2026-11-28T06:36:01.765Z",
+  "before": {
+    "tasks": {
+      "files": 68,
+      "hash": "ecc41916e59cddcd5def3bced89a7d02"
+    },
+    "kb": "a62038dea2f42fb95c1d7445512e98cb"
+  },
+  "planned": [
+    {
+      "topic": "B1",
+      "order": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "topic": "B2",
+      "order": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "topic": "B3",
+      "order": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "topic": "B4",
+      "order": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "topic": "B5",
+      "order": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "topic": "B6",
+      "order": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "topic": "B7",
+      "order": [
+        "B",
+        "A"
+      ]
+    }
+  ]
+}

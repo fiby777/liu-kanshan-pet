@@ -1,0 +1,74 @@
+{
+  "seed": "20261128",
+  "finishedAt": "2026-11-28T08:31:01.210Z",
+  "before": {
+    "tasks": {
+      "files": 68,
+      "hash": "ecc41916e59cddcd5def3bced89a7d02"
+    },
+    "kb": "a62038dea2f42fb95c1d7445512e98cb"
+  },
+  "after": {
+    "tasks": {
+      "files": 68,
+      "hash": "ecc41916e59cddcd5def3bced89a7d02"
+    },
+    "kb": "a62038dea2f42fb95c1d7445512e98cb"
+  },
+  "summary": [
+    {
+      "topic": "B2",
+      "order": [
+        "B",
+        "A"
+      ],
+      "gate": "PASS",
+      "failures": []
+    },
+    {
+      "topic": "B3",
+      "order": [
+        "A",
+        "B"
+      ],
+      "gate": "PASS",
+      "failures": []
+    },
+    {
+      "topic": "B4",
+      "order": [
+        "B",
+        "A"
+      ],
+      "gate": "PASS",
+      "failures": []
+    },
+    {
+      "topic": "B5",
+      "order": [
+        "B",
+        "A"
+      ],
+      "gate": "PASS",
+      "failures": []
+    },
+    {
+      "topic": "B6",
+      "order": [
+        "B",
+        "A"
+      ],
+      "gate": "PASS",
+      "failures": []
+    },
+    {
+      "topic": "B7",
+      "order": [
+        "B",
+        "A"
+      ],
+      "gate": "PASS",
+      "failures": []
+    }
+  ]
+}

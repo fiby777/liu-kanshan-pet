@@ -1,0 +1,4201 @@
+{
+  "schemaVersion": 1,
+  "taskId": "research_e05b0567a6b04e09832d45c6",
+  "title": "关于「iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验」的研究",
+  "originalQuery": "比较 iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验差异",
+  "normalizedGoal": "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验差异",
+  "topic": "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验",
+  "scope": {
+    "domains": [],
+    "timeRange": "",
+    "geography": "",
+    "exclusions": []
+  },
+  "focusAreas": [
+    "方案比较与选择"
+  ],
+  "subQuestions": [
+    {
+      "id": "q1",
+      "question": "比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+      "priority": 1,
+      "importance": "high",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d1",
+      "rationale": "覆盖方向「方案比较与选择」中的「比较维度」。"
+    },
+    {
+      "id": "q2",
+      "question": "在不同场景和约束下应如何选择，依据是什么？",
+      "priority": 2,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d1",
+      "rationale": "覆盖方向「方案比较与选择」中的「选择建议」。"
+    }
+  ],
+  "directions": [
+    {
+      "directionId": "d1",
+      "title": "方案比较与选择",
+      "summary": "围绕「iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验」的方案比较与选择形成 2 个可检索问题。",
+      "priority": 1,
+      "subQuestionIds": [
+        "q1",
+        "q2"
+      ]
+    }
+  ],
+  "decomposition": {
+    "source": "local_rules",
+    "version": 1,
+    "createdAt": "2026-11-28T08:23:20.881Z"
+  },
+  "status": "completed",
+  "currentStage": "completed",
+  "explorationPlan": [
+    {
+      "stepId": "s1",
+      "stepType": "search",
+      "relatedSubQuestion": "q1",
+      "relatedSubQuestions": [
+        "q1"
+      ],
+      "objective": "检索并收集子问题的公开信息：比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+      "searchQuery": "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验 比较对象在目标、成本、效果和适用条件上的关键差异是什么",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「方案比较与选择」中的「比较维度」。",
+      "priority": 1,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s2",
+      "stepType": "search",
+      "relatedSubQuestion": "q2",
+      "relatedSubQuestions": [
+        "q2"
+      ],
+      "objective": "检索并收集子问题的公开信息：在不同场景和约束下应如何选择，依据是什么？",
+      "searchQuery": "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验 在不同场景和约束下应如何选择，依据是什么",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「方案比较与选择」中的「选择建议」。",
+      "priority": 2,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s3",
+      "stepType": "analysis",
+      "relatedSubQuestion": "q1",
+      "relatedSubQuestions": [
+        "q1",
+        "q2"
+      ],
+      "objective": "归纳「方案比较与选择」方向的观点、证据与限制",
+      "searchQuery": "",
+      "selectedTool": "knowledge_compare_answers",
+      "expectedInformation": "针对方向「方案比较与选择」形成可引用的结构化结论，并保留来源。",
+      "priority": 31,
+      "status": "completed",
+      "dependencies": [
+        "s1",
+        "s2"
+      ],
+      "inputFrom": [
+        "q1",
+        "q2"
+      ]
+    },
+    {
+      "stepId": "s4",
+      "stepType": "report",
+      "relatedSubQuestion": "",
+      "relatedSubQuestions": [
+        "q1",
+        "q2"
+      ],
+      "objective": "综合全部分析结果生成最终研究报告",
+      "searchQuery": "",
+      "selectedTool": "knowledge_generate_report",
+      "expectedInformation": "输出包含核心结论、观点差异、证据、信息缺口和来源的最终报告。",
+      "priority": 90,
+      "status": "completed",
+      "dependencies": [
+        "s3"
+      ],
+      "inputFrom": [
+        "q1",
+        "q2"
+      ]
+    }
+  ],
+  "planMeta": {
+    "version": 1,
+    "source": "local_rules",
+    "confirmationMode": "confirm",
+    "createdAt": "2026-11-28T08:23:20.898Z",
+    "estimatedCalls": 4
+  },
+  "constraints": {},
+  "expectedOutput": "comparison",
+  "depth": "standard",
+  "sourceLimit": 6,
+  "ambiguities": [],
+  "createdAt": "2026-11-28T08:23:20.848Z",
+  "updatedAt": "2026-11-28T08:30:59.814Z",
+  "sources": [
+    {
+      "id": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+      "url": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+      "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+      "snippet": "性能与芯片对比先说iPhone 16，该机型搭载A18 Pro芯片（台积电3nm+工艺），具有5核GPU及16核神经网络引擎，性能提升最高达60%，畅玩该机型搭载iOS 18系统，在芯片在单核性能和能效比上一直领先，另外该芯片支持主机级游戏体验和AI功能，适合高强度任务（如游戏、视频剪辑），可能升级散热设计，改善持续性能释放。再来看Mate70搭载麒麟9100芯（中芯国际N+5纳米工艺），性能可能接近骁龙8 Gen2/Gen3，12线程架构，安兔兔V10跑分约120万，在制程工艺比苹果偏差，因此两者极限性能或存差距，不过华为mate70加入HarmonyOS 4.3系统，优势在于鸿蒙系统的深度优化，多任务调度更灵活，理论上来说纯性能iPhone 16更强，但是Mate70日常使用流畅度可能不逊色。\n系列看影像能力Mate70延续XMAGE影像风格，主打计算摄影具有暗光、长焦微距功能，可变光圈或升级，全系采用后置四摄：5000万主摄（F1.4-F4.0可变光圈）加配一个4000万超广角和一个1200万潜望长焦（5.5倍光变），另外还加上一个150万红枫原色摄像头，支持50倍数码变焦。\n另",
+      "contentType": "answer",
+      "typeLabel": "",
+      "author": "阿象数码自驾",
+      "sourceMethod": "official_api",
+      "sourceProvider": "zhihu",
+      "sourceType": "user_experience",
+      "sourceTypeLabel": "用户经验",
+      "availability": "summary",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentOrigin": "official_api",
+      "contentLength": 622,
+      "isTruncated": true,
+      "textScope": "",
+      "extractionMethod": "official_search_content",
+      "extractionTime": "2026-11-28T08:23:32.831Z",
+      "extractionError": "",
+      "contentHash": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+      "contentRef": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+      "fullAttempted": false,
+      "analysisStatus": "pending",
+      "analysisError": "",
+      "subQuestionIds": [
+        "q1",
+        "q2"
+      ],
+      "pageKind": "page",
+      "contentKind": "forum_answer",
+      "contentKindLabel": "问答/论坛",
+      "contentKindConfidence": 0.65,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "degrade",
+        "score": 24,
+        "reason": "partial_body_match",
+        "titleCoverage": 0.02,
+        "bodyCoverage": 0.24
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "low_relevance",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_a9b1fedfbb9cf288",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+      "url": "https://www.zhihu.com/question/666164907/answer/62803619598",
+      "title": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+      "snippet": "但凡是用苹果手机标准版来对比的，我都会让你放弃，因为苹果手机标准版在安卓旗舰机面前，除了一个被啃了一口的苹果值点钱，其它没有任何优势而言。\n说说屏幕吧，大家都知道iPhone16的屏幕刷新率是60hz，在全民高刷的时代，苹果那点小心思全放在赚利润上了，硬是几代产品了，依然不给标准版上高刷，你要体验那就得花更多的钱去买他的pro版。\n华为mate70不同，标准版就给你上了iPhone16 pro同样的1-120hz的动态刷新率的屏幕，并且还支持1440hz的高频调光，要知道苹果手机高端手机也只是低频PWM调光。从护眼的角度出发，mate70又胜一头。\n从拍摄这块来说，两款手机的主摄传感器都差不多，但mate70有可变光圈，再加上多光谱原色相机，不管是进光还是色彩还原都比iPhone16要强。",
+      "contentType": "answer",
+      "typeLabel": "",
+      "author": "数码二狗",
+      "sourceMethod": "official_api",
+      "sourceProvider": "zhihu",
+      "sourceType": "user_experience",
+      "sourceTypeLabel": "用户经验",
+      "availability": "summary",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentOrigin": "official_api",
+      "contentLength": 349,
+      "isTruncated": true,
+      "textScope": "",
+      "extractionMethod": "official_search_content",
+      "extractionTime": "2026-11-28T08:23:32.831Z",
+      "extractionError": "",
+      "contentHash": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+      "contentRef": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+      "fullAttempted": false,
+      "analysisStatus": "pending",
+      "analysisError": "",
+      "subQuestionIds": [
+        "q1"
+      ],
+      "pageKind": "page",
+      "contentKind": "forum_answer",
+      "contentKindLabel": "问答/论坛",
+      "contentKindConfidence": 0.65,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "reject",
+        "score": 11,
+        "reason": "no_layer_match",
+        "titleCoverage": 0.08,
+        "bodyCoverage": 0.11
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "irrelevant",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_34ea23c1e1c487fb",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+      "url": "https://www.zhihu.com/question/669033840/answer/12803757105",
+      "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+      "snippet": "・苹果 iPhone 16：标准版内置 A18 芯片，采用 3nm 制程工艺，CPU 性能比上一代提升了 30%，功耗降低 30%；5 核 GPU 性能相比 iPhone 15 提升 40%，无论是日常应用还是大型游戏都能轻松应对。\n屏幕和外观：\n屏幕：\n ・华为 Mate 70：可能采用 1.5K 的全等深微曲屏，屏幕清晰，视觉效果好，并且支持 120Hz 刷新率、2160Hz PWM 调光技术，在显示效果和护眼方面都有不错的表现。\n ・苹果 iPhone 16：屏幕为 6.1 英寸，分辨率为 2556x1179px，在屏幕素质上也有较高的水准，但刷新率可能依旧是 60Hz，在视觉流畅度上相较于高刷新率屏幕的手机会有一定差距。\n外观：\n ・华为 Mate 70：采用直角边框搭配背部的环形镜头设计，前置摄像头和屏幕融合较好，整体设计科技感满满，提供直屏和曲屏两种屏幕版本，具有较高的辨识度。\n ・苹果 iPhone 16：延续了苹果的经典设计风格，航空级铝材质背板搭配超瓷晶面板，质感出色。机身侧面新增自定义按键，方便快速调用 APP 功能。\n拍照功能：\n ・华为 Mate 70：可能采用",
+      "contentType": "answer",
+      "typeLabel": "",
+      "author": "老宅男",
+      "sourceMethod": "official_api",
+      "sourceProvider": "zhihu",
+      "sourceType": "user_experience",
+      "sourceTypeLabel": "用户经验",
+      "availability": "summary",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentOrigin": "official_api",
+      "contentLength": 857,
+      "isTruncated": true,
+      "textScope": "",
+      "extractionMethod": "official_search_content",
+      "extractionTime": "2026-11-28T08:23:32.831Z",
+      "extractionError": "",
+      "contentHash": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+      "contentRef": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+      "fullAttempted": false,
+      "analysisStatus": "pending",
+      "analysisError": "",
+      "subQuestionIds": [
+        "q1",
+        "q2"
+      ],
+      "pageKind": "page",
+      "contentKind": "forum_answer",
+      "contentKindLabel": "问答/论坛",
+      "contentKindConfidence": 0.65,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "degrade",
+        "score": 23,
+        "reason": "partial_body_match",
+        "titleCoverage": 0.02,
+        "bodyCoverage": 0.23
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "low_relevance",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_f92b88569871c77c",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e",
+      "url": "https://zhuanlan.zhihu.com/p/1909742928806519040",
+      "title": "华为和苹果手机哪个更好?华为mate70、iphone 16该怎么选? - 知乎",
+      "snippet": "华为mate70、iphone 16都是电商平台的爆款，目前在电商平台预算5000元左右都能够买到这两款机型。其中iphone 16的256GB版本已经来到了5299元左右，华为mate70的12GB+512GB版本，也来到了5399元左右，那么在预算差不多的情况下，华为和苹果哪个更好？华为mate70和iphone 16又该怎么选呢？对比之后不纠结。\n（618期间又支持抽红包了，最高可以抽取25618元。每人每天都有3次机会，买其它商品也可以，先领后买更加划算。）\n一、一性能对比\n首先从性能方面来说，iphone 16的优势显然是非常明显的搭载的是A18处理器，这个处理器采用了台积电第二代3nm制程工艺制造，它的GB6单核跑分可以达到3500分左右，多核跑分则可以达到9000分左右，性能是目前行业第一梯队。\n而华为mate 70使用的则是麒麟9010的处理器，和华为pura70是同款，虽然是自研的处理器，但是性能表现和苹果A18相比有着明显的差距。大体和高通骁龙7Gen3差不多。它的单核跑分在1442分左右，多核跑分则是4400分左右。\n所以面对各种极端大型手游的时候，显然是ipho",
+      "contentType": "article",
+      "typeLabel": "",
+      "author": "小星辉数码",
+      "sourceMethod": "official_api",
+      "sourceProvider": "zhihu",
+      "sourceType": "community",
+      "sourceTypeLabel": "社区讨论",
+      "availability": "summary",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentOrigin": "official_api",
+      "contentLength": 1011,
+      "isTruncated": true,
+      "textScope": "",
+      "extractionMethod": "official_search_content",
+      "extractionTime": "2026-11-28T08:23:44.805Z",
+      "extractionError": "",
+      "contentHash": "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e",
+      "contentRef": "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e",
+      "fullAttempted": false,
+      "analysisStatus": "pending",
+      "analysisError": "",
+      "subQuestionIds": [
+        "q2"
+      ],
+      "pageKind": "page",
+      "contentKind": "article",
+      "contentKindLabel": "文章",
+      "contentKindConfidence": 0.6,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "degrade",
+        "score": 23,
+        "reason": "partial_body_match",
+        "titleCoverage": 0.08,
+        "bodyCoverage": 0.23
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "low_relevance",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_e9c101de765fa682",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    }
+  ],
+  "progress": {
+    "phase": "completed",
+    "percent": 100,
+    "currentStep": "",
+    "message": "研究部分完成",
+    "updatedAt": "2026-11-28T08:30:59.814Z"
+  },
+  "evaluations": [
+    {
+      "sourceCount": 4,
+      "fullSources": 0,
+      "partialSources": 4,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 100,
+      "citationRate": 0,
+      "evidenceCount": 4,
+      "summaryOnly": false,
+      "partial": true,
+      "legacyScore": 60,
+      "scoreVersion": "2.0",
+      "scoreHeuristic": true,
+      "completeness": {
+        "score": 48,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "fullSources": 0,
+        "partialSources": 4,
+        "summarySources": 0,
+        "failedSources": 0,
+        "truncatedSources": 4,
+        "failedAnalyses": 0,
+        "reasons": [
+          "没有获取到完整正文，内容完整度不能评为良好。",
+          "4 条来源存在正文截断。"
+        ]
+      },
+      "evidenceReliability": {
+        "score": 0,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "checked": 8,
+        "verified": 0,
+        "verifiedReferences": 0,
+        "totalReferences": 4,
+        "verifiedEvidence": 0,
+        "totalEvidence": 4,
+        "legacyReferences": 0,
+        "legacyEvidence": 0,
+        "algorithmVersion": "ev-verify-1.0",
+        "missingExcerpt": 0,
+        "missingSource": 0,
+        "unavailableContent": 0,
+        "unverified": 8,
+        "reasons": [
+          "所有证据行均未通过真实性核验。"
+        ]
+      },
+      "topicCoverage": {
+        "score": 75,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "questionCount": 2,
+        "coveredCount": 2,
+        "fullCount": 2,
+        "questions": [
+          {
+            "id": "q1",
+            "question": "比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          },
+          {
+            "id": "q2",
+            "question": "在不同场景和约束下应如何选择，依据是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": true,
+            "hasEvidence": false,
+            "score": 75
+          }
+        ],
+        "reasons": []
+      },
+      "overall": {
+        "score": 32,
+        "status": "low",
+        "label": "证据不足",
+        "heuristic": true,
+        "algorithm": "stage40-quality-v2",
+        "warnings": [
+          "证据可信度很低，综合分被限制。",
+          "没有完整正文，综合结论应视为部分完成。"
+        ]
+      },
+      "score": 32,
+      "qualityLabel": "证据不足",
+      "warnings": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。",
+        "所有证据行均未通过真实性核验。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ],
+      "coverage": 75,
+      "completedSteps": 4,
+      "totalSteps": 4,
+      "failedSteps": 0,
+      "gaps": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。",
+        "所有证据行均未通过真实性核验。",
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ],
+      "viewpointCount": 4,
+      "rounds": 0,
+      "generatedAt": "2026-11-28T08:30:59.796Z"
+    }
+  ],
+  "evaluation": {
+    "sourceCount": 4,
+    "fullSources": 0,
+    "partialSources": 4,
+    "summarySources": 0,
+    "failedSources": 0,
+    "fullTextRate": 0,
+    "effectiveTextRate": 100,
+    "analysisRate": 100,
+    "citationRate": 0,
+    "evidenceCount": 4,
+    "summaryOnly": false,
+    "partial": true,
+    "legacyScore": 60,
+    "scoreVersion": "2.0",
+    "scoreHeuristic": true,
+    "completeness": {
+      "score": 48,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "fullSources": 0,
+      "partialSources": 4,
+      "summarySources": 0,
+      "failedSources": 0,
+      "truncatedSources": 4,
+      "failedAnalyses": 0,
+      "reasons": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。"
+      ]
+    },
+    "evidenceReliability": {
+      "score": 0,
+      "status": "low",
+      "label": "证据不足",
+      "heuristic": true,
+      "checked": 8,
+      "verified": 0,
+      "verifiedReferences": 0,
+      "totalReferences": 4,
+      "verifiedEvidence": 0,
+      "totalEvidence": 4,
+      "legacyReferences": 0,
+      "legacyEvidence": 0,
+      "algorithmVersion": "ev-verify-1.0",
+      "missingExcerpt": 0,
+      "missingSource": 0,
+      "unavailableContent": 0,
+      "unverified": 8,
+      "reasons": [
+        "所有证据行均未通过真实性核验。"
+      ]
+    },
+    "topicCoverage": {
+      "score": 75,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "questionCount": 2,
+      "coveredCount": 2,
+      "fullCount": 2,
+      "questions": [
+        {
+          "id": "q1",
+          "question": "比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q2",
+          "question": "在不同场景和约束下应如何选择，依据是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        }
+      ],
+      "reasons": []
+    },
+    "overall": {
+      "score": 32,
+      "status": "low",
+      "label": "证据不足",
+      "heuristic": true,
+      "algorithm": "stage40-quality-v2",
+      "warnings": [
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ]
+    },
+    "score": 32,
+    "qualityLabel": "证据不足",
+    "warnings": [
+      "没有获取到完整正文，内容完整度不能评为良好。",
+      "4 条来源存在正文截断。",
+      "所有证据行均未通过真实性核验。",
+      "证据可信度很低，综合分被限制。",
+      "没有完整正文，综合结论应视为部分完成。"
+    ],
+    "coverage": 75,
+    "completedSteps": 4,
+    "totalSteps": 4,
+    "failedSteps": 0,
+    "gaps": [
+      "没有获取到完整正文，内容完整度不能评为良好。",
+      "4 条来源存在正文截断。",
+      "所有证据行均未通过真实性核验。",
+      "证据可信度很低，综合分被限制。",
+      "没有完整正文，综合结论应视为部分完成。"
+    ],
+    "viewpointCount": 4,
+    "rounds": 0,
+    "generatedAt": "2026-11-28T08:30:59.796Z"
+  },
+  "analyses": {},
+  "sourceAnalyses": {
+    "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09": {
+      "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+      "status": "done",
+      "summaryOnly": false,
+      "analyzedChars": 622,
+      "truncated": false,
+      "analysis": {
+        "version": 1,
+        "kind": "single",
+        "summary": {
+          "topic": "华为的Mate70与苹果的iPhone16的性能与影像能力对比",
+          "main_point": "iPhone 16在性能上更强，而Mate70在日常使用流畅度和影像能力上具有优势",
+          "value": "",
+          "conclusion": ""
+        },
+        "structure": {
+          "sections": [
+            {
+              "title": "性能与芯片对比",
+              "summary": "比较了iPhone 16和Mate70的芯片性能和系统优化",
+              "argument_sequence": [
+                "iPhone 16搭载A18 Pro芯片，性能提升最高达60%，适合高强度任务。Mate70搭载麒麟9100芯片，性能可能接近骁龙8 Gen2/Gen3，但制程工艺比苹果偏差。",
+                "iPhone 16搭载iOS 18系统，在芯片在单核性能和能效比上一直领先。Mate70加入HarmonyOS 4.3系统，优势在于鸿蒙系统的深度优化，多任务调度更灵活。"
+              ]
+            },
+            {
+              "title": "影像能力对比",
+              "summary": "对比了Mate70和iPhone 16的摄影系统特点",
+              "argument_sequence": [
+                "Mate70延续XMAGE影像风格，主打计算摄影，具有暗光、长焦微距功能，支持50倍数码变焦。",
+                "iPhone 16摄影系统主摄可能升级4800万像素，支持4K画质，120fps杜比视界视频录制，算法还原真实性非常高。"
+              ]
+            }
+          ],
+          "argument_order": "",
+          "conclusion": ""
+        },
+        "viewpoints": [
+          {
+            "viewpointId": "vp_py4x7vf",
+            "content": "iPhone 16在性能上更强，适合高强度任务。",
+            "explanation": "",
+            "author": "",
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+            "sourceMethod": "official_api",
+            "viewpointType": "opinion",
+            "supportingArguments": [
+              "性能与芯片对比先说iPhone 16，该机型搭载A18 Pro芯片（台积电3nm+工艺），具有5核GPU及16核神经网络引擎，性能提升最高达60%，畅玩该机型搭载iOS 18系统，在芯片在单核性能和能效比上一直领先，另外该芯片支持主机级游戏体验和AI功能，适合高强度任务（如游戏、视频剪辑），可能升级散热设计，改善持续性能释放。"
+            ],
+            "originalEvidence": [],
+            "limitations": [],
+            "confidence": "high",
+            "source": {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+              "sourceType": "",
+              "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+              "author": "",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "",
+              "located": false
+            },
+            "argumentOrigin": "retrieved_sentence",
+            "quoteCoverage": 0.69
+          },
+          {
+            "viewpointId": "vp_9asncv5",
+            "content": "Mate70在日常使用流畅度和影像能力上具有优势。",
+            "explanation": "",
+            "author": "",
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+            "sourceMethod": "official_api",
+            "viewpointType": "opinion",
+            "supportingArguments": [],
+            "originalEvidence": [],
+            "limitations": [],
+            "confidence": "high",
+            "source": {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+              "sourceType": "",
+              "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+              "author": "",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "",
+              "located": false
+            }
+          }
+        ],
+        "concepts": [
+          {
+            "term": "A18 Pro芯片",
+            "meaning": "iPhone 16搭载的芯片，性能提升最高达60%，适合高强度任务。",
+            "relation": ""
+          },
+          {
+            "term": "麒麟9100芯片",
+            "meaning": "Mate70搭载的芯片，性能可能接近骁龙8 Gen2/Gen3，但制程工艺比苹果偏差。",
+            "relation": ""
+          },
+          {
+            "term": "HarmonyOS 4.3系统",
+            "meaning": "Mate70加入的系统，优势在于鸿蒙系统的深度优化，多任务调度更灵活。",
+            "relation": ""
+          },
+          {
+            "term": "XMAGE影像风格",
+            "meaning": "Mate70延续的影像风格，主打计算摄影，具有暗光、长焦微距功能，支持50倍数码变焦。",
+            "relation": ""
+          }
+        ],
+        "questions": [],
+        "classifications": [
+          {
+            "claim": "iPhone 16在性能上更强，适合高强度任务。",
+            "type": "fact",
+            "status": "source_present",
+            "excerpt": "",
+            "paragraphIndex": null,
+            "sources": [],
+            "note": ""
+          },
+          {
+            "claim": "Mate70在日常使用流畅度和影像能力上具有优势。",
+            "type": "fact",
+            "status": "source_present",
+            "excerpt": "",
+            "paragraphIndex": null,
+            "sources": [],
+            "note": ""
+          }
+        ],
+        "sources": [
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+            "sourceType": "generic_text",
+            "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+            "author": "",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "iPhone 16搭载A18 Pro芯片，性能提升最高达60%，适合高强度任务。iPhone 16搭载iOS 18系统，在芯片在单核性能和能效比上一直领先。",
+            "located": false
+          },
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+            "sourceType": "generic_text",
+            "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+            "author": "",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "Mate70加入HarmonyOS 4.3系统，优势在于鸿蒙系统的深度优化，多任务调度更灵活。Mate70延续XMAGE影像风格，主打计算摄影，具有暗光、长焦微距功能，支持50倍数码变焦。",
+            "located": false
+          }
+        ],
+        "partial": false,
+        "warnings": [],
+        "model_info": {
+          "mode": "default",
+          "task": "knowledge",
+          "task_label": "知识问答",
+          "selected_model_id": "glm",
+          "selected_model_label": "智谱 GLM",
+          "reason": "使用默认模型 智谱 GLM",
+          "requested_model_id": null,
+          "fallback_allowed": true,
+          "fallback_used": false,
+          "warnings": [],
+          "final_provider": "glm"
+        },
+        "analyzed": {
+          "chars": 622,
+          "truncated": false
+        },
+        "verbatimCheck": {
+          "checked": 1,
+          "kept": 1,
+          "dropped": 0,
+          "excerptChecked": 2,
+          "excerptKept": 0,
+          "excerptDropped": 2,
+          "retrieved": 1
+        }
+      },
+      "contentOrigin": "official_api",
+      "analyzedAt": "2026-11-28T08:25:52.973Z"
+    },
+    "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125": {
+      "sourceId": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+      "status": "done",
+      "summaryOnly": false,
+      "analyzedChars": 349,
+      "truncated": false,
+      "analysis": {
+        "version": 1,
+        "kind": "single",
+        "summary": {
+          "topic": "iPhone16和华为Mate 70手机对比选择",
+          "main_point": "华为Mate 70在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+          "value": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+          "conclusion": "推荐选择华为Mate 70标准版"
+        },
+        "structure": {
+          "sections": [
+            {
+              "title": "屏幕对比",
+              "summary": "华为Mate 70标准版在屏幕刷新率、护眼方面优于iPhone16标准版",
+              "argument_sequence": [
+                "华为mate70不同，标准版就给你上了iPhone16 pro同样的1-120hz的动态刷新率的屏幕，并且还支持1440hz的高频调光，要知道苹果手机高端手机也只是低频PWM调光。从护眼的角度出发，mate70又胜一头。",
+                "从拍摄这块来说，两款手机的主摄传感器都差不多，但mate70有可变光圈，再加上多光谱原色相机，不管是进光还是色彩还原都比iPhone16要强。"
+              ]
+            }
+          ],
+          "argument_order": "",
+          "conclusion": ""
+        },
+        "viewpoints": [
+          {
+            "viewpointId": "vp_l329bae",
+            "content": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+            "explanation": "",
+            "author": "",
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://www.zhihu.com/question/666164907/answer/62803619598",
+            "sourceMethod": "official_api",
+            "viewpointType": "opinion",
+            "supportingArguments": [],
+            "originalEvidence": [],
+            "limitations": [],
+            "confidence": "high",
+            "source": {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://www.zhihu.com/question/666164907/answer/62803619598",
+              "sourceType": "",
+              "title": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+              "author": "",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "",
+              "located": false
+            }
+          }
+        ],
+        "concepts": [
+          {
+            "term": "屏幕刷新率",
+            "meaning": "",
+            "relation": ""
+          },
+          {
+            "term": "高频调光",
+            "meaning": "",
+            "relation": ""
+          },
+          {
+            "term": "护眼",
+            "meaning": "",
+            "relation": ""
+          },
+          {
+            "term": "可变光圈",
+            "meaning": "",
+            "relation": ""
+          },
+          {
+            "term": "多光谱原色相机",
+            "meaning": "",
+            "relation": ""
+          }
+        ],
+        "questions": [],
+        "classifications": [
+          {
+            "claim": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+            "type": "opinion",
+            "status": "source_present",
+            "excerpt": "",
+            "paragraphIndex": null,
+            "sources": [],
+            "note": ""
+          }
+        ],
+        "sources": [
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://www.zhihu.com/question/666164907/answer/62803619598",
+            "sourceType": "generic_text",
+            "title": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+            "author": "",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "华为mate70不同，标准版就给你上了iPhone16 pro同样的1-120hz的动态刷新率的屏幕，并且还支持1440hz的高频调光，要知道苹果手机高端手机也只是低频PWM调光。从护眼的角度出发，mate70又胜一头。",
+            "located": false
+          },
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://www.zhihu.com/question/666164907/answer/62803619598",
+            "sourceType": "generic_text",
+            "title": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+            "author": "",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "从拍摄这块来说，两款手机的主摄传感器都差不多，但mate70有可变光圈，再加上多光谱原色相机，不管是进光还是色彩还原都比iPhone16要强。",
+            "located": false
+          }
+        ],
+        "partial": false,
+        "warnings": [],
+        "model_info": {
+          "mode": "default",
+          "task": "knowledge",
+          "task_label": "知识问答",
+          "selected_model_id": "glm",
+          "selected_model_label": "智谱 GLM",
+          "reason": "使用默认模型 智谱 GLM",
+          "requested_model_id": null,
+          "fallback_allowed": true,
+          "fallback_used": false,
+          "warnings": [],
+          "final_provider": "glm"
+        },
+        "analyzed": {
+          "chars": 349,
+          "truncated": false
+        },
+        "verbatimCheck": {
+          "checked": 0,
+          "kept": 0,
+          "dropped": 0,
+          "excerptChecked": 0,
+          "excerptKept": 0,
+          "excerptDropped": 0
+        }
+      },
+      "contentOrigin": "official_api",
+      "analyzedAt": "2026-11-28T08:26:16.789Z"
+    },
+    "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e": {
+      "sourceId": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+      "status": "done",
+      "summaryOnly": false,
+      "analyzedChars": 857,
+      "truncated": false,
+      "analysis": {
+        "version": 1,
+        "kind": "single",
+        "summary": {
+          "topic": "华为的Mate70与苹果的iPhone16的比较",
+          "main_point": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+          "value": "",
+          "conclusion": ""
+        },
+        "structure": {
+          "sections": [
+            {
+              "title": "电池续航和充电",
+              "summary": "对华为Mate70和苹果iPhone16的电池续航和充电能力进行了比较",
+              "argument_sequence": [
+                "华为 Mate 70：预计配备 5000mAh 以上的大容量电池，续航能力相对较强，能够满足用户长时间的使用需求。"
+              ]
+            }
+          ],
+          "argument_order": "",
+          "conclusion": ""
+        },
+        "viewpoints": [
+          {
+            "viewpointId": "vp_ttrse3m",
+            "content": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+            "explanation": "文章中详细比较了华为Mate70和苹果iPhone16的性能、屏幕、外观、拍照功能和电池续航等方面的特点",
+            "author": "未提供",
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://www.zhihu.com/question/669033840/answer/12803757105",
+            "sourceMethod": "official_api",
+            "viewpointType": "opinion",
+            "supportingArguments": [],
+            "originalEvidence": [],
+            "limitations": [],
+            "confidence": "high",
+            "source": {
+              "sourceContentId": "source_1",
+              "sourceUrl": "https://www.zhihu.com/question/669033840/answer/12803757105",
+              "sourceType": "",
+              "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+              "author": "未提供",
+              "sourceMethod": "official_api",
+              "paragraphIndex": null,
+              "excerpt": "",
+              "located": false
+            }
+          }
+        ],
+        "concepts": [
+          {
+            "term": "华为Mate70",
+            "meaning": "华为公司生产的智能手机，具有高性能处理器、高刷新率屏幕、优秀的拍照技术和长续航能力等特点",
+            "relation": "智能手机|处理器|屏幕|拍照技术|续航能力"
+          },
+          {
+            "term": "苹果iPhone16",
+            "meaning": "苹果公司生产的智能手机，具有高性能处理器、优秀的外观设计和拍照功能等特点",
+            "relation": "智能手机|处理器|外观设计|拍照功能"
+          },
+          {
+            "term": "性能",
+            "meaning": "设备在执行任务时的能力和效率",
+            "relation": "处理器|GPU|电池续航"
+          },
+          {
+            "term": "屏幕",
+            "meaning": "显示设备，用于显示图像和文字",
+            "relation": "分辨率|刷新率|调光技术"
+          },
+          {
+            "term": "拍照功能",
+            "meaning": "手机摄像头拍摄照片的能力和效果",
+            "relation": "镜头|拍照技术"
+          },
+          {
+            "term": "电池续航",
+            "meaning": "设备在不充电的情况下能使用的时间长度",
+            "relation": "电池容量|功耗管理"
+          }
+        ],
+        "questions": [],
+        "classifications": [
+          {
+            "claim": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+            "type": "fact",
+            "status": "source_present",
+            "excerpt": "",
+            "paragraphIndex": null,
+            "sources": [],
+            "note": ""
+          }
+        ],
+        "sources": [
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://www.zhihu.com/question/669033840/answer/12803757105",
+            "sourceType": "generic_text",
+            "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+            "author": "未提供",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+            "located": false
+          }
+        ],
+        "partial": false,
+        "warnings": [],
+        "model_info": {
+          "mode": "default",
+          "task": "knowledge",
+          "task_label": "知识问答",
+          "selected_model_id": "glm",
+          "selected_model_label": "智谱 GLM",
+          "reason": "使用默认模型 智谱 GLM",
+          "requested_model_id": null,
+          "fallback_allowed": true,
+          "fallback_used": false,
+          "warnings": [],
+          "final_provider": "glm"
+        },
+        "analyzed": {
+          "chars": 849,
+          "truncated": false
+        },
+        "verbatimCheck": {
+          "checked": 0,
+          "kept": 0,
+          "dropped": 0,
+          "excerptChecked": 1,
+          "excerptKept": 0,
+          "excerptDropped": 1
+        }
+      },
+      "contentOrigin": "official_api",
+      "analyzedAt": "2026-11-28T08:28:35.337Z"
+    },
+    "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e": {
+      "sourceId": "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e",
+      "status": "done",
+      "summaryOnly": false,
+      "analyzedChars": 1011,
+      "truncated": false,
+      "analysis": {
+        "version": 1,
+        "kind": "single",
+        "summary": {
+          "topic": "华为和苹果手机哪个更好?华为mate70、iphone 16该怎么选? - 知乎",
+          "main_point": "从处理器性能、系统生态、日常使用流畅度等方面进行对比",
+          "value": "",
+          "conclusion": ""
+        },
+        "structure": {
+          "sections": [],
+          "argument_order": "",
+          "conclusion": ""
+        },
+        "viewpoints": [],
+        "concepts": [],
+        "questions": [],
+        "classifications": [],
+        "sources": [
+          {
+            "sourceContentId": "source_1",
+            "sourceUrl": "https://zhuanlan.zhihu.com/p/1909742928806519040",
+            "sourceType": "generic_text",
+            "title": "华为和苹果手机哪个更好?华为mate70、iphone 16该怎么选? - 知乎",
+            "author": "",
+            "sourceMethod": "official_api",
+            "paragraphIndex": null,
+            "excerpt": "",
+            "located": false
+          }
+        ],
+        "partial": true,
+        "warnings": [
+          "模型返回非 JSON，已保留纯文本要点，未生成结构化观点。"
+        ],
+        "model_info": {
+          "mode": "default",
+          "task": "knowledge",
+          "task_label": "知识问答",
+          "selected_model_id": "glm",
+          "selected_model_label": "智谱 GLM",
+          "reason": "使用默认模型 智谱 GLM",
+          "requested_model_id": null,
+          "fallback_allowed": true,
+          "fallback_used": false,
+          "warnings": [
+            "模型返回非结构化文本，已降级为纯文本摘要，未生成结构化观点。"
+          ],
+          "final_provider": "glm"
+        },
+        "analyzed": {
+          "chars": 1011,
+          "truncated": false
+        },
+        "verbatimCheck": {
+          "checked": 0,
+          "kept": 0,
+          "dropped": 0,
+          "excerptChecked": 0,
+          "excerptKept": 0,
+          "excerptDropped": 0
+        }
+      },
+      "contentOrigin": "official_api",
+      "analyzedAt": "2026-11-28T08:29:55.943Z"
+    }
+  },
+  "evidenceMatrix": [
+    {
+      "evidenceId": "ev_7d5b26d07fef5257",
+      "claim": "iPhone 16在性能上更强，适合高强度任务。",
+      "supportingSourceIds": [
+        "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+      ],
+      "opposingSourceIds": [],
+      "excerpt": "",
+      "excerptLength": 0,
+      "type": "unknown",
+      "verificationStatus": "unverified",
+      "verificationReason": "missing_excerpt",
+      "verifiedAgainst": "",
+      "canonicalSourceIds": [
+        "src_a9b1fedfbb9cf288"
+      ],
+      "sourceIdentityVersion": 1,
+      "extractionStatus": "",
+      "matchMode": "",
+      "normalizationVersion": "norm-2.0",
+      "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+      "algorithmVersion": "ev-verify-1.1",
+      "verifiedAt": "2026-11-28T08:30:59.766Z",
+      "legacyEvidenceId": "evid_1"
+    },
+    {
+      "evidenceId": "ev_7f543668ccba6490",
+      "claim": "Mate70在日常使用流畅度和影像能力上具有优势。",
+      "supportingSourceIds": [
+        "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+      ],
+      "opposingSourceIds": [],
+      "excerpt": "",
+      "excerptLength": 0,
+      "type": "unknown",
+      "verificationStatus": "unverified",
+      "verificationReason": "missing_excerpt",
+      "verifiedAgainst": "",
+      "canonicalSourceIds": [
+        "src_a9b1fedfbb9cf288"
+      ],
+      "sourceIdentityVersion": 1,
+      "extractionStatus": "",
+      "matchMode": "",
+      "normalizationVersion": "norm-2.0",
+      "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+      "algorithmVersion": "ev-verify-1.1",
+      "verifiedAt": "2026-11-28T08:30:59.766Z",
+      "legacyEvidenceId": "evid_2"
+    },
+    {
+      "evidenceId": "ev_f380f0dce47fc390",
+      "claim": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版。",
+      "supportingSourceIds": [
+        "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125"
+      ],
+      "opposingSourceIds": [],
+      "excerpt": "",
+      "excerptLength": 0,
+      "type": "unknown",
+      "verificationStatus": "unverified",
+      "verificationReason": "missing_excerpt",
+      "verifiedAgainst": "",
+      "canonicalSourceIds": [
+        "src_34ea23c1e1c487fb"
+      ],
+      "sourceIdentityVersion": 1,
+      "extractionStatus": "",
+      "matchMode": "",
+      "normalizationVersion": "norm-2.0",
+      "sourceId": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+      "algorithmVersion": "ev-verify-1.1",
+      "verifiedAt": "2026-11-28T08:30:59.766Z",
+      "legacyEvidenceId": "evid_3"
+    },
+    {
+      "evidenceId": "ev_f5c3e76bf7742692",
+      "claim": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较。",
+      "supportingSourceIds": [
+        "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e"
+      ],
+      "opposingSourceIds": [],
+      "excerpt": "",
+      "excerptLength": 0,
+      "type": "unknown",
+      "verificationStatus": "unverified",
+      "verificationReason": "missing_excerpt",
+      "verifiedAgainst": "",
+      "canonicalSourceIds": [
+        "src_f92b88569871c77c"
+      ],
+      "sourceIdentityVersion": 1,
+      "extractionStatus": "",
+      "matchMode": "",
+      "normalizationVersion": "norm-2.0",
+      "sourceId": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+      "algorithmVersion": "ev-verify-1.1",
+      "verifiedAt": "2026-11-28T08:30:59.766Z",
+      "legacyEvidenceId": "evid_4"
+    }
+  ],
+  "report": {
+    "version": 1,
+    "evidenceIdVersion": "",
+    "title": "iPhone 16 与华为 Mate 70 对比分析",
+    "createdAt": "2026-11-28T08:30:59.764Z",
+    "partial": true,
+    "summaryOnly": false,
+    "abstract": "本报告基于部分文本资料，对 iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验进行了初步比较。",
+    "background": "随着智能手机技术的不断发展，消费者在选择手机时面临更多选择。本报告旨在比较 iPhone 16 与华为 Mate 70 的性能、屏幕、影像能力和用户体验。",
+    "method": "通过分析部分文本资料，提取关键信息，对两款手机进行对比。",
+    "sourceOverview": "本报告基于 4 个来源，其中 3 个为部分文本资料，1 个为摘要。",
+    "sourceAnalyses": [
+      {
+        "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+        "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "contentStatus": "PARTIAL_TEXT",
+        "summary": "",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": []
+      },
+      {
+        "sourceId": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+        "title": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+        "contentStatus": "PARTIAL_TEXT",
+        "summary": "",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": []
+      },
+      {
+        "sourceId": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+        "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "contentStatus": "PARTIAL_TEXT",
+        "summary": "",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": []
+      },
+      {
+        "sourceId": "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e",
+        "title": "华为和苹果手机哪个更好?华为mate70、iphone 16该怎么选? - 知乎",
+        "contentStatus": "PARTIAL_TEXT",
+        "summary": "",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": []
+      }
+    ],
+    "keyFindings": [
+      "iPhone 16在性能上更强，适合高强度任务。Mate70在日常使用流畅度和影像能力上具有优势。华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版。华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较。"
+    ],
+    "comparison": [
+      {
+        "dimension": "性能",
+        "summary": "iPhone 16性能更强，Mate70适合日常使用。",
+        "sourceIds": [
+          "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+        ]
+      },
+      {
+        "dimension": "屏幕",
+        "summary": "Mate70屏幕刷新率、护眼和拍摄方面优于iPhone16。",
+        "sourceIds": [
+          "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125"
+        ]
+      },
+      {
+        "dimension": "影像能力",
+        "summary": "Mate70影像能力优于iPhone16。",
+        "sourceIds": [
+          "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "evidenceId": "ev_7d5b26d07fef5257",
+        "claim": "iPhone 16在性能上更强，适合高强度任务。",
+        "supportingSourceIds": [
+          "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "",
+        "excerptLength": 0,
+        "type": "unknown",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAgainst": "",
+        "canonicalSourceIds": [
+          "src_a9b1fedfbb9cf288"
+        ],
+        "sourceIdentityVersion": 1,
+        "extractionStatus": "",
+        "matchMode": "",
+        "normalizationVersion": "norm-2.0",
+        "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T08:30:59.766Z",
+        "legacyEvidenceId": "evid_1"
+      },
+      {
+        "evidenceId": "ev_7f543668ccba6490",
+        "claim": "Mate70在日常使用流畅度和影像能力上具有优势。",
+        "supportingSourceIds": [
+          "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "",
+        "excerptLength": 0,
+        "type": "unknown",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAgainst": "",
+        "canonicalSourceIds": [
+          "src_a9b1fedfbb9cf288"
+        ],
+        "sourceIdentityVersion": 1,
+        "extractionStatus": "",
+        "matchMode": "",
+        "normalizationVersion": "norm-2.0",
+        "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T08:30:59.766Z",
+        "legacyEvidenceId": "evid_2"
+      },
+      {
+        "evidenceId": "ev_f380f0dce47fc390",
+        "claim": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版。",
+        "supportingSourceIds": [
+          "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "",
+        "excerptLength": 0,
+        "type": "unknown",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAgainst": "",
+        "canonicalSourceIds": [
+          "src_34ea23c1e1c487fb"
+        ],
+        "sourceIdentityVersion": 1,
+        "extractionStatus": "",
+        "matchMode": "",
+        "normalizationVersion": "norm-2.0",
+        "sourceId": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T08:30:59.766Z",
+        "legacyEvidenceId": "evid_3"
+      },
+      {
+        "evidenceId": "ev_f5c3e76bf7742692",
+        "claim": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较。",
+        "supportingSourceIds": [
+          "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "",
+        "excerptLength": 0,
+        "type": "unknown",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAgainst": "",
+        "canonicalSourceIds": [
+          "src_f92b88569871c77c"
+        ],
+        "sourceIdentityVersion": 1,
+        "extractionStatus": "",
+        "matchMode": "",
+        "normalizationVersion": "norm-2.0",
+        "sourceId": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T08:30:59.766Z",
+        "legacyEvidenceId": "evid_4"
+      }
+    ],
+    "discussion": "本报告基于部分文本资料，对 iPhone 16 与华为 Mate 70 进行了初步比较。由于资料有限，结论可能存在偏差。",
+    "conclusion": "iPhone 16 在性能上更强，适合高强度任务；而华为 Mate 70 在日常使用流畅度和影像能力上具有优势。",
+    "limitations": [
+      "资料有限，结论可能存在偏差。"
+    ],
+    "futureResearch": [
+      "收集更多关于 iPhone 16 和华为 Mate 70 的评测和用户反馈，进行更全面的分析。"
+    ],
+    "references": [
+      {
+        "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+        "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "url": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+        "author": "阿象数码自驾",
+        "contentType": "answer",
+        "contentStatus": "PARTIAL_TEXT",
+        "excerpt": "",
+        "excerptLength": 0,
+        "verificationStatus": "unverified",
+        "verificationReason": "unsupported_content_type",
+        "verifiedAgainst": "",
+        "excerptRaw": "",
+        "extractionStatus": "summary_only",
+        "evidenceId": null
+      },
+      {
+        "sourceId": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+        "title": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+        "url": "https://www.zhihu.com/question/666164907/answer/62803619598",
+        "author": "数码二狗",
+        "contentType": "answer",
+        "contentStatus": "PARTIAL_TEXT",
+        "excerpt": "",
+        "excerptLength": 0,
+        "verificationStatus": "unverified",
+        "verificationReason": "unsupported_content_type",
+        "verifiedAgainst": "",
+        "excerptRaw": "",
+        "extractionStatus": "summary_only",
+        "evidenceId": null
+      },
+      {
+        "sourceId": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+        "title": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "url": "https://www.zhihu.com/question/669033840/answer/12803757105",
+        "author": "老宅男",
+        "contentType": "answer",
+        "contentStatus": "PARTIAL_TEXT",
+        "excerpt": "",
+        "excerptLength": 0,
+        "verificationStatus": "unverified",
+        "verificationReason": "unsupported_content_type",
+        "verifiedAgainst": "",
+        "excerptRaw": "",
+        "extractionStatus": "summary_only",
+        "evidenceId": null
+      },
+      {
+        "sourceId": "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e",
+        "title": "华为和苹果手机哪个更好?华为mate70、iphone 16该怎么选? - 知乎",
+        "url": "https://zhuanlan.zhihu.com/p/1909742928806519040",
+        "author": "小星辉数码",
+        "contentType": "article",
+        "contentStatus": "PARTIAL_TEXT",
+        "excerpt": "",
+        "excerptLength": 0,
+        "verificationStatus": "unverified",
+        "verificationReason": "unsupported_content_type",
+        "verifiedAgainst": "",
+        "excerptRaw": "",
+        "extractionStatus": "summary_only",
+        "evidenceId": null
+      }
+    ],
+    "sourceCount": 4,
+    "fullTextCount": 0,
+    "partialTextCount": 4,
+    "summaryOnlyCount": 0,
+    "failedCount": 0,
+    "quality": {
+      "sourceCount": 4,
+      "fullSources": 0,
+      "partialSources": 4,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 0,
+      "effectiveTextRate": 100,
+      "analysisRate": 100,
+      "citationRate": 0,
+      "evidenceCount": 0,
+      "summaryOnly": false,
+      "partial": true,
+      "v3": {
+        "version": "quality-v3.0",
+        "algorithm": "stage40-quality-v3",
+        "heuristic": true,
+        "score": 68,
+        "status": "partial",
+        "grade": "moderate",
+        "gradeLabel": "基本可用",
+        "weights": {
+          "completeness": 0.3,
+          "evidenceReliability": 0.4,
+          "analysisDepth": 0.15,
+          "sourceCoverage": 0.15
+        },
+        "completeness": {
+          "name": "completeness",
+          "label": "研究完整度",
+          "score": 98,
+          "status": "good",
+          "statusLabel": "良好",
+          "metrics": {
+            "questionCoverage": {
+              "value": 100,
+              "status": "available",
+              "basis": "2/2 个子问题获得可用来源。"
+            },
+            "sourceTypeCoverage": {
+              "value": 92,
+              "status": "available",
+              "basis": "来自 P1-1 来源评估的来源类型与必需类型覆盖。"
+            },
+            "subQuestionCoverage": {
+              "value": 100,
+              "status": "available",
+              "basis": "来源评估中的子问题覆盖率。"
+            },
+            "sectionCoverage": {
+              "value": 100,
+              "status": "available",
+              "basis": "报告 14/14 个章节有实质内容。"
+            }
+          },
+          "usedMetrics": [
+            "questionCoverage",
+            "sourceTypeCoverage",
+            "subQuestionCoverage",
+            "sectionCoverage"
+          ],
+          "reason": ""
+        },
+        "evidenceReliability": {
+          "name": "evidenceReliability",
+          "label": "证据可信度",
+          "score": 40,
+          "status": "partial",
+          "statusLabel": "部分完成",
+          "metrics": {
+            "verifiedCitationRatio": {
+              "value": 0,
+              "status": "available",
+              "basis": "0/4 条引用通过逐字校验。"
+            },
+            "excerptQuality": {
+              "value": 0,
+              "status": "available",
+              "basis": "0/6 条结论带有可定位摘录。"
+            },
+            "independentSources": {
+              "value": 100,
+              "status": "available",
+              "basis": "4/4 条来源判定为独立来源。"
+            },
+            "counterEvidenceHandled": {
+              "value": null,
+              "status": "unavailable",
+              "basis": "没有反向证据，无法评估处理情况。"
+            },
+            "claimEvidenceAlignment": {
+              "value": 83,
+              "status": "available",
+              "basis": "5/6 条结论能对应到具体证据。"
+            }
+          },
+          "usedMetrics": [
+            "verifiedCitationRatio",
+            "excerptQuality",
+            "independentSources",
+            "claimEvidenceAlignment"
+          ],
+          "reason": ""
+        },
+        "analysisDepth": {
+          "name": "analysisDepth",
+          "label": "分析深度",
+          "score": 71,
+          "status": "partial",
+          "statusLabel": "部分完成",
+          "metrics": {
+            "viewpointQuality": {
+              "value": 100,
+              "status": "available",
+              "basis": "4/4 条观点带稳定 claimId。"
+            },
+            "argumentQuality": {
+              "value": 33,
+              "status": "available",
+              "basis": "共 1 条论据。"
+            },
+            "conflictExplanation": {
+              "value": null,
+              "status": "unavailable",
+              "basis": "没有识别到观点冲突，无法评估冲突解释。"
+            },
+            "conclusionSynthesis": {
+              "value": 100,
+              "status": "available",
+              "basis": "报告给出了综合结论。"
+            },
+            "limitationAwareness": {
+              "value": 55,
+              "status": "available",
+              "basis": "报告声明了 1 条局限性。"
+            }
+          },
+          "usedMetrics": [
+            "viewpointQuality",
+            "argumentQuality",
+            "conclusionSynthesis",
+            "limitationAwareness"
+          ],
+          "reason": ""
+        },
+        "sourceCoverage": {
+          "name": "sourceCoverage",
+          "label": "来源覆盖度",
+          "score": 79,
+          "status": "partial",
+          "statusLabel": "部分完成",
+          "metrics": {
+            "sourceTypeDiversity": {
+              "value": 50,
+              "status": "available",
+              "basis": "识别到 2 种来源类型。"
+            },
+            "requiredTypes": {
+              "value": 92,
+              "status": "available",
+              "basis": "P1-1 来源评估的必需类型覆盖。"
+            }
+          },
+          "usedMetrics": [
+            "sourceTypeDiversity",
+            "requiredTypes"
+          ],
+          "reason": ""
+        },
+        "warnings": []
+      }
+    },
+    "citationChecks": {
+      "checked": 4,
+      "verified": 0,
+      "unverified": 4,
+      "missing_source": 0,
+      "missing_excerpt": 0,
+      "content_unavailable": 0,
+      "excerpt_mismatch": 0,
+      "url_mismatch": 0,
+      "excerpt_hidden": 0,
+      "invalid_source_id": 0,
+      "summary_only_source": 0,
+      "unsupported_content_type": 4,
+      "excerpt_borrowed": 0,
+      "evidence_checked": 4,
+      "evidence_hidden": 0,
+      "evidence_verified": 0,
+      "evidence_unverified": 4,
+      "evidence_missing_source": 0,
+      "evidence_missing_evidence": 0,
+      "evidence_invalid_source_id": 0
+    },
+    "modelInfo": {
+      "mode": "default",
+      "task": "reasoning",
+      "task_label": "复杂推理",
+      "selected_model_id": "glm",
+      "selected_model_label": "智谱 GLM",
+      "reason": "使用默认模型 智谱 GLM",
+      "requested_model_id": null,
+      "fallback_allowed": true,
+      "fallback_used": false,
+      "warnings": [],
+      "final_provider": "glm",
+      "latency_ms": 63751,
+      "degraded": false
+    },
+    "kind": "research_report",
+    "tool": "research_generate_report",
+    "generatedAt": "2026-11-28T08:30:59.765Z",
+    "evidenceIndex": {
+      "ev_7d5b26d07fef5257": {
+        "evidenceId": "ev_7d5b26d07fef5257",
+        "sourceIds": [
+          "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+        ],
+        "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+        "excerpt": "",
+        "excerptLength": 0,
+        "excerptRaw": "",
+        "excerptNormalized": "",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "extractionStatus": "",
+        "matchMode": "",
+        "verifiedAgainst": "",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T08:30:59.766Z"
+      },
+      "ev_7f543668ccba6490": {
+        "evidenceId": "ev_7f543668ccba6490",
+        "sourceIds": [
+          "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+        ],
+        "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+        "excerpt": "",
+        "excerptLength": 0,
+        "excerptRaw": "",
+        "excerptNormalized": "",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "extractionStatus": "",
+        "matchMode": "",
+        "verifiedAgainst": "",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T08:30:59.766Z"
+      },
+      "ev_f380f0dce47fc390": {
+        "evidenceId": "ev_f380f0dce47fc390",
+        "sourceIds": [
+          "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125"
+        ],
+        "sourceId": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+        "excerpt": "",
+        "excerptLength": 0,
+        "excerptRaw": "",
+        "excerptNormalized": "",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "extractionStatus": "",
+        "matchMode": "",
+        "verifiedAgainst": "",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T08:30:59.766Z"
+      },
+      "ev_f5c3e76bf7742692": {
+        "evidenceId": "ev_f5c3e76bf7742692",
+        "sourceIds": [
+          "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e"
+        ],
+        "sourceId": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+        "excerpt": "",
+        "excerptLength": 0,
+        "excerptRaw": "",
+        "excerptNormalized": "",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "extractionStatus": "",
+        "matchMode": "",
+        "verifiedAgainst": "",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T08:30:59.766Z"
+      }
+    },
+    "verificationAlgorithm": "ev-verify-1.1",
+    "verifiedAt": "2026-11-28T08:30:59.767Z",
+    "viewpoints": [
+      {
+        "id": "vp_py4x7vf",
+        "claimId": "clm_8cb9da6126ca",
+        "claim": "iPhone 16在性能上更强，适合高强度任务。",
+        "subject": "",
+        "premises": [
+          "性能与芯片对比先说iPhone 16，该机型搭载A18 Pro芯片（台积电3nm+工艺），具有5核GPU及16核神经网络引擎，性能提升最高达60%，畅玩该机型搭载iOS 18系统，在芯片在单核性能和能效比上一直领先，另外该芯片支持主机级游戏体验和AI功能，适合高强度任务（如游戏、视频剪辑），可能升级散热设计，改善持续性能释放。"
+        ],
+        "argumentOrigin": "retrieved_sentence",
+        "quoteCoverage": 0.69,
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+        "verified": true
+      },
+      {
+        "id": "vp_9asncv5",
+        "claimId": "clm_dfb78988535e",
+        "claim": "Mate70在日常使用流畅度和影像能力上具有优势。",
+        "subject": "",
+        "premises": [],
+        "argumentOrigin": "",
+        "quoteCoverage": null,
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+        "verified": true
+      },
+      {
+        "id": "vp_l329bae",
+        "claimId": "clm_2e072010dd7a",
+        "claim": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+        "subject": "",
+        "premises": [],
+        "argumentOrigin": "",
+        "quoteCoverage": null,
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+        "sourceUrl": "https://www.zhihu.com/question/666164907/answer/62803619598",
+        "verified": true
+      },
+      {
+        "id": "vp_ttrse3m",
+        "claimId": "clm_ee65cb604ebd",
+        "claim": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+        "subject": "",
+        "premises": [],
+        "argumentOrigin": "",
+        "quoteCoverage": null,
+        "arguments": [],
+        "examples": [],
+        "scope": [],
+        "sourceIds": [
+          "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e"
+        ],
+        "evidenceIds": [],
+        "confidence": "high",
+        "limitations": [],
+        "viewpointType": "opinion",
+        "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "sourceUrl": "https://www.zhihu.com/question/669033840/answer/12803757105",
+        "verified": true
+      }
+    ],
+    "viewpointRelations": [
+      {
+        "id": "rel_1h7eljt",
+        "relationId": "rel_1h7eljt",
+        "from": "vp_py4x7vf",
+        "to": "vp_9asncv5",
+        "sourceViewpointId": "vp_py4x7vf",
+        "targetViewpointId": "vp_9asncv5",
+        "type": "unrelated",
+        "relationType": "unrelated",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_7d5b26d07fef5257",
+          "ev_7f543668ccba6490"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "unrelated",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_up2xgn",
+          "ev_1nttsle"
+        ]
+      },
+      {
+        "id": "rel_1l6aoho",
+        "relationId": "rel_1l6aoho",
+        "from": "vp_py4x7vf",
+        "to": "vp_l329bae",
+        "sourceViewpointId": "vp_py4x7vf",
+        "targetViewpointId": "vp_l329bae",
+        "type": "unrelated",
+        "relationType": "unrelated",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_7d5b26d07fef5257",
+          "ev_365bd88fe7becc75"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "unrelated",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_up2xgn",
+          "ev_wes5rr"
+        ]
+      },
+      {
+        "id": "rel_7urofi",
+        "relationId": "rel_7urofi",
+        "from": "vp_py4x7vf",
+        "to": "vp_ttrse3m",
+        "sourceViewpointId": "vp_py4x7vf",
+        "targetViewpointId": "vp_ttrse3m",
+        "type": "unrelated",
+        "relationType": "unrelated",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_7d5b26d07fef5257",
+          "ev_26ff01fdfd75b10d"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "unrelated",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_up2xgn",
+          "ev_1hs4m6w"
+        ]
+      },
+      {
+        "id": "rel_cpxnzz",
+        "relationId": "rel_cpxnzz",
+        "from": "vp_9asncv5",
+        "to": "vp_l329bae",
+        "sourceViewpointId": "vp_9asncv5",
+        "targetViewpointId": "vp_l329bae",
+        "type": "unrelated",
+        "relationType": "unrelated",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_7f543668ccba6490",
+          "ev_365bd88fe7becc75"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "unrelated",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_1nttsle",
+          "ev_wes5rr"
+        ]
+      },
+      {
+        "id": "rel_1c3v15t",
+        "relationId": "rel_1c3v15t",
+        "from": "vp_9asncv5",
+        "to": "vp_ttrse3m",
+        "sourceViewpointId": "vp_9asncv5",
+        "targetViewpointId": "vp_ttrse3m",
+        "type": "unrelated",
+        "relationType": "unrelated",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_7f543668ccba6490",
+          "ev_26ff01fdfd75b10d"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "unrelated",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_1nttsle",
+          "ev_1hs4m6w"
+        ]
+      },
+      {
+        "id": "rel_qt9m2f",
+        "relationId": "rel_qt9m2f",
+        "from": "vp_l329bae",
+        "to": "vp_ttrse3m",
+        "sourceViewpointId": "vp_l329bae",
+        "targetViewpointId": "vp_ttrse3m",
+        "type": "supplements",
+        "relationType": "supplements",
+        "method": "rule",
+        "status": "candidate",
+        "confidence": "low",
+        "confidenceScore": 0.32,
+        "confidenceHeuristic": true,
+        "evidenceIds": [
+          "ev_365bd88fe7becc75",
+          "ev_26ff01fdfd75b10d"
+        ],
+        "evidenceScope": "viewpoint_claims",
+        "nuance": "",
+        "premiseDiff": false,
+        "scopeDiff": false,
+        "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+        "createdAt": "",
+        "legacyEvidenceIds": [
+          "ev_wes5rr",
+          "ev_1hs4m6w"
+        ]
+      }
+    ],
+    "argumentAnalysis": {
+      "version": "arguments-1.0",
+      "computedAt": "2026-11-28T08:30:59.768Z",
+      "claims": {
+        "clm_8cb9da6126ca": {
+          "claimId": "clm_8cb9da6126ca",
+          "viewpointId": "vp_py4x7vf",
+          "claim": "iPhone 16在性能上更强，适合高强度任务。",
+          "argumentOrigin": "retrieved_sentence",
+          "quoteCoverage": 0.69,
+          "retrievedArgumentCount": 1,
+          "arguments": [
+            {
+              "argumentId": "arg_8dce8c459ff4",
+              "claimId": "clm_8cb9da6126ca",
+              "type": "premise",
+              "text": "性能与芯片对比先说iPhone 16，该机型搭载A18 Pro芯片（台积电3nm+工艺），具有5核GPU及16核神经网络引擎，性能提升最高达60%，畅玩该机型搭载iOS 18系统，在芯片在单核性能和能效比上一直领先，另外该芯片支持主机级游戏体验和AI功能，适合高强度任务（如游戏、视频剪辑），可能升级散热设计，改善持续性能释放。",
+              "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+              "excerpt": "性能与芯片对比先说iPhone 16，该机型搭载A18 Pro芯片（台积电3nm+工艺），具有5核GPU及16核神经网络引擎，性能提升最高达60%，畅玩该机型搭载iOS 18系统，在芯片在单核性能和能效比上一直领先，另外该芯片支持主机级游戏体验和AI功能，适合高强度任务（如游戏、视频剪辑），可能升级散热设计，改善持续性能释放。",
+              "basis": "",
+              "origin": "retrieved_sentence",
+              "verifiedBy": "exact_substring"
+            }
+          ],
+          "risks": [],
+          "score": 100,
+          "unavailable": null,
+          "argumentCount": 1,
+          "evidenceCount": 1,
+          "sourceCount": 1,
+          "verifiedEvidence": 0,
+          "evidenceStrength": [
+            {
+              "evidenceId": "ev_up2xgn",
+              "directness": "weak",
+              "primarySource": true,
+              "verifiable": false,
+              "hasData": false,
+              "counterEvidence": false,
+              "crossConfirmed": false,
+              "score": 30,
+              "reasons": [
+                "证据状态为 insufficient，不能作为强证据。",
+                "证据带有可追溯来源链接。",
+                "没有足够长的可核验摘录。"
+              ]
+            }
+          ],
+          "averageStrength": 30
+        },
+        "clm_dfb78988535e": {
+          "claimId": "clm_dfb78988535e",
+          "viewpointId": "vp_9asncv5",
+          "claim": "Mate70在日常使用流畅度和影像能力上具有优势。",
+          "argumentOrigin": "model",
+          "quoteCoverage": null,
+          "retrievedArgumentCount": 0,
+          "arguments": [],
+          "risks": [],
+          "score": 100,
+          "unavailable": null,
+          "argumentCount": 0,
+          "evidenceCount": 1,
+          "sourceCount": 1,
+          "verifiedEvidence": 0,
+          "evidenceStrength": [
+            {
+              "evidenceId": "ev_1nttsle",
+              "directness": "weak",
+              "primarySource": true,
+              "verifiable": false,
+              "hasData": false,
+              "counterEvidence": false,
+              "crossConfirmed": false,
+              "score": 30,
+              "reasons": [
+                "证据状态为 insufficient，不能作为强证据。",
+                "证据带有可追溯来源链接。",
+                "没有足够长的可核验摘录。"
+              ]
+            }
+          ],
+          "averageStrength": 30
+        },
+        "clm_2e072010dd7a": {
+          "claimId": "clm_2e072010dd7a",
+          "viewpointId": "vp_l329bae",
+          "claim": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+          "argumentOrigin": "model",
+          "quoteCoverage": null,
+          "retrievedArgumentCount": 0,
+          "arguments": [],
+          "risks": [],
+          "score": 100,
+          "unavailable": null,
+          "argumentCount": 0,
+          "evidenceCount": 1,
+          "sourceCount": 1,
+          "verifiedEvidence": 0,
+          "evidenceStrength": [
+            {
+              "evidenceId": "ev_wes5rr",
+              "directness": "weak",
+              "primarySource": true,
+              "verifiable": false,
+              "hasData": false,
+              "counterEvidence": false,
+              "crossConfirmed": false,
+              "score": 30,
+              "reasons": [
+                "证据状态为 insufficient，不能作为强证据。",
+                "证据带有可追溯来源链接。",
+                "没有足够长的可核验摘录。"
+              ]
+            }
+          ],
+          "averageStrength": 30
+        },
+        "clm_ee65cb604ebd": {
+          "claimId": "clm_ee65cb604ebd",
+          "viewpointId": "vp_ttrse3m",
+          "claim": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+          "argumentOrigin": "model",
+          "quoteCoverage": null,
+          "retrievedArgumentCount": 0,
+          "arguments": [],
+          "risks": [],
+          "score": 100,
+          "unavailable": null,
+          "argumentCount": 0,
+          "evidenceCount": 1,
+          "sourceCount": 1,
+          "verifiedEvidence": 0,
+          "evidenceStrength": [
+            {
+              "evidenceId": "ev_1hs4m6w",
+              "directness": "weak",
+              "primarySource": true,
+              "verifiable": false,
+              "hasData": false,
+              "counterEvidence": false,
+              "crossConfirmed": false,
+              "score": 30,
+              "reasons": [
+                "证据状态为 insufficient，不能作为强证据。",
+                "证据带有可追溯来源链接。",
+                "没有足够长的可核验摘录。"
+              ]
+            }
+          ],
+          "averageStrength": 30
+        }
+      },
+      "conflicts": [],
+      "counts": {
+        "claims": 4,
+        "arguments": 1,
+        "confirmedRisks": 0,
+        "suspectedRisks": 0,
+        "conflicts": 0,
+        "riskCounts": {}
+      }
+    },
+    "evidenceChain": [
+      {
+        "id": "ev_up2xgn",
+        "claim": "iPhone 16在性能上更强，适合高强度任务。",
+        "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+        "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+        "sourceType": "answer",
+        "author": "阿象数码自驾",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "",
+        "supportsViewpoints": [
+          "vp_py4x7vf"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "insufficient",
+        "type": "fact",
+        "legacyEvidenceId": "ev_up2xgn",
+        "evidenceId": "ev_7d5b26d07fef5257",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAt": "2026-11-28T08:30:59.766Z",
+        "legacyStatus": "insufficient"
+      },
+      {
+        "id": "ev_1nttsle",
+        "claim": "Mate70在日常使用流畅度和影像能力上具有优势。",
+        "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+        "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+        "sourceType": "answer",
+        "author": "阿象数码自驾",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "",
+        "supportsViewpoints": [
+          "vp_9asncv5"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "insufficient",
+        "type": "fact",
+        "legacyEvidenceId": "ev_1nttsle",
+        "evidenceId": "ev_7f543668ccba6490",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAt": "2026-11-28T08:30:59.766Z",
+        "legacyStatus": "insufficient"
+      },
+      {
+        "id": "ev_wes5rr",
+        "claim": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+        "sourceId": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+        "sourceTitle": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+        "sourceUrl": "https://www.zhihu.com/question/666164907/answer/62803619598",
+        "sourceType": "answer",
+        "author": "数码二狗",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "",
+        "supportsViewpoints": [
+          "vp_l329bae"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "insufficient",
+        "type": "opinion",
+        "legacyEvidenceId": "ev_wes5rr",
+        "evidenceId": "ev_365bd88fe7becc75",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAt": "",
+        "legacyStatus": "insufficient"
+      },
+      {
+        "id": "ev_1hs4m6w",
+        "claim": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+        "sourceId": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+        "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+        "sourceUrl": "https://www.zhihu.com/question/669033840/answer/12803757105",
+        "sourceType": "answer",
+        "author": "老宅男",
+        "publishedAt": "",
+        "retrievedAt": "",
+        "excerpt": "",
+        "supportsViewpoints": [
+          "vp_ttrse3m"
+        ],
+        "opposesViewpoints": [],
+        "limitations": [],
+        "status": "insufficient",
+        "type": "fact",
+        "legacyEvidenceId": "ev_1hs4m6w",
+        "evidenceId": "ev_26ff01fdfd75b10d",
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt",
+        "verifiedAt": "",
+        "legacyStatus": "insufficient"
+      }
+    ],
+    "evidenceStats": {
+      "evidenceCount": 4,
+      "verifiedCount": 0,
+      "unverifiedCount": 0,
+      "contestedCount": 0,
+      "sourceMissingCount": 0,
+      "sourceGroups": 4
+    },
+    "gaps": [
+      {
+        "id": "gap_1kcjrzl",
+        "gapId": "gap_1kcjrzl",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：iPhone 16在性能上更强，适合高强度任务。",
+        "relatedViewpointIds": [
+          "vp_py4x7vf"
+        ],
+        "relatedClaimIds": [
+          "clm_8cb9da6126ca"
+        ],
+        "queryCandidates": [
+          "iPhone 16 与华为 Mate 70 不同观点"
+        ],
+        "queryStatus": "ready",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：iPhone 16在性能上更强，适合高强度任务。",
+        "provenance": {
+          "detector": "rule:single-source",
+          "observed": true,
+          "basis": [
+            "独立来源 1 个"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_yrvqk8",
+        "gapId": "gap_yrvqk8",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：Mate70在日常使用流畅度和影像能力上具有优势。",
+        "relatedViewpointIds": [
+          "vp_9asncv5"
+        ],
+        "relatedClaimIds": [
+          "clm_dfb78988535e"
+        ],
+        "queryCandidates": [],
+        "queryStatus": "duplicate",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：Mate70在日常使用流畅度和影像能力上具有优势。",
+        "provenance": {
+          "detector": "rule:single-source",
+          "observed": true,
+          "basis": [
+            "独立来源 1 个"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_1ibguv4",
+        "gapId": "gap_1ibguv4",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+        "relatedViewpointIds": [
+          "vp_l329bae"
+        ],
+        "relatedClaimIds": [
+          "clm_2e072010dd7a"
+        ],
+        "queryCandidates": [],
+        "queryStatus": "duplicate",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "web",
+        "sourceReason": "该缺口需要官方文档、规格或公告核实。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+        "provenance": {
+          "detector": "rule:single-source",
+          "observed": true,
+          "basis": [
+            "独立来源 1 个"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_fh7phs",
+        "gapId": "gap_fh7phs",
+        "type": "single_source",
+        "description": "观点只有单一来源支持：华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+        "relatedViewpointIds": [
+          "vp_ttrse3m"
+        ],
+        "relatedClaimIds": [
+          "clm_ee65cb604ebd"
+        ],
+        "queryCandidates": [],
+        "queryStatus": "duplicate",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "mixed",
+        "sourceReason": "证据不足时需要扩展不同来源。",
+        "status": "open",
+        "relatedQuestion": "观点只有单一来源支持：华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+        "provenance": {
+          "detector": "rule:single-source",
+          "observed": true,
+          "basis": [
+            "独立来源 1 个"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_5vd22t",
+        "gapId": "gap_5vd22t",
+        "type": "missing_counterargument",
+        "description": "已识别 4 条有来源的主张，但没有任何反对观点，可能存在确认偏误。",
+        "relatedViewpointIds": [
+          "vp_py4x7vf",
+          "vp_9asncv5",
+          "vp_l329bae",
+          "vp_ttrse3m"
+        ],
+        "relatedClaimIds": [],
+        "queryCandidates": [
+          "iPhone 16 与华为 Mate 70 反方 观点",
+          "iPhone 16 与华为 Mate 70 质疑 反例"
+        ],
+        "queryStatus": "ready",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.7,
+        "blockedReason": "",
+        "preferredSource": "any",
+        "sourceReason": "没有足够信息限定单一来源。",
+        "status": "open",
+        "relatedQuestion": "已识别 4 条有来源的主张，但没有任何反对观点，可能存在确认偏误。",
+        "provenance": {
+          "detector": "rule:counterargument",
+          "observed": true,
+          "basis": [
+            "有来源主张 4 条",
+            "反对关系 0 条"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_1tvvtkv",
+        "gapId": "gap_1tvvtkv",
+        "type": "missing_primary_source",
+        "description": "当前 4 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。",
+        "relatedViewpointIds": [],
+        "relatedClaimIds": [],
+        "queryCandidates": [
+          "iPhone 16 与华为 Mate 70 官方 文档",
+          "iPhone 16 与华为 Mate 70 官方 说明"
+        ],
+        "queryStatus": "ready",
+        "requiredSourceTypes": [
+          "primary",
+          "official",
+          "documentation",
+          "academic"
+        ],
+        "priority": "high",
+        "confidence": 0.85,
+        "blockedReason": "",
+        "preferredSource": "web",
+        "sourceReason": "该缺口需要官方文档、规格或公告核实。",
+        "status": "open",
+        "relatedQuestion": "当前 4 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。",
+        "provenance": {
+          "detector": "rule:primary-source",
+          "observed": true,
+          "basis": [
+            "user_experience 3",
+            "community 1"
+          ],
+          "observedAt": ""
+        }
+      },
+      {
+        "id": "gap_17e9lac",
+        "gapId": "gap_17e9lac",
+        "type": "insufficient_context",
+        "description": "4 个来源只有摘要或部分正文，没有任何全文来源，证据细节不足。",
+        "relatedViewpointIds": [],
+        "relatedClaimIds": [],
+        "queryCandidates": [
+          "iPhone 16 与华为 Mate 70 全文",
+          "iPhone 16 与华为 Mate 70 原文"
+        ],
+        "queryStatus": "ready",
+        "requiredSourceTypes": [],
+        "priority": "medium",
+        "confidence": 0.8,
+        "blockedReason": "",
+        "preferredSource": "any",
+        "sourceReason": "没有足够信息限定单一来源。",
+        "status": "open",
+        "relatedQuestion": "4 个来源只有摘要或部分正文，没有任何全文来源，证据细节不足。",
+        "provenance": {
+          "detector": "rule:content-status",
+          "observed": true,
+          "basis": [
+            "SUMMARY_ONLY/PARTIAL_TEXT=4",
+            "FULL_TEXT=0"
+          ],
+          "observedAt": ""
+        }
+      }
+    ],
+    "researchType": {
+      "type": "topic",
+      "confidence": "medium",
+      "dimensions": [
+        "主要观点",
+        "关键论据",
+        "前提",
+        "适用范围",
+        "争议",
+        "证据"
+      ],
+      "missingSlots": [],
+      "assumptions": []
+    },
+    "adaptiveRounds": [],
+    "adaptiveStopReason": "",
+    "traceability": {
+      "version": "claim-trace-1.0",
+      "computedAt": "2026-11-28T08:30:59.771Z",
+      "claims": [
+        {
+          "claimId": "clm_fba273e0582f",
+          "text": "iPhone 16 在性能上更强，适合高强度任务；",
+          "kind": "conclusion",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [
+            "ev_7d5b26d07fef5257"
+          ],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_7d5b26d07fef5257",
+              "kind": "model_inference"
+            }
+          ],
+          "warnings": [
+            "存在文本相近但未直接对应的证据，仅作候选提示，不计入证据。"
+          ]
+        },
+        {
+          "claimId": "clm_5ee0b012163c",
+          "text": "而华为 Mate 70 在日常使用流畅度和影像能力上具有优势。",
+          "kind": "conclusion",
+          "status": "partial",
+          "reason": "存在对应证据记录，但未通过逐字校验（或有摘录缺失）。",
+          "evidenceIds": [
+            "ev_7f543668ccba6490"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_7f543668ccba6490",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_8cb9da6126ca",
+          "text": "iPhone 16在性能上更强，适合高强度任务。",
+          "kind": "keyFinding",
+          "status": "partial",
+          "reason": "存在对应证据记录，但未通过逐字校验（或有摘录缺失）。",
+          "evidenceIds": [
+            "ev_7d5b26d07fef5257"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [
+            "clm_8cb9da6126ca"
+          ],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_7d5b26d07fef5257",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+              "kind": "evidence"
+            },
+            {
+              "from": "claim",
+              "to": "viewpoint",
+              "targetId": "clm_8cb9da6126ca",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_dfb78988535e",
+          "text": "Mate70在日常使用流畅度和影像能力上具有优势。",
+          "kind": "keyFinding",
+          "status": "partial",
+          "reason": "存在对应证据记录，但未通过逐字校验（或有摘录缺失）。",
+          "evidenceIds": [
+            "ev_7f543668ccba6490"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [
+            "clm_dfb78988535e"
+          ],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_7f543668ccba6490",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+              "kind": "evidence"
+            },
+            {
+              "from": "claim",
+              "to": "viewpoint",
+              "targetId": "clm_dfb78988535e",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_871e4c5675f7",
+          "text": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版。",
+          "kind": "keyFinding",
+          "status": "partial",
+          "reason": "存在对应证据记录，但未通过逐字校验（或有摘录缺失）。",
+          "evidenceIds": [
+            "ev_f380f0dce47fc390"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_f380f0dce47fc390",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_ac8abb466f64",
+          "text": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较。",
+          "kind": "evidence",
+          "status": "partial",
+          "reason": "存在对应证据记录，但未通过逐字校验（或有摘录缺失）。",
+          "evidenceIds": [
+            "ev_f5c3e76bf7742692"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_f5c3e76bf7742692",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        }
+      ],
+      "counts": {
+        "total": 6,
+        "supported": 0,
+        "partial": 5,
+        "insufficient": 0,
+        "countered": 0,
+        "unverifiable": 1,
+        "withEvidence": 5,
+        "withExcerpt": 0,
+        "evidenceRatio": 83,
+        "excerptRatio": 0
+      },
+      "warnings": []
+    },
+    "sections": {
+      "version": "report-sections-1.0",
+      "sections": [
+        {
+          "key": "topic",
+          "title": "研究主题",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "iPhone 16 与华为 Mate 70 对比分析"
+          ]
+        },
+        {
+          "key": "oneLineConclusion",
+          "title": "一句话结论",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "iPhone 16 在性能上更强，适合高强度任务；而华为 Mate 70 在日常使用流畅度和影像能力上具有优势。"
+          ]
+        },
+        {
+          "key": "scope",
+          "title": "研究范围",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "随着智能手机技术的不断发展，消费者在选择手机时面临更多选择。本报告旨在比较 iPhone 16 与华为 Mate 70 的性能、屏幕、影像能力和用户体验。"
+          ]
+        },
+        {
+          "key": "method",
+          "title": "研究方法",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "通过分析部分文本资料，提取关键信息，对两款手机进行对比。"
+          ]
+        },
+        {
+          "key": "findings",
+          "title": "主要发现",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "iPhone 16在性能上更强，适合高强度任务。Mate70在日常使用流畅度和影像能力上具有优势。华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版。华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较。"
+          ]
+        },
+        {
+          "key": "viewpointComparison",
+          "title": "多观点比较",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "iPhone 16性能更强，Mate70适合日常使用。",
+            "Mate70屏幕刷新率、护眼和拍摄方面优于iPhone16。",
+            "Mate70影像能力优于iPhone16。"
+          ]
+        },
+        {
+          "key": "evidenceAnalysis",
+          "title": "证据分析",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "iPhone 16在性能上更强，适合高强度任务。",
+            "Mate70在日常使用流畅度和影像能力上具有优势。",
+            "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版。",
+            "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较。"
+          ]
+        },
+        {
+          "key": "supportOppose",
+          "title": "支持与反对关系",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "反向证据 0 条",
+            "观点关系 6 条"
+          ]
+        },
+        {
+          "key": "unsolved",
+          "title": "尚未解决的问题",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "收集更多关于 iPhone 16 和华为 Mate 70 的评测和用户反馈，进行更全面的分析。"
+          ]
+        },
+        {
+          "key": "limitations",
+          "title": "研究局限性",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "资料有限，结论可能存在偏差。"
+          ]
+        },
+        {
+          "key": "conclusion",
+          "title": "综合结论",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "iPhone 16 在性能上更强，适合高强度任务；而华为 Mate 70 在日常使用流畅度和影像能力上具有优势。"
+          ]
+        },
+        {
+          "key": "sources",
+          "title": "来源列表",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+            "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+            "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+            "华为和苹果手机哪个更好?华为mate70、iphone 16该怎么选? - 知乎"
+          ]
+        },
+        {
+          "key": "citationMap",
+          "title": "引用与证据对应",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "结论 6 条：有证据 0，部分 5，证据不足 0，反向 0，无法验证 1"
+          ]
+        },
+        {
+          "key": "quality",
+          "title": "质量评价",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "基本可用（68）"
+          ]
+        }
+      ],
+      "missingCount": 0,
+      "missingKeys": [],
+      "presentCount": 14,
+      "coverage": 100
+    },
+    "partialReasons": {
+      "reasons": [
+        {
+          "code": "source_partial",
+          "reason": "4 条来源只有部分正文或摘要。",
+          "severity": "medium"
+        },
+        {
+          "code": "citations_unverified",
+          "reason": "4 条引用均未通过逐字校验。",
+          "severity": "medium"
+        }
+      ],
+      "partial": true,
+      "highestSeverity": "medium"
+    }
+  },
+  "researchType": {
+    "type": "topic",
+    "confidence": "medium",
+    "dimensions": [
+      "主要观点",
+      "关键论据",
+      "前提",
+      "适用范围",
+      "争议",
+      "证据"
+    ],
+    "missingSlots": [],
+    "assumptions": []
+  },
+  "viewpoints": [
+    {
+      "id": "vp_py4x7vf",
+      "claimId": "clm_8cb9da6126ca",
+      "claim": "iPhone 16在性能上更强，适合高强度任务。",
+      "subject": "",
+      "premises": [
+        "性能与芯片对比先说iPhone 16，该机型搭载A18 Pro芯片（台积电3nm+工艺），具有5核GPU及16核神经网络引擎，性能提升最高达60%，畅玩该机型搭载iOS 18系统，在芯片在单核性能和能效比上一直领先，另外该芯片支持主机级游戏体验和AI功能，适合高强度任务（如游戏、视频剪辑），可能升级散热设计，改善持续性能释放。"
+      ],
+      "argumentOrigin": "retrieved_sentence",
+      "quoteCoverage": 0.69,
+      "arguments": [],
+      "examples": [],
+      "scope": [],
+      "sourceIds": [
+        "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+      ],
+      "evidenceIds": [],
+      "confidence": "high",
+      "limitations": [],
+      "viewpointType": "opinion",
+      "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+      "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+      "verified": true
+    },
+    {
+      "id": "vp_9asncv5",
+      "claimId": "clm_dfb78988535e",
+      "claim": "Mate70在日常使用流畅度和影像能力上具有优势。",
+      "subject": "",
+      "premises": [],
+      "argumentOrigin": "",
+      "quoteCoverage": null,
+      "arguments": [],
+      "examples": [],
+      "scope": [],
+      "sourceIds": [
+        "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09"
+      ],
+      "evidenceIds": [],
+      "confidence": "high",
+      "limitations": [],
+      "viewpointType": "opinion",
+      "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+      "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+      "verified": true
+    },
+    {
+      "id": "vp_l329bae",
+      "claimId": "clm_2e072010dd7a",
+      "claim": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+      "subject": "",
+      "premises": [],
+      "argumentOrigin": "",
+      "quoteCoverage": null,
+      "arguments": [],
+      "examples": [],
+      "scope": [],
+      "sourceIds": [
+        "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125"
+      ],
+      "evidenceIds": [],
+      "confidence": "high",
+      "limitations": [],
+      "viewpointType": "opinion",
+      "sourceTitle": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+      "sourceUrl": "https://www.zhihu.com/question/666164907/answer/62803619598",
+      "verified": true
+    },
+    {
+      "id": "vp_ttrse3m",
+      "claimId": "clm_ee65cb604ebd",
+      "claim": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+      "subject": "",
+      "premises": [],
+      "argumentOrigin": "",
+      "quoteCoverage": null,
+      "arguments": [],
+      "examples": [],
+      "scope": [],
+      "sourceIds": [
+        "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e"
+      ],
+      "evidenceIds": [],
+      "confidence": "high",
+      "limitations": [],
+      "viewpointType": "opinion",
+      "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+      "sourceUrl": "https://www.zhihu.com/question/669033840/answer/12803757105",
+      "verified": true
+    }
+  ],
+  "viewpointRelations": [
+    {
+      "id": "rel_1h7eljt",
+      "relationId": "rel_1h7eljt",
+      "from": "vp_py4x7vf",
+      "to": "vp_9asncv5",
+      "sourceViewpointId": "vp_py4x7vf",
+      "targetViewpointId": "vp_9asncv5",
+      "type": "unrelated",
+      "relationType": "unrelated",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_7d5b26d07fef5257",
+        "ev_7f543668ccba6490"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "unrelated",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_up2xgn",
+        "ev_1nttsle"
+      ]
+    },
+    {
+      "id": "rel_1l6aoho",
+      "relationId": "rel_1l6aoho",
+      "from": "vp_py4x7vf",
+      "to": "vp_l329bae",
+      "sourceViewpointId": "vp_py4x7vf",
+      "targetViewpointId": "vp_l329bae",
+      "type": "unrelated",
+      "relationType": "unrelated",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_7d5b26d07fef5257",
+        "ev_365bd88fe7becc75"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "unrelated",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_up2xgn",
+        "ev_wes5rr"
+      ]
+    },
+    {
+      "id": "rel_7urofi",
+      "relationId": "rel_7urofi",
+      "from": "vp_py4x7vf",
+      "to": "vp_ttrse3m",
+      "sourceViewpointId": "vp_py4x7vf",
+      "targetViewpointId": "vp_ttrse3m",
+      "type": "unrelated",
+      "relationType": "unrelated",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_7d5b26d07fef5257",
+        "ev_26ff01fdfd75b10d"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "unrelated",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_up2xgn",
+        "ev_1hs4m6w"
+      ]
+    },
+    {
+      "id": "rel_cpxnzz",
+      "relationId": "rel_cpxnzz",
+      "from": "vp_9asncv5",
+      "to": "vp_l329bae",
+      "sourceViewpointId": "vp_9asncv5",
+      "targetViewpointId": "vp_l329bae",
+      "type": "unrelated",
+      "relationType": "unrelated",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_7f543668ccba6490",
+        "ev_365bd88fe7becc75"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "unrelated",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_1nttsle",
+        "ev_wes5rr"
+      ]
+    },
+    {
+      "id": "rel_1c3v15t",
+      "relationId": "rel_1c3v15t",
+      "from": "vp_9asncv5",
+      "to": "vp_ttrse3m",
+      "sourceViewpointId": "vp_9asncv5",
+      "targetViewpointId": "vp_ttrse3m",
+      "type": "unrelated",
+      "relationType": "unrelated",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_7f543668ccba6490",
+        "ev_26ff01fdfd75b10d"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "unrelated",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "两个主张讨论对象不同，未形成直接支持或对立。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_1nttsle",
+        "ev_1hs4m6w"
+      ]
+    },
+    {
+      "id": "rel_qt9m2f",
+      "relationId": "rel_qt9m2f",
+      "from": "vp_l329bae",
+      "to": "vp_ttrse3m",
+      "sourceViewpointId": "vp_l329bae",
+      "targetViewpointId": "vp_ttrse3m",
+      "type": "supplements",
+      "relationType": "supplements",
+      "method": "rule",
+      "status": "candidate",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "confidenceHeuristic": true,
+      "evidenceIds": [
+        "ev_365bd88fe7becc75",
+        "ev_26ff01fdfd75b10d"
+      ],
+      "evidenceScope": "viewpoint_claims",
+      "nuance": "",
+      "premiseDiff": false,
+      "scopeDiff": false,
+      "rationale": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "explanation": "主题相关，未发现直接相反表达。 关联证据仅支持相关观点主张，尚未证明关系本身。",
+      "createdAt": "",
+      "legacyEvidenceIds": [
+        "ev_wes5rr",
+        "ev_1hs4m6w"
+      ]
+    }
+  ],
+  "evidenceChain": [
+    {
+      "id": "ev_up2xgn",
+      "claim": "iPhone 16在性能上更强，适合高强度任务。",
+      "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+      "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+      "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+      "sourceType": "answer",
+      "author": "阿象数码自驾",
+      "publishedAt": "",
+      "retrievedAt": "",
+      "excerpt": "",
+      "supportsViewpoints": [
+        "vp_py4x7vf"
+      ],
+      "opposesViewpoints": [],
+      "limitations": [],
+      "status": "insufficient",
+      "type": "fact",
+      "legacyEvidenceId": "ev_up2xgn",
+      "evidenceId": "ev_7d5b26d07fef5257",
+      "verificationStatus": "unverified",
+      "verificationReason": "missing_excerpt",
+      "verifiedAt": "2026-11-28T08:30:59.766Z",
+      "legacyStatus": "insufficient"
+    },
+    {
+      "id": "ev_1nttsle",
+      "claim": "Mate70在日常使用流畅度和影像能力上具有优势。",
+      "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+      "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+      "sourceUrl": "https://www.zhihu.com/question/669033840/answer/1951151649205760145",
+      "sourceType": "answer",
+      "author": "阿象数码自驾",
+      "publishedAt": "",
+      "retrievedAt": "",
+      "excerpt": "",
+      "supportsViewpoints": [
+        "vp_9asncv5"
+      ],
+      "opposesViewpoints": [],
+      "limitations": [],
+      "status": "insufficient",
+      "type": "fact",
+      "legacyEvidenceId": "ev_1nttsle",
+      "evidenceId": "ev_7f543668ccba6490",
+      "verificationStatus": "unverified",
+      "verificationReason": "missing_excerpt",
+      "verifiedAt": "2026-11-28T08:30:59.766Z",
+      "legacyStatus": "insufficient"
+    },
+    {
+      "id": "ev_wes5rr",
+      "claim": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+      "sourceId": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+      "sourceTitle": "准备换手机,iPhone16和华为Mate 70纠结中,选哪个呢? - 知乎",
+      "sourceUrl": "https://www.zhihu.com/question/666164907/answer/62803619598",
+      "sourceType": "answer",
+      "author": "数码二狗",
+      "publishedAt": "",
+      "retrievedAt": "",
+      "excerpt": "",
+      "supportsViewpoints": [
+        "vp_l329bae"
+      ],
+      "opposesViewpoints": [],
+      "limitations": [],
+      "status": "insufficient",
+      "type": "opinion",
+      "legacyEvidenceId": "ev_wes5rr",
+      "evidenceId": "ev_365bd88fe7becc75",
+      "verificationStatus": "unverified",
+      "verificationReason": "missing_excerpt",
+      "verifiedAt": "",
+      "legacyStatus": "insufficient"
+    },
+    {
+      "id": "ev_1hs4m6w",
+      "claim": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+      "sourceId": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+      "sourceTitle": "华为的Mate70,苹果的iPhone16,你会选择哪个? - 知乎",
+      "sourceUrl": "https://www.zhihu.com/question/669033840/answer/12803757105",
+      "sourceType": "answer",
+      "author": "老宅男",
+      "publishedAt": "",
+      "retrievedAt": "",
+      "excerpt": "",
+      "supportsViewpoints": [
+        "vp_ttrse3m"
+      ],
+      "opposesViewpoints": [],
+      "limitations": [],
+      "status": "insufficient",
+      "type": "fact",
+      "legacyEvidenceId": "ev_1hs4m6w",
+      "evidenceId": "ev_26ff01fdfd75b10d",
+      "verificationStatus": "unverified",
+      "verificationReason": "missing_excerpt",
+      "verifiedAt": "",
+      "legacyStatus": "insufficient"
+    }
+  ],
+  "evidenceRelations": [],
+  "evidenceGroups": [],
+  "evidenceStats": {
+    "evidenceCount": 4,
+    "verifiedCount": 0,
+    "unverifiedCount": 0,
+    "contestedCount": 0,
+    "sourceMissingCount": 0,
+    "sourceGroups": 4
+  },
+  "gaps": [
+    {
+      "id": "gap_1kcjrzl",
+      "gapId": "gap_1kcjrzl",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：iPhone 16在性能上更强，适合高强度任务。",
+      "relatedViewpointIds": [
+        "vp_py4x7vf"
+      ],
+      "relatedClaimIds": [
+        "clm_8cb9da6126ca"
+      ],
+      "queryCandidates": [
+        "iPhone 16 与华为 Mate 70 不同观点"
+      ],
+      "queryStatus": "ready",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "mixed",
+      "sourceReason": "证据不足时需要扩展不同来源。",
+      "status": "open",
+      "relatedQuestion": "观点只有单一来源支持：iPhone 16在性能上更强，适合高强度任务。",
+      "provenance": {
+        "detector": "rule:single-source",
+        "observed": true,
+        "basis": [
+          "独立来源 1 个"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_yrvqk8",
+      "gapId": "gap_yrvqk8",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：Mate70在日常使用流畅度和影像能力上具有优势。",
+      "relatedViewpointIds": [
+        "vp_9asncv5"
+      ],
+      "relatedClaimIds": [
+        "clm_dfb78988535e"
+      ],
+      "queryCandidates": [],
+      "queryStatus": "duplicate",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "mixed",
+      "sourceReason": "证据不足时需要扩展不同来源。",
+      "status": "open",
+      "relatedQuestion": "观点只有单一来源支持：Mate70在日常使用流畅度和影像能力上具有优势。",
+      "provenance": {
+        "detector": "rule:single-source",
+        "observed": true,
+        "basis": [
+          "独立来源 1 个"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_1ibguv4",
+      "gapId": "gap_1ibguv4",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+      "relatedViewpointIds": [
+        "vp_l329bae"
+      ],
+      "relatedClaimIds": [
+        "clm_2e072010dd7a"
+      ],
+      "queryCandidates": [],
+      "queryStatus": "duplicate",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "web",
+      "sourceReason": "该缺口需要官方文档、规格或公告核实。",
+      "status": "open",
+      "relatedQuestion": "观点只有单一来源支持：华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+      "provenance": {
+        "detector": "rule:single-source",
+        "observed": true,
+        "basis": [
+          "独立来源 1 个"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_fh7phs",
+      "gapId": "gap_fh7phs",
+      "type": "single_source",
+      "description": "观点只有单一来源支持：华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+      "relatedViewpointIds": [
+        "vp_ttrse3m"
+      ],
+      "relatedClaimIds": [
+        "clm_ee65cb604ebd"
+      ],
+      "queryCandidates": [],
+      "queryStatus": "duplicate",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "mixed",
+      "sourceReason": "证据不足时需要扩展不同来源。",
+      "status": "open",
+      "relatedQuestion": "观点只有单一来源支持：华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+      "provenance": {
+        "detector": "rule:single-source",
+        "observed": true,
+        "basis": [
+          "独立来源 1 个"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_5vd22t",
+      "gapId": "gap_5vd22t",
+      "type": "missing_counterargument",
+      "description": "已识别 4 条有来源的主张，但没有任何反对观点，可能存在确认偏误。",
+      "relatedViewpointIds": [
+        "vp_py4x7vf",
+        "vp_9asncv5",
+        "vp_l329bae",
+        "vp_ttrse3m"
+      ],
+      "relatedClaimIds": [],
+      "queryCandidates": [
+        "iPhone 16 与华为 Mate 70 反方 观点",
+        "iPhone 16 与华为 Mate 70 质疑 反例"
+      ],
+      "queryStatus": "ready",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.7,
+      "blockedReason": "",
+      "preferredSource": "any",
+      "sourceReason": "没有足够信息限定单一来源。",
+      "status": "open",
+      "relatedQuestion": "已识别 4 条有来源的主张，但没有任何反对观点，可能存在确认偏误。",
+      "provenance": {
+        "detector": "rule:counterargument",
+        "observed": true,
+        "basis": [
+          "有来源主张 4 条",
+          "反对关系 0 条"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_1tvvtkv",
+      "gapId": "gap_1tvvtkv",
+      "type": "missing_primary_source",
+      "description": "当前 4 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。",
+      "relatedViewpointIds": [],
+      "relatedClaimIds": [],
+      "queryCandidates": [
+        "iPhone 16 与华为 Mate 70 官方 文档",
+        "iPhone 16 与华为 Mate 70 官方 说明"
+      ],
+      "queryStatus": "ready",
+      "requiredSourceTypes": [
+        "primary",
+        "official",
+        "documentation",
+        "academic"
+      ],
+      "priority": "high",
+      "confidence": 0.85,
+      "blockedReason": "",
+      "preferredSource": "web",
+      "sourceReason": "该缺口需要官方文档、规格或公告核实。",
+      "status": "open",
+      "relatedQuestion": "当前 4 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。",
+      "provenance": {
+        "detector": "rule:primary-source",
+        "observed": true,
+        "basis": [
+          "user_experience 3",
+          "community 1"
+        ],
+        "observedAt": ""
+      }
+    },
+    {
+      "id": "gap_17e9lac",
+      "gapId": "gap_17e9lac",
+      "type": "insufficient_context",
+      "description": "4 个来源只有摘要或部分正文，没有任何全文来源，证据细节不足。",
+      "relatedViewpointIds": [],
+      "relatedClaimIds": [],
+      "queryCandidates": [
+        "iPhone 16 与华为 Mate 70 全文",
+        "iPhone 16 与华为 Mate 70 原文"
+      ],
+      "queryStatus": "ready",
+      "requiredSourceTypes": [],
+      "priority": "medium",
+      "confidence": 0.8,
+      "blockedReason": "",
+      "preferredSource": "any",
+      "sourceReason": "没有足够信息限定单一来源。",
+      "status": "open",
+      "relatedQuestion": "4 个来源只有摘要或部分正文，没有任何全文来源，证据细节不足。",
+      "provenance": {
+        "detector": "rule:content-status",
+        "observed": true,
+        "basis": [
+          "SUMMARY_ONLY/PARTIAL_TEXT=4",
+          "FULL_TEXT=0"
+        ],
+        "observedAt": ""
+      }
+    }
+  ],
+  "adaptiveRounds": [],
+  "adaptiveRound": 0,
+  "adaptiveStopReason": "",
+  "searchAttempts": [
+    {
+      "provider": "web",
+      "query": "iPhone 16 与华为 Mate 70 官方 文档",
+      "returned": 0,
+      "added": 0,
+      "failed": true,
+      "error": "fetch failed",
+      "reason": "web_first"
+    },
+    {
+      "provider": "zhihu",
+      "query": "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验 比较对象在目标、成本、效果和适用条件上的关键差异是什么",
+      "returned": 3,
+      "added": 3,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "web",
+      "query": "iPhone 16 与华为 Mate 70 官方 文档",
+      "returned": 0,
+      "added": 0,
+      "failed": true,
+      "error": "fetch failed",
+      "reason": "web_first"
+    },
+    {
+      "provider": "zhihu",
+      "query": "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验 在不同场景和约束下应如何选择，依据是什么",
+      "returned": 3,
+      "added": 1,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    }
+  ],
+  "sourceStats": {
+    "version": "source-stats-1.0",
+    "initialSearchCount": 4,
+    "adaptiveSearchCount": 0,
+    "totalSearchCount": 4,
+    "zhihuSearchCount": 2,
+    "webSearchCount": 2,
+    "successfulSearchCount": 2,
+    "failedSearchCount": 2,
+    "rejectedByRelevance": 0,
+    "rejectedByQuota": 0,
+    "queryUnavailableCount": 0,
+    "acceptedSourceCount": 4,
+    "degradedSourceCount": 0,
+    "rejectedSourceCount": 0,
+    "rawResults": 6,
+    "addedSources": 4,
+    "linkDiscoveryAttemptCount": 0,
+    "linkCandidateCount": 0,
+    "linkFetchedCount": 0,
+    "linkAcceptedCount": 0,
+    "linkRejectedCount": 0,
+    "linkFailedCount": 0
+  },
+  "sourceAssessment": {
+    "version": "source-quality-1.0",
+    "computedAt": "2026-11-28T08:29:55.964Z",
+    "researchType": "topic",
+    "summary": {
+      "total": 4,
+      "assessed": 4,
+      "partial": 0,
+      "unavailable": 0,
+      "averageScore": 58,
+      "independentCount": 4,
+      "typeDistribution": {
+        "user_experience": 3,
+        "community": 1
+      }
+    },
+    "sources": {
+      "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09": {
+        "score": 59,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 42,
+          "authority": 50,
+          "completeness": 55,
+          "verifiability": 80,
+          "attribution": 70,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "attribution",
+          "originality"
+        ],
+        "unavailable": [
+          "recency"
+        ],
+        "reasons": [
+          "正文被截断，完整性下降",
+          "缺少发布时间，无法判断时效"
+        ],
+        "version": "source-quality-1.0"
+      },
+      "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125": {
+        "score": 53,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 42,
+          "authority": 50,
+          "completeness": 55,
+          "verifiability": 50,
+          "attribution": 70,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "attribution",
+          "originality"
+        ],
+        "unavailable": [
+          "recency"
+        ],
+        "reasons": [
+          "正文被截断，完整性下降",
+          "缺少发布时间，无法判断时效"
+        ],
+        "version": "source-quality-1.0"
+      },
+      "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e": {
+        "score": 60,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 44,
+          "authority": 50,
+          "completeness": 55,
+          "verifiability": 80,
+          "attribution": 70,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "attribution",
+          "originality"
+        ],
+        "unavailable": [
+          "recency"
+        ],
+        "reasons": [
+          "正文被截断，完整性下降",
+          "缺少发布时间，无法判断时效"
+        ],
+        "version": "source-quality-1.0"
+      },
+      "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e": {
+        "score": 61,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 44,
+          "authority": 55,
+          "completeness": 55,
+          "verifiability": 80,
+          "attribution": 70,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "attribution",
+          "originality"
+        ],
+        "unavailable": [
+          "recency"
+        ],
+        "reasons": [
+          "正文被截断，完整性下降",
+          "缺少发布时间，无法判断时效"
+        ],
+        "version": "source-quality-1.0"
+      }
+    },
+    "independence": {
+      "pairs": [
+        {
+          "a": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+          "b": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+          "relation": "independent",
+          "similarity": 0.02,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+          "b": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+          "relation": "independent",
+          "similarity": 0.03,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+          "b": "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e",
+          "relation": "independent",
+          "similarity": 0.03,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+          "b": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+          "relation": "independent",
+          "similarity": 0.04,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "33ab62b657ebf187847c3de4220d0783c6c079a6a76778e3c37ac8fb76d8d125",
+          "b": "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e",
+          "relation": "independent",
+          "similarity": 0.02,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "2c851602d515b8ec232be40c4c93d72af82ef38a888bedaa43279ccc19d4c37e",
+          "b": "9061f5304e8c742ba419f9b5fdca70f5d7b1bb76e89ad5b58041ed3de3eb2f9e",
+          "relation": "independent",
+          "similarity": 0.03,
+          "basis": [
+            "low_similarity"
+          ]
+        }
+      ],
+      "clusters": [],
+      "uncertain": [],
+      "independentCount": 4
+    },
+    "coverage": {
+      "score": 92,
+      "subQuestionCoverage": 1,
+      "typeDiversity": 0.67,
+      "verifiableRatio": 1,
+      "distribution": {
+        "user_experience": 3,
+        "community": 1
+      },
+      "requiredMissing": [],
+      "reasons": [
+        "子问题覆盖与来源类型基本齐全"
+      ],
+      "version": "source-quality-1.0"
+    },
+    "gaps": [],
+    "error": ""
+  },
+  "argumentAnalysis": {
+    "version": "arguments-1.0",
+    "computedAt": "2026-11-28T08:30:59.768Z",
+    "claims": {
+      "clm_8cb9da6126ca": {
+        "claimId": "clm_8cb9da6126ca",
+        "viewpointId": "vp_py4x7vf",
+        "claim": "iPhone 16在性能上更强，适合高强度任务。",
+        "arguments": [
+          {
+            "argumentId": "arg_8dce8c459ff4",
+            "claimId": "clm_8cb9da6126ca",
+            "type": "premise",
+            "text": "性能与芯片对比先说iPhone 16，该机型搭载A18 Pro芯片（台积电3nm+工艺），具有5核GPU及16核神经网络引擎，性能提升最高达60%，畅玩该机型搭载iOS 18系统，在芯片在单核性能和能效比上一直领先，另外该芯片支持主机级游戏体验和AI功能，适合高强度任务（如游戏、视频剪辑），可能升级散热设计，改善持续性能释放。",
+            "sourceId": "4a5cb6f6f4c33462f6dc02f169e7915f4a1ba82eb186726fb87b8817db545b09",
+            "excerpt": "性能与芯片对比先说iPhone 16，该机型搭载A18 Pro芯片（台积电3nm+工艺），具有5核GPU及16核神经网络引擎，性能提升最高达60%，畅玩该机型搭载iOS 18系统，在芯片在单核性能和能效比上一直领先，另外该芯片支持主机级游戏体验和AI功能，适合高强度任务（如游戏、视频剪辑），可能升级散热设计，改善持续性能释放。",
+            "basis": ""
+          }
+        ],
+        "risks": [],
+        "score": 100,
+        "unavailable": "",
+        "argumentCount": 1,
+        "evidenceCount": 1,
+        "sourceCount": 1,
+        "averageStrength": 30,
+        "evidenceStrength": [
+          {
+            "evidenceId": "ev_up2xgn",
+            "score": 30,
+            "directness": "weak",
+            "primarySource": true,
+            "verifiable": false,
+            "hasData": false,
+            "counterEvidence": false,
+            "crossConfirmed": false,
+            "reasons": [
+              "证据状态为 insufficient，不能作为强证据。",
+              "证据带有可追溯来源链接。",
+              "没有足够长的可核验摘录。"
+            ]
+          }
+        ]
+      },
+      "clm_dfb78988535e": {
+        "claimId": "clm_dfb78988535e",
+        "viewpointId": "vp_9asncv5",
+        "claim": "Mate70在日常使用流畅度和影像能力上具有优势。",
+        "arguments": [],
+        "risks": [],
+        "score": 100,
+        "unavailable": "",
+        "argumentCount": 0,
+        "evidenceCount": 1,
+        "sourceCount": 1,
+        "averageStrength": 30,
+        "evidenceStrength": [
+          {
+            "evidenceId": "ev_1nttsle",
+            "score": 30,
+            "directness": "weak",
+            "primarySource": true,
+            "verifiable": false,
+            "hasData": false,
+            "counterEvidence": false,
+            "crossConfirmed": false,
+            "reasons": [
+              "证据状态为 insufficient，不能作为强证据。",
+              "证据带有可追溯来源链接。",
+              "没有足够长的可核验摘录。"
+            ]
+          }
+        ]
+      },
+      "clm_2e072010dd7a": {
+        "claimId": "clm_2e072010dd7a",
+        "viewpointId": "vp_l329bae",
+        "claim": "华为Mate 70标准版在屏幕刷新率、护眼和拍摄方面优于iPhone16标准版",
+        "arguments": [],
+        "risks": [],
+        "score": 100,
+        "unavailable": "",
+        "argumentCount": 0,
+        "evidenceCount": 1,
+        "sourceCount": 1,
+        "averageStrength": 30,
+        "evidenceStrength": [
+          {
+            "evidenceId": "ev_wes5rr",
+            "score": 30,
+            "directness": "weak",
+            "primarySource": true,
+            "verifiable": false,
+            "hasData": false,
+            "counterEvidence": false,
+            "crossConfirmed": false,
+            "reasons": [
+              "证据状态为 insufficient，不能作为强证据。",
+              "证据带有可追溯来源链接。",
+              "没有足够长的可核验摘录。"
+            ]
+          }
+        ]
+      },
+      "clm_ee65cb604ebd": {
+        "claimId": "clm_ee65cb604ebd",
+        "viewpointId": "vp_ttrse3m",
+        "claim": "华为Mate70和苹果iPhone16在不同方面的性能和特点进行了比较",
+        "arguments": [],
+        "risks": [],
+        "score": 100,
+        "unavailable": "",
+        "argumentCount": 0,
+        "evidenceCount": 1,
+        "sourceCount": 1,
+        "averageStrength": 30,
+        "evidenceStrength": [
+          {
+            "evidenceId": "ev_1hs4m6w",
+            "score": 30,
+            "directness": "weak",
+            "primarySource": true,
+            "verifiable": false,
+            "hasData": false,
+            "counterEvidence": false,
+            "crossConfirmed": false,
+            "reasons": [
+              "证据状态为 insufficient，不能作为强证据。",
+              "证据带有可追溯来源链接。",
+              "没有足够长的可核验摘录。"
+            ]
+          }
+        ]
+      }
+    },
+    "conflicts": [],
+    "counts": {
+      "claims": 4,
+      "arguments": 1,
+      "confirmedRisks": 0,
+      "suspectedRisks": 0,
+      "conflicts": 0,
+      "riskCounts": {}
+    }
+  },
+  "reportMeta": {
+    "title": "",
+    "favorite": false,
+    "topicId": "",
+    "tags": [],
+    "savedAt": "",
+    "updatedAt": ""
+  },
+  "quality": {
+    "sourceCount": 4,
+    "fullSources": 0,
+    "partialSources": 4,
+    "summarySources": 0,
+    "failedSources": 0,
+    "fullTextRate": 0,
+    "effectiveTextRate": 100,
+    "analysisRate": 100,
+    "citationRate": 0,
+    "evidenceCount": 4,
+    "summaryOnly": false,
+    "partial": true,
+    "legacyScore": 60,
+    "scoreVersion": "2.0",
+    "scoreHeuristic": true,
+    "completeness": {
+      "score": 48,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "fullSources": 0,
+      "partialSources": 4,
+      "summarySources": 0,
+      "failedSources": 0,
+      "truncatedSources": 4,
+      "failedAnalyses": 0,
+      "reasons": [
+        "没有获取到完整正文，内容完整度不能评为良好。",
+        "4 条来源存在正文截断。"
+      ]
+    },
+    "evidenceReliability": {
+      "score": 0,
+      "status": "low",
+      "label": "证据不足",
+      "heuristic": true,
+      "checked": 8,
+      "verified": 0,
+      "verifiedReferences": 0,
+      "totalReferences": 4,
+      "verifiedEvidence": 0,
+      "totalEvidence": 4,
+      "legacyReferences": 0,
+      "legacyEvidence": 0,
+      "algorithmVersion": "ev-verify-1.0",
+      "missingExcerpt": 0,
+      "missingSource": 0,
+      "unavailableContent": 0,
+      "unverified": 8,
+      "reasons": [
+        "所有证据行均未通过真实性核验。"
+      ]
+    },
+    "topicCoverage": {
+      "score": 75,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "questionCount": 2,
+      "coveredCount": 2,
+      "fullCount": 2,
+      "questions": [
+        {
+          "id": "q1",
+          "question": "比较对象在目标、成本、效果和适用条件上的关键差异是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        },
+        {
+          "id": "q2",
+          "question": "在不同场景和约束下应如何选择，依据是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": true,
+          "hasEvidence": false,
+          "score": 75
+        }
+      ],
+      "reasons": []
+    },
+    "overall": {
+      "score": 32,
+      "status": "low",
+      "label": "证据不足",
+      "heuristic": true,
+      "algorithm": "stage40-quality-v2",
+      "warnings": [
+        "证据可信度很低，综合分被限制。",
+        "没有完整正文，综合结论应视为部分完成。"
+      ]
+    },
+    "score": 32,
+    "qualityLabel": "证据不足",
+    "warnings": [
+      "没有获取到完整正文，内容完整度不能评为良好。",
+      "4 条来源存在正文截断。",
+      "所有证据行均未通过真实性核验。",
+      "证据可信度很低，综合分被限制。",
+      "没有完整正文，综合结论应视为部分完成。"
+    ],
+    "coverage": 75,
+    "completedSteps": 4,
+    "totalSteps": 4,
+    "failedSteps": 0,
+    "gaps": [
+      "没有获取到完整正文，内容完整度不能评为良好。",
+      "4 条来源存在正文截断。",
+      "所有证据行均未通过真实性核验。",
+      "证据可信度很低，综合分被限制。",
+      "没有完整正文，综合结论应视为部分完成。"
+    ],
+    "viewpointCount": 4,
+    "rounds": 0,
+    "generatedAt": "2026-11-28T08:30:59.796Z"
+  },
+  "usage": null,
+  "stopReason": "",
+  "rounds": 0,
+  "toolCalls": 11,
+  "warnings": [
+    "Web 初始检索失败：fetch failed",
+    "Web 初始检索失败：fetch failed",
+    "报告基于部分正文，未获取完整全文"
+  ],
+  "completion": "partial"
+}

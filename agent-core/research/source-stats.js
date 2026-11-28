@@ -29,7 +29,38 @@ export const SOURCE_STAT_KEYS = [
   "rejectedSourceCount",
   "rawResults",
   "addedSources",
+  // P1.6-C P0：首页深链发现的计数。候选数 ≠ 成功抓取数 ≠ 有效来源数。
+  "linkDiscoveryAttemptCount",
+  "linkCandidateCount",
+  "linkFetchedCount",
+  "linkAcceptedCount",
+  "linkRejectedCount",
+  "linkFailedCount",
 ];
+
+/**
+ * P1.6-C P0：记录一次首页深链发现。
+ * - candidates：本次从首页 HTML 解析出的同域候选数（不是成功抓取数）
+ * - fetched：实际发起抓取的候选数（消耗了网络配额）
+ * - accepted：通过现有资格检查、替换进来源记录的数量
+ * - rejected：抓到了但没通过内容形态/相关性/完整性检查
+ * - failed：抓取失败（网络/安全/超时）
+ * 失败与候选都不计入 addedSources，避免把“发现了链接”冒充“获得来源”。
+ */
+export function recordLinkDiscovery(stats, payload = {}) {
+  const base = stats && typeof stats === "object" ? { ...stats } : zero();
+  if (!Number.isFinite(Number(base.linkDiscoveryAttemptCount))) base.linkDiscoveryAttemptCount = 0;
+  for (const key of ["linkCandidateCount", "linkFetchedCount", "linkAcceptedCount", "linkRejectedCount", "linkFailedCount"]) {
+    if (!Number.isFinite(Number(base[key]))) base[key] = 0;
+  }
+  base.linkDiscoveryAttemptCount += Number(payload.attempted) || 0;
+  base.linkCandidateCount += Number(payload.candidates) || 0;
+  base.linkFetchedCount += Number(payload.fetched) || 0;
+  base.linkAcceptedCount += Number(payload.accepted) || 0;
+  base.linkRejectedCount += Number(payload.rejected) || 0;
+  base.linkFailedCount += Number(payload.failed) || 0;
+  return base;
+}
 
 /** 历史字段 → 新字段（只在旧任务里做等价映射）。 */
 const LEGACY_MAP = {

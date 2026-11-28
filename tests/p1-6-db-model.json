@@ -1,0 +1,156 @@
+{
+  "id": "research_cf5365256b8e4fb183e45247",
+  "goal": "Node.js 24 的官方发布说明与性能基准数据",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 336021,
+  "generationMethod": "local_analysis_fallback",
+  "provider": null,
+  "sources": [
+    {
+      "url": "https://nodejs.org/docs/latest/api/",
+      "provider": "web",
+      "type": "documentation",
+      "contentStatus": "FULL_TEXT",
+      "eligible": true,
+      "kind": "official_doc"
+    },
+    {
+      "url": "https://node.org.cn/docs/latest/api/",
+      "provider": "web",
+      "type": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "eligible": true,
+      "kind": "official_doc"
+    },
+    {
+      "url": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+      "provider": "web",
+      "type": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "eligible": true,
+      "kind": "article"
+    },
+    {
+      "url": "https://zhuanlan.zhihu.com/p/1916831666162365532",
+      "provider": "zhihu",
+      "type": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "eligible": false,
+      "kind": "article"
+    }
+  ],
+  "citationChecks": {
+    "checked": 4,
+    "verified": 3,
+    "unverified": 1,
+    "missing_source": 0,
+    "missing_excerpt": 0,
+    "content_unavailable": 0,
+    "excerpt_mismatch": 0,
+    "url_mismatch": 0,
+    "excerpt_hidden": 0,
+    "invalid_source_id": 0,
+    "summary_only_source": 0,
+    "unsupported_content_type": 1,
+    "excerpt_borrowed": 0,
+    "evidence_checked": 4,
+    "evidence_verified": 4,
+    "evidence_unverified": 0,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 0,
+    "evidence_invalid_source_id": 0
+  },
+  "references": [
+    {
+      "sourceId": "https://nodejs.org/zh-cn",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 300,
+      "excerptOrigin": "located_snippet",
+      "extractionStatus": "verbatim",
+      "hasExcerptRaw": false,
+      "excerptRawLength": 0,
+      "matchMode": "exact"
+    },
+    {
+      "sourceId": "https://node.org.cn/",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 297,
+      "excerptOrigin": "located_snippet",
+      "extractionStatus": "verbatim",
+      "hasExcerptRaw": false,
+      "excerptRawLength": 0,
+      "matchMode": "exact"
+    },
+    {
+      "sourceId": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 300,
+      "excerptOrigin": "located_snippet",
+      "extractionStatus": "verbatim",
+      "hasExcerptRaw": false,
+      "excerptRawLength": 0,
+      "matchMode": "exact"
+    },
+    {
+      "sourceId": "c919fec7398a06639ccd786b13025b4727c57e5378fceec9cdc7a9aa2fba2723",
+      "status": "unverified",
+      "reason": "unsupported_content_type",
+      "excerptLength": 0,
+      "excerptOrigin": "located_snippet",
+      "extractionStatus": "summary_only",
+      "hasExcerptRaw": true,
+      "excerptRawLength": 300,
+      "matchMode": null
+    }
+  ],
+  "hiddenReferences": 1,
+  "verifiedReferences": 3,
+  "evidence": [
+    {
+      "evidenceId": "ev_609440f3d01ba914",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 300,
+      "supportingSourceIds": [
+        "https://nodejs.org/zh-cn"
+      ],
+      "invalidSourceIds": []
+    },
+    {
+      "evidenceId": "ev_a6681de23de41d71",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 297,
+      "supportingSourceIds": [
+        "https://node.org.cn/"
+      ],
+      "invalidSourceIds": []
+    },
+    {
+      "evidenceId": "ev_e568f1c81e1b94b4",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 300,
+      "supportingSourceIds": [
+        "https://www.runoob.com/nodejs/nodejs-tutorial.html"
+      ],
+      "invalidSourceIds": []
+    },
+    {
+      "evidenceId": "ev_1b2562cf81fb6070",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 300,
+      "supportingSourceIds": [
+        "c919fec7398a06639ccd786b13025b4727c57e5378fceec9cdc7a9aa2fba2723"
+      ],
+      "invalidSourceIds": []
+    }
+  ],
+  "reportInvalidSourceIds": [],
+  "evidenceInvalidSourceCount": null
+}

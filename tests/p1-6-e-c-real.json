@@ -1,0 +1,54 @@
+{
+  "taskId": "research_5e77acc3e6574c6ca7018678",
+  "status": "completed",
+  "completion": "complete",
+  "elapsedMs": 145352,
+  "sourceCount": 3,
+  "sources": [
+    {
+      "id": "https://nodejs.org/zh-cn",
+      "url": "https://nodejs.org/docs/latest/api/",
+      "originalUrl": "https://nodejs.org/zh-cn",
+      "finalUrl": "https://nodejs.org/docs/latest/api/",
+      "deepLinkUrl": "https://nodejs.org/docs/latest/api/",
+      "canonicalSourceId": "src_c82e90513a5d030a",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "https://node.org.cn/",
+      "url": "https://node.org.cn/docs/latest/api/",
+      "originalUrl": "https://node.org.cn/",
+      "finalUrl": "https://node.org.cn/docs/latest/api/",
+      "deepLinkUrl": "https://node.org.cn/docs/latest/api/",
+      "canonicalSourceId": "src_fe2ac75ca6615ace",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+      "url": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+      "originalUrl": "",
+      "finalUrl": "",
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_6fe21076206673e6",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    }
+  ],
+  "identity": {
+    "withCanonical": 3,
+    "resolved": 3,
+    "withDeepLink": 2,
+    "idPreserved": true
+  },
+  "evidence": {
+    "count": 4,
+    "canonicalFormat": 4,
+    "withCanonicalSourceIds": 4,
+    "verified": 0
+  }
+}

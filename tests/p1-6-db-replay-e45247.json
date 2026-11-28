@@ -1,0 +1,90 @@
+{
+  "taskId": "research_cf5365256b8e4fb183e45247",
+  "fileUnchanged": true,
+  "checks": {
+    "checked": 4,
+    "verified": 3,
+    "unverified": 1,
+    "missing_source": 0,
+    "missing_excerpt": 0,
+    "content_unavailable": 0,
+    "excerpt_mismatch": 0,
+    "url_mismatch": 0,
+    "excerpt_hidden": 0,
+    "invalid_source_id": 0,
+    "summary_only_source": 0,
+    "unsupported_content_type": 1,
+    "excerpt_borrowed": 0,
+    "evidence_checked": 4,
+    "evidence_hidden": 1,
+    "evidence_verified": 3,
+    "evidence_unverified": 1,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 0,
+    "evidence_invalid_source_id": 0
+  },
+  "references": [
+    {
+      "sourceId": "https://nodejs.org/zh-cn",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 300,
+      "hasExcerptRaw": false,
+      "extractionStatus": "verbatim"
+    },
+    {
+      "sourceId": "https://node.org.cn/",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 297,
+      "hasExcerptRaw": false,
+      "extractionStatus": "verbatim"
+    },
+    {
+      "sourceId": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 300,
+      "hasExcerptRaw": false,
+      "extractionStatus": "verbatim"
+    },
+    {
+      "sourceId": "c919fec7398a06639ccd786b13025b4727c57e5378fceec9cdc7a9aa2fba",
+      "status": "unverified",
+      "reason": "unsupported_content_type",
+      "excerptLength": 0,
+      "hasExcerptRaw": false,
+      "extractionStatus": "summary_only"
+    }
+  ],
+  "evidence": [
+    {
+      "evidenceId": "ev_609440f3d01ba914",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 300,
+      "hasExcerptRaw": false
+    },
+    {
+      "evidenceId": "ev_a6681de23de41d71",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 297,
+      "hasExcerptRaw": false
+    },
+    {
+      "evidenceId": "ev_e568f1c81e1b94b4",
+      "status": "verified",
+      "reason": "exact_excerpt",
+      "excerptLength": 300,
+      "hasExcerptRaw": false
+    },
+    {
+      "evidenceId": "ev_1b2562cf81fb6070",
+      "status": "unverified",
+      "reason": "unsupported_content_type",
+      "excerptLength": 0,
+      "hasExcerptRaw": true
+    }
+  ]
+}

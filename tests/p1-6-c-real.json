@@ -1,0 +1,192 @@
+{
+  "startedAt": "2026-11-28T01:59:15.012Z",
+  "homes": [
+    {
+      "homepage": "https://nodejs.org/",
+      "ok": true,
+      "finalUrl": "https://nodejs.org/en",
+      "redirected": true,
+      "homepageDetected": true,
+      "htmlBytes": 512416,
+      "totalLinks": 48,
+      "candidates": [
+        {
+          "url": "https://nodejs.org/docs/latest/api/",
+          "score": 41,
+          "reason": "docs+anchor_text"
+        },
+        {
+          "url": "https://nodejs.org/blog/release/v26.13.1",
+          "score": 29,
+          "reason": "release"
+        }
+      ],
+      "cacheHitAfterPriming": true,
+      "adopted": [
+        {
+          "via": "deep_link",
+          "requestedUrl": "https://nodejs.org/docs/latest/api/",
+          "finalUrl": "https://nodejs.org/docs/latest/api/",
+          "redirected": false,
+          "redirectChain": [
+            "https://nodejs.org/docs/latest/api/"
+          ],
+          "title": "Index | Node.js v26.13.1 Documentation",
+          "bytes": 18743,
+          "contentLength": 3762,
+          "homepage": false,
+          "contentKind": "official_doc",
+          "contentKindLabel": "官方文档",
+          "evidenceEligible": true,
+          "eligibilityReason": "ok",
+          "ok": true
+        },
+        {
+          "via": "deep_link",
+          "requestedUrl": "https://nodejs.org/blog/release/v26.13.1",
+          "finalUrl": "https://nodejs.org/en/blog/release/v26.13.1",
+          "redirected": true,
+          "redirectChain": [
+            "https://nodejs.org/blog/release/v26.13.1",
+            "https://nodejs.org/en/blog/release/v26.13.1"
+          ],
+          "title": "Node.js — Node.js 26.13.1 (LTS)",
+          "bytes": 295309,
+          "contentLength": 10674,
+          "homepage": false,
+          "contentKind": "article",
+          "contentKindLabel": "文章",
+          "evidenceEligible": true,
+          "eligibilityReason": "ok",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "homepage": "https://www.ibm.com/",
+      "ok": false,
+      "code": "WEB_HTTP_ERROR",
+      "message": "网页返回 404"
+    }
+  ],
+  "direct": [
+    {
+      "via": "direct",
+      "requestedUrl": "https://nodejs.org/docs/latest/api/",
+      "finalUrl": "https://nodejs.org/docs/latest/api/",
+      "redirected": false,
+      "redirectChain": [
+        "https://nodejs.org/docs/latest/api/"
+      ],
+      "title": "Index | Node.js v26.13.1 Documentation",
+      "bytes": 18743,
+      "contentLength": 3762,
+      "homepage": false,
+      "contentKind": "official_doc",
+      "contentKindLabel": "官方文档",
+      "evidenceEligible": true,
+      "eligibilityReason": "ok",
+      "ok": true
+    },
+    {
+      "via": "direct",
+      "requestedUrl": "https://nodejs.org/en/blog/release/v22.11.0",
+      "finalUrl": "https://nodejs.org/en/blog/release/v22.11.0",
+      "redirected": false,
+      "redirectChain": [
+        "https://nodejs.org/en/blog/release/v22.11.0"
+      ],
+      "title": "Node.js — Node.js 22.11.0 (LTS)",
+      "bytes": 278538,
+      "contentLength": 8554,
+      "homepage": false,
+      "contentKind": "navigation",
+      "contentKindLabel": "导航/工具集",
+      "evidenceEligible": false,
+      "eligibilityReason": "content_kind_navigation",
+      "ok": true
+    },
+    {
+      "via": "direct",
+      "requestedUrl": "https://www.ibm.com/think/topics/artificial-intelligence",
+      "finalUrl": "https://www.ibm.com/think/topics/artificial-intelligence",
+      "redirected": false,
+      "redirectChain": [
+        "https://www.ibm.com/think/topics/artificial-intelligence"
+      ],
+      "title": "What Is Artificial Intelligence (AI)? | IBM",
+      "bytes": 269278,
+      "contentLength": 34253,
+      "homepage": false,
+      "contentKind": "article",
+      "contentKindLabel": "文章",
+      "evidenceEligible": false,
+      "eligibilityReason": "relevance_uncertain",
+      "ok": true
+    }
+  ],
+  "locale": [
+    {
+      "url": "https://nodejs.org/zh-cn",
+      "homepage": true,
+      "final": {
+        "via": "direct",
+        "requestedUrl": "https://nodejs.org/zh-cn",
+        "finalUrl": "https://nodejs.org/zh-cn",
+        "redirected": false,
+        "redirectChain": [
+          "https://nodejs.org/zh-cn"
+        ],
+        "title": "Node.js — 在任何地方运行 JavaScript",
+        "bytes": 512371,
+        "contentLength": 3474,
+        "homepage": true,
+        "contentKind": "article",
+        "contentKindLabel": "文章",
+        "evidenceEligible": true,
+        "eligibilityReason": "ok",
+        "ok": true
+      }
+    },
+    {
+      "url": "https://nodejs.org/zh-cn/",
+      "homepage": true
+    },
+    {
+      "url": "https://nodejs.org/en",
+      "homepage": true
+    },
+    {
+      "url": "https://nodejs.org/zh-cn/blog/release/",
+      "homepage": false
+    },
+    {
+      "url": "https://nodejs.org/en/news/item-1",
+      "homepage": false
+    },
+    {
+      "url": "https://dictionary.cambridge.org/",
+      "homepage": true,
+      "final": {
+        "via": "direct",
+        "requestedUrl": "https://dictionary.cambridge.org/",
+        "finalUrl": "https://dictionary.cambridge.org/",
+        "redirected": false,
+        "redirectChain": [
+          "https://dictionary.cambridge.org/"
+        ],
+        "title": "Cambridge Dictionary | English Dictionary, Translations &amp; Thesaurus",
+        "bytes": 253206,
+        "contentLength": 11523,
+        "homepage": true,
+        "contentKind": "homepage",
+        "contentKindLabel": "站点首页",
+        "evidenceEligible": false,
+        "eligibilityReason": "irrelevant",
+        "ok": true
+      }
+    }
+  ],
+  "errors": [],
+  "finishedAt": "2026-11-28T01:59:19.050Z"
+}

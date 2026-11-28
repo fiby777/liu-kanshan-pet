@@ -332,6 +332,25 @@ async function startMockAgentCore(options = {}) {
           extractionMethod: "official_search",
           snippet: "测试摘要",
           analysisStatus: "done",
+          canonicalSourceId: "src_0123456789abcdef",
+          canonicalSourceIdStatus: "resolved",
+          identityVersion: 1,
+          deepLinkUrl: "https://www.zhihu.com/question/1/answer/1",
+        }, {
+          id: "src2",
+          title: "官方文档来源",
+          url: "https://nodejs.org/docs/latest/api/",
+          contentType: "documentation",
+          contentStatus: "FULL_TEXT",
+          availability: "full",
+          sourceMethod: "web_fetch",
+          contentOrigin: "web_fetch",
+          contentLength: 3474,
+          snippet: "Node.js 文档",
+          analysisStatus: "done",
+          canonicalSourceId: "src_fedcba9876543210",
+          canonicalSourceIdStatus: "resolved",
+          identityVersion: 1,
         }];
         task.sourceAnalyses = {
           src1: {

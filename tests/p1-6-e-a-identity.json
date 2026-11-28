@@ -1,0 +1,981 @@
+{
+  "kbVersion": 1,
+  "kbAssetCount": 11,
+  "kbSourceNodes": 0,
+  "kbEvidenceNodes": 0,
+  "tasks": [
+    {
+      "taskId": "research_cf5365256b8e4fb183e45247",
+      "status": "completed",
+      "completion": "partial",
+      "generationMethod": "local_analysis_fallback",
+      "sourceCount": 4,
+      "sources": [
+        {
+          "id": "https://nodejs.org/zh-cn",
+          "idLooksLikeHash": false,
+          "url": "https://nodejs.org/docs/latest/api/",
+          "originalUrl": "https://nodejs.org/zh-cn",
+          "finalUrl": "https://nodejs.org/docs/latest/api/",
+          "redirectChain": [
+            "https://nodejs.org/docs/latest/api/"
+          ],
+          "homepageUrl": "https://nodejs.org/zh-cn",
+          "discovery": {
+            "version": "deep-link-1.0",
+            "attempted": true,
+            "homepageUrl": "https://nodejs.org/zh-cn",
+            "candidateCount": 2,
+            "fetchedCount": 1,
+            "acceptedUrl": "https://nodejs.org/docs/latest/api/",
+            "reason": "deep_link_adopted",
+            "rejected": []
+          },
+          "pageKind": "page",
+          "contentStatus": "FULL_TEXT",
+          "contentRef": "4874e21f8481842a1248aa39b4c1a4488d304787f1cfd07b83b02ca2b29fe8c2",
+          "sourceProvider": "web"
+        },
+        {
+          "id": "https://node.org.cn/",
+          "idLooksLikeHash": false,
+          "url": "https://node.org.cn/docs/latest/api/",
+          "originalUrl": "https://node.org.cn/",
+          "finalUrl": "https://node.org.cn/docs/latest/api/",
+          "redirectChain": [
+            "https://node.org.cn/docs/latest/api/"
+          ],
+          "homepageUrl": "https://node.org.cn/en",
+          "discovery": {
+            "version": "deep-link-1.0",
+            "attempted": true,
+            "homepageUrl": "https://node.org.cn/en",
+            "candidateCount": 2,
+            "fetchedCount": 1,
+            "acceptedUrl": "https://node.org.cn/docs/latest/api/",
+            "reason": "deep_link_adopted",
+            "rejected": []
+          },
+          "pageKind": "page",
+          "contentStatus": "FULL_TEXT",
+          "contentRef": "50dcf2155a860859d2ac2d6acdc6ad03a57decf269d12239db9f9dd4147e7a91",
+          "sourceProvider": "web"
+        },
+        {
+          "id": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+          "idLooksLikeHash": false,
+          "url": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": [],
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": "page",
+          "contentStatus": "FULL_TEXT",
+          "contentRef": "4a92a285dd54550d772a504c0720d570935b71021f6fe2cb5c2109d7b0acf45d",
+          "sourceProvider": "web"
+        },
+        {
+          "id": "c919fec7398a06639ccd786b13025b4727c57e5378fceec9cdc7a9aa2fba2723",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/1916831666162365532",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": [],
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": "page",
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "c919fec7398a06639ccd786b13025b4727c57e5378fceec9cdc7a9aa2fba2723",
+          "sourceProvider": "zhihu"
+        }
+      ],
+      "references": [
+        {
+          "sourceId": "https://nodejs.org/zh-cn",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_609440f3d01ba914",
+          "recomputedEvidenceId": "ev_609440f3d01ba914",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "sourceId": "https://node.org.cn/",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_a6681de23de41d71",
+          "recomputedEvidenceId": "ev_a6681de23de41d71",
+          "excerptLength": 297,
+          "status": "verified"
+        },
+        {
+          "sourceId": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_e568f1c81e1b94b4",
+          "recomputedEvidenceId": "ev_e568f1c81e1b94b4",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "sourceId": "c919fec7398a06639ccd786b13025b4727c57e5378fceec9cdc7a9aa2fba2723",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": null,
+          "recomputedEvidenceId": "ev_ad9a1458417cdcf4",
+          "excerptLength": 0,
+          "status": "unverified"
+        }
+      ],
+      "evidence": [
+        {
+          "evidenceId": "ev_609440f3d01ba914",
+          "supportingSourceIds": [
+            "https://nodejs.org/zh-cn"
+          ],
+          "recomputed": "ev_609440f3d01ba914",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "evidenceId": "ev_a6681de23de41d71",
+          "supportingSourceIds": [
+            "https://node.org.cn/"
+          ],
+          "recomputed": "ev_a6681de23de41d71",
+          "excerptLength": 297,
+          "status": "verified"
+        },
+        {
+          "evidenceId": "ev_e568f1c81e1b94b4",
+          "supportingSourceIds": [
+            "https://www.runoob.com/nodejs/nodejs-tutorial.html"
+          ],
+          "recomputed": "ev_e568f1c81e1b94b4",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "evidenceId": "ev_1b2562cf81fb6070",
+          "supportingSourceIds": [
+            "c919fec7398a06639ccd786b13025b4727c57e5378fceec9cdc7a9aa2fba2723"
+          ],
+          "recomputed": "ev_1b2562cf81fb6070",
+          "excerptLength": 300,
+          "status": "verified"
+        }
+      ],
+      "kb": {
+        "sourceNodes": [],
+        "evidenceNodes": []
+      }
+    },
+    {
+      "taskId": "research_c7309865e840431a9710ac46",
+      "status": "completed",
+      "completion": "partial",
+      "generationMethod": null,
+      "sourceCount": 5,
+      "sources": [
+        {
+          "id": "9cac19011dfb0842bf9e28c41c314cf2c088ca513988557637e8faf48611470f",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/2108579720824632965",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "9cac19011dfb0842bf9e28c41c314cf2c088ca513988557637e8faf48611470f",
+          "sourceProvider": "zhihu"
+        },
+        {
+          "id": "405d0c2e0d8446a03cca48adfa8f01eb52f5d3ff9b6baf5b4e5cd303ab68b200",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/2098454301756617959",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "405d0c2e0d8446a03cca48adfa8f01eb52f5d3ff9b6baf5b4e5cd303ab68b200",
+          "sourceProvider": "zhihu"
+        },
+        {
+          "id": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+          "sourceProvider": "zhihu"
+        },
+        {
+          "id": "https://ai-bot.cn/",
+          "idLooksLikeHash": false,
+          "url": "https://ai-bot.cn/",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "SUMMARY_ONLY",
+          "contentRef": "8f9b08953a9ff886a4dbcfb15e5321639b40cf27a061f830201a1226294768f3",
+          "sourceProvider": "web"
+        },
+        {
+          "id": "https://www.ibm.com/think/topics/artificial-intelligence",
+          "idLooksLikeHash": false,
+          "url": "https://www.ibm.com/think/topics/artificial-intelligence",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "FULL_TEXT",
+          "contentRef": "ef0453b53316fab7121ad1c4f674c5547cddff2a1035df6371f44f23d10c6ae9",
+          "sourceProvider": "web"
+        }
+      ],
+      "references": [
+        {
+          "sourceId": "9cac19011dfb0842bf9e28c41c314cf2c088ca513988557637e8faf48611470f",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_1c5f40dc597a292d",
+          "recomputedEvidenceId": "ev_1c5f40dc597a292d",
+          "excerptLength": 17,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "405d0c2e0d8446a03cca48adfa8f01eb52f5d3ff9b6baf5b4e5cd303ab68b200",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_eb5c9aadf400b87c",
+          "recomputedEvidenceId": "ev_eb5c9aadf400b87c",
+          "excerptLength": 19,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_398cab7b0be596fe",
+          "recomputedEvidenceId": "ev_398cab7b0be596fe",
+          "excerptLength": 19,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "https://ai-bot.cn/",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_6f0606e9124114d7",
+          "recomputedEvidenceId": "ev_6f0606e9124114d7",
+          "excerptLength": 13,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "https://www.ibm.com/think/topics/artificial-intelligence",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_f9108c9f520a897e",
+          "recomputedEvidenceId": "ev_f9108c9f520a897e",
+          "excerptLength": 13,
+          "status": "unverified"
+        }
+      ],
+      "evidence": [
+        {
+          "evidenceId": "ev_9d982d2ed962c7f1",
+          "supportingSourceIds": [
+            "single_source"
+          ],
+          "recomputed": "ev_9d982d2ed962c7f1",
+          "excerptLength": 0,
+          "status": "missing_source"
+        },
+        {
+          "evidenceId": "ev_dd1b8c394223c4c6",
+          "supportingSourceIds": [
+            "single_source"
+          ],
+          "recomputed": "ev_dd1b8c394223c4c6",
+          "excerptLength": 0,
+          "status": "missing_source"
+        },
+        {
+          "evidenceId": "ev_27556824b20281e1",
+          "supportingSourceIds": [
+            "single_source"
+          ],
+          "recomputed": "ev_27556824b20281e1",
+          "excerptLength": 0,
+          "status": "missing_source"
+        }
+      ],
+      "kb": {
+        "sourceNodes": [],
+        "evidenceNodes": []
+      }
+    },
+    {
+      "taskId": "research_ad07a32e98294ed49c0db7f4",
+      "status": "completed",
+      "completion": "partial",
+      "generationMethod": "local_analysis_fallback",
+      "sourceCount": 3,
+      "sources": [
+        {
+          "id": "c919fec7398a06639ccd786b13025b4727c57e5378fceec9cdc7a9aa2fba2723",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/1916831666162365532",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": "page",
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "c919fec7398a06639ccd786b13025b4727c57e5378fceec9cdc7a9aa2fba2723",
+          "sourceProvider": "zhihu"
+        },
+        {
+          "id": "d0ab661aa1241749bb6139b90c0e827685d7ded56e5b29b48ec8c5637e2ce1f3",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/1904877293500892051",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": "page",
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "d0ab661aa1241749bb6139b90c0e827685d7ded56e5b29b48ec8c5637e2ce1f3",
+          "sourceProvider": "zhihu"
+        },
+        {
+          "id": "ad7bad2aef069bd002fdc4f9cdc603aebe1ea1a952519101eae86e4a3d927aa0",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/18776802653",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": "page",
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "ad7bad2aef069bd002fdc4f9cdc603aebe1ea1a952519101eae86e4a3d927aa0",
+          "sourceProvider": "zhihu"
+        }
+      ],
+      "references": [
+        {
+          "sourceId": "c919fec7398a06639ccd786b13025b4727c57e5378fceec9cdc7a9aa2fba2723",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_1b2562cf81fb6070",
+          "recomputedEvidenceId": "ev_1b2562cf81fb6070",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "sourceId": "d0ab661aa1241749bb6139b90c0e827685d7ded56e5b29b48ec8c5637e2ce1f3",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_d5893f07d6476fd5",
+          "recomputedEvidenceId": "ev_d5893f07d6476fd5",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "sourceId": "ad7bad2aef069bd002fdc4f9cdc603aebe1ea1a952519101eae86e4a3d927aa0",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_03a05bfdb24c7a36",
+          "recomputedEvidenceId": "ev_03a05bfdb24c7a36",
+          "excerptLength": 300,
+          "status": "verified"
+        }
+      ],
+      "evidence": [
+        {
+          "evidenceId": "ev_1b2562cf81fb6070",
+          "supportingSourceIds": [
+            "c919fec7398a06639ccd786b13025b4727c57e5378fceec9cdc7a9aa2fba2723"
+          ],
+          "recomputed": "ev_1b2562cf81fb6070",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "evidenceId": "ev_d5893f07d6476fd5",
+          "supportingSourceIds": [
+            "d0ab661aa1241749bb6139b90c0e827685d7ded56e5b29b48ec8c5637e2ce1f3"
+          ],
+          "recomputed": "ev_d5893f07d6476fd5",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "evidenceId": "ev_03a05bfdb24c7a36",
+          "supportingSourceIds": [
+            "ad7bad2aef069bd002fdc4f9cdc603aebe1ea1a952519101eae86e4a3d927aa0"
+          ],
+          "recomputed": "ev_03a05bfdb24c7a36",
+          "excerptLength": 300,
+          "status": "verified"
+        }
+      ],
+      "kb": {
+        "sourceNodes": [],
+        "evidenceNodes": []
+      }
+    },
+    {
+      "taskId": "research_959711b8673d43b6b5177232",
+      "status": "completed",
+      "completion": "partial",
+      "generationMethod": null,
+      "sourceCount": 5,
+      "sources": [
+        {
+          "id": "https://nodejs.org/zh-cn",
+          "idLooksLikeHash": false,
+          "url": "https://nodejs.org/zh-cn",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "FULL_TEXT",
+          "contentRef": "90144235f23c31ff58fa07f0fab30418540ad2729f36712f6394fc352976ccbe",
+          "sourceProvider": "web"
+        },
+        {
+          "id": "https://node.org.cn/",
+          "idLooksLikeHash": false,
+          "url": "https://node.org.cn/",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "SUMMARY_ONLY",
+          "contentRef": "afbe0afaaa1ab737d0ec86c61ffd673794c514f020d3ac269d6809a0fccfe884",
+          "sourceProvider": "web"
+        },
+        {
+          "id": "https://nodejs.cn/",
+          "idLooksLikeHash": false,
+          "url": "https://nodejs.cn/",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "SUMMARY_ONLY",
+          "contentRef": "9e8c35250575846800d76b28e934f95720a57713c1a8eb01d3dbd3030e0ca9be",
+          "sourceProvider": "web"
+        },
+        {
+          "id": "https://baike.baidu.com/item/%E8%A1%A5%E5%85%85/2326085",
+          "idLooksLikeHash": false,
+          "url": "https://baike.baidu.com/item/%E8%A1%A5%E5%85%85/2326085",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "SUMMARY_ONLY",
+          "contentRef": null,
+          "sourceProvider": "web"
+        },
+        {
+          "id": "https://dictionary.cambridge.org/zhs/%E8%AF%8D%E5%85%B8/%E6%B1%89%E8%AF%AD-%E7%AE%80%E4%BD%93-%E8%8B%B1%E8%AF%AD/%E8%A1%",
+          "idLooksLikeHash": false,
+          "url": "https://dictionary.cambridge.org/zhs/%E8%AF%8D%E5%85%B8/%E6%B1%89%E8%AF%AD-%E7%AE%80%E4%BD%93-%E8%8B%B1%E8%AF%AD/%E8%A1%A5%E5%85%85",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "FULL_TEXT",
+          "contentRef": "2030b4627d94ee6d5839e879799b367bfc1e492bb622d78f0d9e5aad2dd227c3",
+          "sourceProvider": "web"
+        }
+      ],
+      "references": [
+        {
+          "sourceId": "https://nodejs.org/zh-cn",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": null,
+          "recomputedEvidenceId": "ev_2ee2f031d69321c1",
+          "excerptLength": 0,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "https://node.org.cn/",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": null,
+          "recomputedEvidenceId": "ev_5ff2f34a05a9d897",
+          "excerptLength": 0,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "https://nodejs.cn/",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": null,
+          "recomputedEvidenceId": "ev_a22df68bd213baa9",
+          "excerptLength": 0,
+          "status": "unverified"
+        }
+      ],
+      "evidence": [
+        {
+          "evidenceId": "ev_76d942df33cd19f8",
+          "supportingSourceIds": [
+            "https://nodejs.org/zh-cn",
+            "https://node.org.cn/"
+          ],
+          "recomputed": "ev_76d942df33cd19f8",
+          "excerptLength": 0,
+          "status": "unverified"
+        },
+        {
+          "evidenceId": "ev_e4e8d194fadc23ad",
+          "supportingSourceIds": [
+            "https://nodejs.org/zh-cn",
+            "https://node.org.cn/"
+          ],
+          "recomputed": "ev_e4e8d194fadc23ad",
+          "excerptLength": 0,
+          "status": "unverified"
+        },
+        {
+          "evidenceId": "ev_94f59aad5f2a2291",
+          "supportingSourceIds": [
+            "https://nodejs.cn/"
+          ],
+          "recomputed": "ev_94f59aad5f2a2291",
+          "excerptLength": 0,
+          "status": "unverified"
+        }
+      ],
+      "kb": {
+        "sourceNodes": [],
+        "evidenceNodes": []
+      }
+    },
+    {
+      "taskId": "research_aa792b9471b04bd9b4375fc5",
+      "status": "completed",
+      "completion": "partial",
+      "generationMethod": "local_analysis_fallback",
+      "sourceCount": 6,
+      "sources": [
+        {
+          "id": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/2101608756702462596",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+          "sourceProvider": "zhihu"
+        },
+        {
+          "id": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/2073086551408501374",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+          "sourceProvider": "zhihu"
+        },
+        {
+          "id": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/2098885039392137399",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+          "sourceProvider": "zhihu"
+        },
+        {
+          "id": "https://ai-bot.cn/",
+          "idLooksLikeHash": false,
+          "url": "https://ai-bot.cn/",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "94bbf5c3dee8d1e0b9c8c208594f0baf5f4bc2bb808a451ede62659aa1dfd996",
+          "sourceProvider": "web"
+        },
+        {
+          "id": "https://www.ibm.com/think/topics/artificial-intelligence",
+          "idLooksLikeHash": false,
+          "url": "https://www.ibm.com/think/topics/artificial-intelligence",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "ef0453b53316fab7121ad1c4f674c5547cddff2a1035df6371f44f23d10c6ae9",
+          "sourceProvider": "web"
+        },
+        {
+          "id": "https://developers.google.cn/ai/",
+          "idLooksLikeHash": false,
+          "url": "https://developers.google.cn/ai/",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "c50c07df8f471b587e498664e7f95e87534669f71f242b7c700680abecb24416",
+          "sourceProvider": "web"
+        }
+      ],
+      "references": [
+        {
+          "sourceId": "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": null,
+          "recomputedEvidenceId": "ev_67064c8e52a6d835",
+          "excerptLength": 0,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": null,
+          "recomputedEvidenceId": "ev_e541802c9c9661e8",
+          "excerptLength": 0,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": null,
+          "recomputedEvidenceId": "ev_f6eb65b20f537ceb",
+          "excerptLength": 0,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "https://ai-bot.cn/",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": null,
+          "recomputedEvidenceId": "ev_0b3e602527ac8d37",
+          "excerptLength": 0,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "https://www.ibm.com/think/topics/artificial-intelligence",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": null,
+          "recomputedEvidenceId": "ev_9d110fb1032a5b24",
+          "excerptLength": 0,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "https://developers.google.cn/ai/",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": null,
+          "recomputedEvidenceId": "ev_97d365ca298bb29d",
+          "excerptLength": 0,
+          "status": "unverified"
+        }
+      ],
+      "evidence": [
+        {
+          "evidenceId": "ev_ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b",
+          "supportingSourceIds": [
+            "ed08902a8bcf61e7be6c6fe91b6a313849cab9ea4a8df5bf4dbd24004210af7b"
+          ],
+          "recomputed": "ev_6549fa60874fae73",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "evidenceId": "ev_085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b",
+          "supportingSourceIds": [
+            "085710a88fd12ef5e9ca6ea65aada48753d0ca4c080cf4af422fce0b239aff1b"
+          ],
+          "recomputed": "ev_35c7aebfe381128b",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "evidenceId": "ev_11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674",
+          "supportingSourceIds": [
+            "11252ad2a9f62fa4bb0006bd1d40946b8d95672eb574532b085baa99d85e9674"
+          ],
+          "recomputed": "ev_33db7d43616f0d35",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "evidenceId": "ev_https://ai-bot.cn/",
+          "supportingSourceIds": [
+            "https://ai-bot.cn/"
+          ],
+          "recomputed": "ev_1fbc0d7e8780dc04",
+          "excerptLength": 69,
+          "status": "unverified"
+        },
+        {
+          "evidenceId": "ev_https://www.ibm.com/think/topics/artificial-intelligence",
+          "supportingSourceIds": [
+            "https://www.ibm.com/think/topics/artificial-intelligence"
+          ],
+          "recomputed": "ev_1cb86a969c448c0f",
+          "excerptLength": 131,
+          "status": "unverified"
+        },
+        {
+          "evidenceId": "ev_https://developers.google.cn/ai/",
+          "supportingSourceIds": [
+            "https://developers.google.cn/ai/"
+          ],
+          "recomputed": "ev_a3ad316c243f2774",
+          "excerptLength": 124,
+          "status": "unverified"
+        }
+      ],
+      "kb": {
+        "sourceNodes": [],
+        "evidenceNodes": []
+      }
+    },
+    {
+      "taskId": "research_03ecae6aa93848edbef2f3a0",
+      "status": "completed",
+      "completion": "partial",
+      "generationMethod": "local_analysis_fallback",
+      "sourceCount": 6,
+      "sources": [
+        {
+          "id": "eb9f343606f2eb6659ca00398d63c4f4f5a763720370d7d05d48f9ae38eabb4b",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/1977099746171720698",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "eb9f343606f2eb6659ca00398d63c4f4f5a763720370d7d05d48f9ae38eabb4b",
+          "sourceProvider": "zhihu"
+        },
+        {
+          "id": "b4534ddaa2b790e3dd1792f6c1e3edccccbec23566c8d1e3ef82c883f79d2906",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/2093014201618928200",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "b4534ddaa2b790e3dd1792f6c1e3edccccbec23566c8d1e3ef82c883f79d2906",
+          "sourceProvider": "zhihu"
+        },
+        {
+          "id": "9be8048d1d1529dec9bb70073791ca579e2b39c545c7caed20c2e9fab6648060",
+          "idLooksLikeHash": true,
+          "url": "https://zhuanlan.zhihu.com/p/2066286237523108653",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "PARTIAL_TEXT",
+          "contentRef": "9be8048d1d1529dec9bb70073791ca579e2b39c545c7caed20c2e9fab6648060",
+          "sourceProvider": "zhihu"
+        },
+        {
+          "id": "https://nodejs.org/zh-cn",
+          "idLooksLikeHash": false,
+          "url": "https://nodejs.org/zh-cn",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "SUMMARY_ONLY",
+          "contentRef": null,
+          "sourceProvider": "web"
+        },
+        {
+          "id": "https://node.org.cn/",
+          "idLooksLikeHash": false,
+          "url": "https://node.org.cn/",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "FULL_TEXT",
+          "contentRef": "b0d9e7b175b80f25643dea01a3def6dd3657165a04397907cda8015eedf1ebff",
+          "sourceProvider": "web"
+        },
+        {
+          "id": "https://nodejs.cn/",
+          "idLooksLikeHash": false,
+          "url": "https://nodejs.cn/",
+          "originalUrl": null,
+          "finalUrl": null,
+          "redirectChain": null,
+          "homepageUrl": null,
+          "discovery": null,
+          "pageKind": null,
+          "contentStatus": "FULL_TEXT",
+          "contentRef": "085c2ba0e89623a908a18f75e05651e1ccfe01875cb611b965faed82a3b452b8",
+          "sourceProvider": "web"
+        }
+      ],
+      "references": [
+        {
+          "sourceId": "eb9f343606f2eb6659ca00398d63c4f4f5a763720370d7d05d48f9ae38eabb4b",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_01b21931f137fdb3",
+          "recomputedEvidenceId": "ev_01b21931f137fdb3",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "sourceId": "b4534ddaa2b790e3dd1792f6c1e3edccccbec23566c8d1e3ef82c883f79d2906",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_c4b177c4e1dc562f",
+          "recomputedEvidenceId": "ev_c4b177c4e1dc562f",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "sourceId": "9be8048d1d1529dec9bb70073791ca579e2b39c545c7caed20c2e9fab6648060",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_ba3b7873b720eaca",
+          "recomputedEvidenceId": "ev_ba3b7873b720eaca",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "sourceId": "https://nodejs.org/zh-cn",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_1a7afa3742f215df",
+          "recomputedEvidenceId": "ev_1a7afa3742f215df",
+          "excerptLength": 127,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "https://node.org.cn/",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_3ff33ac5158e06d1",
+          "recomputedEvidenceId": "ev_3ff33ac5158e06d1",
+          "excerptLength": 78,
+          "status": "unverified"
+        },
+        {
+          "sourceId": "https://nodejs.cn/",
+          "sourceIdMatchesSomeSource": true,
+          "evidenceId": "ev_f8b2dfa44e679e25",
+          "recomputedEvidenceId": "ev_f8b2dfa44e679e25",
+          "excerptLength": 89,
+          "status": "unverified"
+        }
+      ],
+      "evidence": [
+        {
+          "evidenceId": "ev_01b21931f137fdb3",
+          "supportingSourceIds": [
+            "eb9f343606f2eb6659ca00398d63c4f4f5a763720370d7d05d48f9ae38eabb4b"
+          ],
+          "recomputed": "ev_01b21931f137fdb3",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "evidenceId": "ev_c4b177c4e1dc562f",
+          "supportingSourceIds": [
+            "b4534ddaa2b790e3dd1792f6c1e3edccccbec23566c8d1e3ef82c883f79d2906"
+          ],
+          "recomputed": "ev_c4b177c4e1dc562f",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "evidenceId": "ev_ba3b7873b720eaca",
+          "supportingSourceIds": [
+            "9be8048d1d1529dec9bb70073791ca579e2b39c545c7caed20c2e9fab6648060"
+          ],
+          "recomputed": "ev_ba3b7873b720eaca",
+          "excerptLength": 300,
+          "status": "verified"
+        },
+        {
+          "evidenceId": "ev_1a7afa3742f215df",
+          "supportingSourceIds": [
+            "https://nodejs.org/zh-cn"
+          ],
+          "recomputed": "ev_1a7afa3742f215df",
+          "excerptLength": 127,
+          "status": "unverified"
+        },
+        {
+          "evidenceId": "ev_3ff33ac5158e06d1",
+          "supportingSourceIds": [
+            "https://node.org.cn/"
+          ],
+          "recomputed": "ev_3ff33ac5158e06d1",
+          "excerptLength": 78,
+          "status": "unverified"
+        },
+        {
+          "evidenceId": "ev_f8b2dfa44e679e25",
+          "supportingSourceIds": [
+            "https://nodejs.cn/"
+          ],
+          "recomputed": "ev_f8b2dfa44e679e25",
+          "excerptLength": 89,
+          "status": "unverified"
+        }
+      ],
+      "kb": {
+        "sourceNodes": [],
+        "evidenceNodes": []
+      }
+    }
+  ]
+}

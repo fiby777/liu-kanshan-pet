@@ -1,0 +1,3093 @@
+{
+  "schemaVersion": 1,
+  "taskId": "research_ce71bdfa07a6414193bd8676",
+  "title": "关于「Node.js 的模块解析机制（CommonJS 与 ESM）官方说明」的研究",
+  "originalQuery": "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明",
+  "normalizedGoal": "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明",
+  "topic": "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明",
+  "scope": {
+    "domains": [],
+    "timeRange": "",
+    "geography": "",
+    "exclusions": []
+  },
+  "focusAreas": [
+    "技术路线与核心机制"
+  ],
+  "subQuestions": [
+    {
+      "id": "q1",
+      "question": "当前主流技术路线和架构由哪些部分组成？",
+      "priority": 1,
+      "importance": "high",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d1",
+      "rationale": "覆盖方向「技术路线与核心机制」中的「主流技术路线」。"
+    },
+    {
+      "id": "q2",
+      "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+      "priority": 2,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d1",
+      "rationale": "覆盖方向「技术路线与核心机制」中的「关键运行机制」。"
+    },
+    {
+      "id": "q3",
+      "question": "实际工程实现中的关键技术约束和取舍是什么？",
+      "priority": 3,
+      "importance": "medium",
+      "searchStatus": "pending",
+      "analysisStatus": "pending",
+      "informationGap": "尚未检索",
+      "sources": [],
+      "directionId": "d1",
+      "rationale": "覆盖方向「技术路线与核心机制」中的「工程约束」。"
+    }
+  ],
+  "directions": [
+    {
+      "directionId": "d1",
+      "title": "技术路线与核心机制",
+      "summary": "围绕「Node.js 的模块解析机制（CommonJS 与 ESM）官方说明」的技术路线与核心机制形成 3 个可检索问题。",
+      "priority": 1,
+      "subQuestionIds": [
+        "q1",
+        "q2",
+        "q3"
+      ]
+    }
+  ],
+  "decomposition": {
+    "source": "local_rules",
+    "version": 1,
+    "createdAt": "2026-11-28T06:36:02.002Z"
+  },
+  "status": "completed",
+  "currentStage": "completed",
+  "explorationPlan": [
+    {
+      "stepId": "s1",
+      "stepType": "search",
+      "relatedSubQuestion": "q1",
+      "relatedSubQuestions": [
+        "q1"
+      ],
+      "objective": "检索并收集子问题的公开信息：当前主流技术路线和架构由哪些部分组成？",
+      "searchQuery": "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 当前主流技术路线和架构由哪些部分组成",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「技术路线与核心机制」中的「主流技术路线」。",
+      "priority": 1,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s2",
+      "stepType": "search",
+      "relatedSubQuestion": "q2",
+      "relatedSubQuestions": [
+        "q2"
+      ],
+      "objective": "检索并收集子问题的公开信息：工具调用、记忆、规划或执行机制分别如何工作？",
+      "searchQuery": "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 工具调用、记忆、规划或执行机制分别如何工作",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「技术路线与核心机制」中的「关键运行机制」。",
+      "priority": 2,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s3",
+      "stepType": "search",
+      "relatedSubQuestion": "q3",
+      "relatedSubQuestions": [
+        "q3"
+      ],
+      "objective": "检索并收集子问题的公开信息：实际工程实现中的关键技术约束和取舍是什么？",
+      "searchQuery": "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 实际工程实现中的关键技术约束和取舍是什么",
+      "selectedTool": "zhihu_search",
+      "expectedInformation": "覆盖方向「技术路线与核心机制」中的「工程约束」。",
+      "priority": 3,
+      "status": "completed",
+      "dependencies": [],
+      "inputFrom": []
+    },
+    {
+      "stepId": "s4",
+      "stepType": "analysis",
+      "relatedSubQuestion": "q1",
+      "relatedSubQuestions": [
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "objective": "归纳「技术路线与核心机制」方向的观点、证据与限制",
+      "searchQuery": "",
+      "selectedTool": "knowledge_compare_answers",
+      "expectedInformation": "针对方向「技术路线与核心机制」形成可引用的结构化结论，并保留来源。",
+      "priority": 31,
+      "status": "failed",
+      "dependencies": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "inputFrom": [
+        "q1",
+        "q2",
+        "q3"
+      ]
+    },
+    {
+      "stepId": "s5",
+      "stepType": "report",
+      "relatedSubQuestion": "",
+      "relatedSubQuestions": [
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "objective": "综合全部分析结果生成最终研究报告",
+      "searchQuery": "",
+      "selectedTool": "knowledge_generate_report",
+      "expectedInformation": "输出包含核心结论、观点差异、证据、信息缺口和来源的最终报告。",
+      "priority": 90,
+      "status": "completed",
+      "dependencies": [
+        "s4"
+      ],
+      "inputFrom": [
+        "q1",
+        "q2",
+        "q3"
+      ]
+    }
+  ],
+  "planMeta": {
+    "version": 1,
+    "source": "local_rules",
+    "confirmationMode": "confirm",
+    "createdAt": "2026-11-28T06:36:02.019Z",
+    "estimatedCalls": 5
+  },
+  "constraints": {},
+  "expectedOutput": "report",
+  "depth": "standard",
+  "sourceLimit": 6,
+  "ambiguities": [],
+  "createdAt": "2026-11-28T06:36:01.989Z",
+  "updatedAt": "2026-11-28T06:36:34.016Z",
+  "sources": [
+    {
+      "id": "https://nodejs.org/zh-cn",
+      "url": "https://nodejs.org/docs/latest/api/",
+      "title": "Index | Node.js v26.13.1 Documentation",
+      "snippet": "Index | Node.js v26.13.1 Documentation Skip to content \n \n \n \n Node.js \n \n\n \n \n About this documentation \n\n Usage and example \n\n Assertion testing \n\n Asynchronous context tracking \n\n Async hooks \n\n Benchmark runner \n\n Buffer \n\n C++ addons \n\n C/C++ addons with Node-API \n\n C++ embedder API \n\n Child pr",
+      "contentType": "",
+      "typeLabel": "",
+      "author": "",
+      "sourceMethod": "web_search",
+      "sourceProvider": "web",
+      "sourceType": "documentation",
+      "sourceTypeLabel": "产品文档",
+      "availability": "full",
+      "contentStatus": "FULL_TEXT",
+      "contentOrigin": "web_fetch",
+      "contentLength": 3762,
+      "isTruncated": false,
+      "textScope": "page",
+      "extractionMethod": "html_to_text",
+      "extractionTime": "2026-11-28T06:36:03.568Z",
+      "extractionError": "",
+      "contentHash": "4874e21f8481842a1248aa39b4c1a4488d304787f1cfd07b83b02ca2b29fe8c2",
+      "contentRef": "4874e21f8481842a1248aa39b4c1a4488d304787f1cfd07b83b02ca2b29fe8c2",
+      "fullAttempted": true,
+      "analysisStatus": "failed",
+      "analysisError": "当前没有可用模型",
+      "subQuestionIds": [
+        "q1"
+      ],
+      "pageKind": "page",
+      "contentKind": "official_doc",
+      "contentKindLabel": "官方文档",
+      "contentKindConfidence": 0.85,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "accept",
+        "score": 55,
+        "reason": "title_match",
+        "titleCoverage": 0.16,
+        "bodyCoverage": 0.23
+      },
+      "evidenceEligible": true,
+      "ineligibilityReason": "ok",
+      "contentUnavailable": false,
+      "originalUrl": "https://nodejs.org/zh-cn",
+      "finalUrl": "https://nodejs.org/docs/latest/api/",
+      "redirectChain": [
+        "https://nodejs.org/docs/latest/api/"
+      ],
+      "discovery": {
+        "version": "deep-link-1.0",
+        "attempted": true,
+        "homepageUrl": "https://nodejs.org/zh-cn",
+        "candidateCount": 2,
+        "fetchedCount": 1,
+        "acceptedUrl": "https://nodejs.org/docs/latest/api/",
+        "reason": "deep_link_adopted",
+        "rejected": []
+      },
+      "homepage": {
+        "url": "https://nodejs.org/zh-cn",
+        "contentStatus": "SUMMARY_ONLY",
+        "textScope": "homepage",
+        "contentRef": "b74eba7e88bb35ca2e76e88831f79a8c6aae5adb60ecfffaef57e4b464fbaf2f",
+        "contentLength": 127
+      },
+      "deepLinkUrl": "https://nodejs.org/docs/latest/api/",
+      "canonicalSourceId": "src_c82e90513a5d030a",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "https://node.org.cn/",
+      "url": "https://node.org.cn/docs/latest/api/",
+      "title": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境",
+      "snippet": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 \n \n \n \n Node.js \n \n\n \n \n 关于本文档 \n\n 用法与示例 \n\n 断言测试 \n\n 异步上下文跟踪 \n\n 异步钩子 \n\n 缓冲区 \n\n C++ 插件 \n\n 使用 Node-API 的 C/C++ 插件 \n\n C++ 嵌入器 API \n\n 子进程 \n\n 集群 \n\n 命令行选项 \n\n 控制台 \n\n 加密 \n\n 调试器 \n\n 已弃用的 API \n\n 诊断通道 \n\n DNS \n\n 域 \n\n 环境变量 \n\n 错误 \n\n 事件 \n\n 文件系统 \n\n 全局对象 \n\n HTTP \n\n HTTP/2",
+      "contentType": "",
+      "typeLabel": "",
+      "author": "",
+      "sourceMethod": "web_search",
+      "sourceProvider": "web",
+      "sourceType": "unknown",
+      "sourceTypeLabel": "未知来源",
+      "availability": "full",
+      "contentStatus": "FULL_TEXT",
+      "contentOrigin": "web_fetch",
+      "contentLength": 2385,
+      "isTruncated": false,
+      "textScope": "page",
+      "extractionMethod": "html_to_text",
+      "extractionTime": "2026-11-28T06:36:03.568Z",
+      "extractionError": "",
+      "contentHash": "50dcf2155a860859d2ac2d6acdc6ad03a57decf269d12239db9f9dd4147e7a91",
+      "contentRef": "50dcf2155a860859d2ac2d6acdc6ad03a57decf269d12239db9f9dd4147e7a91",
+      "fullAttempted": true,
+      "analysisStatus": "failed",
+      "analysisError": "当前没有可用模型",
+      "subQuestionIds": [
+        "q1"
+      ],
+      "pageKind": "page",
+      "contentKind": "official_doc",
+      "contentKindLabel": "官方文档",
+      "contentKindConfidence": 0.85,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "accept",
+        "score": 55,
+        "reason": "title_match",
+        "titleCoverage": 0.16,
+        "bodyCoverage": 0.33
+      },
+      "evidenceEligible": true,
+      "ineligibilityReason": "ok",
+      "contentUnavailable": false,
+      "originalUrl": "https://node.org.cn/",
+      "finalUrl": "https://node.org.cn/docs/latest/api/",
+      "redirectChain": [
+        "https://node.org.cn/docs/latest/api/"
+      ],
+      "discovery": {
+        "version": "deep-link-1.0",
+        "attempted": true,
+        "homepageUrl": "https://node.org.cn/en",
+        "candidateCount": 2,
+        "fetchedCount": 1,
+        "acceptedUrl": "https://node.org.cn/docs/latest/api/",
+        "reason": "deep_link_adopted",
+        "rejected": []
+      },
+      "homepage": {
+        "url": "https://node.org.cn/en",
+        "contentStatus": "SUMMARY_ONLY",
+        "textScope": "homepage",
+        "contentRef": "7fc8ac554bb609c38ab99874b3b9aabc9ae5d6ae1f7da6cdd9c70d9f9a8a0846",
+        "contentLength": 78
+      },
+      "deepLinkUrl": "https://node.org.cn/docs/latest/api/",
+      "canonicalSourceId": "src_fe2ac75ca6615ace",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+      "url": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+      "title": "Node.js 教程 | 菜鸟教程",
+      "snippet": "Node.js 教程 简单的说 Node.js 就是运行在服务端的 JavaScript。 Node.js 是一个基于 Chrome JavaScript 运行时建立的一个平台。 …",
+      "contentType": "",
+      "typeLabel": "",
+      "author": "",
+      "sourceMethod": "web_search",
+      "sourceProvider": "web",
+      "sourceType": "unknown",
+      "sourceTypeLabel": "未知来源",
+      "availability": "full",
+      "contentStatus": "FULL_TEXT",
+      "contentOrigin": "web_fetch",
+      "contentLength": 6680,
+      "isTruncated": false,
+      "textScope": "page",
+      "extractionMethod": "html_to_text",
+      "extractionTime": "2026-11-28T06:36:03.568Z",
+      "extractionError": "",
+      "contentHash": "4a92a285dd54550d772a504c0720d570935b71021f6fe2cb5c2109d7b0acf45d",
+      "contentRef": "4a92a285dd54550d772a504c0720d570935b71021f6fe2cb5c2109d7b0acf45d",
+      "fullAttempted": true,
+      "analysisStatus": "failed",
+      "analysisError": "当前没有可用模型",
+      "subQuestionIds": [
+        "q1"
+      ],
+      "pageKind": "page",
+      "contentKind": "article",
+      "contentKindLabel": "文章",
+      "contentKindConfidence": 0.6,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "accept",
+        "score": 55,
+        "reason": "title_match",
+        "titleCoverage": 0.16,
+        "bodyCoverage": 0.36
+      },
+      "evidenceEligible": true,
+      "ineligibilityReason": "ok",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_6fe21076206673e6",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+      "url": "https://zhuanlan.zhihu.com/p/2038176880143119338",
+      "title": "1. Node.js 与服务端基础 - 知乎",
+      "snippet": "// ❌ 错误：串行等待，失去并发优势\nasync function fetchUsersSerial(ids: string[]) {\n const results = [];\n for (const id of ids) {\n results.push(await fetchUser(id)); // 一个接一个\n }\n return results;\n}\n\n// ✅ 正确：并发请求\nasync function fetchUsersParallel(ids: string[]) {\n return Promise.all(ids.map(id => fetchUser(id)));\n}\n\n// ✅ 控制并发数（使用 p-limit）\nasync function fetchWithConcurrency(ids: string[], limit = 5) {\n const { default: pLimit } = await import('p-limit');\n const limiter = pLimit(limit);\n return Promise.all(ids.ma",
+      "contentType": "article",
+      "typeLabel": "",
+      "author": "知更鸟研习社",
+      "sourceMethod": "official_api",
+      "sourceProvider": "zhihu",
+      "sourceType": "community",
+      "sourceTypeLabel": "社区讨论",
+      "availability": "summary",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentOrigin": "official_api",
+      "contentLength": 1229,
+      "isTruncated": true,
+      "textScope": "",
+      "extractionMethod": "official_search_content",
+      "extractionTime": "2026-11-28T06:36:04.511Z",
+      "extractionError": "",
+      "contentHash": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+      "contentRef": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+      "fullAttempted": false,
+      "analysisStatus": "failed",
+      "analysisError": "当前没有可用模型",
+      "subQuestionIds": [
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "pageKind": "page",
+      "contentKind": "article",
+      "contentKindLabel": "文章",
+      "contentKindConfidence": 0.6,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "accept",
+        "score": 67,
+        "reason": "title_match",
+        "titleCoverage": 0.16,
+        "bodyCoverage": 0.59
+      },
+      "evidenceEligible": true,
+      "ineligibilityReason": "ok",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_8e9f52323837a3c0",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+      "url": "https://zhuanlan.zhihu.com/p/1937089141683753330",
+      "title": "2025 年 Node.js 革命:从 CommonJS 到 ESM,现代后端开发的新纪元 - 知乎",
+      "snippet": "2025 年 Node.js 革命：从 CommonJS 到 ESM，现代后端开发的新纪元\n 原文链接： kashw1n.com/blog/nodejs...\n自早期以来，Node.js 经历了显著的变革。如果你从事 Node.js 开发已有数年，你很可能亲眼目睹了这一演变过程——从充斥着回调函数、以 CommonJS 为主导的局面，发展到如今简洁、基于标准的开发体验。\n这些变化不仅仅是表面上的；它们代表了我们处理服务器端 JavaScript 开发方式的根本性转变。现代的 Node.js 采用了网络标准，减少了外部依赖，并提供了更直观的开发者体验。让我们来探讨这些变革，了解为什么它们对您在 2025 年的应用程序至关重要。\n1. 模块系统：ESM 成为新标准\n模块系统可能是你会注意到最大差异的地方。CommonJS 曾经很好地为我们服务，但 ES 模块（ESM）已成为明显的赢家，它提供了更好的工具支持，并与网络标准保持一致。\n旧方式（CommonJS）\n让我们看看过去是如何组织模块结构的。这种方法需要显式导出和同步导入：\n// math.js\nfunction add(a, b) {",
+      "contentType": "article",
+      "typeLabel": "",
+      "author": "上车函予",
+      "sourceMethod": "official_api",
+      "sourceProvider": "zhihu",
+      "sourceType": "community",
+      "sourceTypeLabel": "社区讨论",
+      "availability": "summary",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentOrigin": "official_api",
+      "contentLength": 1042,
+      "isTruncated": true,
+      "textScope": "",
+      "extractionMethod": "official_search_content",
+      "extractionTime": "2026-11-28T06:36:04.511Z",
+      "extractionError": "",
+      "contentHash": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+      "contentRef": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+      "fullAttempted": false,
+      "analysisStatus": "failed",
+      "analysisError": "当前没有可用模型",
+      "subQuestionIds": [
+        "q1"
+      ],
+      "pageKind": "page",
+      "contentKind": "article",
+      "contentKindLabel": "文章",
+      "contentKindConfidence": 0.6,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "accept",
+        "score": 55,
+        "reason": "title_match",
+        "titleCoverage": 0.3,
+        "bodyCoverage": 0.39
+      },
+      "evidenceEligible": true,
+      "ineligibilityReason": "ok",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_09b8d43c187256c1",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    },
+    {
+      "id": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+      "url": "https://www.zhihu.com/question/2059272967629099685/answer/2109340627892704888",
+      "title": "为什么nodejs用import导入.node文件会报错而require不会? - 知乎",
+      "snippet": "核心结论：require('.addon.node') 和 import 走的是完全不同的模块加载管线。CommonJS 的 require 遇到 .node 后缀会直接走 C++ 层的 process.dlopen，这是 Node 官方支持的加载原生插件的入口；而 ESM 的 import 没有为 .node 设计专属 loader，ESM 规范只认 JS/JSON/WASM 这几类模块，遇到 .node 只会当成未知的文件类型抛 ERR_UNKNOWN_FILE_EXTENSION。\n两者的加载机制差异\nCommonJS 的加载流程在 Module._extensions 上注册了一堆后缀处理器，其中就包括：\n・.js → 读源码、包一层函数执行\n・.json → JSON.parse\n・.node → 调用 process.dlopen()，用 dlopen/LoadLibraryExW 把动态库载入进程，取回导出的 node_api_module_get_api_version_v103 / NAPI_MODULE 注册的导出对象\nESM 这边则完全不同。import 的解析和",
+      "contentType": "answer",
+      "typeLabel": "",
+      "author": "open-node",
+      "sourceMethod": "official_api",
+      "sourceProvider": "zhihu",
+      "sourceType": "user_experience",
+      "sourceTypeLabel": "用户经验",
+      "availability": "summary",
+      "contentStatus": "PARTIAL_TEXT",
+      "contentOrigin": "official_api",
+      "contentLength": 958,
+      "isTruncated": true,
+      "textScope": "",
+      "extractionMethod": "official_search_content",
+      "extractionTime": "2026-11-28T06:36:04.511Z",
+      "extractionError": "",
+      "contentHash": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+      "contentRef": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+      "fullAttempted": false,
+      "analysisStatus": "failed",
+      "analysisError": "当前没有可用模型",
+      "subQuestionIds": [
+        "q1",
+        "q3"
+      ],
+      "pageKind": "page",
+      "contentKind": "forum_answer",
+      "contentKindLabel": "问答/论坛",
+      "contentKindConfidence": 0.65,
+      "relevance": {
+        "version": "relevance-2.0",
+        "verdict": "degrade",
+        "score": 49,
+        "reason": "partial_body_match",
+        "titleCoverage": 0.05,
+        "bodyCoverage": 0.54
+      },
+      "evidenceEligible": false,
+      "ineligibilityReason": "low_relevance",
+      "contentUnavailable": false,
+      "originalUrl": "",
+      "finalUrl": "",
+      "redirectChain": [],
+      "discovery": null,
+      "homepage": null,
+      "deepLinkUrl": "",
+      "canonicalSourceId": "src_34e2544213c9372d",
+      "canonicalSourceIdStatus": "resolved",
+      "identityVersion": 1,
+      "identityFlags": []
+    }
+  ],
+  "progress": {
+    "phase": "completed",
+    "percent": 100,
+    "currentStep": "",
+    "message": "研究部分完成",
+    "updatedAt": "2026-11-28T06:36:34.016Z"
+  },
+  "evaluations": [
+    {
+      "sourceCount": 6,
+      "fullSources": 3,
+      "partialSources": 3,
+      "summarySources": 0,
+      "failedSources": 0,
+      "fullTextRate": 50,
+      "effectiveTextRate": 100,
+      "analysisRate": 0,
+      "citationRate": 83,
+      "evidenceCount": 0,
+      "summaryOnly": false,
+      "partial": true,
+      "legacyScore": 58,
+      "scoreVersion": "2.0",
+      "scoreHeuristic": true,
+      "completeness": {
+        "score": 62,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "fullSources": 3,
+        "partialSources": 3,
+        "summarySources": 0,
+        "failedSources": 0,
+        "truncatedSources": 3,
+        "failedAnalyses": 6,
+        "reasons": [
+          "3 条来源存在正文截断。",
+          "6 条来源未完成结构化分析。"
+        ]
+      },
+      "evidenceReliability": {
+        "score": 83,
+        "status": "good",
+        "label": "良好",
+        "heuristic": true,
+        "checked": 12,
+        "verified": 10,
+        "verifiedReferences": 5,
+        "totalReferences": 6,
+        "verifiedEvidence": 5,
+        "totalEvidence": 6,
+        "legacyReferences": 0,
+        "legacyEvidence": 0,
+        "algorithmVersion": "ev-verify-1.0",
+        "missingExcerpt": 0,
+        "missingSource": 0,
+        "unavailableContent": 0,
+        "unverified": 2,
+        "reasons": []
+      },
+      "topicCoverage": {
+        "score": 75,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "questionCount": 3,
+        "coveredCount": 3,
+        "fullCount": 3,
+        "questions": [
+          {
+            "id": "q1",
+            "question": "当前主流技术路线和架构由哪些部分组成？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": false,
+            "hasEvidence": true,
+            "score": 75
+          },
+          {
+            "id": "q2",
+            "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": false,
+            "hasEvidence": true,
+            "score": 75
+          },
+          {
+            "id": "q3",
+            "question": "实际工程实现中的关键技术约束和取舍是什么？",
+            "hasSources": true,
+            "hasContent": true,
+            "hasAnalysis": false,
+            "hasEvidence": true,
+            "score": 75
+          }
+        ],
+        "reasons": []
+      },
+      "overall": {
+        "score": 74,
+        "status": "partial",
+        "label": "部分完成",
+        "heuristic": true,
+        "algorithm": "stage40-quality-v2",
+        "warnings": []
+      },
+      "score": 74,
+      "qualityLabel": "部分完成",
+      "warnings": [
+        "3 条来源存在正文截断。",
+        "6 条来源未完成结构化分析。"
+      ],
+      "coverage": 75,
+      "completedSteps": 4,
+      "totalSteps": 5,
+      "failedSteps": 1,
+      "gaps": [
+        "3 条来源存在正文截断。",
+        "6 条来源未完成结构化分析。",
+        "有 1 个研究步骤未完成",
+        "部分来源未完成逐篇分析"
+      ],
+      "viewpointCount": 0,
+      "rounds": 0,
+      "generatedAt": "2026-11-28T06:36:34.000Z"
+    }
+  ],
+  "evaluation": {
+    "sourceCount": 6,
+    "fullSources": 3,
+    "partialSources": 3,
+    "summarySources": 0,
+    "failedSources": 0,
+    "fullTextRate": 50,
+    "effectiveTextRate": 100,
+    "analysisRate": 0,
+    "citationRate": 83,
+    "evidenceCount": 0,
+    "summaryOnly": false,
+    "partial": true,
+    "legacyScore": 58,
+    "scoreVersion": "2.0",
+    "scoreHeuristic": true,
+    "completeness": {
+      "score": 62,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "fullSources": 3,
+      "partialSources": 3,
+      "summarySources": 0,
+      "failedSources": 0,
+      "truncatedSources": 3,
+      "failedAnalyses": 6,
+      "reasons": [
+        "3 条来源存在正文截断。",
+        "6 条来源未完成结构化分析。"
+      ]
+    },
+    "evidenceReliability": {
+      "score": 83,
+      "status": "good",
+      "label": "良好",
+      "heuristic": true,
+      "checked": 12,
+      "verified": 10,
+      "verifiedReferences": 5,
+      "totalReferences": 6,
+      "verifiedEvidence": 5,
+      "totalEvidence": 6,
+      "legacyReferences": 0,
+      "legacyEvidence": 0,
+      "algorithmVersion": "ev-verify-1.0",
+      "missingExcerpt": 0,
+      "missingSource": 0,
+      "unavailableContent": 0,
+      "unverified": 2,
+      "reasons": []
+    },
+    "topicCoverage": {
+      "score": 75,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "questionCount": 3,
+      "coveredCount": 3,
+      "fullCount": 3,
+      "questions": [
+        {
+          "id": "q1",
+          "question": "当前主流技术路线和架构由哪些部分组成？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": false,
+          "hasEvidence": true,
+          "score": 75
+        },
+        {
+          "id": "q2",
+          "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": false,
+          "hasEvidence": true,
+          "score": 75
+        },
+        {
+          "id": "q3",
+          "question": "实际工程实现中的关键技术约束和取舍是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": false,
+          "hasEvidence": true,
+          "score": 75
+        }
+      ],
+      "reasons": []
+    },
+    "overall": {
+      "score": 74,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "algorithm": "stage40-quality-v2",
+      "warnings": []
+    },
+    "score": 74,
+    "qualityLabel": "部分完成",
+    "warnings": [
+      "3 条来源存在正文截断。",
+      "6 条来源未完成结构化分析。"
+    ],
+    "coverage": 75,
+    "completedSteps": 4,
+    "totalSteps": 5,
+    "failedSteps": 1,
+    "gaps": [
+      "3 条来源存在正文截断。",
+      "6 条来源未完成结构化分析。",
+      "有 1 个研究步骤未完成",
+      "部分来源未完成逐篇分析"
+    ],
+    "viewpointCount": 0,
+    "rounds": 0,
+    "generatedAt": "2026-11-28T06:36:34.000Z"
+  },
+  "analyses": {},
+  "sourceAnalyses": {
+    "https://nodejs.org/zh-cn": {
+      "sourceId": "https://nodejs.org/zh-cn",
+      "status": "failed",
+      "summaryOnly": true,
+      "analyzedChars": 0,
+      "analysis": null,
+      "error": "当前没有可用模型"
+    },
+    "https://node.org.cn/": {
+      "sourceId": "https://node.org.cn/",
+      "status": "failed",
+      "summaryOnly": true,
+      "analyzedChars": 0,
+      "analysis": null,
+      "error": "当前没有可用模型"
+    },
+    "https://www.runoob.com/nodejs/nodejs-tutorial.html": {
+      "sourceId": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+      "status": "failed",
+      "summaryOnly": true,
+      "analyzedChars": 0,
+      "analysis": null,
+      "error": "当前没有可用模型"
+    },
+    "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941": {
+      "sourceId": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+      "status": "failed",
+      "summaryOnly": true,
+      "analyzedChars": 0,
+      "analysis": null,
+      "error": "当前没有可用模型"
+    },
+    "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc": {
+      "sourceId": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+      "status": "failed",
+      "summaryOnly": true,
+      "analyzedChars": 0,
+      "analysis": null,
+      "error": "当前没有可用模型"
+    },
+    "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc": {
+      "sourceId": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+      "status": "failed",
+      "summaryOnly": true,
+      "analyzedChars": 0,
+      "analysis": null,
+      "error": "当前没有可用模型"
+    }
+  },
+  "evidenceMatrix": [
+    {
+      "claim": "Index | Node.js v26.13.1 Documentation",
+      "supportingSourceIds": [
+        "https://nodejs.org/zh-cn"
+      ],
+      "opposingSourceIds": [],
+      "excerpt": "Index | Node.js v26.13.1 Documentation Skip to content \n \n \n \n Node.js \n \n\n \n \n About this documentation \n\n Usage and example \n\n Assertion testing \n\n Asynchronous context tracking \n\n Async hooks \n\n Benchmark runner \n\n Buffer \n\n C++ addons \n\n C/C++ addons with Node-API \n\n C++ embedder API \n\n Child pr",
+      "excerptOrigin": "located_snippet",
+      "type": "opinion",
+      "canonicalSourceIds": [
+        "src_c82e90513a5d030a"
+      ],
+      "sourceIdentityVersion": 1,
+      "evidenceId": "ev_609440f3d01ba914",
+      "excerptLength": 300,
+      "extractionStatus": "verbatim",
+      "matchMode": "exact",
+      "normalizationVersion": "norm-2.0",
+      "verificationStatus": "verified",
+      "verificationReason": "exact_excerpt",
+      "verifiedAgainst": "FULL_TEXT",
+      "sourceId": "https://nodejs.org/zh-cn",
+      "algorithmVersion": "ev-verify-1.1",
+      "verifiedAt": "2026-11-28T06:36:28.368Z"
+    },
+    {
+      "claim": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境",
+      "supportingSourceIds": [
+        "https://node.org.cn/"
+      ],
+      "opposingSourceIds": [],
+      "excerpt": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 \n \n \n \n Node.js \n \n\n \n \n 关于本文档 \n\n 用法与示例 \n\n 断言测试 \n\n 异步上下文跟踪 \n\n 异步钩子 \n\n 缓冲区 \n\n C++ 插件 \n\n 使用 Node-API 的 C/C++ 插件 \n\n C++ 嵌入器 API \n\n 子进程 \n\n 集群 \n\n 命令行选项 \n\n 控制台 \n\n 加密 \n\n 调试器 \n\n 已弃用的 API \n\n 诊断通道 \n\n DNS \n\n 域 \n\n 环境变量 \n\n 错误 \n\n 事件 \n\n 文件系统 \n\n 全局对象 \n\n HTTP \n\n HTTP/2",
+      "excerptOrigin": "located_snippet",
+      "type": "opinion",
+      "canonicalSourceIds": [
+        "src_fe2ac75ca6615ace"
+      ],
+      "sourceIdentityVersion": 1,
+      "evidenceId": "ev_a6681de23de41d71",
+      "excerptLength": 297,
+      "extractionStatus": "verbatim",
+      "matchMode": "exact",
+      "normalizationVersion": "norm-2.0",
+      "verificationStatus": "verified",
+      "verificationReason": "exact_excerpt",
+      "verifiedAgainst": "FULL_TEXT",
+      "sourceId": "https://node.org.cn/",
+      "algorithmVersion": "ev-verify-1.1",
+      "verifiedAt": "2026-11-28T06:36:28.368Z"
+    },
+    {
+      "claim": "Node.js 教程 | 菜鸟教程",
+      "supportingSourceIds": [
+        "https://www.runoob.com/nodejs/nodejs-tutorial.html"
+      ],
+      "opposingSourceIds": [],
+      "excerpt": "de.js 异步编程 \n Node.js 回调函数 \n Node.js Promise \n Node.js async/await \n Node.js 事件循环 \n Node.js EventEmitter \n Node.js Buffer \n Node.js Stream \n \n Node.js 模块系统 \n Node.js 模块导入 \n Node.js 函数 \n \n Node.js 路由 \n \n Node.js 全局对象 \n \n Node.js 常用工具 \n \n Node.js 文件系统 \n Node.js 内置模块 \n Node.js 测验 \n\n Node.js 应用 \n\n Node.j",
+      "excerptOrigin": "located_snippet",
+      "type": "opinion",
+      "canonicalSourceIds": [
+        "src_6fe21076206673e6"
+      ],
+      "sourceIdentityVersion": 1,
+      "evidenceId": "ev_e568f1c81e1b94b4",
+      "excerptLength": 300,
+      "extractionStatus": "verbatim",
+      "matchMode": "exact",
+      "normalizationVersion": "norm-2.0",
+      "verificationStatus": "verified",
+      "verificationReason": "exact_excerpt",
+      "verifiedAgainst": "FULL_TEXT",
+      "sourceId": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+      "algorithmVersion": "ev-verify-1.1",
+      "verifiedAt": "2026-11-28T06:36:28.369Z"
+    },
+    {
+      "claim": "1. Node.js 与服务端基础 - 知乎",
+      "supportingSourceIds": [
+        "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941"
+      ],
+      "opposingSourceIds": [],
+      "excerpt": "// ❌ 错误：串行等待，失去并发优势\nasync function fetchUsersSerial(ids: string[]) {\n const results = [];\n for (const id of ids) {\n results.push(await fetchUser(id)); // 一个接一个\n }\n return results;\n}\n\n// ✅ 正确：并发请求\nasync function fetchUsersParallel(ids: string[]) {\n return Promise.all(ids.map(id => fetchUser(id)));\n}",
+      "excerptOrigin": "located_snippet",
+      "type": "opinion",
+      "canonicalSourceIds": [
+        "src_8e9f52323837a3c0"
+      ],
+      "sourceIdentityVersion": 1,
+      "evidenceId": "ev_74746a31c25a3bea",
+      "excerptLength": 299,
+      "extractionStatus": "verbatim",
+      "matchMode": "exact",
+      "normalizationVersion": "norm-2.0",
+      "verificationStatus": "verified",
+      "verificationReason": "exact_excerpt",
+      "verifiedAgainst": "PARTIAL_TEXT",
+      "sourceId": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+      "algorithmVersion": "ev-verify-1.1",
+      "verifiedAt": "2026-11-28T06:36:28.369Z"
+    },
+    {
+      "claim": "2025 年 Node.js 革命:从 CommonJS 到 ESM,现代后端开发的新纪元 - 知乎",
+      "supportingSourceIds": [
+        "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc"
+      ],
+      "opposingSourceIds": [],
+      "excerpt": "2025 年 Node.js 革命：从 CommonJS 到 ESM，现代后端开发的新纪元\n 原文链接： kashw1n.com/blog/nodejs...\n自早期以来，Node.js 经历了显著的变革。如果你从事 Node.js 开发已有数年，你很可能亲眼目睹了这一演变过程——从充斥着回调函数、以 CommonJS 为主导的局面，发展到如今简洁、基于标准的开发体验。\n这些变化不仅仅是表面上的；它们代表了我们处理服务器端 JavaScript 开发方式的根本性转变。现代的 Node.js 采用了网络标准，减少了外部依赖，并提供了更直观的开发者体验。让我们来探讨这些变革，了解为什么它们对您在",
+      "excerptOrigin": "located_snippet",
+      "type": "opinion",
+      "canonicalSourceIds": [
+        "src_09b8d43c187256c1"
+      ],
+      "sourceIdentityVersion": 1,
+      "evidenceId": "ev_5e85e58529ac9de0",
+      "excerptLength": 299,
+      "extractionStatus": "verbatim",
+      "matchMode": "exact",
+      "normalizationVersion": "norm-2.0",
+      "verificationStatus": "verified",
+      "verificationReason": "exact_excerpt",
+      "verifiedAgainst": "PARTIAL_TEXT",
+      "sourceId": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+      "algorithmVersion": "ev-verify-1.1",
+      "verifiedAt": "2026-11-28T06:36:28.369Z"
+    },
+    {
+      "claim": "为什么nodejs用import导入.node文件会报错而require不会? - 知乎",
+      "supportingSourceIds": [
+        "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc"
+      ],
+      "opposingSourceIds": [],
+      "excerpt": "",
+      "excerptOrigin": "located_snippet",
+      "type": "opinion",
+      "canonicalSourceIds": [
+        "src_34e2544213c9372d"
+      ],
+      "sourceIdentityVersion": 1,
+      "evidenceId": "ev_724ff7a90b39c272",
+      "excerptLength": 0,
+      "excerptRaw": "核心结论：require('.addon.node') 和 import 走的是完全不同的模块加载管线。CommonJS 的 require 遇到 .node 后缀会直接走 C++ 层的 process.dlopen，这是 Node 官方支持的加载原生插件的入口；而 ESM 的 import 没有为 .node 设计专属 loader，ESM 规范只认 JS/JSON/WASM 这几类模块，遇到 .node 只会当成未知的文件类型抛 ERR_UNKNOWN_FILE_EXTENSION。\n两者的加载机制差异\nCommonJS 的加载流程在 Module._extensions 上注册了一堆后缀",
+      "extractionStatus": "paraphrased",
+      "matchMode": "exact",
+      "normalizationVersion": "norm-2.0",
+      "verificationStatus": "unverified",
+      "verificationReason": "unsupported_content_type",
+      "verifiedAgainst": "PARTIAL_TEXT",
+      "sourceId": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+      "algorithmVersion": "ev-verify-1.1",
+      "verifiedAt": "2026-11-28T06:36:28.369Z"
+    }
+  ],
+  "report": {
+    "title": "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明：本地综合报告",
+    "abstract": "本报告基于 6 条来源的逐篇分析结果生成；含部分正文资料，未获取完整全文。",
+    "background": "研究问题：Node.js 的模块解析机制（CommonJS 与 ESM）官方说明。",
+    "method": "按来源逐篇分析后做本地归纳；报告未经模型二次生成，所有结论均来自逐篇分析记录。",
+    "sourceOverview": "来源 6 条；部分正文 3 条；摘要 0 条；失败 0 条。",
+    "sourceAnalyses": [
+      {
+        "sourceId": "https://nodejs.org/zh-cn",
+        "title": "Index | Node.js v26.13.1 Documentation",
+        "contentStatus": "FULL_TEXT",
+        "summary": "Index | Node.js v26.13.1 Documentation Skip to content \n \n \n \n Node.js \n \n\n \n \n About this documentation \n\n Usage and example \n\n Assertion testing \n\n Asynchronous context tracking \n\n Async hooks \n\n Benchmark runner \n\n Buffer \n\n C++ addons \n\n C/C++ addons with Node-API \n\n C++ embedder API \n\n Child pr",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": [
+          "仅基于官方摘要"
+        ]
+      },
+      {
+        "sourceId": "https://node.org.cn/",
+        "title": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境",
+        "contentStatus": "FULL_TEXT",
+        "summary": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 \n \n \n \n Node.js \n \n\n \n \n 关于本文档 \n\n 用法与示例 \n\n 断言测试 \n\n 异步上下文跟踪 \n\n 异步钩子 \n\n 缓冲区 \n\n C++ 插件 \n\n 使用 Node-API 的 C/C++ 插件 \n\n C++ 嵌入器 API \n\n 子进程 \n\n 集群 \n\n 命令行选项 \n\n 控制台 \n\n 加密 \n\n 调试器 \n\n 已弃用的 API \n\n 诊断通道 \n\n DNS \n\n 域 \n\n 环境变量 \n\n 错误 \n\n 事件 \n\n 文件系统 \n\n 全局对象 \n\n HTTP \n\n HTTP/2",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": [
+          "仅基于官方摘要"
+        ]
+      },
+      {
+        "sourceId": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+        "title": "Node.js 教程 | 菜鸟教程",
+        "contentStatus": "FULL_TEXT",
+        "summary": "Node.js 教程 简单的说 Node.js 就是运行在服务端的 JavaScript。 Node.js 是一个基于 Chrome JavaScript 运行时建立的一个平台。 …",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": [
+          "仅基于官方摘要"
+        ]
+      },
+      {
+        "sourceId": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+        "title": "1. Node.js 与服务端基础 - 知乎",
+        "contentStatus": "PARTIAL_TEXT",
+        "summary": "// ❌ 错误：串行等待，失去并发优势\nasync function fetchUsersSerial(ids: string[]) {\n const results = [];\n for (const id of ids) {\n results.push(await fetchUser(id)); // 一个接一个\n }\n return results;\n}\n\n// ✅ 正确：并发请求\nasync function fetchUsersParallel(ids: string[]) {\n return Promise.all(ids.map(id => fetchUser(id)));\n}\n\n// ✅ 控制并发数（使用 p-limit）\nasync function fetchWithConcurrency(ids: string[], limit = 5) {\n const { default: pLimit } = await import('p-limit');\n const limiter = pLimit(limit);\n return Promise.all(ids.ma",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": [
+          "仅基于官方摘要"
+        ]
+      },
+      {
+        "sourceId": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+        "title": "2025 年 Node.js 革命:从 CommonJS 到 ESM,现代后端开发的新纪元 - 知乎",
+        "contentStatus": "PARTIAL_TEXT",
+        "summary": "2025 年 Node.js 革命：从 CommonJS 到 ESM，现代后端开发的新纪元\n 原文链接： kashw1n.com/blog/nodejs...\n自早期以来，Node.js 经历了显著的变革。如果你从事 Node.js 开发已有数年，你很可能亲眼目睹了这一演变过程——从充斥着回调函数、以 CommonJS 为主导的局面，发展到如今简洁、基于标准的开发体验。\n这些变化不仅仅是表面上的；它们代表了我们处理服务器端 JavaScript 开发方式的根本性转变。现代的 Node.js 采用了网络标准，减少了外部依赖，并提供了更直观的开发者体验。让我们来探讨这些变革，了解为什么它们对您在 2025 年的应用程序至关重要。\n1. 模块系统：ESM 成为新标准\n模块系统可能是你会注意到最大差异的地方。CommonJS 曾经很好地为我们服务，但 ES 模块（ESM）已成为明显的赢家，它提供了更好的工具支持，并与网络标准保持一致。\n旧方式（CommonJS）\n让我们看看过去是如何组织模块结构的。这种方法需要显式导出和同步导入：\n// math.js\nfunction add(a, b) {",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": [
+          "仅基于官方摘要"
+        ]
+      },
+      {
+        "sourceId": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+        "title": "为什么nodejs用import导入.node文件会报错而require不会? - 知乎",
+        "contentStatus": "PARTIAL_TEXT",
+        "summary": "核心结论：require('.addon.node') 和 import 走的是完全不同的模块加载管线。CommonJS 的 require 遇到 .node 后缀会直接走 C++ 层的 process.dlopen，这是 Node 官方支持的加载原生插件的入口；而 ESM 的 import 没有为 .node 设计专属 loader，ESM 规范只认 JS/JSON/WASM 这几类模块，遇到 .node 只会当成未知的文件类型抛 ERR_UNKNOWN_FILE_EXTENSION。\n两者的加载机制差异\nCommonJS 的加载流程在 Module._extensions 上注册了一堆后缀处理器，其中就包括：\n・.js → 读源码、包一层函数执行\n・.json → JSON.parse\n・.node → 调用 process.dlopen()，用 dlopen/LoadLibraryExW 把动态库载入进程，取回导出的 node_api_module_get_api_version_v103 / NAPI_MODULE 注册的导出对象\nESM 这边则完全不同。import 的解析和",
+        "keyPoints": [],
+        "evidence": [],
+        "limitations": [
+          "仅基于官方摘要"
+        ]
+      }
+    ],
+    "keyFindings": [
+      "Index | Node.js v26.13.1 Documentation Skip to content \n \n \n \n Node.js \n \n\n \n \n About this documentation \n\n Usage and example \n\n Assertion testing \n\n Asynchronous context tracking \n\n Async hooks \n\n Benchmark runner \n\n Buffer \n\n C++ addons \n\n C/C++ addons with Node-API \n\n C++ embedder API \n\n Child pr",
+      "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 \n \n \n \n Node.js \n \n\n \n \n 关于本文档 \n\n 用法与示例 \n\n 断言测试 \n\n 异步上下文跟踪 \n\n 异步钩子 \n\n 缓冲区 \n\n C++ 插件 \n\n 使用 Node-API 的 C/C++ 插件 \n\n C++ 嵌入器 API \n\n 子进程 \n\n 集群 \n\n 命令行选项 \n\n 控制台 \n\n 加密 \n\n 调试器 \n\n 已弃用的 API \n\n 诊断通道 \n\n DNS \n\n 域 \n\n 环境变量 \n\n 错误 \n\n 事件 \n\n 文件系统 \n\n 全局对象 \n\n HTTP \n\n HTTP/2",
+      "Node.js 教程 简单的说 Node.js 就是运行在服务端的 JavaScript。 Node.js 是一个基于 Chrome JavaScript 运行时建立的一个平台。 …",
+      "// ❌ 错误：串行等待，失去并发优势\nasync function fetchUsersSerial(ids: string[]) {\n const results = [];\n for (const id of ids) {\n results.push(await fetchUser(id)); // 一个接一个\n }\n return results;\n}\n\n// ✅ 正确：并发请求\nasync function fetchUsersParallel(ids: string[]) {\n return Promise.all(ids.map(id => fetchUser(id)));\n}\n\n// ✅ 控制并发数（使用 p-limit）\nasync function fetchWithConcurrency(ids: string[], limit = 5) {\n const { default: pLimit } = await import('p-limit');\n const limiter = pLimit(limit);\n return Promise.all(ids.ma",
+      "2025 年 Node.js 革命：从 CommonJS 到 ESM，现代后端开发的新纪元\n 原文链接： kashw1n.com/blog/nodejs...\n自早期以来，Node.js 经历了显著的变革。如果你从事 Node.js 开发已有数年，你很可能亲眼目睹了这一演变过程——从充斥着回调函数、以 CommonJS 为主导的局面，发展到如今简洁、基于标准的开发体验。\n这些变化不仅仅是表面上的；它们代表了我们处理服务器端 JavaScript 开发方式的根本性转变。现代的 Node.js 采用了网络标准，减少了外部依赖，并提供了更直观的开发者体验。让我们来探讨这些变革，了解为什么它们对您在 2025 年的应用程序至关重要。\n1. 模块系统：ESM 成为新标准\n模块系统可能是你会注意到最大差异的地方。CommonJS 曾经很好地为我们服务，但 ES 模块（ESM）已成为明显的赢家，它提供了更好的工具支持，并与网络标准保持一致。\n旧方式（CommonJS）\n让我们看看过去是如何组织模块结构的。这种方法需要显式导出和同步导入：\n// math.js\nfunction add(a, b) {",
+      "核心结论：require('.addon.node') 和 import 走的是完全不同的模块加载管线。CommonJS 的 require 遇到 .node 后缀会直接走 C++ 层的 process.dlopen，这是 Node 官方支持的加载原生插件的入口；而 ESM 的 import 没有为 .node 设计专属 loader，ESM 规范只认 JS/JSON/WASM 这几类模块，遇到 .node 只会当成未知的文件类型抛 ERR_UNKNOWN_FILE_EXTENSION。\n两者的加载机制差异\nCommonJS 的加载流程在 Module._extensions 上注册了一堆后缀处理器，其中就包括：\n・.js → 读源码、包一层函数执行\n・.json → JSON.parse\n・.node → 调用 process.dlopen()，用 dlopen/LoadLibraryExW 把动态库载入进程，取回导出的 node_api_module_get_api_version_v103 / NAPI_MODULE 注册的导出对象\nESM 这边则完全不同。import 的解析和"
+    ],
+    "comparison": [],
+    "evidence": [
+      {
+        "claim": "Index | Node.js v26.13.1 Documentation",
+        "supportingSourceIds": [
+          "https://nodejs.org/zh-cn"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "Index | Node.js v26.13.1 Documentation Skip to content \n \n \n \n Node.js \n \n\n \n \n About this documentation \n\n Usage and example \n\n Assertion testing \n\n Asynchronous context tracking \n\n Async hooks \n\n Benchmark runner \n\n Buffer \n\n C++ addons \n\n C/C++ addons with Node-API \n\n C++ embedder API \n\n Child pr",
+        "excerptOrigin": "located_snippet",
+        "type": "opinion",
+        "canonicalSourceIds": [
+          "src_c82e90513a5d030a"
+        ],
+        "sourceIdentityVersion": 1,
+        "evidenceId": "ev_609440f3d01ba914",
+        "excerptLength": 300,
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "FULL_TEXT",
+        "sourceId": "https://nodejs.org/zh-cn",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.368Z"
+      },
+      {
+        "claim": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境",
+        "supportingSourceIds": [
+          "https://node.org.cn/"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 \n \n \n \n Node.js \n \n\n \n \n 关于本文档 \n\n 用法与示例 \n\n 断言测试 \n\n 异步上下文跟踪 \n\n 异步钩子 \n\n 缓冲区 \n\n C++ 插件 \n\n 使用 Node-API 的 C/C++ 插件 \n\n C++ 嵌入器 API \n\n 子进程 \n\n 集群 \n\n 命令行选项 \n\n 控制台 \n\n 加密 \n\n 调试器 \n\n 已弃用的 API \n\n 诊断通道 \n\n DNS \n\n 域 \n\n 环境变量 \n\n 错误 \n\n 事件 \n\n 文件系统 \n\n 全局对象 \n\n HTTP \n\n HTTP/2",
+        "excerptOrigin": "located_snippet",
+        "type": "opinion",
+        "canonicalSourceIds": [
+          "src_fe2ac75ca6615ace"
+        ],
+        "sourceIdentityVersion": 1,
+        "evidenceId": "ev_a6681de23de41d71",
+        "excerptLength": 297,
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "FULL_TEXT",
+        "sourceId": "https://node.org.cn/",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.368Z"
+      },
+      {
+        "claim": "Node.js 教程 | 菜鸟教程",
+        "supportingSourceIds": [
+          "https://www.runoob.com/nodejs/nodejs-tutorial.html"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "de.js 异步编程 \n Node.js 回调函数 \n Node.js Promise \n Node.js async/await \n Node.js 事件循环 \n Node.js EventEmitter \n Node.js Buffer \n Node.js Stream \n \n Node.js 模块系统 \n Node.js 模块导入 \n Node.js 函数 \n \n Node.js 路由 \n \n Node.js 全局对象 \n \n Node.js 常用工具 \n \n Node.js 文件系统 \n Node.js 内置模块 \n Node.js 测验 \n\n Node.js 应用 \n\n Node.j",
+        "excerptOrigin": "located_snippet",
+        "type": "opinion",
+        "canonicalSourceIds": [
+          "src_6fe21076206673e6"
+        ],
+        "sourceIdentityVersion": 1,
+        "evidenceId": "ev_e568f1c81e1b94b4",
+        "excerptLength": 300,
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "FULL_TEXT",
+        "sourceId": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.369Z"
+      },
+      {
+        "claim": "1. Node.js 与服务端基础 - 知乎",
+        "supportingSourceIds": [
+          "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "// ❌ 错误：串行等待，失去并发优势\nasync function fetchUsersSerial(ids: string[]) {\n const results = [];\n for (const id of ids) {\n results.push(await fetchUser(id)); // 一个接一个\n }\n return results;\n}\n\n// ✅ 正确：并发请求\nasync function fetchUsersParallel(ids: string[]) {\n return Promise.all(ids.map(id => fetchUser(id)));\n}",
+        "excerptOrigin": "located_snippet",
+        "type": "opinion",
+        "canonicalSourceIds": [
+          "src_8e9f52323837a3c0"
+        ],
+        "sourceIdentityVersion": 1,
+        "evidenceId": "ev_74746a31c25a3bea",
+        "excerptLength": 299,
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "PARTIAL_TEXT",
+        "sourceId": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.369Z"
+      },
+      {
+        "claim": "2025 年 Node.js 革命:从 CommonJS 到 ESM,现代后端开发的新纪元 - 知乎",
+        "supportingSourceIds": [
+          "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "2025 年 Node.js 革命：从 CommonJS 到 ESM，现代后端开发的新纪元\n 原文链接： kashw1n.com/blog/nodejs...\n自早期以来，Node.js 经历了显著的变革。如果你从事 Node.js 开发已有数年，你很可能亲眼目睹了这一演变过程——从充斥着回调函数、以 CommonJS 为主导的局面，发展到如今简洁、基于标准的开发体验。\n这些变化不仅仅是表面上的；它们代表了我们处理服务器端 JavaScript 开发方式的根本性转变。现代的 Node.js 采用了网络标准，减少了外部依赖，并提供了更直观的开发者体验。让我们来探讨这些变革，了解为什么它们对您在",
+        "excerptOrigin": "located_snippet",
+        "type": "opinion",
+        "canonicalSourceIds": [
+          "src_09b8d43c187256c1"
+        ],
+        "sourceIdentityVersion": 1,
+        "evidenceId": "ev_5e85e58529ac9de0",
+        "excerptLength": 299,
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "PARTIAL_TEXT",
+        "sourceId": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.369Z"
+      },
+      {
+        "claim": "为什么nodejs用import导入.node文件会报错而require不会? - 知乎",
+        "supportingSourceIds": [
+          "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc"
+        ],
+        "opposingSourceIds": [],
+        "excerpt": "",
+        "excerptOrigin": "located_snippet",
+        "type": "opinion",
+        "canonicalSourceIds": [
+          "src_34e2544213c9372d"
+        ],
+        "sourceIdentityVersion": 1,
+        "evidenceId": "ev_724ff7a90b39c272",
+        "excerptLength": 0,
+        "excerptRaw": "核心结论：require('.addon.node') 和 import 走的是完全不同的模块加载管线。CommonJS 的 require 遇到 .node 后缀会直接走 C++ 层的 process.dlopen，这是 Node 官方支持的加载原生插件的入口；而 ESM 的 import 没有为 .node 设计专属 loader，ESM 规范只认 JS/JSON/WASM 这几类模块，遇到 .node 只会当成未知的文件类型抛 ERR_UNKNOWN_FILE_EXTENSION。\n两者的加载机制差异\nCommonJS 的加载流程在 Module._extensions 上注册了一堆后缀",
+        "extractionStatus": "paraphrased",
+        "matchMode": "exact",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "unverified",
+        "verificationReason": "unsupported_content_type",
+        "verifiedAgainst": "PARTIAL_TEXT",
+        "sourceId": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.369Z"
+      }
+    ],
+    "discussion": "本地综合仅在逐篇分析记录的范围内归纳共同点；没有足够证据支持的判断不作扩展。",
+    "conclusion": "详细结论与依据见逐篇分析；本报告未完成模型综合，不将摘要视为全文结论。",
+    "limitations": [
+      "本地综合报告未经模型二次生成",
+      "未获取完整正文"
+    ],
+    "futureResearch": [],
+    "references": [
+      {
+        "sourceId": "https://nodejs.org/zh-cn",
+        "title": "Index | Node.js v26.13.1 Documentation",
+        "url": "https://nodejs.org/docs/latest/api/",
+        "author": "",
+        "contentStatus": "FULL_TEXT",
+        "excerpt": "Index | Node.js v26.13.1 Documentation Skip to content \n \n \n \n Node.js \n \n\n \n \n About this documentation \n\n Usage and example \n\n Assertion testing \n\n Asynchronous context tracking \n\n Async hooks \n\n Benchmark runner \n\n Buffer \n\n C++ addons \n\n C/C++ addons with Node-API \n\n C++ embedder API \n\n Child pr",
+        "excerptOrigin": "located_snippet",
+        "excerptLength": 300,
+        "evidenceId": "ev_609440f3d01ba914",
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "FULL_TEXT",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.368Z"
+      },
+      {
+        "sourceId": "https://node.org.cn/",
+        "title": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境",
+        "url": "https://node.org.cn/docs/latest/api/",
+        "author": "",
+        "contentStatus": "FULL_TEXT",
+        "excerpt": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 \n \n \n \n Node.js \n \n\n \n \n 关于本文档 \n\n 用法与示例 \n\n 断言测试 \n\n 异步上下文跟踪 \n\n 异步钩子 \n\n 缓冲区 \n\n C++ 插件 \n\n 使用 Node-API 的 C/C++ 插件 \n\n C++ 嵌入器 API \n\n 子进程 \n\n 集群 \n\n 命令行选项 \n\n 控制台 \n\n 加密 \n\n 调试器 \n\n 已弃用的 API \n\n 诊断通道 \n\n DNS \n\n 域 \n\n 环境变量 \n\n 错误 \n\n 事件 \n\n 文件系统 \n\n 全局对象 \n\n HTTP \n\n HTTP/2",
+        "excerptOrigin": "located_snippet",
+        "excerptLength": 297,
+        "evidenceId": "ev_a6681de23de41d71",
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "FULL_TEXT",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.368Z"
+      },
+      {
+        "sourceId": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+        "title": "Node.js 教程 | 菜鸟教程",
+        "url": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+        "author": "",
+        "contentStatus": "FULL_TEXT",
+        "excerpt": "de.js 异步编程 \n Node.js 回调函数 \n Node.js Promise \n Node.js async/await \n Node.js 事件循环 \n Node.js EventEmitter \n Node.js Buffer \n Node.js Stream \n \n Node.js 模块系统 \n Node.js 模块导入 \n Node.js 函数 \n \n Node.js 路由 \n \n Node.js 全局对象 \n \n Node.js 常用工具 \n \n Node.js 文件系统 \n Node.js 内置模块 \n Node.js 测验 \n\n Node.js 应用 \n\n Node.j",
+        "excerptOrigin": "located_snippet",
+        "excerptLength": 300,
+        "evidenceId": "ev_e568f1c81e1b94b4",
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "FULL_TEXT",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.369Z"
+      },
+      {
+        "sourceId": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+        "title": "1. Node.js 与服务端基础 - 知乎",
+        "url": "https://zhuanlan.zhihu.com/p/2038176880143119338",
+        "author": "知更鸟研习社",
+        "contentStatus": "PARTIAL_TEXT",
+        "excerpt": "// ❌ 错误：串行等待，失去并发优势\nasync function fetchUsersSerial(ids: string[]) {\n const results = [];\n for (const id of ids) {\n results.push(await fetchUser(id)); // 一个接一个\n }\n return results;\n}\n\n// ✅ 正确：并发请求\nasync function fetchUsersParallel(ids: string[]) {\n return Promise.all(ids.map(id => fetchUser(id)));\n}",
+        "excerptOrigin": "located_snippet",
+        "excerptLength": 299,
+        "evidenceId": "ev_74746a31c25a3bea",
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "PARTIAL_TEXT",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.369Z"
+      },
+      {
+        "sourceId": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+        "title": "2025 年 Node.js 革命:从 CommonJS 到 ESM,现代后端开发的新纪元 - 知乎",
+        "url": "https://zhuanlan.zhihu.com/p/1937089141683753330",
+        "author": "上车函予",
+        "contentStatus": "PARTIAL_TEXT",
+        "excerpt": "2025 年 Node.js 革命：从 CommonJS 到 ESM，现代后端开发的新纪元\n 原文链接： kashw1n.com/blog/nodejs...\n自早期以来，Node.js 经历了显著的变革。如果你从事 Node.js 开发已有数年，你很可能亲眼目睹了这一演变过程——从充斥着回调函数、以 CommonJS 为主导的局面，发展到如今简洁、基于标准的开发体验。\n这些变化不仅仅是表面上的；它们代表了我们处理服务器端 JavaScript 开发方式的根本性转变。现代的 Node.js 采用了网络标准，减少了外部依赖，并提供了更直观的开发者体验。让我们来探讨这些变革，了解为什么它们对您在",
+        "excerptOrigin": "located_snippet",
+        "excerptLength": 299,
+        "evidenceId": "ev_5e85e58529ac9de0",
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "verifiedAgainst": "PARTIAL_TEXT",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.369Z"
+      },
+      {
+        "sourceId": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+        "title": "为什么nodejs用import导入.node文件会报错而require不会? - 知乎",
+        "url": "https://www.zhihu.com/question/2059272967629099685/answer/2109340627892704888",
+        "author": "open-node",
+        "contentStatus": "PARTIAL_TEXT",
+        "excerpt": "",
+        "excerptOrigin": "located_snippet",
+        "excerptLength": 0,
+        "excerptRaw": "核心结论：require('.addon.node') 和 import 走的是完全不同的模块加载管线。CommonJS 的 require 遇到 .node 后缀会直接走 C++ 层的 process.dlopen，这是 Node 官方支持的加载原生插件的入口；而 ESM 的 import 没有为 .node 设计专属 loader，ESM 规范只认 JS/JSON/WASM 这几类模块，遇到 .node 只会当成未知的文件类型抛 ERR_UNKNOWN_FILE_EXTENSION。\n两者的加载机制差异\nCommonJS 的加载流程在 Module._extensions 上注册了一堆后缀",
+        "verificationStatus": "unverified",
+        "verificationReason": "unsupported_content_type",
+        "extractionStatus": "summary_only",
+        "evidenceId": null
+      }
+    ],
+    "partial": true,
+    "summaryOnly": false,
+    "generationMethod": "local_analysis_fallback",
+    "generatedAt": "2026-11-28T06:36:28.367Z",
+    "tool": "research_generate_report",
+    "evidenceIndex": {
+      "ev_609440f3d01ba914": {
+        "evidenceId": "ev_609440f3d01ba914",
+        "sourceIds": [
+          "https://nodejs.org/zh-cn"
+        ],
+        "sourceId": "https://nodejs.org/zh-cn",
+        "excerpt": "Index | Node.js v26.13.1 Documentation Skip to content \n \n \n \n Node.js \n \n\n \n \n About this documentation \n\n Usage and example \n\n Assertion testing \n\n Asynchronous context tracking \n\n Async hooks \n\n Benchmark runner \n\n Buffer \n\n C++ addons \n\n C/C++ addons with Node-API \n\n C++ embedder API \n\n Child pr",
+        "excerptLength": 300,
+        "excerptRaw": "Index | Node.js v26.13.1 Documentation Skip to content \n \n \n \n Node.js \n \n\n \n \n About this documentation \n\n Usage and example \n\n Assertion testing \n\n Asynchronous context tracking \n\n Async hooks \n\n Benchmark runner \n\n Buffer \n\n C++ addons \n\n C/C++ addons with Node-API \n\n C++ embedder API \n\n Child pr",
+        "excerptNormalized": "Index | Node.js v26.13.1 Documentation Skip to content Node.js About this documentation Usage and example Assertion testing Asynchronous context tracking Async hooks Benchmark runner Buffer C++ addons C/C++ addons with Node-API C++ embedder API Child pr",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "verifiedAgainst": "FULL_TEXT",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.368Z"
+      },
+      "ev_a6681de23de41d71": {
+        "evidenceId": "ev_a6681de23de41d71",
+        "sourceIds": [
+          "https://node.org.cn/"
+        ],
+        "sourceId": "https://node.org.cn/",
+        "excerpt": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 \n \n \n \n Node.js \n \n\n \n \n 关于本文档 \n\n 用法与示例 \n\n 断言测试 \n\n 异步上下文跟踪 \n\n 异步钩子 \n\n 缓冲区 \n\n C++ 插件 \n\n 使用 Node-API 的 C/C++ 插件 \n\n C++ 嵌入器 API \n\n 子进程 \n\n 集群 \n\n 命令行选项 \n\n 控制台 \n\n 加密 \n\n 调试器 \n\n 已弃用的 API \n\n 诊断通道 \n\n DNS \n\n 域 \n\n 环境变量 \n\n 错误 \n\n 事件 \n\n 文件系统 \n\n 全局对象 \n\n HTTP \n\n HTTP/2",
+        "excerptLength": 297,
+        "excerptRaw": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 \n \n \n \n Node.js \n \n\n \n \n 关于本文档 \n\n 用法与示例 \n\n 断言测试 \n\n 异步上下文跟踪 \n\n 异步钩子 \n\n 缓冲区 \n\n C++ 插件 \n\n 使用 Node-API 的 C/C++ 插件 \n\n C++ 嵌入器 API \n\n 子进程 \n\n 集群 \n\n 命令行选项 \n\n 控制台 \n\n 加密 \n\n 调试器 \n\n 已弃用的 API \n\n 诊断通道 \n\n DNS \n\n 域 \n\n 环境变量 \n\n 错误 \n\n 事件 \n\n 文件系统 \n\n 全局对象 \n\n HTTP \n\n HTTP/2",
+        "excerptNormalized": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 Node.js 关于本文档 用法与示例 断言测试 异步上下文跟踪 异步钩子 缓冲区 C++ 插件 使用 Node-API 的 C/C++ 插件 C++ 嵌入器 API 子进程 集群 命令行选项 控制台 加密 调试器 已弃用的 API 诊断通道 DNS 域 环境变量 错误 事件 文件系统 全局对象 HTTP HTTP/2",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "verifiedAgainst": "FULL_TEXT",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.368Z"
+      },
+      "ev_e568f1c81e1b94b4": {
+        "evidenceId": "ev_e568f1c81e1b94b4",
+        "sourceIds": [
+          "https://www.runoob.com/nodejs/nodejs-tutorial.html"
+        ],
+        "sourceId": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+        "excerpt": "de.js 异步编程 \n Node.js 回调函数 \n Node.js Promise \n Node.js async/await \n Node.js 事件循环 \n Node.js EventEmitter \n Node.js Buffer \n Node.js Stream \n \n Node.js 模块系统 \n Node.js 模块导入 \n Node.js 函数 \n \n Node.js 路由 \n \n Node.js 全局对象 \n \n Node.js 常用工具 \n \n Node.js 文件系统 \n Node.js 内置模块 \n Node.js 测验 \n\n Node.js 应用 \n\n Node.j",
+        "excerptLength": 300,
+        "excerptRaw": "de.js 异步编程 \n Node.js 回调函数 \n Node.js Promise \n Node.js async/await \n Node.js 事件循环 \n Node.js EventEmitter \n Node.js Buffer \n Node.js Stream \n \n Node.js 模块系统 \n Node.js 模块导入 \n Node.js 函数 \n \n Node.js 路由 \n \n Node.js 全局对象 \n \n Node.js 常用工具 \n \n Node.js 文件系统 \n Node.js 内置模块 \n Node.js 测验 \n\n Node.js 应用 \n\n Node.j",
+        "excerptNormalized": "de.js 异步编程 Node.js 回调函数 Node.js Promise Node.js async/await Node.js 事件循环 Node.js EventEmitter Node.js Buffer Node.js Stream Node.js 模块系统 Node.js 模块导入 Node.js 函数 Node.js 路由 Node.js 全局对象 Node.js 常用工具 Node.js 文件系统 Node.js 内置模块 Node.js 测验 Node.js 应用 Node.j",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "verifiedAgainst": "FULL_TEXT",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.369Z"
+      },
+      "ev_74746a31c25a3bea": {
+        "evidenceId": "ev_74746a31c25a3bea",
+        "sourceIds": [
+          "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941"
+        ],
+        "sourceId": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+        "excerpt": "// ❌ 错误：串行等待，失去并发优势\nasync function fetchUsersSerial(ids: string[]) {\n const results = [];\n for (const id of ids) {\n results.push(await fetchUser(id)); // 一个接一个\n }\n return results;\n}\n\n// ✅ 正确：并发请求\nasync function fetchUsersParallel(ids: string[]) {\n return Promise.all(ids.map(id => fetchUser(id)));\n}",
+        "excerptLength": 299,
+        "excerptRaw": "// ❌ 错误：串行等待，失去并发优势\nasync function fetchUsersSerial(ids: string[]) {\n const results = [];\n for (const id of ids) {\n results.push(await fetchUser(id)); // 一个接一个\n }\n return results;\n}\n\n// ✅ 正确：并发请求\nasync function fetchUsersParallel(ids: string[]) {\n return Promise.all(ids.map(id => fetchUser(id)));\n}",
+        "excerptNormalized": "// ❌ 错误:串行等待,失去并发优势 async function fetchUsersSerial(ids: string[]) { const results = []; for (const id of ids) { results.push(await fetchUser(id)); // 一个接一个 } return results; } // ✅ 正确:并发请求 async function fetchUsersParallel(ids: string[]) { return Promise.all(ids.map(id => fetchUser(id))); }",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "verifiedAgainst": "PARTIAL_TEXT",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.369Z"
+      },
+      "ev_5e85e58529ac9de0": {
+        "evidenceId": "ev_5e85e58529ac9de0",
+        "sourceIds": [
+          "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc"
+        ],
+        "sourceId": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+        "excerpt": "2025 年 Node.js 革命：从 CommonJS 到 ESM，现代后端开发的新纪元\n 原文链接： kashw1n.com/blog/nodejs...\n自早期以来，Node.js 经历了显著的变革。如果你从事 Node.js 开发已有数年，你很可能亲眼目睹了这一演变过程——从充斥着回调函数、以 CommonJS 为主导的局面，发展到如今简洁、基于标准的开发体验。\n这些变化不仅仅是表面上的；它们代表了我们处理服务器端 JavaScript 开发方式的根本性转变。现代的 Node.js 采用了网络标准，减少了外部依赖，并提供了更直观的开发者体验。让我们来探讨这些变革，了解为什么它们对您在",
+        "excerptLength": 299,
+        "excerptRaw": "2025 年 Node.js 革命：从 CommonJS 到 ESM，现代后端开发的新纪元\n 原文链接： kashw1n.com/blog/nodejs...\n自早期以来，Node.js 经历了显著的变革。如果你从事 Node.js 开发已有数年，你很可能亲眼目睹了这一演变过程——从充斥着回调函数、以 CommonJS 为主导的局面，发展到如今简洁、基于标准的开发体验。\n这些变化不仅仅是表面上的；它们代表了我们处理服务器端 JavaScript 开发方式的根本性转变。现代的 Node.js 采用了网络标准，减少了外部依赖，并提供了更直观的开发者体验。让我们来探讨这些变革，了解为什么它们对您在",
+        "excerptNormalized": "2025 年 Node.js 革命:从 CommonJS 到 ESM,现代后端开发的新纪元 原文链接: kashw1n.com/blog/nodejs... 自早期以来,Node.js 经历了显著的变革。如果你从事 Node.js 开发已有数年,你很可能亲眼目睹了这一演变过程——从充斥着回调函数、以 CommonJS 为主导的局面,发展到如今简洁、基于标准的开发体验。 这些变化不仅仅是表面上的;它们代表了我们处理服务器端 JavaScript 开发方式的根本性转变。现代的 Node.js 采用了网络标准,减少了外部依赖,并提供了更直观的开发者体验。让我们来探讨这些变革,了解为什么它们对您在",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "extractionStatus": "verbatim",
+        "matchMode": "exact",
+        "verifiedAgainst": "PARTIAL_TEXT",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.369Z"
+      },
+      "ev_724ff7a90b39c272": {
+        "evidenceId": "ev_724ff7a90b39c272",
+        "sourceIds": [
+          "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc"
+        ],
+        "sourceId": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+        "excerpt": "",
+        "excerptLength": 0,
+        "excerptRaw": "核心结论：require('.addon.node') 和 import 走的是完全不同的模块加载管线。CommonJS 的 require 遇到 .node 后缀会直接走 C++ 层的 process.dlopen，这是 Node 官方支持的加载原生插件的入口；而 ESM 的 import 没有为 .node 设计专属 loader，ESM 规范只认 JS/JSON/WASM 这几类模块，遇到 .node 只会当成未知的文件类型抛 ERR_UNKNOWN_FILE_EXTENSION。\n两者的加载机制差异\nCommonJS 的加载流程在 Module._extensions 上注册了一堆后缀",
+        "excerptNormalized": "核心结论:require('.addon.node') 和 import 走的是完全不同的模块加载管线。CommonJS 的 require 遇到 .node 后缀会直接走 C++ 层的 process.dlopen,这是 Node 官方支持的加载原生插件的入口;而 ESM 的 import 没有为 .node 设计专属 loader,ESM 规范只认 JS/JSON/WASM 这几类模块,遇到 .node 只会当成未知的文件类型抛 ERR_UNKNOWN_FILE_EXTENSION。 两者的加载机制差异 CommonJS 的加载流程在 Module._extensions 上注册了一堆后缀",
+        "normalizationVersion": "norm-2.0",
+        "verificationStatus": "unverified",
+        "verificationReason": "unsupported_content_type",
+        "extractionStatus": "paraphrased",
+        "matchMode": "exact",
+        "verifiedAgainst": "PARTIAL_TEXT",
+        "algorithmVersion": "ev-verify-1.1",
+        "verifiedAt": "2026-11-28T06:36:28.369Z"
+      }
+    },
+    "verificationAlgorithm": "ev-verify-1.1",
+    "verifiedAt": "2026-11-28T06:36:28.369Z",
+    "citationChecks": {
+      "checked": 6,
+      "verified": 5,
+      "unverified": 1,
+      "missing_source": 0,
+      "missing_excerpt": 0,
+      "content_unavailable": 0,
+      "excerpt_mismatch": 0,
+      "url_mismatch": 0,
+      "excerpt_hidden": 0,
+      "invalid_source_id": 0,
+      "summary_only_source": 0,
+      "unsupported_content_type": 1,
+      "excerpt_borrowed": 0,
+      "evidence_checked": 6,
+      "evidence_hidden": 1,
+      "evidence_verified": 5,
+      "evidence_unverified": 1,
+      "evidence_missing_source": 0,
+      "evidence_missing_evidence": 0,
+      "evidence_invalid_source_id": 0
+    },
+    "viewpoints": [],
+    "viewpointRelations": [],
+    "argumentAnalysis": {
+      "version": "arguments-1.0",
+      "computedAt": "2026-11-28T06:36:28.370Z",
+      "claims": {},
+      "conflicts": [],
+      "counts": {
+        "claims": 0,
+        "arguments": 0,
+        "confirmedRisks": 0,
+        "suspectedRisks": 0,
+        "conflicts": 0,
+        "riskCounts": {}
+      }
+    },
+    "evidenceChain": [],
+    "evidenceStats": {
+      "evidenceCount": 0,
+      "verifiedCount": 0,
+      "unverifiedCount": 0,
+      "contestedCount": 0,
+      "sourceMissingCount": 0,
+      "sourceGroups": 6
+    },
+    "gaps": [],
+    "researchType": {
+      "type": "topic",
+      "confidence": "medium",
+      "dimensions": [
+        "主要观点",
+        "关键论据",
+        "前提",
+        "适用范围",
+        "争议",
+        "证据"
+      ],
+      "missingSlots": [],
+      "assumptions": []
+    },
+    "adaptiveRounds": [],
+    "adaptiveStopReason": "",
+    "traceability": {
+      "version": "claim-trace-1.0",
+      "computedAt": "2026-11-28T06:36:28.373Z",
+      "claims": [
+        {
+          "claimId": "clm_62a677a0dc38",
+          "text": "详细结论与依据见逐篇分析；",
+          "kind": "conclusion",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_9207e1b8e255",
+          "text": "本报告未完成模型综合，不将摘要视为全文结论。",
+          "kind": "conclusion",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_2fa6588cf4f7",
+          "text": "Index | Node.js v26.13.1 Documentation Skip to content",
+          "kind": "keyFinding",
+          "status": "supported",
+          "reason": "存在通过逐字校验的证据与对应来源。",
+          "evidenceIds": [
+            "ev_609440f3d01ba914"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "https://nodejs.org/zh-cn"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "Index | Node.js v26.13.1 Documentation Skip to content \n \n \n \n Node.js \n \n\n \n \n About this documentation \n\n Usage and example \n\n Assertion testing \n\n Asynchronous context tracking \n\n Async hooks \n\n Benchmark runner \n\n Buffer \n\n C++ addons \n\n C/C++ addons with Node-API \n\n C++ embedder API \n\n Child pr",
+          "excerptLength": 300,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_609440f3d01ba914",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "https://nodejs.org/zh-cn",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_6da3bff86593",
+          "text": "About this documentation",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_afd0dfa30e20",
+          "text": "Usage and example",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_2ca28a5e72a4",
+          "text": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容",
+          "kind": "keyFinding",
+          "status": "supported",
+          "reason": "存在通过逐字校验的证据与对应来源。",
+          "evidenceIds": [
+            "ev_a6681de23de41d71"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "https://node.org.cn/"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 \n \n \n \n Node.js \n \n\n \n \n 关于本文档 \n\n 用法与示例 \n\n 断言测试 \n\n 异步上下文跟踪 \n\n 异步钩子 \n\n 缓冲区 \n\n C++ 插件 \n\n 使用 Node-API 的 C/C++ 插件 \n\n C++ 嵌入器 API \n\n 子进程 \n\n 集群 \n\n 命令行选项 \n\n 控制台 \n\n 加密 \n\n 调试器 \n\n 已弃用的 API \n\n 诊断通道 \n\n DNS \n\n 域 \n\n 环境变量 \n\n 错误 \n\n 事件 \n\n 文件系统 \n\n 全局对象 \n\n HTTP \n\n HTTP/2",
+          "excerptLength": 297,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_a6681de23de41d71",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "https://node.org.cn/",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_e2ff0dd29f0e",
+          "text": "使用 Node-API 的 C/C++ 插件",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_ec3799f1f382",
+          "text": "C++ 嵌入器 API",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_29df3e864534",
+          "text": "Node.js 教程 简单的说 Node.js 就是运行在服务端的 JavaScript。",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [
+            "ev_e568f1c81e1b94b4"
+          ],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_e568f1c81e1b94b4",
+              "kind": "model_inference"
+            }
+          ],
+          "warnings": [
+            "存在文本相近但未直接对应的证据，仅作候选提示，不计入证据。"
+          ]
+        },
+        {
+          "claimId": "clm_ea32e348e8c5",
+          "text": "Node.js 是一个基于 Chrome JavaScript 运行时建立的一个平台。",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_f5a7da1fcd7a",
+          "text": "// ❌ 错误：串行等待，失去并发优势",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_9f25c4f44ca7",
+          "text": "async function fetchUsersSerial(ids: string[]) {",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_450ba26c2556",
+          "text": "const results = [];",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_9e7d2d4a0f4e",
+          "text": "2025 年 Node.js 革命：从 CommonJS 到 ESM，现代后端开发的新纪元",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [
+            "ev_5e85e58529ac9de0"
+          ],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_5e85e58529ac9de0",
+              "kind": "model_inference"
+            }
+          ],
+          "warnings": [
+            "存在文本相近但未直接对应的证据，仅作候选提示，不计入证据。"
+          ]
+        },
+        {
+          "claimId": "clm_8694d2c9b102",
+          "text": "原文链接： kashw1n.com/blog/nodejs...",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_7dc8374bc034",
+          "text": "自早期以来，Node.js 经历了显著的变革。",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_414d5b7198aa",
+          "text": "核心结论：require('.addon.node') 和 import 走的是完全不同的模块加载管线。",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_69d810a76037",
+          "text": "CommonJS 的 require 遇到 .node 后缀会直接走 C++ 层的 process.dlopen，这是 Node 官方支持的加载原生插件的入口；",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_44f5fb6d60a4",
+          "text": "而 ESM 的 import 没有为 .node 设计专属 loader，ESM 规范只认 JS/JSON/WASM 这几类模块，遇到 .node 只会当成未知的文件类型抛 ERR_UNKNOWN_FILE_EXTENSION。",
+          "kind": "keyFinding",
+          "status": "unverifiable",
+          "reason": "结论没有任何可追溯的来源记录。",
+          "evidenceIds": [],
+          "candidateEvidenceIds": [],
+          "sourceIds": [],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_5af46e099905",
+          "text": "Index | Node.js v26.13.1 Documentation",
+          "kind": "evidence",
+          "status": "supported",
+          "reason": "存在通过逐字校验的证据与对应来源。",
+          "evidenceIds": [
+            "ev_609440f3d01ba914"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "https://nodejs.org/zh-cn"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "Index | Node.js v26.13.1 Documentation Skip to content \n \n \n \n Node.js \n \n\n \n \n About this documentation \n\n Usage and example \n\n Assertion testing \n\n Asynchronous context tracking \n\n Async hooks \n\n Benchmark runner \n\n Buffer \n\n C++ addons \n\n C/C++ addons with Node-API \n\n C++ embedder API \n\n Child pr",
+          "excerptLength": 300,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_609440f3d01ba914",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "https://nodejs.org/zh-cn",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_156692592a98",
+          "text": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境",
+          "kind": "evidence",
+          "status": "supported",
+          "reason": "存在通过逐字校验的证据与对应来源。",
+          "evidenceIds": [
+            "ev_a6681de23de41d71"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "https://node.org.cn/"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 \n \n \n \n Node.js \n \n\n \n \n 关于本文档 \n\n 用法与示例 \n\n 断言测试 \n\n 异步上下文跟踪 \n\n 异步钩子 \n\n 缓冲区 \n\n C++ 插件 \n\n 使用 Node-API 的 C/C++ 插件 \n\n C++ 嵌入器 API \n\n 子进程 \n\n 集群 \n\n 命令行选项 \n\n 控制台 \n\n 加密 \n\n 调试器 \n\n 已弃用的 API \n\n 诊断通道 \n\n DNS \n\n 域 \n\n 环境变量 \n\n 错误 \n\n 事件 \n\n 文件系统 \n\n 全局对象 \n\n HTTP \n\n HTTP/2",
+          "excerptLength": 297,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_a6681de23de41d71",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "https://node.org.cn/",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_0a051bd70854",
+          "text": "Node.js 教程 | 菜鸟教程",
+          "kind": "evidence",
+          "status": "supported",
+          "reason": "存在通过逐字校验的证据与对应来源。",
+          "evidenceIds": [
+            "ev_e568f1c81e1b94b4"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "https://www.runoob.com/nodejs/nodejs-tutorial.html"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "de.js 异步编程 \n Node.js 回调函数 \n Node.js Promise \n Node.js async/await \n Node.js 事件循环 \n Node.js EventEmitter \n Node.js Buffer \n Node.js Stream \n \n Node.js 模块系统 \n Node.js 模块导入 \n Node.js 函数 \n \n Node.js 路由 \n \n Node.js 全局对象 \n \n Node.js 常用工具 \n \n Node.js 文件系统 \n Node.js 内置模块 \n Node.js 测验 \n\n Node.js 应用 \n\n Node.j",
+          "excerptLength": 300,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_e568f1c81e1b94b4",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_1cc0678c3750",
+          "text": "1. Node.js 与服务端基础 - 知乎",
+          "kind": "evidence",
+          "status": "supported",
+          "reason": "存在通过逐字校验的证据与对应来源。",
+          "evidenceIds": [
+            "ev_74746a31c25a3bea"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "// ❌ 错误：串行等待，失去并发优势\nasync function fetchUsersSerial(ids: string[]) {\n const results = [];\n for (const id of ids) {\n results.push(await fetchUser(id)); // 一个接一个\n }\n return results;\n}\n\n// ✅ 正确：并发请求\nasync function fetchUsersParallel(ids: string[]) {\n return Promise.all(ids.map(id => fetchUser(id)));\n}",
+          "excerptLength": 299,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_74746a31c25a3bea",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_880e62ac8bb6",
+          "text": "2025 年 Node.js 革命:从 CommonJS 到 ESM,现代后端开发的新纪元 - 知乎",
+          "kind": "evidence",
+          "status": "supported",
+          "reason": "存在通过逐字校验的证据与对应来源。",
+          "evidenceIds": [
+            "ev_5e85e58529ac9de0"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "2025 年 Node.js 革命：从 CommonJS 到 ESM，现代后端开发的新纪元\n 原文链接： kashw1n.com/blog/nodejs...\n自早期以来，Node.js 经历了显著的变革。如果你从事 Node.js 开发已有数年，你很可能亲眼目睹了这一演变过程——从充斥着回调函数、以 CommonJS 为主导的局面，发展到如今简洁、基于标准的开发体验。\n这些变化不仅仅是表面上的；它们代表了我们处理服务器端 JavaScript 开发方式的根本性转变。现代的 Node.js 采用了网络标准，减少了外部依赖，并提供了更直观的开发者体验。让我们来探讨这些变革，了解为什么它们对您在",
+          "excerptLength": 299,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_5e85e58529ac9de0",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "claimId": "clm_690d5b0c28fa",
+          "text": "为什么nodejs用import导入.node文件会报错而require不会? - 知乎",
+          "kind": "evidence",
+          "status": "partial",
+          "reason": "存在对应证据记录，但未通过逐字校验（或有摘录缺失）。",
+          "evidenceIds": [
+            "ev_724ff7a90b39c272"
+          ],
+          "candidateEvidenceIds": [],
+          "sourceIds": [
+            "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc"
+          ],
+          "opposingSourceIds": [],
+          "viewpointIds": [],
+          "opposingClaimIds": [],
+          "excerpt": "",
+          "excerptLength": 0,
+          "links": [
+            {
+              "from": "claim",
+              "to": "evidence",
+              "targetId": "ev_724ff7a90b39c272",
+              "kind": "evidence"
+            },
+            {
+              "from": "evidence",
+              "to": "source",
+              "targetId": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+              "kind": "evidence"
+            }
+          ],
+          "warnings": []
+        }
+      ],
+      "counts": {
+        "total": 25,
+        "supported": 7,
+        "partial": 1,
+        "insufficient": 0,
+        "countered": 0,
+        "unverifiable": 17,
+        "withEvidence": 8,
+        "withExcerpt": 7,
+        "evidenceRatio": 32,
+        "excerptRatio": 28
+      },
+      "warnings": []
+    },
+    "quality": {
+      "v3": {
+        "version": "quality-v3.0",
+        "algorithm": "stage40-quality-v3",
+        "heuristic": true,
+        "score": 80,
+        "status": "good",
+        "grade": "moderate",
+        "gradeLabel": "基本可用",
+        "weights": {
+          "completeness": 0.3,
+          "evidenceReliability": 0.4,
+          "analysisDepth": 0.15,
+          "sourceCoverage": 0.15
+        },
+        "completeness": {
+          "name": "completeness",
+          "label": "研究完整度",
+          "score": 95,
+          "status": "good",
+          "statusLabel": "良好",
+          "metrics": {
+            "questionCoverage": {
+              "value": 100,
+              "status": "available",
+              "basis": "3/3 个子问题获得可用来源。"
+            },
+            "sourceTypeCoverage": {
+              "value": 100,
+              "status": "available",
+              "basis": "来自 P1-1 来源评估的来源类型与必需类型覆盖。"
+            },
+            "subQuestionCoverage": {
+              "value": 100,
+              "status": "available",
+              "basis": "来源评估中的子问题覆盖率。"
+            },
+            "sectionCoverage": {
+              "value": 79,
+              "status": "available",
+              "basis": "报告 11/14 个章节有实质内容。"
+            }
+          },
+          "usedMetrics": [
+            "questionCoverage",
+            "sourceTypeCoverage",
+            "subQuestionCoverage",
+            "sectionCoverage"
+          ],
+          "reason": ""
+        },
+        "evidenceReliability": {
+          "name": "evidenceReliability",
+          "label": "证据可信度",
+          "score": 59,
+          "status": "partial",
+          "statusLabel": "部分完成",
+          "metrics": {
+            "verifiedCitationRatio": {
+              "value": 83,
+              "status": "available",
+              "basis": "5/6 条引用通过逐字校验。"
+            },
+            "excerptQuality": {
+              "value": 28,
+              "status": "available",
+              "basis": "7/25 条结论带有可定位摘录。"
+            },
+            "independentSources": {
+              "value": 100,
+              "status": "available",
+              "basis": "6/6 条来源判定为独立来源。"
+            },
+            "counterEvidenceHandled": {
+              "value": null,
+              "status": "unavailable",
+              "basis": "没有反向证据，无法评估处理情况。"
+            },
+            "claimEvidenceAlignment": {
+              "value": 32,
+              "status": "available",
+              "basis": "8/25 条结论能对应到具体证据。"
+            }
+          },
+          "usedMetrics": [
+            "verifiedCitationRatio",
+            "excerptQuality",
+            "independentSources",
+            "claimEvidenceAlignment"
+          ],
+          "reason": ""
+        },
+        "analysisDepth": {
+          "name": "analysisDepth",
+          "label": "分析深度",
+          "score": 87,
+          "status": "good",
+          "statusLabel": "良好",
+          "metrics": {
+            "viewpointQuality": {
+              "value": null,
+              "status": "unavailable",
+              "basis": "没有观点数据。"
+            },
+            "argumentQuality": {
+              "value": null,
+              "status": "unavailable",
+              "basis": "共 0 条论据。"
+            },
+            "conflictExplanation": {
+              "value": null,
+              "status": "unavailable",
+              "basis": "没有识别到观点冲突，无法评估冲突解释。"
+            },
+            "conclusionSynthesis": {
+              "value": 100,
+              "status": "available",
+              "basis": "报告给出了综合结论。"
+            },
+            "limitationAwareness": {
+              "value": 70,
+              "status": "available",
+              "basis": "报告声明了 2 条局限性。"
+            }
+          },
+          "usedMetrics": [
+            "conclusionSynthesis",
+            "limitationAwareness"
+          ],
+          "reason": ""
+        },
+        "sourceCoverage": {
+          "name": "sourceCoverage",
+          "label": "来源覆盖度",
+          "score": 100,
+          "status": "good",
+          "statusLabel": "良好",
+          "metrics": {
+            "sourceTypeDiversity": {
+              "value": 100,
+              "status": "available",
+              "basis": "识别到 4 种来源类型。"
+            },
+            "requiredTypes": {
+              "value": 100,
+              "status": "available",
+              "basis": "P1-1 来源评估的必需类型覆盖。"
+            }
+          },
+          "usedMetrics": [
+            "sourceTypeDiversity",
+            "requiredTypes"
+          ],
+          "reason": ""
+        },
+        "warnings": []
+      }
+    },
+    "sections": {
+      "version": "report-sections-1.0",
+      "sections": [
+        {
+          "key": "topic",
+          "title": "研究主题",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明：本地综合报告"
+          ]
+        },
+        {
+          "key": "oneLineConclusion",
+          "title": "一句话结论",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "详细结论与依据见逐篇分析；本报告未完成模型综合，不将摘要视为全文结论。"
+          ]
+        },
+        {
+          "key": "scope",
+          "title": "研究范围",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "研究问题：Node.js 的模块解析机制（CommonJS 与 ESM）官方说明。"
+          ]
+        },
+        {
+          "key": "method",
+          "title": "研究方法",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "按来源逐篇分析后做本地归纳；报告未经模型二次生成，所有结论均来自逐篇分析记录。"
+          ]
+        },
+        {
+          "key": "findings",
+          "title": "主要发现",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "Index | Node.js v26.13.1 Documentation Skip to content \n \n \n \n Node.js \n \n\n \n \n About this documentation \n\n Usage and example \n\n Assertion testing \n\n Asynchronous context tracking \n\n Async hooks \n\n Benchmark runner \n\n Buffer \n\n C++ addons \n\n C/C++ addons with Node-API \n\n C++ embedder API \n\n Child pr",
+            "索引 | Node.js v26.0.0 文档 - Node.js 运行环境 跳转到内容 \n \n \n \n Node.js \n \n\n \n \n 关于本文档 \n\n 用法与示例 \n\n 断言测试 \n\n 异步上下文跟踪 \n\n 异步钩子 \n\n 缓冲区 \n\n C++ 插件 \n\n 使用 Node-API 的 C/C++ 插件 \n\n C++ 嵌入器 API \n\n 子进程 \n\n 集群 \n\n 命令行选项 \n\n 控制台 \n\n 加密 \n\n 调试器 \n\n 已弃用的 API \n\n 诊断通道 \n\n DNS \n\n 域 \n\n 环境变量 \n\n 错误 \n\n 事件 \n\n 文件系统 \n\n 全局对象 \n\n HTTP \n\n HTTP/2",
+            "Node.js 教程 简单的说 Node.js 就是运行在服务端的 JavaScript。 Node.js 是一个基于 Chrome JavaScript 运行时建立的一个平台。 …",
+            "// ❌ 错误：串行等待，失去并发优势\nasync function fetchUsersSerial(ids: string[]) {\n const results = [];\n for (const id of ids) {\n results.push(await fetchUser(id)); // 一个接一个\n }\n return results;\n}\n\n// ✅ 正确：并发请求\nasync function fetchUsersParallel(ids: string[]) {\n return Promise.all(ids.map(id => fetchUser(id)));\n}\n\n// ✅ 控制并发数（使用 p-limit）\nasync function fetchWithConcurrency(ids: string[], limit = 5) {\n const { default: pLimit } = await import('p-limit');\n const limiter = pLimit(limit);\n return Promise.all(ids.ma",
+            "2025 年 Node.js 革命：从 CommonJS 到 ESM，现代后端开发的新纪元\n 原文链接： kashw1n.com/blog/nodejs...\n自早期以来，Node.js 经历了显著的变革。如果你从事 Node.js 开发已有数年，你很可能亲眼目睹了这一演变过程——从充斥着回调函数、以 CommonJS 为主导的局面，发展到如今简洁、基于标准的开发体验。\n这些变化不仅仅是表面上的；它们代表了我们处理服务器端 JavaScript 开发方式的根本性转变。现代的 Node.js 采用了网络标准，减少了外部依赖，并提供了更直观的开发者体验。让我们来探讨这些变革，了解为什么它们对您在 2025 年的应用程序至关重要。\n1. 模块系统：ESM 成为新标准\n模块系统可能是你会注意到最大差异的地方。CommonJS 曾经很好地为我们服务，但 ES 模块（ESM）已成为明显的赢家，它提供了更好的工具支持，并与网络标准保持一致。\n旧方式（CommonJS）\n让我们看看过去是如何组织模块结构的。这种方法需要显式导出和同步导入：\n// math.js\nfunction add(a, b) {",
+            "核心结论：require('.addon.node') 和 import 走的是完全不同的模块加载管线。CommonJS 的 require 遇到 .node 后缀会直接走 C++ 层的 process.dlopen，这是 Node 官方支持的加载原生插件的入口；而 ESM 的 import 没有为 .node 设计专属 loader，ESM 规范只认 JS/JSON/WASM 这几类模块，遇到 .node 只会当成未知的文件类型抛 ERR_UNKNOWN_FILE_EXTENSION。\n两者的加载机制差异\nCommonJS 的加载流程在 Module._extensions 上注册了一堆后缀处理器，其中就包括：\n・.js → 读源码、包一层函数执行\n・.json → JSON.parse\n・.node → 调用 process.dlopen()，用 dlopen/LoadLibraryExW 把动态库载入进程，取回导出的 node_api_module_get_api_version_v103 / NAPI_MODULE 注册的导出对象\nESM 这边则完全不同。import 的解析和"
+          ]
+        },
+        {
+          "key": "viewpointComparison",
+          "title": "多观点比较",
+          "status": "insufficient",
+          "reason": "资料不足：没有识别到可比较的观点。",
+          "items": []
+        },
+        {
+          "key": "evidenceAnalysis",
+          "title": "证据分析",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "Index | Node.js v26.13.1 Documentation",
+            "索引 | Node.js v26.0.0 文档 - Node.js 运行环境",
+            "Node.js 教程 | 菜鸟教程",
+            "1. Node.js 与服务端基础 - 知乎",
+            "2025 年 Node.js 革命:从 CommonJS 到 ESM,现代后端开发的新纪元 - 知乎",
+            "为什么nodejs用import导入.node文件会报错而require不会? - 知乎"
+          ]
+        },
+        {
+          "key": "supportOppose",
+          "title": "支持与反对关系",
+          "status": "insufficient",
+          "reason": "资料不足：没有识别到相互支持或反对的关系。",
+          "items": []
+        },
+        {
+          "key": "unsolved",
+          "title": "尚未解决的问题",
+          "status": "insufficient",
+          "reason": "资料不足：没有登记未解决问题或知识缺口。",
+          "items": []
+        },
+        {
+          "key": "limitations",
+          "title": "研究局限性",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "本地综合报告未经模型二次生成",
+            "未获取完整正文"
+          ]
+        },
+        {
+          "key": "conclusion",
+          "title": "综合结论",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "详细结论与依据见逐篇分析；本报告未完成模型综合，不将摘要视为全文结论。"
+          ]
+        },
+        {
+          "key": "sources",
+          "title": "来源列表",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "Index | Node.js v26.13.1 Documentation",
+            "索引 | Node.js v26.0.0 文档 - Node.js 运行环境",
+            "Node.js 教程 | 菜鸟教程",
+            "1. Node.js 与服务端基础 - 知乎",
+            "2025 年 Node.js 革命:从 CommonJS 到 ESM,现代后端开发的新纪元 - 知乎",
+            "为什么nodejs用import导入.node文件会报错而require不会? - 知乎"
+          ]
+        },
+        {
+          "key": "citationMap",
+          "title": "引用与证据对应",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "结论 25 条：有证据 7，部分 1，证据不足 0，反向 0，无法验证 17"
+          ]
+        },
+        {
+          "key": "quality",
+          "title": "质量评价",
+          "status": "present",
+          "reason": "",
+          "items": [
+            "基本可用（80）"
+          ]
+        }
+      ],
+      "missingCount": 3,
+      "missingKeys": [
+        "viewpointComparison",
+        "supportOppose",
+        "unsolved"
+      ],
+      "presentCount": 11,
+      "coverage": 79
+    },
+    "partialReasons": {
+      "reasons": [
+        {
+          "code": "source_partial",
+          "reason": "3 条来源只有部分正文或摘要。",
+          "severity": "medium"
+        },
+        {
+          "code": "analysis_failed",
+          "reason": "6 条来源分析失败。",
+          "severity": "high"
+        }
+      ],
+      "partial": true,
+      "highestSeverity": "high"
+    }
+  },
+  "researchType": {
+    "type": "topic",
+    "confidence": "medium",
+    "dimensions": [
+      "主要观点",
+      "关键论据",
+      "前提",
+      "适用范围",
+      "争议",
+      "证据"
+    ],
+    "missingSlots": [],
+    "assumptions": []
+  },
+  "viewpoints": [],
+  "viewpointRelations": [],
+  "evidenceChain": [],
+  "evidenceRelations": [],
+  "evidenceGroups": [],
+  "evidenceStats": {
+    "evidenceCount": 0,
+    "verifiedCount": 0,
+    "unverifiedCount": 0,
+    "contestedCount": 0,
+    "sourceMissingCount": 0,
+    "sourceGroups": 6
+  },
+  "gaps": [],
+  "adaptiveRounds": [],
+  "adaptiveRound": 0,
+  "adaptiveStopReason": "",
+  "searchAttempts": [
+    {
+      "provider": "web",
+      "query": "Node js 的模块解析机制 官方 文档",
+      "returned": 3,
+      "added": 3,
+      "failed": false,
+      "error": "",
+      "reason": "web_first"
+    },
+    {
+      "provider": "zhihu",
+      "query": "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 当前主流技术路线和架构由哪些部分组成",
+      "returned": 3,
+      "added": 3,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 工具调用、记忆、规划或执行机制分别如何工作",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "provider": "zhihu",
+      "query": "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 实际工程实现中的关键技术约束和取舍是什么",
+      "returned": 3,
+      "added": 0,
+      "failed": false,
+      "error": "",
+      "reason": ""
+    }
+  ],
+  "sourceStats": {
+    "version": "source-stats-1.0",
+    "initialSearchCount": 4,
+    "adaptiveSearchCount": 0,
+    "totalSearchCount": 4,
+    "zhihuSearchCount": 3,
+    "webSearchCount": 1,
+    "successfulSearchCount": 4,
+    "failedSearchCount": 0,
+    "rejectedByRelevance": 0,
+    "rejectedByQuota": 2,
+    "queryUnavailableCount": 0,
+    "acceptedSourceCount": 0,
+    "degradedSourceCount": 0,
+    "rejectedSourceCount": 0,
+    "rawResults": 12,
+    "addedSources": 6,
+    "linkDiscoveryAttemptCount": 2,
+    "linkCandidateCount": 4,
+    "linkFetchedCount": 2,
+    "linkAcceptedCount": 2,
+    "linkRejectedCount": 0,
+    "linkFailedCount": 0
+  },
+  "sourceAssessment": {
+    "version": "source-quality-1.0",
+    "computedAt": "2026-11-28T06:36:33.977Z",
+    "researchType": "topic",
+    "summary": {
+      "total": 6,
+      "assessed": 6,
+      "partial": 0,
+      "unavailable": 0,
+      "averageScore": 63,
+      "independentCount": 6,
+      "typeDistribution": {
+        "documentation": 1,
+        "unknown": 2,
+        "community": 2,
+        "user_experience": 1
+      }
+    },
+    "sources": {
+      "https://nodejs.org/zh-cn": {
+        "score": 72,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 38,
+          "authority": 85,
+          "completeness": 90,
+          "verifiability": 80,
+          "attribution": null,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "originality"
+        ],
+        "unavailable": [
+          "attribution",
+          "recency"
+        ],
+        "reasons": [
+          "缺少发布时间，无法判断时效",
+          "缺少作者信息，出处可信度受限"
+        ],
+        "version": "source-quality-1.0"
+      },
+      "https://node.org.cn/": {
+        "score": 63,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 38,
+          "authority": 35,
+          "completeness": 90,
+          "verifiability": 80,
+          "attribution": null,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "originality"
+        ],
+        "unavailable": [
+          "attribution",
+          "recency"
+        ],
+        "reasons": [
+          "缺少发布时间，无法判断时效",
+          "缺少作者信息，出处可信度受限"
+        ],
+        "version": "source-quality-1.0"
+      },
+      "https://www.runoob.com/nodejs/nodejs-tutorial.html": {
+        "score": 63,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 38,
+          "authority": 35,
+          "completeness": 90,
+          "verifiability": 80,
+          "attribution": null,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "originality"
+        ],
+        "unavailable": [
+          "attribution",
+          "recency"
+        ],
+        "reasons": [
+          "缺少发布时间，无法判断时效",
+          "缺少作者信息，出处可信度受限"
+        ],
+        "version": "source-quality-1.0"
+      },
+      "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941": {
+        "score": 59,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 38,
+          "authority": 55,
+          "completeness": 55,
+          "verifiability": 80,
+          "attribution": 70,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "attribution",
+          "originality"
+        ],
+        "unavailable": [
+          "recency"
+        ],
+        "reasons": [
+          "正文被截断，完整性下降",
+          "缺少发布时间，无法判断时效"
+        ],
+        "version": "source-quality-1.0"
+      },
+      "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc": {
+        "score": 59,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 42,
+          "authority": 55,
+          "completeness": 55,
+          "verifiability": 80,
+          "attribution": 70,
+          "recency": null,
+          "originality": 40
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "attribution",
+          "originality"
+        ],
+        "unavailable": [
+          "recency"
+        ],
+        "reasons": [
+          "正文被截断，完整性下降",
+          "缺少发布时间，无法判断时效",
+          "检测到转载声明，原始性较低"
+        ],
+        "version": "source-quality-1.0"
+      },
+      "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc": {
+        "score": 60,
+        "status": "assessed",
+        "dimensions": {
+          "relevance": 45,
+          "authority": 50,
+          "completeness": 55,
+          "verifiability": 80,
+          "attribution": 70,
+          "recency": null,
+          "originality": 70
+        },
+        "available": [
+          "relevance",
+          "authority",
+          "completeness",
+          "verifiability",
+          "attribution",
+          "originality"
+        ],
+        "unavailable": [
+          "recency"
+        ],
+        "reasons": [
+          "正文被截断，完整性下降",
+          "缺少发布时间，无法判断时效"
+        ],
+        "version": "source-quality-1.0"
+      }
+    },
+    "independence": {
+      "pairs": [
+        {
+          "a": "https://nodejs.org/zh-cn",
+          "b": "https://node.org.cn/",
+          "relation": "independent",
+          "similarity": 0.05,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "https://nodejs.org/zh-cn",
+          "b": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+          "relation": "independent",
+          "similarity": 0.04,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "https://nodejs.org/zh-cn",
+          "b": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+          "relation": "independent",
+          "similarity": 0.04,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "https://nodejs.org/zh-cn",
+          "b": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+          "relation": "independent",
+          "similarity": 0.02,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "https://nodejs.org/zh-cn",
+          "b": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+          "relation": "independent",
+          "similarity": 0.03,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "https://node.org.cn/",
+          "b": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+          "relation": "independent",
+          "similarity": 0.02,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "https://node.org.cn/",
+          "b": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+          "relation": "independent",
+          "similarity": 0,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "https://node.org.cn/",
+          "b": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+          "relation": "independent",
+          "similarity": 0.01,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "https://node.org.cn/",
+          "b": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+          "relation": "independent",
+          "similarity": 0.01,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+          "b": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+          "relation": "independent",
+          "similarity": 0,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+          "b": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+          "relation": "independent",
+          "similarity": 0.03,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+          "b": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+          "relation": "independent",
+          "similarity": 0.01,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+          "b": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+          "relation": "independent",
+          "similarity": 0.01,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "b8745cd29ace2484298dda6267a6a17eb593fd7262d8b644b666c2c2f61cf941",
+          "b": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+          "relation": "independent",
+          "similarity": 0.02,
+          "basis": [
+            "low_similarity"
+          ]
+        },
+        {
+          "a": "683be346576b78fbe9a0aee9e68122d12b5168ce7d035d82c76c21a3b2d45ffc",
+          "b": "e66664f28c4faf771e1b83f4cf16c157f0535995e5f018f053348bc645b313dc",
+          "relation": "independent",
+          "similarity": 0.02,
+          "basis": [
+            "low_similarity"
+          ]
+        }
+      ],
+      "clusters": [],
+      "uncertain": [],
+      "independentCount": 6
+    },
+    "coverage": {
+      "score": 100,
+      "subQuestionCoverage": 1,
+      "typeDiversity": 1,
+      "verifiableRatio": 1,
+      "distribution": {
+        "documentation": 1,
+        "unknown": 2,
+        "community": 2,
+        "user_experience": 1
+      },
+      "requiredMissing": [],
+      "reasons": [
+        "子问题覆盖与来源类型基本齐全"
+      ],
+      "version": "source-quality-1.0"
+    },
+    "gaps": [],
+    "error": ""
+  },
+  "argumentAnalysis": {
+    "version": "arguments-1.0",
+    "computedAt": "2026-11-28T06:36:28.370Z",
+    "claims": {},
+    "conflicts": [],
+    "counts": {
+      "claims": 0,
+      "arguments": 0,
+      "confirmedRisks": 0,
+      "suspectedRisks": 0,
+      "conflicts": 0,
+      "riskCounts": {}
+    }
+  },
+  "reportMeta": {
+    "title": "",
+    "favorite": false,
+    "topicId": "",
+    "tags": [],
+    "savedAt": "",
+    "updatedAt": ""
+  },
+  "quality": {
+    "sourceCount": 6,
+    "fullSources": 3,
+    "partialSources": 3,
+    "summarySources": 0,
+    "failedSources": 0,
+    "fullTextRate": 50,
+    "effectiveTextRate": 100,
+    "analysisRate": 0,
+    "citationRate": 83,
+    "evidenceCount": 0,
+    "summaryOnly": false,
+    "partial": true,
+    "legacyScore": 58,
+    "scoreVersion": "2.0",
+    "scoreHeuristic": true,
+    "completeness": {
+      "score": 62,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "fullSources": 3,
+      "partialSources": 3,
+      "summarySources": 0,
+      "failedSources": 0,
+      "truncatedSources": 3,
+      "failedAnalyses": 6,
+      "reasons": [
+        "3 条来源存在正文截断。",
+        "6 条来源未完成结构化分析。"
+      ]
+    },
+    "evidenceReliability": {
+      "score": 83,
+      "status": "good",
+      "label": "良好",
+      "heuristic": true,
+      "checked": 12,
+      "verified": 10,
+      "verifiedReferences": 5,
+      "totalReferences": 6,
+      "verifiedEvidence": 5,
+      "totalEvidence": 6,
+      "legacyReferences": 0,
+      "legacyEvidence": 0,
+      "algorithmVersion": "ev-verify-1.0",
+      "missingExcerpt": 0,
+      "missingSource": 0,
+      "unavailableContent": 0,
+      "unverified": 2,
+      "reasons": []
+    },
+    "topicCoverage": {
+      "score": 75,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "questionCount": 3,
+      "coveredCount": 3,
+      "fullCount": 3,
+      "questions": [
+        {
+          "id": "q1",
+          "question": "当前主流技术路线和架构由哪些部分组成？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": false,
+          "hasEvidence": true,
+          "score": 75
+        },
+        {
+          "id": "q2",
+          "question": "工具调用、记忆、规划或执行机制分别如何工作？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": false,
+          "hasEvidence": true,
+          "score": 75
+        },
+        {
+          "id": "q3",
+          "question": "实际工程实现中的关键技术约束和取舍是什么？",
+          "hasSources": true,
+          "hasContent": true,
+          "hasAnalysis": false,
+          "hasEvidence": true,
+          "score": 75
+        }
+      ],
+      "reasons": []
+    },
+    "overall": {
+      "score": 74,
+      "status": "partial",
+      "label": "部分完成",
+      "heuristic": true,
+      "algorithm": "stage40-quality-v2",
+      "warnings": []
+    },
+    "score": 74,
+    "qualityLabel": "部分完成",
+    "warnings": [
+      "3 条来源存在正文截断。",
+      "6 条来源未完成结构化分析。"
+    ],
+    "coverage": 75,
+    "completedSteps": 4,
+    "totalSteps": 5,
+    "failedSteps": 1,
+    "gaps": [
+      "3 条来源存在正文截断。",
+      "6 条来源未完成结构化分析。",
+      "有 1 个研究步骤未完成",
+      "部分来源未完成逐篇分析"
+    ],
+    "viewpointCount": 0,
+    "rounds": 0,
+    "generatedAt": "2026-11-28T06:36:34.000Z"
+  },
+  "usage": null,
+  "stopReason": "",
+  "rounds": 1,
+  "toolCalls": 32,
+  "warnings": [
+    "部分 Web 来源指向站点首页，已按摘要处理，不作为全文证据。",
+    "站点首页已解析出可用的同域深链：https://nodejs.org/docs/latest/api/",
+    "单篇分析失败：Index | Node.js v26.13.1 Documentation",
+    "站点首页已解析出可用的同域深链：https://node.org.cn/docs/latest/api/",
+    "单篇分析失败：索引 | Node.js v26.0.0 文档 - Node.js 运行环境",
+    "单篇分析失败：Node.js 教程 | 菜鸟教程",
+    "单篇分析失败：1. Node.js 与服务端基础 - 知乎",
+    "单篇分析失败：2025 年 Node.js 革命:从 CommonJS 到 ESM,现代后端开发的新纪元 - 知乎",
+    "单篇分析失败：为什么nodejs用import导入.node文件会报错而require不会? - 知乎",
+    "本步骤没有完成任何单篇分析",
+    "报告模型不可用，已基于逐篇分析生成本地综合报告",
+    "当前没有可用模型",
+    "报告基于部分正文，部分来源仅有摘要",
+    "单篇分析失败：Index | Node.js v26.13.1 Documentation",
+    "单篇分析失败：索引 | Node.js v26.0.0 文档 - Node.js 运行环境",
+    "单篇分析失败：Node.js 教程 | 菜鸟教程",
+    "单篇分析失败：1. Node.js 与服务端基础 - 知乎",
+    "本步骤没有完成任何单篇分析"
+  ],
+  "completion": "partial"
+}

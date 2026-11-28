@@ -221,6 +221,9 @@ await api.screenshot(path.join(__dirname, "shots", "37-workspace-report.png"));
       for (const label of ["来源评估", "独立 2", "已评估 1", "无法评估 1", "作者未知", "发布时间未知", "覆盖度", "缺少必需来源类型"]) {
         assert(assessmentText.includes(label), "来源评估缺少：" + label);
       }
+      assert(assessmentText.includes("来源 01234567"), "来源评估缺少来源身份：" + assessmentText);
+      assert(assessmentText.includes("深链 https://www.zhihu.com/question/1/answer/1"), "来源评估缺少深链标记");
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-source-identity.png"));
       await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent === "检索统计")?.scrollIntoView({ block: "center" })');
       await sleep(200);
       const statsText = (await api.evalPage('document.querySelector("#lks-ws-report-detail .lks-ws-stats")?.innerText || ""')).replace(/\s+/g, " ");

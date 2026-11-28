@@ -876,7 +876,15 @@ export function createToolRegistry(options = {}) {
         : name === "web_fetch"
           ? await fetchPublicPage(args.url, { maxChars: args.maxChars, signal }).then((page) => ({
             kind: "content",
-            items: [{ title: page.title, url: page.url, content: page.content, summary: page.content.slice(0, 600), contentType: page.contentType }],
+            items: [{
+              title: page.title,
+              url: page.url,
+              finalUrl: page.finalUrl || page.url,
+              redirectChain: Array.isArray(page.redirectChain) ? page.redirectChain.slice(0, 5) : [],
+              content: page.content,
+              summary: page.content.slice(0, 600),
+              contentType: page.contentType,
+            }],
             total: 1,
             bytes: page.bytes,
           }))
