@@ -73,6 +73,7 @@ export function planAdaptiveRound({
   round = 0,
   gaps = [],
   history = [],
+  initialQueries = [],
   researchType = {},
   limits = {},
   budget = {},
@@ -94,7 +95,11 @@ export function planAdaptiveRound({
     return { action: "stop", reason: "max_rounds", queries: [], queryPlan: [], gaps: [], budget };
   }
 
-  const plan = planSourceRound({ round, gaps, history, researchType, limits: config });
+  const usedQueriesForDiagnostics = [
+    ...(history || []).flatMap((entry) => entry.queries || []),
+    ...(initialQueries || []),
+  ];
+  const plan = planSourceRound({ round, gaps, history, initialQueries, researchType, limits: config });
   if (plan.action !== "search") {
     // P1.6-B1：planSourceRound 自己会在“没有可用查询”时返回 no_new_queries。
     // 这里区分三种真实原因：缺口受限（blocked）、有缺口但没有可执行查询（query_unavailable）、
@@ -104,18 +109,56 @@ export function planAdaptiveRound({
     const reason = plan.reason === "no_new_queries" && openGaps.length > 0 && !usableGaps.length
       ? "query_unavailable"
       : plan.reason;
-    return { ...plan, reason, budget, gaps: plan.gaps || [] };
+    // P1.7-C P0-1：规划阶段就被去重集合拦下时，也要给出可诊断的重复原因。
+    const duplicates = [];
+    for (const item of openGaps) {
+      for (const candidate of item.queryCandidates || []) {
+        if (!isUsableQuery(candidate) || duplicates.length >= 10) continue;
+        if (!isNearDuplicateQuery(candidate, usedQueriesForDiagnostics)) continue;
+        const best = usedQueriesForDiagnostics
+          .map((query) => ({ query, similarity: querySimilarity(candidate, query) }))
+          .filter((row) => row.similarity >= 0.75)
+          .sort((left, right) => right.similarity - left.similarity)[0];
+        duplicates.push({
+          query: candidate,
+          normalized: String(candidate || "").replace(/\s+/g, " ").trim(),
+          reason: "near_duplicate_query",
+          duplicateOf: best ? best.query : "",
+        });
+      }
+    }
+    return { ...plan, reason, duplicates, budget, gaps: plan.gaps || [] };
   }
 
-  const usedQueries = (history || []).flatMap((entry) => entry.queries || []);
+  // P1.7-C P0-1：去重集合 = 已完成轮次 + 初始检索真实执行过的查询。
+  const usedQueries = [
+    ...(history || []).flatMap((entry) => entry.queries || []),
+    ...(initialQueries || []),
+  ];
   const planned = plan.queryPlan || [];
   // P1.6-B1：只由泛词/占位词组成的查询不得进入搜索；这类缺口是“查询不可用”，不是搜索失败。
   const usable = planned.filter((item) => isUsableQuery(item.query));
   const unusable = planned.length - usable.length;
   const filtered = [];
+  const duplicates = [];
   for (const item of usable) {
     if (filtered.length >= config.maxSearchesPerRound) break;
-    if (isNearDuplicateQuery(item.query, [...usedQueries, ...filtered.map((row) => row.query)])) continue;
+    const pool = [...usedQueries, ...filtered.map((row) => row.query)];
+    if (isNearDuplicateQuery(item.query, pool)) {
+      // P1.7-C P0-1：保留诊断信息（不含正文、不含敏感数据）。
+      duplicates.push({
+        query: item.query,
+        normalized: String(item.query || "").replace(/\s+/g, " ").trim(),
+        reason: "near_duplicate_query",
+        duplicateOf: pool
+          .map((candidate) => ({ query: candidate, similarity: querySimilarity(item.query, candidate) }))
+          .filter((row) => row.similarity >= 0.75)
+          .sort((left, right) => right.similarity - left.similarity)
+          .slice(0, 1)
+          .map((row) => row.query)[0] || "",
+      });
+      continue;
+    }
     filtered.push(item);
   }
   if (!filtered.length) {
@@ -127,6 +170,7 @@ export function planAdaptiveRound({
       reason,
       queries: [],
       queryPlan: [],
+      duplicates,
       gaps: plan.gaps || [],
       budget,
     };
@@ -137,6 +181,7 @@ export function planAdaptiveRound({
     round: round + 1,
     queries: filtered.map((item) => item.query),
     queryPlan: filtered,
+    duplicates,
     gaps: plan.gaps || [],
     budget,
   };

@@ -45,6 +45,10 @@ export const ERROR_CODES = Object.freeze({
   CANCELLED: "CANCELLED",
   /** 阶段三十：请求模式与入口不匹配。 */
   MODE_MISMATCH: "MODE_MISMATCH",
+  /** 阶段四十 P1.7：Provider 层的其他异常（不属于上面更具体的类别）。 */
+  PROVIDER_ERROR: "PROVIDER_ERROR",
+  /** 阶段四十 P1.8：收到 429/限流类响应，但上游没有足够信息区分频率限制与额度不足。 */
+  UNKNOWN_RATE_OR_QUOTA: "UNKNOWN_RATE_OR_QUOTA",
 });
 
 /** 可以返回给客户端的固定安全文案（绝不含敏感信息）。 */
@@ -58,6 +62,8 @@ export const PUBLIC_MESSAGES = Object.freeze({
   PROVIDER_HTTP_ERROR: "模型服务返回错误",
   INVALID_REQUEST: "请求参数不合法",
   INTERNAL_ERROR: "服务内部错误",
+  PROVIDER_ERROR: "模型调用失败",
+  UNKNOWN_RATE_OR_QUOTA: "模型服务暂时不可用，请稍后再试",
   INVALID_API_KEY: "模型 API Key 无效或未配置",
   INVALID_BASE_URL: "模型 API 地址不合法",
   MODEL_NOT_FOUND: "请求的模型不存在",

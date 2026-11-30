@@ -17,6 +17,7 @@ export const MODEL_ERROR_CODES = Object.freeze({
   MODEL_UNAVAILABLE: "MODEL_UNAVAILABLE",
   QUOTA_EXCEEDED: "QUOTA_EXCEEDED",
   RATE_LIMITED: "RATE_LIMITED",
+  UNKNOWN_RATE_OR_QUOTA: "UNKNOWN_RATE_OR_QUOTA",
   NETWORK_ERROR: "NETWORK_ERROR",
   TIMEOUT: "TIMEOUT",
   CANCELLED: "CANCELLED",
@@ -66,28 +67,44 @@ export function normalizeModelError(error, context = {}) {
     return error;
   }
   const code = error?.code;
+  // 保留上游 Provider 的诊断信息（provider/HTTP 状态/安全 details），
+  // 否则错误分类只能看到 code，鉴权失败、限流、超时等会被折叠成同一种错误。
+  const carry = {
+    providerId: error?.provider,
+    status: Number.isInteger(error?.status) ? error.status : undefined,
+    details: error?.details,
+    cause: error,
+  };
+  const withCarry = (extra = {}) => ({ ...carry, ...context, ...extra });
   if (code === ERROR_CODES.PROVIDER_NOT_CONFIGURED) {
-    return createModelError(MODEL_ERROR_CODES.INVALID_API_KEY, "模型 API Key 未配置", context);
+    return createModelError(MODEL_ERROR_CODES.INVALID_API_KEY, "模型 API Key 未配置", withCarry());
   }
   if (code === ERROR_CODES.QUOTA_EXCEEDED) {
-    return createModelError(MODEL_ERROR_CODES.QUOTA_EXCEEDED, "模型额度不足或请求被限流", context);
+    return createModelError(MODEL_ERROR_CODES.QUOTA_EXCEEDED, "模型额度不足", withCarry());
+  }
+  if (code === ERROR_CODES.RATE_LIMITED) {
+    return createModelError(MODEL_ERROR_CODES.RATE_LIMITED, "模型请求被限流", withCarry());
+  }
+  if (code === ERROR_CODES.UNKNOWN_RATE_OR_QUOTA) {
+    return createModelError(
+      MODEL_ERROR_CODES.UNKNOWN_RATE_OR_QUOTA,
+      "模型返回限流或额度错误，但无法确定具体原因",
+      withCarry(),
+    );
   }
   if (code === ERROR_CODES.TIMEOUT) {
-    return createModelError(MODEL_ERROR_CODES.TIMEOUT, "模型请求超时", context);
+    return createModelError(MODEL_ERROR_CODES.TIMEOUT, "模型请求超时", withCarry());
   }
   if (code === ERROR_CODES.NETWORK_ERROR) {
-    return createModelError(MODEL_ERROR_CODES.NETWORK_ERROR, "模型网络请求失败", context);
+    return createModelError(MODEL_ERROR_CODES.NETWORK_ERROR, "模型网络请求失败", withCarry());
   }
   if (code === ERROR_CODES.INVALID_RESPONSE) {
-    return createModelError(MODEL_ERROR_CODES.INVALID_RESPONSE, "模型响应不符合协议", context);
+    return createModelError(MODEL_ERROR_CODES.INVALID_RESPONSE, "模型响应不符合协议", withCarry());
   }
   if (code === ERROR_CODES.PROVIDER_HTTP_ERROR) {
-    return createModelError(MODEL_ERROR_CODES.PROVIDER_ERROR, "模型服务返回错误", context);
+    return createModelError(MODEL_ERROR_CODES.PROVIDER_ERROR, "模型服务返回错误", withCarry());
   }
-  return createModelError(MODEL_ERROR_CODES.PROVIDER_ERROR, "模型调用失败", {
-    ...context,
-    cause: error,
-  });
+  return createModelError(MODEL_ERROR_CODES.PROVIDER_ERROR, "模型调用失败", withCarry());
 }
 
 /** 安全 JSON：只返回 code/message/provider/model/status/retryable。 */

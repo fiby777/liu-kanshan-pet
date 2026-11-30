@@ -10,6 +10,8 @@ import { ResearchError } from "./errors.js";
 import { extractViewpoints } from "../exploration/viewpoints.js";
 import { classifyViewpointRelations, attachRelationEvidence } from "../exploration/relations.js";
 import { buildEvidenceChain } from "../exploration/evidence.js";
+import { buildDeterministicReferences } from "./report-references.js";
+import { bindViewpointEvidence } from "../exploration/evidence-binding.js";
 import { analyzeSource } from "../exploration/source-insight.js";
 import { detectGaps, isUsableQuery, topicOf } from "../exploration/gaps.js";
 import { buildArgumentAnalysis } from "../exploration/arguments.js";
@@ -1041,9 +1043,13 @@ export function createResearchExecutor({
     const viewpoints = extractViewpoints({ sources, analyses });
     const rawRelations = classifyViewpointRelations(viewpoints);
     const chain = buildEvidenceChain({ sources, analyses, viewpoints, relations: rawRelations });
+    // P1.7-C P0-2：把证据链里明确指向观点的证据回写到 viewpoint.evidenceIds，
+    // 只用 supportsViewpoints + 同来源 + 已验证，不做文本相似度推断。
+    const binding = bindViewpointEvidence({ viewpoints, evidenceChain: chain.evidence, sources });
+    const boundViewpoints = binding.viewpoints;
     const relations = attachRelationEvidence(rawRelations, viewpoints, chain.evidence);
     const baseGaps = detectGaps({
-      viewpoints,
+      viewpoints: boundViewpoints,
       relations,
       evidence: chain.evidence,
       researchType,
@@ -1066,16 +1072,22 @@ export function createResearchExecutor({
         relatedQuestion: gap.relatedQuestion || gap.description || "",
       };
     });
-    const argumentAnalysis = buildArgumentAnalysis({ viewpoints, analyses, evidence: chain.evidence, relations });
+    const argumentAnalysis = buildArgumentAnalysis({ viewpoints: boundViewpoints, analyses, evidence: chain.evidence, relations });
     return {
       researchType,
-      viewpoints,
+      viewpoints: boundViewpoints,
       relations,
       argumentAnalysis,
       evidenceChain: chain.evidence,
       evidenceRelations: chain.relations,
       evidenceGroups: chain.sourceGroups,
       evidenceStats: chain.stats,
+      evidenceBinding: binding.stats,
+      evidenceBindingDiagnostics: {
+        invalidViewpointIds: binding.diagnostics.invalidViewpointIds,
+        invalidEvidenceIds: binding.diagnostics.invalidEvidenceIds,
+        rejectedLinks: binding.diagnostics.rejectedLinks.slice(0, 40),
+      },
       gaps,
     };
   }
@@ -1084,6 +1096,11 @@ export function createResearchExecutor({
     if (!adaptive) return task;
     let current = task;
     const history = Array.isArray(current.adaptiveRounds) ? [...current.adaptiveRounds] : [];
+    // P1.7-C P0-1：初始检索真实执行过的查询（含整形后的 Web 查询）必须进入自适应去重集合，
+    // 否则第 1 轮会把同一句话再搜一次。只取 searchAttempts 里出现过的 query，未执行的候选不参与。
+    const initialQueries = [...new Set((current.searchAttempts || [])
+      .map((attempt) => String(attempt?.query || "").trim())
+      .filter(Boolean))];
     let round = Number(current.adaptiveRound || 0);
     const startedAt = Number(current.timings?.request_received ? Date.parse(current.timings.request_received) : Date.now()) || Date.now();
     while (round < ADAPTIVE_LIMITS.maxRounds && canCall(current)) {
@@ -1097,6 +1114,7 @@ export function createResearchExecutor({
         round,
         gaps: exploration.gaps,
         history,
+        initialQueries,
         researchType: exploration.researchType,
         limits: ADAPTIVE_LIMITS,
         budget: { toolCalls: current.toolCalls || 0, maxToolCalls },
@@ -1105,10 +1123,17 @@ export function createResearchExecutor({
         cancelled: Boolean(signal?.aborted),
       });
       if (plan.action !== "search") {
+        // P1.7-C P0-1：把“为什么没有新查询”落到任务上，便于离线诊断（不含正文）。
+        const duplicates = Array.isArray(plan.duplicates) ? plan.duplicates.slice(0, 10) : [];
+        const warnings = duplicates.length
+          ? [...(current.warnings || []), `自适应第 ${round + 1} 轮没有新的检索问题：${duplicates.length} 条候选与已执行查询近似重复。`].slice(-40)
+          : current.warnings;
         current = await save(current, {
           adaptiveRound: round,
           adaptiveRounds: history,
           adaptiveStopReason: plan.reason,
+          adaptiveDuplicates: duplicates,
+          warnings,
           gaps: exploration.gaps,
           researchType: exploration.researchType,
         });
@@ -1312,6 +1337,8 @@ export function createResearchExecutor({
       evidenceRelations: exploration.evidenceRelations,
       evidenceGroups: exploration.evidenceGroups,
       evidenceStats: exploration.evidenceStats,
+      evidenceBinding: exploration.evidenceBinding,
+      evidenceBindingDiagnostics: exploration.evidenceBindingDiagnostics,
       gaps: exploration.gaps,
       sourceAssessment: computeSourceAssessment(current, exploration.researchType),
     });
@@ -1720,6 +1747,23 @@ export function createResearchExecutor({
       report.evidence = derivedEvidence.slice(0, 12);
       if (report.evidence.length) report.evidenceDerived = "source_analyses";
     }
+    {
+      // P1.7-C P0-3-A：references 由真实来源确定性生成，模型只贡献“指向哪个来源”和摘录提示。
+      const built = buildDeterministicReferences({
+        sources,
+        evidenceChain: current.evidenceChain || [],
+        modelReferences: report.references,
+        limit: 30,
+      });
+      report.references = built.references;
+      report.referenceDiagnostics = built.diagnostics;
+      if (built.diagnostics.dropped.length) {
+        current.warnings = [...current.warnings, `${built.diagnostics.dropped.length} 条来源因缺少可用 URL 未进入 references`];
+      }
+      if (built.diagnostics.modelRefs.dropped.length) {
+        current.warnings = [...current.warnings, `${built.diagnostics.modelRefs.dropped.length} 条模型引用因来源不存在或 URL 不一致被丢弃`];
+      }
+    }
     await validateReportCitations(report, sources);
     const exploration = buildExploration(current);
     const sourcesById = new Map(sources.map((source) => [String(source.id || ""), source]));
@@ -1730,6 +1774,46 @@ export function createResearchExecutor({
     report.argumentAnalysis = exploration.argumentAnalysis;
     report.evidenceChain = exploration.evidenceChain;
     report.evidenceStats = exploration.evidenceStats;
+    // P1.7-C P0-2：报告层保留观点↔证据的双向引用，并对无效观点 ID 做过滤（记录而不静默改写）。
+    report.evidenceBinding = exploration.evidenceBinding || null;
+    report.evidenceBindingDiagnostics = exploration.evidenceBindingDiagnostics || null;
+    report.viewpointEvidence = (exploration.viewpoints || []).map((viewpoint) => ({
+      viewpointId: viewpoint.id,
+      claimId: viewpoint.claimId || "",
+      claim: viewpoint.claim || "",
+      evidenceIds: Array.isArray(viewpoint.evidenceIds) ? [...viewpoint.evidenceIds] : [],
+    }));
+    {
+      const viewpointIds = new Set((exploration.viewpoints || []).map((viewpoint) => viewpoint.id));
+      const chainById = new Map((exploration.evidenceChain || []).map((item) => [String(item.id || item.evidenceId || ""), item]));
+      const droppedViewpointLinks = [];
+      report.evidence = (Array.isArray(report.evidence) ? report.evidence : []).map((entry) => {
+        const chained = chainById.get(String(entry.evidenceId || "")) || null;
+        const keep = (values) => {
+          const list = [];
+          for (const value of Array.isArray(values) ? values : []) {
+            const id = String(value || "");
+            if (viewpointIds.has(id)) {
+              if (!list.includes(id)) list.push(id);
+            } else if (id) {
+              droppedViewpointLinks.push({ evidenceId: String(entry.evidenceId || ""), viewpointId: id, reason: "unknown_viewpoint" });
+            }
+          }
+          return list;
+        };
+        return {
+          ...entry,
+          supportsViewpoints: keep(chained?.supportsViewpoints),
+          opposesViewpoints: keep(chained?.opposesViewpoints),
+        };
+      });
+      if (droppedViewpointLinks.length) {
+        report.evidenceBindingDiagnostics = {
+          ...(report.evidenceBindingDiagnostics || {}),
+          invalidViewpointLinks: droppedViewpointLinks.slice(0, 40),
+        };
+      }
+    }
     report.gaps = exploration.gaps;
     report.researchType = exploration.researchType;
     report.adaptiveRounds = current.adaptiveRounds || [];
@@ -1741,6 +1825,8 @@ export function createResearchExecutor({
     current.argumentAnalysis = exploration.argumentAnalysis;
     current.evidenceChain = exploration.evidenceChain;
     current.evidenceStats = exploration.evidenceStats;
+    current.evidenceBinding = exploration.evidenceBinding || null;
+    current.evidenceBindingDiagnostics = exploration.evidenceBindingDiagnostics || null;
     current.gaps = exploration.gaps;
     current.evidenceMatrix = Array.isArray(report.evidence) ? report.evidence : [];
     current.quality = qualityOf({ ...current, report });

@@ -9,6 +9,7 @@
  */
 
 import { AppError, ERROR_CODES } from "./providers/errors.js";
+import { COOLDOWN_CATEGORIES, createCooldownRegistry, sharedCooldownRegistry } from "./provider-cooldown.js";
 import { GLM } from "./config.js";
 import * as glmProvider from "./providers/glm.js";
 import { normalizeModelError, toModelErrorJSON } from "./model-errors.js";
@@ -298,6 +299,61 @@ export function createModelRegistry({ primary = "glm", fallback = "" } = {}) {
   };
 }
 
+/** 内部诊断类别：只用于后端判断与测试，不直接回传前端。 */
+const ERROR_CATEGORIES = Object.freeze({
+  AUTH_ERROR: "AUTH_ERROR",
+  QUOTA_EXCEEDED: "QUOTA_EXCEEDED",
+  RATE_LIMITED: "RATE_LIMITED",
+  NETWORK_ERROR: "NETWORK_ERROR",
+  TIMEOUT: "TIMEOUT",
+  EMPTY_RESPONSE: "EMPTY_RESPONSE",
+  INVALID_RESPONSE: "INVALID_RESPONSE",
+  MODEL_UNAVAILABLE: "MODEL_UNAVAILABLE",
+  PROVIDER_ERROR: "PROVIDER_ERROR",
+  UNKNOWN_RATE_OR_QUOTA: "UNKNOWN_RATE_OR_QUOTA",
+});
+
+/** 把内部 code（+HTTP 状态码/子原因）归到诊断类别；判定只依据真实证据。 */
+function categorizeErrorCode(code, details = {}) {
+  const status = Number(details?.status);
+  if (code === ERROR_CODES.CANCELLED) return null; // 取消不是失败类别
+  if (code === ERROR_CODES.INVALID_API_KEY || code === ERROR_CODES.PROVIDER_NOT_CONFIGURED) return ERROR_CATEGORIES.AUTH_ERROR;
+  if (code === ERROR_CODES.QUOTA_EXCEEDED) {
+    // 上游若标明是频率/并发限流，则归类到 RATE_LIMITED；未知一律保留未知分类。
+    if (details?.upstreamKind === "rate_limit") return ERROR_CATEGORIES.RATE_LIMITED;
+    if (details?.upstreamKind === "unknown") return ERROR_CATEGORIES.UNKNOWN_RATE_OR_QUOTA;
+    return ERROR_CATEGORIES.QUOTA_EXCEEDED;
+  }
+  if (code === ERROR_CODES.RATE_LIMITED) return ERROR_CATEGORIES.RATE_LIMITED;
+  if (code === ERROR_CODES.UNKNOWN_RATE_OR_QUOTA) return ERROR_CATEGORIES.UNKNOWN_RATE_OR_QUOTA;
+  if (code === ERROR_CODES.TIMEOUT || code === ERROR_CODES.QUEUE_TIMEOUT) return ERROR_CATEGORIES.TIMEOUT;
+  if (code === ERROR_CODES.NETWORK_ERROR) return ERROR_CATEGORIES.NETWORK_ERROR;
+  if (code === ERROR_CODES.MODEL_UNAVAILABLE || code === ERROR_CODES.MODEL_NOT_FOUND) return ERROR_CATEGORIES.MODEL_UNAVAILABLE;
+  if (code === ERROR_CODES.INVALID_RESPONSE) {
+    return details?.reason === "empty_content" ? ERROR_CATEGORIES.EMPTY_RESPONSE : ERROR_CATEGORIES.INVALID_RESPONSE;
+  }
+  if (status === 401 || status === 403) return ERROR_CATEGORIES.AUTH_ERROR;
+  // 只有 429、没有可用的上游错误码时，无法判断是限流还是额度不足：保留未知分类。
+  if (status === 429) return ERROR_CATEGORIES.UNKNOWN_RATE_OR_QUOTA;
+  if (Number.isFinite(status)) return ERROR_CATEGORIES.PROVIDER_ERROR;
+  return ERROR_CATEGORIES.PROVIDER_ERROR;
+}
+
+/** 尝试从错误本身提取安全的诊断字段（状态码/子原因），不含请求头与正文。 */
+function providerErrorDetails(error) {
+  const details = error && typeof error === "object" && error.details && typeof error.details === "object"
+    ? error.details
+    : {};
+  const status = Number.isInteger(error?.status)
+    ? error.status
+    : (Number.isFinite(Number(details.status)) ? Number(details.status) : null);
+  const reason = typeof details.reason === "string" ? details.reason.slice(0, 40) : null;
+  const upstreamCode = Number.isFinite(Number(details.upstreamCode)) ? Number(details.upstreamCode) : null;
+  const upstreamKind = typeof details.upstreamKind === "string" ? details.upstreamKind.slice(0, 20) : null;
+  const retryAfterMs = Number.isFinite(Number(details.retryAfterMs)) ? Math.max(0, Number(details.retryAfterMs)) : null;
+  return { status, reason, upstreamCode, upstreamKind, retryAfterMs };
+}
+
 function normalizeAttemptError(error) {
   return normalizeModelError(error).code || ERROR_CODES.PROVIDER_ERROR;
 }
@@ -306,6 +362,7 @@ function normalizeProviderResult(result, adapter, index, latencyMs) {
   if (!result || typeof result !== "object") {
     throw new AppError("模型返回结果不是对象", ERROR_CODES.INVALID_RESPONSE, {
       provider: adapter.id,
+      details: { reason: "provider_shape" },
     });
   }
   const text = typeof result.text === "string" ? result.text : "";
@@ -313,6 +370,7 @@ function normalizeProviderResult(result, adapter, index, latencyMs) {
   if (text.trim() === "" && toolCalls.length === 0) {
     throw new AppError("模型返回空内容", ERROR_CODES.INVALID_RESPONSE, {
       provider: adapter.id,
+      details: { reason: "empty_content" },
     });
   }
   return {
@@ -340,7 +398,10 @@ export function createModelManager({
   primary = "glm",
   fallback = "",
   logger = null,
+  cooldown = null,
 } = {}) {
+  // P1.10：冷却注册表可注入；默认实例级隔离（测试友好），生产传 sharedCooldownRegistry。
+  const cooldownRegistry = cooldown || createCooldownRegistry();
   let reg = registry;
   if (!reg) {
     reg = createModelRegistry({ primary, fallback });
@@ -391,6 +452,7 @@ export function createModelManager({
     order,
     modelId,
     temperature,
+    ignoreCooldown = false,
   } = {}) {
     if (!Array.isArray(messages) || messages.length === 0) {
       throw new AppError("模型请求需要非空 messages", ERROR_CODES.INVALID_REQUEST);
@@ -406,15 +468,29 @@ export function createModelManager({
         throw new AppError("模型请求已取消", ERROR_CODES.CANCELLED, { provider: adapter.id });
       }
       if (adapter.enabled === false) {
-        attempts.push({ provider: adapter.id, code: "MODEL_DISABLED" });
+        attempts.push({ provider: adapter.id, code: "MODEL_DISABLED", status: null, category: ERROR_CATEGORIES.MODEL_UNAVAILABLE });
         continue;
       }
       if (adapter.capabilities?.complete === false) {
-        attempts.push({ provider: adapter.id, code: "CAPABILITY_UNSUPPORTED" });
+        attempts.push({ provider: adapter.id, code: "CAPABILITY_UNSUPPORTED", status: null, category: ERROR_CATEGORIES.PROVIDER_ERROR });
         continue;
       }
       if (typeof adapter.isConfigured === "function" && !adapter.isConfigured()) {
-        attempts.push({ provider: adapter.id, code: "INVALID_API_KEY" });
+        attempts.push({ provider: adapter.id, code: "INVALID_API_KEY", status: null, category: ERROR_CATEGORIES.AUTH_ERROR });
+        continue;
+      }
+      // P1.10/P1.11：调用前申请冷却许可。冷却中不再请求；冷却到期后只放行一个探测请求，
+      // 其余并发请求看到 half_open_busy 时直接走下一个候选，避免到期瞬间同时冲击上游。
+      const gate = cooldownRegistry.beginCall(adapter.id, { bypass: Boolean(ignoreCooldown) });
+      if (!gate.ok) {
+        const reason = gate.reason === "cooling" ? (gate.entry?.reason ?? ERROR_CODES.RATE_LIMITED) : ERROR_CODES.RATE_LIMITED;
+        attempts.push({
+          provider: adapter.id,
+          code: reason,
+          status: null,
+          category: COOLDOWN_CATEGORIES[reason] || ERROR_CATEGORIES.RATE_LIMITED,
+          remainingMs: gate.entry ? Math.max(0, gate.entry.untilMs - Date.now()) : null,
+        });
         continue;
       }
       const startedAt = Date.now();
@@ -426,17 +502,30 @@ export function createModelManager({
           temperature,
           signal,
         });
+        cooldownRegistry.endCall(gate, { success: true });
         return normalizeProviderResult(result, adapter, index, Date.now() - startedAt);
       } catch (error) {
         if (signal?.aborted || error?.code === ERROR_CODES.CANCELLED) {
+          cooldownRegistry.endCall(gate, { success: false });
           throw new AppError("模型请求已取消", ERROR_CODES.CANCELLED, {
             provider: adapter.id,
             cause: error,
           });
         }
+        const normalizedCode = normalizeAttemptError(error);
+        const extra = providerErrorDetails(error);
+        cooldownRegistry.record(error, adapter.id);
+        cooldownRegistry.endCall(gate, { success: false });
+        // 诊断明细优先记录 Provider 的原始错误码（更具体），归类仍按归一后的 code + 状态码判断。
+        const originalCode = typeof error?.code === "string" && Object.prototype.hasOwnProperty.call(ERROR_CODES, error.code)
+          ? error.code
+          : normalizedCode;
         attempts.push({
           provider: adapter.id,
-          code: normalizeAttemptError(error),
+          code: originalCode,
+          status: extra.status,
+          category: categorizeErrorCode(normalizedCode, extra),
+          retryAfterMs: extra.retryAfterMs,
         });
         logger?.warn?.("模型调用失败", {
           provider: adapter.id,
@@ -445,12 +534,30 @@ export function createModelManager({
       }
     }
 
-    throw new AppError("当前没有可用模型", ERROR_CODES.MODEL_UNAVAILABLE, {
+    const last = attempts.length ? attempts[attempts.length - 1] : null;
+    const error = new AppError("当前没有可用模型", ERROR_CODES.MODEL_UNAVAILABLE, {
       details: {
         attemptCount: attempts.length,
         failedProviders: attempts.map((item) => item.provider).join(","),
+        // AppError.details 只保留一层标量（数组会被剔除），因此数组放在 error.attempts 上。
+        codes: attempts.map((item) => item.code).join(","),
+        categories: attempts.map((item) => item.category).join(","),
+        lastCode: last ? last.code : null,
+        lastStatus: last ? last.status : null,
+        lastCategory: last ? last.category : null,
+        lastProvider: last ? last.provider : null,
+        lastRetryAfterMs: last && Number.isFinite(last.retryAfterMs) ? last.retryAfterMs : null,
       },
     });
+    // 诊断明细：只含 provider / 错误码 / HTTP 状态 / 归类，不含请求头、正文或密钥。
+    error.attempts = Object.freeze(attempts.map((item) => Object.freeze({
+      provider: item.provider,
+      code: item.code,
+      status: item.status,
+      category: item.category,
+      retryAfterMs: Number.isFinite(item.retryAfterMs) ? item.retryAfterMs : null,
+    })));
+    throw error;
   }
 
   async function chat(params = {}) {
@@ -461,19 +568,61 @@ export function createModelManager({
         attempts.push({ provider: adapter.id, code: "CHAT_UNSUPPORTED" });
         continue;
       }
+      // P1.12 收尾：/chat 多模型路由与 /learn 路由主模型都走这里，必须与 complete() 共用同一份冷却事实，
+      // 否则非 GLM 主模型路径会绕过冷却、半开探测与错误分类。
+      const gate = cooldownRegistry.beginCall(adapter.id, { bypass: Boolean(params.ignoreCooldown) });
+      if (!gate.ok) {
+        const reason = gate.reason === "cooling" ? (gate.entry?.reason ?? ERROR_CODES.RATE_LIMITED) : ERROR_CODES.RATE_LIMITED;
+        attempts.push({
+          provider: adapter.id,
+          code: reason,
+          status: null,
+          category: COOLDOWN_CATEGORIES[reason] || ERROR_CATEGORIES.RATE_LIMITED,
+          remainingMs: gate.entry ? Math.max(0, gate.entry.untilMs - Date.now()) : null,
+        });
+        continue;
+      }
       try {
-        return await adapter.chat(params);
+        const result = await adapter.chat(params);
+        cooldownRegistry.endCall(gate, { success: true });
+        return result;
       } catch (error) {
-        if (params.signal?.aborted) throw error;
-        attempts.push({ provider: adapter.id, code: normalizeAttemptError(error) });
+        if (params.signal?.aborted || error?.code === ERROR_CODES.CANCELLED) {
+          cooldownRegistry.endCall(gate, { success: false });
+          throw error;
+        }
+        const extra = providerErrorDetails(error);
+        cooldownRegistry.record(error, adapter.id);
+        cooldownRegistry.endCall(gate, { success: false });
+        attempts.push({
+          provider: adapter.id,
+          code: normalizeAttemptError(error),
+          status: extra.status,
+          category: categorizeErrorCode(normalizeAttemptError(error), extra),
+        });
       }
     }
-    throw new AppError("当前没有可用聊天模型", ERROR_CODES.MODEL_UNAVAILABLE, {
+    const lastChat = attempts[attempts.length - 1] || null;
+    const chatError = new AppError("当前没有可用聊天模型", ERROR_CODES.MODEL_UNAVAILABLE, {
       details: {
         attemptCount: attempts.length,
         failedProviders: attempts.map((item) => item.provider).join(","),
+        codes: attempts.map((item) => item.code).join(","),
+        categories: attempts.map((item) => item.category).filter(Boolean).join(","),
+        lastCode: lastChat ? lastChat.code : null,
+        lastStatus: lastChat ? lastChat.status ?? null : null,
+        lastCategory: lastChat ? lastChat.category || null : null,
+        lastProvider: lastChat ? lastChat.provider : null,
       },
     });
+    chatError.attempts = Object.freeze(attempts.map((item) => Object.freeze({
+      provider: item.provider,
+      code: item.code,
+      status: Number.isFinite(item.status) ? item.status : null,
+      category: item.category || null,
+      retryAfterMs: Number.isFinite(item.retryAfterMs) ? item.retryAfterMs : null,
+    })));
+    throw chatError;
   }
 
   return {
@@ -571,6 +720,7 @@ export function createDefaultModelManager(options = {}) {
     primary: "glm",
     fallback: "",
     logger: options.logger || null,
+    cooldown: options.cooldown || sharedCooldownRegistry,
   });
 }
 

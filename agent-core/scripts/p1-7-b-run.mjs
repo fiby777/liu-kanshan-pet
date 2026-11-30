@@ -18,6 +18,8 @@ import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 
 import { createDefaultModelManager } from "../model-manager.js";
+import { summarizeViewpointEvidence } from "../exploration/evidence-binding.js";
+import { summarizeConflicts } from "../exploration/relations.js";
 import { createModelCenter } from "../model-center.js";
 import { createModelRoutingStore } from "../model-routing-store.js";
 import { createKnowledgeEngine } from "../knowledge/engine.js";
@@ -138,10 +140,19 @@ function collectMetrics(task, { arm, benchmark, startedAt, finishedAt, experimen
     content_unavailable: count(evidence, (row) => row.verificationReason === "content_unavailable"),
   };
 
-  const withEvidenceViewpoint = viewpoints.filter((vp) => Array.isArray(vp.relationEvidenceIds) && vp.relationEvidenceIds.length
-    || (Array.isArray(vp.sourceIds) && vp.sourceIds.length && (vp.evidenceIds || []).length));
+  // P1.7-C P0-2：观点-证据绑定指标改为读真实绑定结果，不再读从未维护过的 relationEvidenceIds。
+  const evidenceChainAll = Array.isArray(task.evidenceChain) ? task.evidenceChain
+    : (Array.isArray(report.evidenceChain) ? report.evidenceChain : []);
+  const bindingStats = summarizeViewpointEvidence({
+    viewpoints,
+    evidenceChain: evidenceChainAll,
+    sources,
+    requireVerified: false,
+  });
+  const withEvidenceViewpoint = viewpoints.filter((vp) => Array.isArray(vp.evidenceIds) && vp.evidenceIds.length > 0);
 
-  const opposing = relations.filter((row) => ["opposes", "contradicts", "evidence_against"].includes(row.type));
+  // P1.7-C P1-4：冲突统计读真实字段（conflicts/opposes/contradicts/evidence_against），按观点对去重。
+  const conflictSummary = summarizeConflicts(relations);
   const argumentAnalysis = task.argumentAnalysis || report.argumentAnalysis || null;
   const argumentClaims = argumentAnalysis && argumentAnalysis.claims ? Object.values(argumentAnalysis.claims) : [];
   const argumentCount = argumentClaims.reduce((sum, row) => sum + ((row.arguments || []).length), 0);
@@ -250,13 +261,25 @@ function collectMetrics(task, { arm, benchmark, startedAt, finishedAt, experimen
     },
     D_viewpointQuality: {
       viewpoints: viewpoints.length,
-      viewpointsWithEvidence: withEvidenceViewpoint.length,
-      viewpointsWithEvidenceRatio: ratio(withEvidenceViewpoint.length, viewpoints.length),
+      viewpointsTotal: bindingStats.viewpointsTotal,
+      viewpointsWithEvidence: bindingStats.viewpointsWithEvidence,
+      viewpointsWithoutEvidence: bindingStats.viewpointsWithoutEvidence,
+      viewpointsWithVerifiedEvidence: bindingStats.viewpointsWithVerifiedEvidence,
+      viewpointsWithEvidenceRatio: bindingStats.viewpointsWithEvidenceRatio,
+      evidenceLinksTotal: bindingStats.evidenceLinksTotal,
+      verifiedEvidenceLinks: bindingStats.verifiedEvidenceLinks,
+      invalidEvidenceLinks: bindingStats.invalidEvidenceLinks,
+      unverifiedEvidenceLinks: bindingStats.unverifiedEvidenceLinks,
+      evidenceTraceabilityRate: bindingStats.evidenceTraceabilityRate,
+      evidenceBindingVersion: bindingStats.version,
       claimIdCoverage: ratio(count(viewpoints, (vp) => typeof vp.claimId === "string" && vp.claimId.startsWith("clm_")), viewpoints.length),
       argumentCount,
       riskCount,
       conflictCount: conflicts.length,
-      opposingPairs: opposing.length,
+      opposingPairs: conflictSummary.total,
+      verifiedConflictPairs: conflictSummary.verified,
+      candidateConflictPairs: conflictSummary.candidate,
+      conflictTypes: conflictSummary.types,
       relationCount: relations.length,
       relationTypes: relations.reduce((acc, row) => {
         const key = row.type || "unknown";

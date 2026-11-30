@@ -123,6 +123,9 @@ export function normalizeResearchReport(raw = {}, meta = {}) {
       verifiedAgainst: text(value.verifiedAgainst || value.verified_against, 40),
       // P1.6-E-C：身份新轨只做旁挂元数据，不参与 evidenceId 计算。
       canonicalSourceIds: list(value.canonicalSourceIds || value.canonical_source_ids, 8).filter((id) => /^src_[0-9a-f]{16}$/.test(String(id))),
+      // P1.7-C P0-2：报告层保留观点↔证据反向引用（模型给的值先按格式收口，非法 ID 由执行器在合并时记录）。
+      supportsViewpoints: list(value.supportsViewpoints || value.supports_viewpoints, 8).filter((id) => /^vp_[A-Za-z0-9]+$/.test(String(id))),
+      opposesViewpoints: list(value.opposesViewpoints || value.opposes_viewpoints, 8).filter((id) => /^vp_[A-Za-z0-9]+$/.test(String(id))),
       sourceIdentityVersion: Number.isFinite(Number(value.sourceIdentityVersion)) ? Math.max(0, Math.min(9, Math.trunc(Number(value.sourceIdentityVersion)))) : 0,
       ...(droppedIds.length ? { invalidSourceIds: droppedIds } : {}),
     };
@@ -130,6 +133,16 @@ export function normalizeResearchReport(raw = {}, meta = {}) {
   return {
     version: RESEARCH_REPORT_VERSION,
     evidenceIdVersion: text(item.evidenceIdVersion, 40),
+    evidenceBinding: item.evidenceBinding && typeof item.evidenceBinding === "object" ? item.evidenceBinding : null,
+    viewpointEvidence: (Array.isArray(item.viewpointEvidence) ? item.viewpointEvidence : []).slice(0, 40).map((entry) => {
+      const value = entry && typeof entry === "object" ? entry : {};
+      return {
+        viewpointId: text(value.viewpointId, 80),
+        claimId: text(value.claimId, 40),
+        claim: text(value.claim, 800),
+        evidenceIds: list(value.evidenceIds, 8),
+      };
+    }).filter((entry) => entry.viewpointId),
     title: text(item.title || meta.title || "研究报告", 240),
     createdAt: meta.createdAt || new Date().toISOString(),
     partial: Boolean(meta.partial || item.partial),

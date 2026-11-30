@@ -2,41 +2,41 @@
   {
     "name": "知识分析入口可打开个人知识空间",
     "status": "PASS",
-    "durationMs": 156
+    "durationMs": 157
   },
   {
     "name": "保存知识资产后立即出现在列表并可查看详情",
     "status": "PASS",
-    "durationMs": 624
+    "durationMs": 702
   },
   {
     "name": "知识检索与无结果状态",
     "status": "PASS",
-    "durationMs": 454
+    "durationMs": 416
   },
   {
     "name": "专题、标签与图谱关系可用",
     "status": "PASS",
-    "durationMs": 723
+    "durationMs": 2144
   },
   {
     "name": "知识可编辑并加入专题与标签",
     "status": "PASS",
-    "durationMs": 586
+    "durationMs": 1475
   },
   {
     "name": "删除专题内知识后概览专题计数立即更新",
     "status": "PASS",
-    "durationMs": 445
+    "durationMs": 4639
   },
   {
     "name": "研究报告详情可展开证据链并区分验证状态",
     "status": "PASS",
-    "durationMs": 602
+    "durationMs": 1088
   },
   {
     "name": "跨报告关系展示来源方法与时效标记",
     "status": "PASS",
-    "durationMs": 605
+    "durationMs": 1956
   }
 ]

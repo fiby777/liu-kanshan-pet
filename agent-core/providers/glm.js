@@ -31,17 +31,99 @@ import { normalizeUsage } from "../response.js";
 
 const PROVIDER = "glm";
 
-/** 这些上游错误码属于「额度/用量」类，触发切换备用模型。 */
-const QUOTA_CODES = new Set([
-  1113, // 账户欠费
-  1302, // 并发或频率超限
-  1308, // 用量上限
-]);
+/** 账户欠费：明确的额度类，不应短时重试。 */
+const BILLING_CODES = new Set([1113]);
+
+/** 用量上限（日/月额度）：额度类。 */
+const USAGE_LIMIT_CODES = new Set([1308]);
+
+/** 并发或频率限流：限流类，可按 Retry-After 有限等待。 */
+const RATE_LIMIT_CODES = new Set([1302]);
+
+/** Retry-After 最大接受 5 分钟，避免上游给出极端值把队列拖死。 */
+const MAX_RETRY_AFTER_MS = 300_000;
+
+/** 读取 Retry-After（秒数或 HTTP 日期），返回毫秒或 null；不猜测缺失值。 */
+export function retryAfterMsOf(response) {
+  const raw = response && response.headers && typeof response.headers.get === "function"
+    ? response.headers.get("retry-after")
+    : null;
+  if (!raw) return null;
+  const value = String(raw).trim();
+  if (!value) return null;
+  // RFC 7231 只允许整数秒；小数与负数都不是合法 delay-seconds。
+  if (/^\d+$/.test(value)) {
+    const seconds = Number(value);
+    if (!Number.isFinite(seconds) || seconds < 0) return null;
+    return Math.min(MAX_RETRY_AFTER_MS, Math.round(seconds * 1000));
+  }
+  // 只接受三种标准 HTTP-date，避免 Date.parse 把 "-5"/"1.5" 当作日期。
+  const HTTP_DATE = /^(?:[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT|[A-Z][a-z]+, \d{2}-[A-Z][a-z]{2}-\d{2} \d{2}:\d{2}:\d{2} GMT|[A-Z][a-z]{2} [A-Z][a-z]{2} {1,2}\d{1,2} \d{2}:\d{2}:\d{2} \d{4})$/;
+  if (!HTTP_DATE.test(value)) return null;
+  const at = Date.parse(value);
+  if (!Number.isFinite(at)) return null;
+  return Math.max(0, Math.min(MAX_RETRY_AFTER_MS, at - Date.now()));
+}
+
+/**
+ * 把 429/额度类响应收敛成精确错误。
+ * 判定只依据上游错误码与 Retry-After；仅有自然语言关键词时保留未知分类。
+ */
+function throttleError({ status, upstreamCode, message, retryAfterMs }) {
+  const hasCode = Number.isFinite(upstreamCode);
+  let upstreamKind = "unknown";
+  if (RATE_LIMIT_CODES.has(upstreamCode)) upstreamKind = "rate_limit";
+  else if (BILLING_CODES.has(upstreamCode)) upstreamKind = "billing";
+  else if (USAGE_LIMIT_CODES.has(upstreamCode)) upstreamKind = "usage_limit";
+  else if (!hasCode && retryAfterMs !== null) upstreamKind = "rate_limit";
+
+  const details = {
+    upstreamCode: hasCode ? upstreamCode : null,
+    upstreamKind,
+    retryAfterMs,
+    retryable: upstreamKind === "rate_limit",
+    quotaMessageHint: looksLikeQuotaMessage(message),
+  };
+  if (upstreamKind === "rate_limit") {
+    return new AppError("GLM 请求被限流", ERROR_CODES.RATE_LIMITED, {
+      provider: PROVIDER,
+      status,
+      details,
+    });
+  }
+  if (upstreamKind === "billing" || upstreamKind === "usage_limit") {
+    return new AppError("GLM 额度不足", ERROR_CODES.QUOTA_EXCEEDED, {
+      provider: PROVIDER,
+      status,
+      details,
+    });
+  }
+  return new AppError("GLM 返回 429，但无法区分限流与额度不足", ERROR_CODES.UNKNOWN_RATE_OR_QUOTA, {
+    provider: PROVIDER,
+    status,
+    details,
+  });
+}
 
 /** 平台过载：与账户额度无关，稍等重试往往就能成功。 */
 const OVERLOAD_CODES = new Set([
   1305, // 该模型当前访问量过大
 ]);
+
+/**
+ * 读取上游 choices[0].finish_reason。
+ * 返回 { finishReason, finishReasonAvailable }：
+ * - 上游确实给出非空字符串时 available=true；
+ * - 缺失/null/非字符串时 available=false 且 finishReason=null（绝不伪造 "stop"）。
+ */
+function extractFinishReason(json) {
+  const choice = Array.isArray(json?.choices) ? json.choices[0] : null;
+  const raw = choice && typeof choice === "object" ? choice.finish_reason : null;
+  if (typeof raw !== "string") return { finishReason: null, finishReasonAvailable: false };
+  const value = raw.trim();
+  if (value === "") return { finishReason: null, finishReasonAvailable: false };
+  return { finishReason: value.slice(0, 60), finishReasonAvailable: true };
+}
 
 /** 尽力把响应当成 JSON 解析；失败返回 null。 */
 function tryParseJson(raw) {
@@ -195,11 +277,15 @@ export function createGlmProvider(options = {}) {
           },
         });
       }
-      if (QUOTA_CODES.has(upstreamCode) || response.status === 429 || looksLikeQuotaMessage(upstreamMessage)) {
-        throw new AppError("GLM 返回额度不足或请求被限流", ERROR_CODES.QUOTA_EXCEEDED, {
-          provider: PROVIDER,
+      const throttled = RATE_LIMIT_CODES.has(upstreamCode) || BILLING_CODES.has(upstreamCode)
+        || USAGE_LIMIT_CODES.has(upstreamCode) || response.status === 429
+        || looksLikeQuotaMessage(upstreamMessage);
+      if (throttled) {
+        throw throttleError({
           status: response.status,
-          details: { upstreamCode: Number.isFinite(upstreamCode) ? upstreamCode : null },
+          upstreamCode,
+          message: upstreamMessage,
+          retryAfterMs: retryAfterMsOf(response),
         });
       }
       throw new AppError(`GLM 返回 HTTP ${response.status}`, ERROR_CODES.PROVIDER_HTTP_ERROR, {
@@ -229,11 +315,13 @@ export function createGlmProvider(options = {}) {
           details: { upstreamCode: code, retryable: true, overload: true },
         });
       }
-      if (QUOTA_CODES.has(code) || looksLikeQuotaMessage(json.error.message)) {
-        throw new AppError("GLM 返回额度不足或请求被限流", ERROR_CODES.QUOTA_EXCEEDED, {
-          provider: PROVIDER,
+      if (RATE_LIMIT_CODES.has(code) || BILLING_CODES.has(code) || USAGE_LIMIT_CODES.has(code)
+        || looksLikeQuotaMessage(json.error.message)) {
+        throw throttleError({
           status: response.status,
-          details: { upstreamCode: Number.isFinite(code) ? code : null },
+          upstreamCode: code,
+          message: json.error.message,
+          retryAfterMs: retryAfterMsOf(response),
         });
       }
       throw new AppError(
@@ -392,8 +480,16 @@ export function createGlmProvider(options = {}) {
     const usage = normalizeUsage(json?.usage);
 
     // 阶段十：长文总结需要结构化 JSON，不能经过只允许 reply 的聊天协议。
+    // finish_reason 属于诊断元数据：原样透传，缺失时明确标记 unavailable。
+    const finish = extractFinishReason(json);
     if (raw) {
-      return { text, provider: PROVIDER, usage };
+      return {
+        text,
+        provider: PROVIDER,
+        usage,
+        finishReason: finish.finishReason,
+        finishReasonAvailable: finish.finishReasonAvailable,
+      };
     }
 
     const parsed = parseModelReply(text, { provider: PROVIDER, maxReplyChars });
@@ -405,6 +501,8 @@ export function createGlmProvider(options = {}) {
       provider: PROVIDER,
       usage,
     };
+    // 注意：聊天协议（chat）的返回契约保持不变，finish_reason 只在 raw/complete 出口携带，
+    // 避免 /chat 响应结构变化影响前端与既有测试。
     if (parsed.emotion !== undefined) normalized.emotion = parsed.emotion;
     if (parsed.action !== undefined) normalized.action = parsed.action;
     return normalized;

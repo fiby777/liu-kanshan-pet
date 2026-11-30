@@ -1,0 +1,216 @@
+{
+  "generatedAt": "2026-11-29T01:37:30.957Z",
+  "runs": 4,
+  "conflictsBefore": 0,
+  "conflictsAfter": 0,
+  "verifiedBefore": 0,
+  "verifiedAfter": 0,
+  "newConflictPairs": 0,
+  "rows": [
+    {
+      "run": "p17b-A-B5-r1-e0180f",
+      "benchmarkId": "B5",
+      "arm": "A",
+      "taskId": "research_6955f2071624420192ce6635",
+      "viewpointCount": 13,
+      "relationCountBefore": 60,
+      "relationCountAfter": 60,
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedBefore": 0,
+      "verifiedAfter": 0,
+      "newConflictPairs": [],
+      "relationTypesAfter": {
+        "supplements": 5,
+        "different_premises": 36,
+        "unrelated": 19
+      }
+    },
+    {
+      "run": "p17b-A-B6-r1-85730d",
+      "benchmarkId": "B6",
+      "arm": "A",
+      "taskId": "research_c25b5dc1880845d5b4868160",
+      "viewpointCount": 9,
+      "relationCountBefore": 36,
+      "relationCountAfter": 36,
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedBefore": 0,
+      "verifiedAfter": 0,
+      "newConflictPairs": [],
+      "relationTypesAfter": {
+        "supplements": 17,
+        "unrelated": 6,
+        "different_premises": 13
+      }
+    },
+    {
+      "run": "p17b-B-B5-r1-7cb3f2",
+      "benchmarkId": "B5",
+      "arm": "B",
+      "taskId": "research_8fe049e884624daa8dba2ab4",
+      "viewpointCount": 13,
+      "relationCountBefore": 60,
+      "relationCountAfter": 60,
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedBefore": 0,
+      "verifiedAfter": 0,
+      "newConflictPairs": [],
+      "relationTypesAfter": {
+        "supplements": 15,
+        "different_premises": 25,
+        "unrelated": 20
+      }
+    },
+    {
+      "run": "p17b-B-B6-r1-96780b",
+      "benchmarkId": "B6",
+      "arm": "B",
+      "taskId": "research_80c2337d2c174636a1376131",
+      "viewpointCount": 14,
+      "relationCountBefore": 60,
+      "relationCountAfter": 60,
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedBefore": 0,
+      "verifiedAfter": 0,
+      "newConflictPairs": [],
+      "relationTypesAfter": {
+        "unrelated": 24,
+        "different_premises": 18,
+        "supplements": 18
+      }
+    }
+  ],
+  "allRuns": [
+    {
+      "run": "p17b-A-B1-r1-584332",
+      "benchmarkId": "B1",
+      "arm": "A",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-A-B2-r1-3c707e",
+      "benchmarkId": "B2",
+      "arm": "A",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-A-B3-r1-70fdae",
+      "benchmarkId": "B3",
+      "arm": "A",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-A-B4-r1-0629eb",
+      "benchmarkId": "B4",
+      "arm": "A",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-A-B5-r1-e0180f",
+      "benchmarkId": "B5",
+      "arm": "A",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-A-B6-r1-85730d",
+      "benchmarkId": "B6",
+      "arm": "A",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-A-B7-r1-ea428c",
+      "benchmarkId": "B7",
+      "arm": "A",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-B-B1-r1-979e82",
+      "benchmarkId": "B1",
+      "arm": "B",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-B-B2-r1-0b8f8d",
+      "benchmarkId": "B2",
+      "arm": "B",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-B-B3-r1-4ce60b",
+      "benchmarkId": "B3",
+      "arm": "B",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-B-B4-r1-f8984e",
+      "benchmarkId": "B4",
+      "arm": "B",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-B-B5-r1-7cb3f2",
+      "benchmarkId": "B5",
+      "arm": "B",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-B-B6-r1-96780b",
+      "benchmarkId": "B6",
+      "arm": "B",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    },
+    {
+      "run": "p17b-B-B7-r1-bd00d2",
+      "benchmarkId": "B7",
+      "arm": "B",
+      "conflictsBefore": 0,
+      "conflictsAfter": 0,
+      "verifiedAfter": 0,
+      "candidateAfter": 0
+    }
+  ],
+  "allRunsConflictsAfter": 0
+}

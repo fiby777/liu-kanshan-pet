@@ -109,6 +109,12 @@ export const CHAT = Object.freeze({
   deadlineMs: readInt("CHAT_DEADLINE_MS", 30000),
   dedupeWindowMs: readInt("CHAT_DEDUPE_WINDOW_MS", 2000),
   quotaCooldownMs: readInt("PROVIDER_QUOTA_COOLDOWN_MS", 60 * 1000),
+  /** P1.9：限流冷却默认值（无 Retry-After 时使用）。 */
+  rateLimitCooldownMs: readInt("PROVIDER_RATE_COOLDOWN_MS", 15 * 1000),
+  /** P1.9：429 但无法区分限流/额度时的保守冷却。 */
+  unknownRateCooldownMs: readInt("PROVIDER_UNKNOWN_RATE_COOLDOWN_MS", 10 * 1000),
+  /** P1.9：任何冷却的硬上限，防止异常 Retry-After 造成超长不可用。 */
+  maxCooldownMs: readInt("PROVIDER_MAX_COOLDOWN_MS", 5 * 60 * 1000),
   maxProviderAttempts: 2,
 });
 

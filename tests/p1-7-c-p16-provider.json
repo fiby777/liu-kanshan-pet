@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-11-30T11:00:10.809Z",
+  "models": [
+    {
+      "id": "glm",
+      "label": "智谱 GLM",
+      "protocol": "glm-chat",
+      "enabled": true,
+      "status": "NOT_TESTED",
+      "apiKeyConfigured": true,
+      "textChat": true
+    }
+  ],
+  "defaultId": "glm",
+  "direct": {
+    "provider": "glm",
+    "finishReason": "stop",
+    "finishReasonAvailable": true,
+    "latencyMs": 1306,
+    "textLength": 2,
+    "empty": false
+  },
+  "knowledge": {
+    "degraded": false,
+    "partial": false,
+    "finish_reason": "stop",
+    "finish_reason_available": true,
+    "retry_count": 0,
+    "retry_reason": null,
+    "attempts": 1,
+    "invalid_response_kind": null,
+    "selected_model_id": "glm",
+    "viewpoints": 0,
+    "warnings": []
+  },
+  "errors": [],
+  "elapsedMs": 11956
+}

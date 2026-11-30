@@ -1,0 +1,501 @@
+{
+  "generatedAt": "2026-11-28T23:07:28.409Z",
+  "runCount": 14,
+  "referencesBefore": 59,
+  "referencesAfter": 66,
+  "referencesWithExcerptBefore": 9,
+  "referencesWithExcerptAfter": 9,
+  "partialBefore": 14,
+  "partialAfter": 14,
+  "reasonCountsBefore": {
+    "source_partial": 14,
+    "citations_unverified": 10,
+    "evidence_insufficient": 9,
+    "analysis_failed": 1
+  },
+  "reasonCountsAfter": {
+    "source_partial": 14,
+    "citations_unverified": 10,
+    "evidence_insufficient": 9,
+    "sections_optional_insufficient": 14,
+    "evidence_incomplete": 1,
+    "analysis_failed": 1
+  },
+  "runsWithCoreMissing": [],
+  "runs": [
+    {
+      "run": "p17b-A-B1-r1-584332",
+      "taskFound": true,
+      "before": {
+        "references": 6,
+        "referenceExcerpts": 0,
+        "sectionsPresent": 12,
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient"
+        ]
+      },
+      "after": {
+        "references": 6,
+        "referenceExcerpts": 0,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 11,
+        "coreMissing": [],
+        "optionalMissing": [
+          "unsolved",
+          "limitations",
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-A-B2-r1-3c707e",
+      "taskFound": true,
+      "before": {
+        "references": 6,
+        "referenceExcerpts": 0,
+        "sectionsPresent": 14,
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient"
+        ]
+      },
+      "after": {
+        "references": 6,
+        "referenceExcerpts": 0,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 1,
+        "sectionsPresent": 13,
+        "coreMissing": [],
+        "optionalMissing": [
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-A-B3-r1-70fdae",
+      "taskFound": true,
+      "before": {
+        "references": 4,
+        "referenceExcerpts": 0,
+        "sectionsPresent": 14,
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient"
+        ]
+      },
+      "after": {
+        "references": 4,
+        "referenceExcerpts": 0,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 13,
+        "coreMissing": [],
+        "optionalMissing": [
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-A-B4-r1-0629eb",
+      "taskFound": true,
+      "before": {
+        "references": 4,
+        "referenceExcerpts": 2,
+        "sectionsPresent": 13,
+        "partial": true,
+        "partialReasons": [
+          "source_partial"
+        ]
+      },
+      "after": {
+        "references": 4,
+        "referenceExcerpts": 2,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 12,
+        "coreMissing": [],
+        "optionalMissing": [
+          "unsolved",
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-A-B5-r1-e0180f",
+      "taskFound": true,
+      "before": {
+        "references": 5,
+        "referenceExcerpts": 0,
+        "sectionsPresent": 12,
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient"
+        ]
+      },
+      "after": {
+        "references": 5,
+        "referenceExcerpts": 0,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 11,
+        "coreMissing": [],
+        "optionalMissing": [
+          "unsolved",
+          "limitations",
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-A-B6-r1-85730d",
+      "taskFound": true,
+      "before": {
+        "references": 4,
+        "referenceExcerpts": 0,
+        "sectionsPresent": 12,
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient"
+        ]
+      },
+      "after": {
+        "references": 4,
+        "referenceExcerpts": 0,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 11,
+        "coreMissing": [],
+        "optionalMissing": [
+          "unsolved",
+          "limitations",
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-A-B7-r1-ea428c",
+      "taskFound": true,
+      "before": {
+        "references": 4,
+        "referenceExcerpts": 0,
+        "sectionsPresent": 14,
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified"
+        ]
+      },
+      "after": {
+        "references": 4,
+        "referenceExcerpts": 0,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 13,
+        "coreMissing": [],
+        "optionalMissing": [
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-B-B1-r1-979e82",
+      "taskFound": true,
+      "before": {
+        "references": 6,
+        "referenceExcerpts": 5,
+        "sectionsPresent": 13,
+        "partial": true,
+        "partialReasons": [
+          "source_partial"
+        ]
+      },
+      "after": {
+        "references": 6,
+        "referenceExcerpts": 5,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 12,
+        "coreMissing": [],
+        "optionalMissing": [
+          "unsolved",
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-B-B2-r1-0b8f8d",
+      "taskFound": true,
+      "before": {
+        "references": 0,
+        "referenceExcerpts": 0,
+        "sectionsPresent": 11,
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "evidence_insufficient"
+        ]
+      },
+      "after": {
+        "references": 6,
+        "referenceExcerpts": 0,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 11,
+        "coreMissing": [],
+        "optionalMissing": [
+          "unsolved",
+          "limitations",
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "evidence_insufficient",
+          "sections_optional_insufficient",
+          "evidence_incomplete"
+        ]
+      }
+    },
+    {
+      "run": "p17b-B-B3-r1-4ce60b",
+      "taskFound": true,
+      "before": {
+        "references": 4,
+        "referenceExcerpts": 0,
+        "sectionsPresent": 12,
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "analysis_failed",
+          "citations_unverified",
+          "evidence_insufficient"
+        ]
+      },
+      "after": {
+        "references": 4,
+        "referenceExcerpts": 0,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 11,
+        "coreMissing": [],
+        "optionalMissing": [
+          "unsolved",
+          "limitations",
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "analysis_failed",
+          "citations_unverified",
+          "evidence_insufficient",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-B-B4-r1-f8984e",
+      "taskFound": true,
+      "before": {
+        "references": 4,
+        "referenceExcerpts": 2,
+        "sectionsPresent": 13,
+        "partial": true,
+        "partialReasons": [
+          "source_partial"
+        ]
+      },
+      "after": {
+        "references": 4,
+        "referenceExcerpts": 2,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 12,
+        "coreMissing": [],
+        "optionalMissing": [
+          "unsolved",
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-B-B5-r1-7cb3f2",
+      "taskFound": true,
+      "before": {
+        "references": 5,
+        "referenceExcerpts": 0,
+        "sectionsPresent": 14,
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified"
+        ]
+      },
+      "after": {
+        "references": 5,
+        "referenceExcerpts": 0,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 13,
+        "coreMissing": [],
+        "optionalMissing": [
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-B-B6-r1-96780b",
+      "taskFound": true,
+      "before": {
+        "references": 4,
+        "referenceExcerpts": 0,
+        "sectionsPresent": 14,
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient"
+        ]
+      },
+      "after": {
+        "references": 4,
+        "referenceExcerpts": 0,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 13,
+        "coreMissing": [],
+        "optionalMissing": [
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient",
+          "sections_optional_insufficient"
+        ]
+      }
+    },
+    {
+      "run": "p17b-B-B7-r1-bd00d2",
+      "taskFound": true,
+      "before": {
+        "references": 3,
+        "referenceExcerpts": 0,
+        "sectionsPresent": 14,
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient"
+        ]
+      },
+      "after": {
+        "references": 4,
+        "referenceExcerpts": 0,
+        "droppedSources": 0,
+        "duplicateSources": 0,
+        "droppedModelRefs": 0,
+        "sectionsPresent": 13,
+        "coreMissing": [],
+        "optionalMissing": [
+          "citationMap"
+        ],
+        "partial": true,
+        "partialReasons": [
+          "source_partial",
+          "citations_unverified",
+          "evidence_insufficient",
+          "sections_optional_insufficient"
+        ]
+      }
+    }
+  ]
+}

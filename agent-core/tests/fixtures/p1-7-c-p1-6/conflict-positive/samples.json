@@ -1,0 +1,262 @@
+{
+  "version": "p1-7-c-p1-6-conflict-1.0",
+  "synthetic": true,
+  "note": "这是人工构造并人工标注的分类能力样本（synthetic），用于验证冲突识别，不作为研究报告证据。来源仅用于标注可追溯性，未在此批次联网核验原文。",
+  "topics": [
+    {
+      "id": "T1",
+      "title": "远程办公与生产力",
+      "sources": [
+        { "id": "s_nature_2023", "title": "Nature 2023 远程办公随机对照研究", "url": "https://www.nature.com/articles/s41586-023-00000-0" },
+        { "id": "s_ms_wti", "title": "Microsoft Work Trend Index", "url": "https://www.microsoft.com/en-us/worklab/work-trend-index" },
+        { "id": "s_ilo_2023", "title": "ILO 生成式 AI 与就业报告", "url": "https://www.ilo.org/publications" },
+        { "id": "s_oecd_2023", "title": "OECD 人工智能与就业展望", "url": "https://www.oecd.org/employment" },
+        { "id": "s_nature_async", "title": "Nature 异步协作与满意度调查", "url": "https://www.nature.com/articles/s41599-023-00000-0" },
+        { "id": "s_mit_async", "title": "MIT Sloan 异步协作研究", "url": "https://sloanreview.mit.edu/" }
+      ]
+    },
+    {
+      "id": "T2",
+      "title": "生成式 AI 与就业",
+      "sources": [
+        { "id": "s_ilo_2023", "title": "ILO 生成式 AI 与就业报告", "url": "https://www.ilo.org/publications" },
+        { "id": "s_oecd_2023", "title": "OECD 人工智能与就业展望", "url": "https://www.oecd.org/employment" }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "P1",
+      "topic": "T1",
+      "kind": "hard_conflict",
+      "viewpointA": {
+        "id": "vp_p1_a",
+        "claim": "公司全员远程办公会降低员工整体生产力",
+        "scope": ["公司全员"],
+        "premises": [],
+        "sourceIds": ["s_nature_2023"]
+      },
+      "viewpointB": {
+        "id": "vp_p1_b",
+        "claim": "公司全员远程办公不会降低员工整体生产力",
+        "scope": ["公司全员"],
+        "premises": [],
+        "sourceIds": ["s_ms_wti"]
+      },
+      "annotation": {
+        "sharedObject": "员工整体生产力",
+        "sharedScope": "公司全员",
+        "stanceA": "降低",
+        "stanceB": "不降低",
+        "expectedRelation": "conflicts",
+        "expectedStatus": "candidate",
+        "evidenceA": [],
+        "evidenceB": [],
+        "reason": "同一对象、同一范围、结论方向相反"
+      }
+    },
+    {
+      "id": "P2",
+      "topic": "T2",
+      "kind": "hard_conflict",
+      "viewpointA": {
+        "id": "vp_p2_a",
+        "claim": "生成式 AI 会取代大部分人类工作",
+        "scope": ["全球就业市场"],
+        "premises": [],
+        "sourceIds": ["s_ilo_2023"]
+      },
+      "viewpointB": {
+        "id": "vp_p2_b",
+        "claim": "生成式 AI 不会取代大部分人类工作",
+        "scope": ["全球就业市场"],
+        "premises": [],
+        "sourceIds": ["s_oecd_2023"]
+      },
+      "annotation": {
+        "sharedObject": "大部分人类工作",
+        "sharedScope": "全球就业市场",
+        "stanceA": "取代",
+        "stanceB": "不取代",
+        "expectedRelation": "conflicts",
+        "expectedStatus": "candidate",
+        "evidenceA": ["ev_p2_a"],
+        "evidenceB": ["ev_p2_b"],
+        "reason": "同一对象、同一范围，取代与不取代直接矛盾"
+      }
+    },
+    {
+      "id": "N1",
+      "topic": "T2",
+      "kind": "scope_difference",
+      "viewpointA": {
+        "id": "vp_n1_a",
+        "claim": "客服行业的工作岗位已被生成式 AI 大量替代",
+        "scope": ["客服行业"],
+        "premises": [],
+        "sourceIds": ["s_ilo_2023"]
+      },
+      "viewpointB": {
+        "id": "vp_n1_b",
+        "claim": "软件开发行业的工作岗位尚未被生成式 AI 大量替代",
+        "scope": ["软件开发行业"],
+        "premises": [],
+        "sourceIds": ["s_oecd_2023"]
+      },
+      "annotation": {
+        "sharedObject": "被生成式 AI 替代",
+        "sharedScope": "不同行业",
+        "stanceA": "已替代",
+        "stanceB": "未替代",
+        "expectedRelation": "different_scope",
+        "expectedStatus": "inferred",
+        "evidenceA": [],
+        "evidenceB": [],
+        "reason": "措辞相近但讨论的是不同行业，不构成同一命题的矛盾"
+      }
+    },
+    {
+      "id": "N2",
+      "topic": "T1",
+      "kind": "premise_difference",
+      "viewpointA": {
+        "id": "vp_n2_a",
+        "claim": "在 100 人以下团队中，远程办公提升效率",
+        "scope": ["100 人以下团队"],
+        "premises": [],
+        "sourceIds": ["s_nature_2023"]
+      },
+      "viewpointB": {
+        "id": "vp_n2_b",
+        "claim": "远程办公降低效率",
+        "scope": [],
+        "premises": [],
+        "sourceIds": ["s_ms_wti"]
+      },
+      "annotation": {
+        "sharedObject": "远程办公对效率的影响",
+        "sharedScope": "仅一侧限定团队规模",
+        "stanceA": "提升",
+        "stanceB": "降低",
+        "expectedRelation": "different_premises",
+        "expectedStatus": "inferred",
+        "evidenceA": [],
+        "evidenceB": [],
+        "reason": "一方限定了适用范围（100 人以下），属于前提差异而非同一范围内的硬对立"
+      }
+    },
+    {
+      "id": "C1",
+      "topic": "T1",
+      "kind": "complement",
+      "viewpointA": {
+        "id": "vp_c1_a",
+        "claim": "远程办公提升员工满意度",
+        "scope": ["公司全员"],
+        "premises": [],
+        "sourceIds": ["s_nature_async"]
+      },
+      "viewpointB": {
+        "id": "vp_c1_b",
+        "claim": "远程办公需要更清晰的异步协作规范",
+        "scope": ["公司全员"],
+        "premises": [],
+        "sourceIds": ["s_mit_async"]
+      },
+      "annotation": {
+        "sharedObject": "远程办公的员工体验",
+        "sharedScope": "公司全员",
+        "stanceA": "正面",
+        "stanceB": "补充条件",
+        "expectedRelation": "supplements",
+        "expectedStatus": "inferred",
+        "evidenceA": [],
+        "evidenceB": [],
+        "reason": "一个给出正向结论，一个补充实施条件，方向不相反"
+      }
+    },
+    {
+      "id": "E1",
+      "topic": "T2",
+      "kind": "same_source_extension",
+      "viewpointA": {
+        "id": "vp_e1_a",
+        "claim": "AI 降低了客服平均响应时间",
+        "scope": ["客服场景"],
+        "premises": [],
+        "sourceIds": ["s_ilo_2023"]
+      },
+      "viewpointB": {
+        "id": "vp_e1_b",
+        "claim": "AI 降低了客服单次处理成本",
+        "scope": ["客服场景"],
+        "premises": [],
+        "sourceIds": ["s_ilo_2023"]
+      },
+      "annotation": {
+        "sharedObject": "AI 在客服场景的收益",
+        "sharedScope": "客服场景",
+        "stanceA": "响应时间下降",
+        "stanceB": "处理成本下降",
+        "expectedRelation": "supplements",
+        "expectedStatus": "inferred",
+        "evidenceA": [],
+        "evidenceB": [],
+        "reason": "同一来源的两个不同收益维度，属于扩展而非冲突"
+      }
+    },
+    {
+      "id": "K1",
+      "topic": "T2",
+      "kind": "hard_conflict",
+      "viewpointA": {
+        "id": "vp_k1_a",
+        "claim": "生成式 AI 提高了客服岗位的就业总量",
+        "scope": ["客服行业"],
+        "premises": [],
+        "sourceIds": ["s_ilo_2023"]
+      },
+      "viewpointB": {
+        "id": "vp_k1_b",
+        "claim": "生成式 AI 降低了客服岗位的就业总量",
+        "scope": ["客服行业"],
+        "premises": [],
+        "sourceIds": ["s_oecd_2023"]
+      },
+      "annotation": {
+        "sharedObject": "客服岗位就业总量",
+        "sharedScope": "客服行业",
+        "stanceA": "提高",
+        "stanceB": "降低",
+        "expectedRelation": "conflicts",
+        "expectedStatus": "candidate",
+        "evidenceA": [],
+        "evidenceB": [],
+        "reason": "同对象同范围反向结论，但本样本没有绑定证据，必须保持 candidate"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "vp_p2_a",
+      "to": "vp_p2_b",
+      "type": "conflicts",
+      "status": "candidate",
+      "evidenceIds": []
+    },
+    {
+      "from": "vp_p2_b",
+      "to": "vp_p2_a",
+      "type": "conflicts",
+      "status": "candidate",
+      "evidenceIds": []
+    },
+    {
+      "from": "vp_p2_a",
+      "to": "vp_p2_b",
+      "type": "conflicts",
+      "status": "verified",
+      "evidenceIds": ["ev_p2_a", "ev_p2_b"]
+    }
+  ]
+}

@@ -176,6 +176,7 @@ export function planSourceRound({
   round = 0,
   gaps = [],
   history = [],
+  initialQueries = [],
   researchType = {},
   limits = {},
 } = {}) {
@@ -189,9 +190,12 @@ export function planSourceRound({
   if (totalSearches >= maxTotalSearches) {
     return { action: "stop", reason: "search_budget", queries: [], queryPlan: [] };
   }
-  const usedQueries = new Set(
-    (history || []).flatMap((entry) => (entry.queries || []).map((query) => normalizeQuery(query).toLowerCase()))
-  );
+  // P1.7-C P0-1：初始检索实际执行过的查询也进入去重集合。initialQueries 只收真实
+  // 执行过的查询（executor 由 searchAttempts 提取），不计 searchCount，避免挤占自适应预算。
+  const usedQueries = new Set([
+    ...(history || []).flatMap((entry) => (entry.queries || []).map((query) => normalizeQuery(query).toLowerCase())),
+    ...(initialQueries || []).map((query) => normalizeQuery(query).toLowerCase()),
+  ].filter(Boolean));
   const queryPlan = [];
   const selectedGaps = [];
   const blocked = [];

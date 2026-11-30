@@ -1,0 +1,153 @@
+{
+  "generatedAt": "2026-11-30T03:06:23.451Z",
+  "fixtureVersion": "p1-7-c-p1-6-conflict-1.0",
+  "sampleCount": 7,
+  "positiveCount": 3,
+  "negativeCount": 4,
+  "smallSample": true,
+  "metrics": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "tn": 4,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1
+  },
+  "typeDistribution": {
+    "conflicts": 3,
+    "different_scope": 1,
+    "different_premises": 1,
+    "supplements": 2
+  },
+  "relationTypeCounts": {
+    "conflicts": 3
+  },
+  "candidateCount": 2,
+  "verifiedCount": 1,
+  "dedupe": {
+    "raw": 4,
+    "summarized": 3
+  },
+  "rows": [
+    {
+      "id": "P1",
+      "kind": "hard_conflict",
+      "expected": "conflicts",
+      "predicted": "conflicts",
+      "status": "inferred",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "direction": {
+        "from": "vp_p1_a",
+        "to": "vp_p1_b",
+        "reversed": false
+      },
+      "hasEvidenceIds": false,
+      "matched": true,
+      "expectedStatus": "candidate"
+    },
+    {
+      "id": "P2",
+      "kind": "hard_conflict",
+      "expected": "conflicts",
+      "predicted": "conflicts",
+      "status": "inferred",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "direction": {
+        "from": "vp_p2_a",
+        "to": "vp_p2_b",
+        "reversed": false
+      },
+      "hasEvidenceIds": false,
+      "matched": true,
+      "expectedStatus": "candidate"
+    },
+    {
+      "id": "N1",
+      "kind": "scope_difference",
+      "expected": "different_scope",
+      "predicted": "different_scope",
+      "status": "inferred",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "direction": {
+        "from": "vp_n1_a",
+        "to": "vp_n1_b",
+        "reversed": false
+      },
+      "hasEvidenceIds": false,
+      "matched": true,
+      "expectedStatus": "inferred"
+    },
+    {
+      "id": "N2",
+      "kind": "premise_difference",
+      "expected": "different_premises",
+      "predicted": "different_premises",
+      "status": "inferred",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "direction": {
+        "from": "vp_n2_a",
+        "to": "vp_n2_b",
+        "reversed": false
+      },
+      "hasEvidenceIds": false,
+      "matched": true,
+      "expectedStatus": "inferred"
+    },
+    {
+      "id": "C1",
+      "kind": "complement",
+      "expected": "supplements",
+      "predicted": "supplements",
+      "status": "inferred",
+      "confidence": "low",
+      "confidenceScore": 0.32,
+      "direction": {
+        "from": "vp_c1_a",
+        "to": "vp_c1_b",
+        "reversed": false
+      },
+      "hasEvidenceIds": false,
+      "matched": true,
+      "expectedStatus": "inferred"
+    },
+    {
+      "id": "E1",
+      "kind": "same_source_extension",
+      "expected": "supplements",
+      "predicted": "supplements",
+      "status": "inferred",
+      "confidence": "high",
+      "confidenceScore": 0.72,
+      "direction": {
+        "from": "vp_e1_a",
+        "to": "vp_e1_b",
+        "reversed": false
+      },
+      "hasEvidenceIds": false,
+      "matched": true,
+      "expectedStatus": "inferred"
+    },
+    {
+      "id": "K1",
+      "kind": "hard_conflict",
+      "expected": "conflicts",
+      "predicted": "conflicts",
+      "status": "inferred",
+      "confidence": "medium",
+      "confidenceScore": 0.52,
+      "direction": {
+        "from": "vp_k1_a",
+        "to": "vp_k1_b",
+        "reversed": false
+      },
+      "hasEvidenceIds": false,
+      "matched": true,
+      "expectedStatus": "candidate"
+    }
+  ]
+}

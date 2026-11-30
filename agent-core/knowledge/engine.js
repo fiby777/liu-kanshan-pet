@@ -11,8 +11,19 @@ import {
 } from "./schema.js";
 import { comparePrompt, evidencePrompt, KNOWLEDGE_SYSTEM, singlePrompt } from "./prompts.js";
 import { normalizeResearchReport, researchReportPrompt } from "./research-report.js";
+import {
+  classifyMissingFields, classifyResponseFailure, nextRetryBudget, normalizeFinishReason, shouldRetry,
+} from "./response-diagnostics.js";
+import { planRateLimitedWait, sleepWithSignal } from "../rate-limit-recovery.js";
+import { ERROR_CODES } from "../providers/errors.js";
 
 const MAX_CONTENT_CHARS = 20000;
+/**
+ * P1.9：限流恢复等待的硬上限。
+ * 只对“可信 Retry-After 且不超过 8 秒”的情况等待一次；
+ * 聊天路径不等待（只冷却），避免影响用户可见时延。
+ */
+const MAX_RATE_LIMIT_WAIT_MS = 8000;
 const MAX_SOURCES = 5;
 const MAX_TOKENS = 3200;
 
@@ -123,32 +134,139 @@ function createKnowledgeEngine({
     return createRoute(models, routing, task, { ...input, default_id: defaultId });
   }
 
-  async function call(messages, route, { signal, maxTokens = MAX_TOKENS, timeoutMs = 90000 } = {}) {
-    const started = now();
-    const result = await modelManager.complete({
-      messages,
-      maxTokens,
-      order: route.order,
-      signal,
-      timeoutMs,
-      temperature: 0.2,
-    });
-    return {
-      text: String(result?.text || ""),
-      provider: result?.provider || route.order[0] || "unknown",
-      latencyMs: Math.max(0, now() - started),
-    };
+  /** 记录失败诊断（只写安全字段：错误码/归类/状态/等待时间）。 */
+  function recordFailure(route, error, attempt) {
+    const details = error && typeof error === "object" && error.details ? error.details : {};
+    if (!route.modelInfo || typeof route.modelInfo !== "object") return;
+    const info = route.modelInfo;
+    info.finish_reason = "unavailable";
+    info.finish_reason_available = false;
+    info.failure_code = error?.code || null;
+    info.failure_category = details.lastCategory || details.category || null;
+    info.failure_status = Number.isFinite(Number(details.lastStatus))
+      ? Number(details.lastStatus)
+      : (Number.isFinite(Number(details.status)) ? Number(details.status) : null);
+    info.failure_codes = Array.isArray(error?.attempts)
+      ? error.attempts.map((item) => item.code).slice(0, 8)
+      : (typeof details.codes === "string" ? details.codes.split(",").slice(0, 8) : null);
+    info.failure_retry_after_ms = Number.isFinite(Number(details.lastRetryAfterMs))
+      ? Number(details.lastRetryAfterMs)
+      : null;
+    // 逐次尝试明细：仅 provider / code / status / category / retryAfterMs，不含请求头、正文或密钥。
+    info.failure_attempts = Array.isArray(error?.attempts)
+      ? error.attempts.slice(0, 8).map((item) => ({
+        provider: item?.provider || null,
+        code: item?.code || null,
+        status: Number.isFinite(Number(item?.status)) ? Number(item.status) : null,
+        category: item?.category || null,
+        retry_after_ms: Number.isFinite(Number(item?.retryAfterMs)) ? Number(item.retryAfterMs) : null,
+      }))
+      : null;
+    info.attempts = attempt;
   }
 
-  async function runJson({ task, messages, input, route, signal, maxTokens, timeoutMs, fallback }) {
-    const answer = await call([
+  async function call(messages, route, { signal, maxTokens = MAX_TOKENS, timeoutMs = 90000 } = {}) {
+    const started = now();
+    let waitedMs = 0;
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        const result = await modelManager.complete({
+          messages,
+          maxTokens,
+          order: route.order,
+          signal,
+          timeoutMs,
+          temperature: 0.2,
+          // P1.10：等待过一次后的重试需要绕过刚写入的冷却，否则永远被自己拦住。
+          ignoreCooldown: waitedMs > 0,
+        });
+        const finish = normalizeFinishReason(result?.finishReason);
+        return {
+          text: String(result?.text || ""),
+          provider: result?.provider || route.order[0] || "unknown",
+          latencyMs: Math.max(0, now() - started),
+          finishReason: finish.reason,
+          finishReasonAvailable: finish.available,
+        };
+      } catch (error) {
+        recordFailure(route, error, attempt);
+        const details = error && typeof error === "object" && error.details ? error.details : {};
+        const retryAfterMs = Number.isFinite(Number(details.lastRetryAfterMs))
+          ? Number(details.lastRetryAfterMs)
+          : Number(details.retryAfterMs);
+        // 注意：经 Model Manager 后外层错误码统一是 MODEL_UNAVAILABLE，
+        // 真实类别在 details.lastCategory / attempts[].category，必须按类别判断。
+        const category = details.lastCategory || details.category;
+        const rateLimited = error?.code === ERROR_CODES.RATE_LIMITED || category === "RATE_LIMITED";
+        // 只对“明确限流 + 可信等待时间”等待一次；其余错误立即抛出交给既有降级。
+        if (attempt === 1 && rateLimited) {
+          const remainingMs = Math.max(0, timeoutMs - (now() - started) - waitedMs);
+          const plan = planRateLimitedWait({
+            retryAfterMs, remainingMs, maxWaitMs: MAX_RATE_LIMIT_WAIT_MS, signal,
+          });
+          if (plan.wait) {
+            route.modelInfo.retry_reason = "rate_limited_wait";
+            route.modelInfo.retry_wait_ms = plan.waitMs;
+            route.modelInfo.retry_count = Math.max(1, Number(route.modelInfo.retry_count) || 0);
+            await sleepWithSignal(plan.waitMs, { signal });
+            waitedMs += plan.waitMs;
+            continue;
+          }
+          route.modelInfo.rate_limit_wait_skipped = plan.reason;
+        }
+        throw error;
+      }
+    }
+  }
+
+  async function runJson({ task, messages, input, route, signal, maxTokens, timeoutMs, fallback, requiredKeys = [] }) {
+    const request = [
       { role: "system", content: KNOWLEDGE_SYSTEM },
       { role: "user", content: messages.join("\n") },
-    ], route, { signal, maxTokens, timeoutMs });
-    const parsed = parseJson(answer.text);
+    ];
+    let answer = await call(request, route, { signal, maxTokens, timeoutMs });
+    let parsed = parseJson(answer.text);
+    let failure = parsed ? classifyMissingFields(parsed, requiredKeys) : classifyResponseFailure({
+      text: answer.text,
+      finishReason: answer.finishReason,
+    });
+    let retryCount = 0;
+    let retryReason = "";
+    if (failure) {
+      const decision = shouldRetry({
+        kind: failure.kind,
+        signal,
+        attempted: retryCount,
+        finishReason: answer.finishReason,
+      });
+      if (decision.retry) {
+        retryCount = 1;
+        retryReason = decision.reason;
+        const budget = nextRetryBudget(maxTokens, { truncated: failure.kind === "truncated" }) || maxTokens;
+        answer = await call(request, route, { signal, maxTokens: budget, timeoutMs });
+        parsed = parseJson(answer.text);
+        failure = parsed ? classifyMissingFields(parsed, requiredKeys) : classifyResponseFailure({
+          text: answer.text,
+          finishReason: answer.finishReason,
+        });
+      }
+    }
+    if (route.modelInfo && typeof route.modelInfo === "object") {
+      route.modelInfo.finish_reason = answer.finishReason;
+      route.modelInfo.finish_reason_available = answer.finishReasonAvailable;
+      // 不要把 call() 里的“限流等待重试”记录覆盖掉：两者取并集。
+      const waitRetryCount = Number(route.modelInfo.retry_count) || 0;
+      const totalRetryCount = Math.max(retryCount, waitRetryCount);
+      route.modelInfo.retry_count = totalRetryCount;
+      route.modelInfo.retry_reason = retryReason || route.modelInfo.retry_reason || null;
+      route.modelInfo.attempts = totalRetryCount + 1;
+      if (failure) route.modelInfo.invalid_response_kind = failure.kind;
+    }
+    const detail = failure ? { ...failure.detail, kind: failure.kind, attempts: retryCount + 1 } : null;
     if (!parsed && typeof fallback !== "function") {
       const error = new Error("模型没有返回可解析的知识分析 JSON");
       error.code = "INVALID_RESPONSE";
+      error.detail = detail;
       throw error;
     }
     route.modelInfo.final_provider = answer.provider;
@@ -162,9 +280,22 @@ function createKnowledgeEngine({
         provider: answer.provider,
         latencyMs: answer.latencyMs,
         degraded: true,
+        finishReason: answer.finishReason,
+        retryCount,
+        retryReason,
+        detail,
       };
     }
-    return { parsed, provider: answer.provider, latencyMs: answer.latencyMs, degraded: false };
+    return {
+      parsed,
+      provider: answer.provider,
+      latencyMs: answer.latencyMs,
+      degraded: false,
+      finishReason: answer.finishReason,
+      retryCount,
+      retryReason,
+      detail,
+    };
   }
 
   async function analyzeContent(raw = {}, options = {}) {

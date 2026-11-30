@@ -84,11 +84,12 @@ function gapQueries(candidates) {
   return list;
 }
 
-function queryFor(viewpoint, suffix, topic = "") {
-  const claim = compact(viewpoint?.claim || "", 14);
-  const base = topic || claim;
+// P1.7-C P0-1：缺口查询改为“前缀限定 + 主题”，避免 normalizeQuery() 把尾缀剥掉后
+// 退化成与初始检索完全相同的主题查询（原实现 "<topic> 不同观点" 被剥成 "<topic>"）。
+function queryFor(prefix, topic = "", fallbackClaim = "") {
+  const base = String(topic || "").trim() || compact(fallbackClaim || "", 24);
   if (!base) return "";
-  return claim && claim !== base ? `${base} ${suffix}` : `${base} ${suffix}`;
+  return `${prefix}：${base}`;
 }
 
 function monthsBetween(from, now) {
@@ -153,7 +154,7 @@ export function detectGaps({
         description: `观点缺少可追溯证据：${String(viewpoint.claim || "").slice(0, 80)}`,
         relatedViewpointIds: [viewpoint.id],
         relatedClaimIds: viewpoint.claimId ? [viewpoint.claimId] : [],
-        queryCandidates: [queryFor(viewpoint, "案例 数据", researchTopic), queryFor(viewpoint, "证据").replace(/\s+/g, " ").trim()].filter(Boolean),
+        queryCandidates: [queryFor("案例数据", researchTopic, viewpoint?.claim), queryFor("直接证据", researchTopic, viewpoint?.claim)].filter(Boolean),
         priority: "high",
         confidence: 0.9,
         provenance: { detector: "rule:evidence-binding", observed: true, basis: [`观点 ${viewpoint.id} 绑定证据 0 条`] },
@@ -164,7 +165,7 @@ export function detectGaps({
         description: `观点只有单一来源支持：${String(viewpoint.claim || "").slice(0, 80)}`,
         relatedViewpointIds: [viewpoint.id],
         relatedClaimIds: viewpoint.claimId ? [viewpoint.claimId] : [],
-        queryCandidates: [queryFor(viewpoint, "不同观点", researchTopic)].filter(Boolean),
+        queryCandidates: [queryFor("不同观点", researchTopic, viewpoint?.claim)].filter(Boolean),
         priority: "medium",
         confidence: 0.8,
         provenance: { detector: "rule:single-source", observed: true, basis: [`独立来源 ${sourceCount || 1} 个`] },
@@ -180,7 +181,7 @@ export function detectGaps({
       add({
         type: "missing_price",
         description: "尚未获得可核实的公开价格；商品研究不能据此判断性价比。",
-        queryCandidates: researchTopic ? [`${researchTopic} 价格 官方`, `${researchTopic} 配置 评测`].filter(Boolean) : [],
+        queryCandidates: researchTopic ? [`官方价格：${researchTopic}`, `配置评测：${researchTopic}`].filter(Boolean) : [],
         priority: "medium",
         confidence: 0.8,
         blockedReason: "没有电商/价格 API，只能查询公开网页；不可伪造价格。",
@@ -200,7 +201,7 @@ export function detectGaps({
       type: "unresolved_conflict",
       description: `存在 ${conflicts.length} 组未解释的相反观点，需要核对前提、范围与证据。`,
       relatedViewpointIds: [...new Set(conflicts.flatMap((item) => [item.fromId || item.from, item.toId || item.to]))].filter(Boolean),
-      queryCandidates: [conflicts[0].rationale, "争议 前提 证据"].filter(Boolean),
+      queryCandidates: [`争议焦点：${researchTopic}`, `争议前提：${researchTopic}`].filter(Boolean),
       priority: "high",
       confidence: 0.85,
       provenance: {
@@ -220,7 +221,7 @@ export function detectGaps({
       type: "missing_counterargument",
       description: `已识别 ${viewpointsWithEvidence.length} 条有来源的主张，但没有任何反对观点，可能存在确认偏误。`,
       relatedViewpointIds: viewpointsWithEvidence.slice(0, 5).map((viewpoint) => viewpoint.id),
-      queryCandidates: [`${researchTopic} 反方 观点`, `${researchTopic} 质疑 反例`].filter(Boolean),
+      queryCandidates: [`反方观点：${researchTopic}`, `反例质疑：${researchTopic}`].filter(Boolean),
       priority: "medium",
       confidence: 0.7,
       provenance: {
@@ -238,7 +239,7 @@ export function detectGaps({
       type: "missing_primary_source",
       description: `当前 ${sourceList.length} 个来源均非一手/官方/文档/学术来源，关键结论缺少权威依据。`,
       requiredSourceTypes: requiredTypesFor(researchType).length ? requiredTypesFor(researchType) : PRIMARY_TYPES,
-      queryCandidates: [`${researchTopic} 官方 文档`, `${researchTopic} 官方 说明`].filter(Boolean),
+      queryCandidates: [`官方文档：${researchTopic}`, `官方说明：${researchTopic}`].filter(Boolean),
       priority: "high",
       confidence: 0.85,
       provenance: {
@@ -257,7 +258,7 @@ export function detectGaps({
       type: "missing_source",
       description: `研究类型「${researchType.type}」要求 ${required.join("、")} 类来源，当前缺少：${missingRequired.join("、")}。`,
       requiredSourceTypes: missingRequired,
-      queryCandidates: missingRequired.map((type) => `${researchTopic} ${type === "documentation" ? "官方文档" : type === "official" ? "官方" : type === "academic" ? "论文 研究" : "评测 数据"}`.trim()),
+      queryCandidates: missingRequired.map((type) => `${type === "documentation" ? "官方文档" : type === "official" ? "官方说明" : type === "academic" ? "论文研究" : "评测数据"}：${researchTopic}`),
       priority: "high",
       confidence: 0.9,
       provenance: {
@@ -280,7 +281,7 @@ export function detectGaps({
         // 没有具体缺失子问题时，只能用“真实主题 + 真实缺失类型”拼查询；
         // 两者都没有就明确标记不可用，不使用占位串。
         : (researchTopic && Array.isArray(coverage.requiredMissing) && coverage.requiredMissing.length
-          ? coverage.requiredMissing.slice(0, 3).map((type) => `${researchTopic} ${type === "documentation" ? "官方文档" : type === "official" ? "官方" : type === "academic" ? "论文 研究" : "评测 数据"}`.trim())
+          ? coverage.requiredMissing.slice(0, 3).map((type) => `${type === "documentation" ? "官方文档" : type === "official" ? "官方说明" : type === "academic" ? "论文研究" : "评测数据"}：${researchTopic}`)
           : []),
       priority: "medium",
       confidence: 0.8,
@@ -321,7 +322,7 @@ export function detectGaps({
     add({
       type: "insufficient_context",
       description: `${summaryOnly.length} 个来源只有摘要或部分正文，没有任何全文来源，证据细节不足。`,
-      queryCandidates: [`${researchTopic} 全文`, `${researchTopic} 原文`].filter(Boolean),
+      queryCandidates: [`全文：${researchTopic}`, `原文：${researchTopic}`].filter(Boolean),
       priority: "medium",
       confidence: 0.8,
       provenance: {
@@ -344,7 +345,7 @@ export function detectGaps({
     add({
       type: "outdated_information",
       description: `${stale.length} 个来源发布时间超过 ${threshold} 个月，结论可能已过时。`,
-      queryCandidates: [`${researchTopic} 最新 进展`.trim()],
+      queryCandidates: [`最新进展：${researchTopic}`],
       priority: "low",
       confidence: 0.5,
       provenance: {

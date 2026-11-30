@@ -38,6 +38,7 @@ import {
 } from "./config.js";
 import { summarizeLongText } from "./summary/pipeline.js";
 import { createSummaryCompleter } from "./summary/complete.js";
+import { sharedCooldownRegistry } from "./provider-cooldown.js";
 import { normalizeMessages } from "./context.js";
 import { normalizeSessionId, trimMessages } from "./conversation.js";
 import {
@@ -263,6 +264,8 @@ let defaultSummaryCompleter = null;
 export function generateSummary(input = {}) {
   if (!defaultSummaryCompleter) {
     defaultSummaryCompleter = createSummaryCompleter({
+      // P1.11：长文分块与 /chat、知识分析共享同一份 Provider 冷却事实。
+      cooldown: sharedCooldownRegistry,
       logger: {
         warn: (message, meta) => console.warn("[agent-core]", message, meta ?? ""),
       },

@@ -250,7 +250,10 @@ test("报告模型失败时生成基于逐篇分析的本地综合报告", async
   assert.ok(result.report.references.every((ref) => ref.excerpt === ""), "引用不得使用搜索摘要");
   assert.ok(result.report.references.every((ref) => ref.verificationReason === "missing_excerpt"));
   assert.ok(result.report.evidence.every((row) => row.excerpt === ""), "证据不得使用搜索摘要");
-  assert.ok(result.report.references.every((ref) => ref.excerptOrigin === "content_unavailable"));
+  // P1.7-C P0-3-A：references 由真实来源确定性生成；无可用正文时不生成摘录、不伪造来源。
+  const sourceIds = new Set((result.sources || []).map((source) => source.id));
+  assert.ok(result.report.references.every((ref) => sourceIds.has(ref.sourceId)));
+  assert.ok(result.report.references.every((ref) => /^https?:\/\//.test(ref.url || "")));
 });
 
 test("全文与摘要混合时分别标记", async () => {
@@ -304,6 +307,10 @@ test("全部来源失败时不生成确定性报告", async () => {
 
 test("自适应探索会基于知识缺口补充搜索并保留轮次记录", async () => {
   const task = makeTask();
+  // P1.7-C P0-1：初始查询进入去重集合。这里让初始查询带一个真实的后缀（“官方 文档”），
+  // 使缺口查询“不同观点：AI Agent”成为真正不同的检索意图；若初始查询就等于主题，
+  // 该缺口查询会（正确地）被判为近似重复而不搜索。
+  task.explorationPlan[0].searchQuery = "AI Agent 官方 文档";
   const store = makeStore(task);
   const base = makeTools({ items: 1 });
   let searchCalls = 0;
@@ -628,6 +635,8 @@ test("正文没有足够相似的句子时不检索、不编造候选句", async
 
 test("主来源检索失败时同一查询回退另一来源并记录 fallbackSearches", async () => {
   const task = makeTask();
+  // P1.7-C P0-1：初始查询带后缀，缺口查询才是“新检索意图”，保证轮次真实发生。
+  task.explorationPlan[0].searchQuery = "AI Agent 官方 文档";
   const store = makeStore(task);
   const base = makeTools({ items: 1 });
   const calls = [];

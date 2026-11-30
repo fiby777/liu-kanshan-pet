@@ -182,7 +182,9 @@ test("缺口查询以研究主题为主，不把整句主张直接当搜索词",
   const queries = gap.queryCandidates;
   assert(queries.length > 0);
   assert(queries.every((query) => query.length <= 60), "查询过长：" + queries.join(" | "));
-  assert(queries[0].startsWith("中小企业客服场景"), "首个查询应围绕研究主题：" + queries[0]);
+  // P1.7-C P0-1：查询改为“前缀限定：主题”，前缀必须保留检索意图，主题必须出现。
+  assert(/^[^：]{2,8}：/.test(queries[0]), "查询应带缺口类型前缀：" + queries[0]);
+  assert(queries[0].includes("中小企业客服场景"), "查询应围绕研究主题：" + queries[0]);
   assert(!queries.some((query) => query.includes("而不是一次性的大项目")), "不应把整句主张当搜索词");
 });
 

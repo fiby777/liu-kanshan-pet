@@ -466,6 +466,62 @@ export function createResearchTask(parsed, { id, now = () => new Date(), maxSour
   });
 }
 
+function countField(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? Math.min(100000, Math.round(number)) : null;
+}
+
+function ratioField(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 && number <= 1 ? Math.round(number * 10000) / 10000 : null;
+}
+
+export function normalizeEvidenceBinding(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const record = raw;
+  return {
+    version: text(record.version, 40) || "evidence-binding-1.0",
+    requireVerified: Boolean(record.requireVerified),
+    viewpointsTotal: countField(record.viewpointsTotal),
+    viewpointsWithEvidence: countField(record.viewpointsWithEvidence),
+    viewpointsWithoutEvidence: countField(record.viewpointsWithoutEvidence),
+    viewpointsWithVerifiedEvidence: countField(record.viewpointsWithVerifiedEvidence),
+    evidenceLinksTotal: countField(record.evidenceLinksTotal),
+    uniqueEvidenceLinked: countField(record.uniqueEvidenceLinked),
+    verifiedEvidenceLinks: countField(record.verifiedEvidenceLinks),
+    unverifiedEvidenceLinks: countField(record.unverifiedEvidenceLinks),
+    rejectedUnverifiedLinks: countField(record.rejectedUnverifiedLinks),
+    invalidEvidenceLinks: countField(record.invalidEvidenceLinks),
+    invalidViewpointIds: countField(record.invalidViewpointIds),
+    invalidEvidenceIds: countField(record.invalidEvidenceIds),
+    viewpointsWithEvidenceRatio: ratioField(record.viewpointsWithEvidenceRatio),
+    evidenceTraceabilityRate: ratioField(record.evidenceTraceabilityRate),
+  };
+}
+
+function normalizeEvidenceBindingDiagnostics(raw) {
+  const record = raw && typeof raw === "object" ? raw : {};
+  const ids = (value) => (Array.isArray(value) ? value.slice(0, 40).map((item) => ({
+    viewpointId: text(item?.viewpointId, 80),
+    evidenceId: text(item?.evidenceId, 80),
+  })).filter((item) => item.viewpointId || item.evidenceId) : []);
+  const invalidIds = (value) => (Array.isArray(value) ? value.slice(0, 40).map((item) => ({
+    evidenceId: text(item?.evidenceId, 80),
+    reason: text(item?.reason, 60),
+    sourceId: text(item?.sourceId, 120),
+  })).filter((item) => item.evidenceId || item.reason) : []);
+  return {
+    invalidViewpointIds: ids(record.invalidViewpointIds),
+    invalidEvidenceIds: invalidIds(record.invalidEvidenceIds),
+    rejectedLinks: (Array.isArray(record.rejectedLinks) ? record.rejectedLinks.slice(0, 40) : []).map((item) => ({
+      evidenceId: text(item?.evidenceId, 80),
+      viewpointId: text(item?.viewpointId, 80),
+      reason: text(item?.reason, 60),
+      sourceId: text(item?.sourceId, 120),
+    })).filter((item) => item.reason),
+  };
+}
+
 export function normalizeResearchTask(raw) {
   const source = raw && typeof raw === "object" ? raw : {};
   if (!RESEARCH_ID_PATTERN.test(String(source.taskId || ""))) {
@@ -531,10 +587,23 @@ export function normalizeResearchTask(raw) {
   task.evidenceRelations = Array.isArray(source.evidenceRelations) ? source.evidenceRelations.slice(0, 120) : [];
   task.evidenceGroups = Array.isArray(source.evidenceGroups) ? source.evidenceGroups.slice(0, 80) : [];
   task.evidenceStats = source.evidenceStats && typeof source.evidenceStats === "object" ? source.evidenceStats : null;
+  // P1.7-C P0-2：观点-证据绑定统计（只读展示，不参与任何哈希）。
+  task.evidenceBinding = normalizeEvidenceBinding(source.evidenceBinding);
+  task.evidenceBindingDiagnostics = normalizeEvidenceBindingDiagnostics(source.evidenceBindingDiagnostics);
   task.gaps = Array.isArray(source.gaps) ? source.gaps.slice(0, 40) : [];
   task.adaptiveRounds = Array.isArray(source.adaptiveRounds) ? source.adaptiveRounds.slice(0, 6) : [];
   task.adaptiveRound = Math.max(0, Math.min(6, Math.round(Number(source.adaptiveRound) || 0)));
   task.adaptiveStopReason = text(source.adaptiveStopReason, 200);
+  // P1.7-C P0-1：去重诊断（不含正文），最多 10 条。
+  task.adaptiveDuplicates = (Array.isArray(source.adaptiveDuplicates) ? source.adaptiveDuplicates : [])
+    .slice(0, 10)
+    .map((item) => ({
+      query: text(item?.query, 120),
+      normalized: text(item?.normalized, 120),
+      reason: text(item?.reason, 60),
+      duplicateOf: text(item?.duplicateOf, 120),
+    }))
+    .filter((item) => item.query || item.normalized);
   task.searchAttempts = Array.isArray(source.searchAttempts)
     ? source.searchAttempts.slice(-50).map((attempt) => ({
       provider: attempt?.provider === "web" ? "web" : "zhihu",

@@ -1,0 +1,377 @@
+{
+  "generatedAt": "2026-11-28T22:17:49.925Z",
+  "runs": 14,
+  "armsWithRounds": 7,
+  "oldRoundQueriesBlocked": 6,
+  "oldRoundQueriesTotal": 7,
+  "newPlanStops": 12,
+  "newPlanSearches": 2,
+  "rows": [
+    {
+      "experimentId": "p17b-A-B1-r1-584332",
+      "benchmarkId": "B1",
+      "arm": "A",
+      "initialQueries": [
+        "Node js 的模块解析机制 官方 文档",
+        "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 当前主流技术路线和架构由哪些部分组成",
+        "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 工具调用、记忆、规划或执行机制分别如何工作",
+        "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 实际工程实现中的关键技术约束和取舍是什么"
+      ],
+      "executedRoundQueries": [],
+      "blockedBefore": [],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 2
+    },
+    {
+      "experimentId": "p17b-A-B2-r1-3c707e",
+      "benchmarkId": "B2",
+      "arm": "A",
+      "initialQueries": [
+        "Node js 24 的官方发布说明与性能基准数 官方 文档",
+        "Node.js 24 的官方发布说明与性能基准数据 研究对象的核心定义、范围和边界是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 它与相邻概念、传统方案或替代方案的关键区别是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 这个问题为什么值得研究，当前讨论的主要背景是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 当前主流技术路线和架构由哪些部分组成",
+        "Node.js 24 的官方发布说明与性能基准数据 工具调用、记忆、规划或执行机制分别如何工作",
+        "Node.js 24 的官方发布说明与性能基准数据 实际工程实现中的关键技术约束和取舍是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 有哪些典型应用场景，分别解决什么问题",
+        "Node.js 24 的官方发布说明与性能基准数据 有哪些可核验的实际案例、产品或用户反馈",
+        "Node.js 24 的官方发布说明与性能基准数据 这些场景的效果、适用条件和失败边界是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 当前最主要的问题、失败模式和争议是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 成本、可靠性、延迟和运维方面有哪些限制",
+        "Node.js 24 的官方发布说明与性能基准数据 隐私、安全、权限和合规风险如何体现",
+        "Node.js 24 的官方发布说明与性能基准数据 未来一到三年的主要技术或应用发展方向是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 哪些条件会加速落地，哪些因素会阻碍发展"
+      ],
+      "executedRoundQueries": [],
+      "blockedBefore": [],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 2
+    },
+    {
+      "experimentId": "p17b-A-B3-r1-70fdae",
+      "benchmarkId": "B3",
+      "arm": "A",
+      "initialQueries": [
+        "Python 3 13 free-threadi 官方 文档",
+        "Python 3.13 free-threading 模式的官方说明 研究对象的核心定义、范围和边界是什么",
+        "Python 3.13 free-threading 模式的官方说明 它与相邻概念、传统方案或替代方案的关键区别是什么",
+        "Python 3.13 free-threading 模式的官方说明 这个问题为什么值得研究，当前讨论的主要背景是什么",
+        "Python 3.13 free-threading 模式的官方说明 当前主流技术路线和架构由哪些部分组成",
+        "Python 3.13 free-threading 模式的官方说明 工具调用、记忆、规划或执行机制分别如何工作",
+        "Python 3.13 free-threading 模式的官方说明 实际工程实现中的关键技术约束和取舍是什么",
+        "Python 3.13 free-threading 模式的官方说明 有哪些典型应用场景，分别解决什么问题",
+        "Python 3.13 free-threading 模式的官方说明 有哪些可核验的实际案例、产品或用户反馈",
+        "Python 3.13 free-threading 模式的官方说明 这些场景的效果、适用条件和失败边界是什么",
+        "Python 3.13 free-threading 模式的官方说明 当前最主要的问题、失败模式和争议是什么",
+        "Python 3.13 free-threading 模式的官方说明 成本、可靠性、延迟和运维方面有哪些限制",
+        "Python 3.13 free-threading 模式的官方说明 隐私、安全、权限和合规风险如何体现",
+        "Python 3.13 free-threading 模式的官方说明 未来一到三年的主要技术或应用发展方向是什么",
+        "Python 3.13 free-threading 模式的官方说明 哪些条件会加速落地，哪些因素会阻碍发展"
+      ],
+      "executedRoundQueries": [],
+      "blockedBefore": [],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 3
+    },
+    {
+      "experimentId": "p17b-A-B4-r1-0629eb",
+      "benchmarkId": "B4",
+      "arm": "A",
+      "initialQueries": [
+        "AI Agent 的主要技术架构及其局限性 当前主流技术路线和架构由哪些部分组成",
+        "AI Agent 的主要技术架构及其局限性 官方 文档",
+        "AI Agent 的主要技术架构及其局限性 工具调用、记忆、规划或执行机制分别如何工作",
+        "AI Agent 的主要技术架构及其局限性 实际工程实现中的关键技术约束和取舍是什么",
+        "AI Agent 的主要技术架构及其局限性 关于「AI Agent 的主要技术架构及其局限性」的其局限性，目前有哪些关键信息",
+        "AI Agent 的主要技术架构及其局限性 「AI Agent 的主要技术架构及其局限性」在其局限性方面有哪些不同观点和证据"
+      ],
+      "executedRoundQueries": [],
+      "blockedBefore": [],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 3
+    },
+    {
+      "experimentId": "p17b-A-B5-r1-e0180f",
+      "benchmarkId": "B5",
+      "arm": "A",
+      "initialQueries": [
+        "远程办公是否真的提升了生产力？请给出支持与反对两类证据 有哪些典型应用场景，分别解决什么问题",
+        "远程办公是否真的提升了生产力 官方 文档",
+        "远程办公是否真的提升了生产力？请给出支持与反对两类证据 有哪些可核验的实际案例、产品或用户反馈",
+        "远程办公是否真的提升了生产力？请给出支持与反对两类证据 这些场景的效果、适用条件和失败边界是什么"
+      ],
+      "executedRoundQueries": [],
+      "blockedBefore": [],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 3
+    },
+    {
+      "experimentId": "p17b-A-B6-r1-85730d",
+      "benchmarkId": "B6",
+      "arm": "A",
+      "initialQueries": [
+        "AI 会取代人类工作 研究对象的核心定义、范围和边界是什么",
+        "AI 会取代人类工作 官方 文档",
+        "AI 会取代人类工作 它与相邻概念、传统方案或替代方案的关键区别是什么",
+        "AI 会取代人类工作 这个问题为什么值得研究，当前讨论的主要背景是什么",
+        "AI 会取代人类工作 当前主流技术路线和架构由哪些部分组成",
+        "AI 会取代人类工作 工具调用、记忆、规划或执行机制分别如何工作",
+        "AI 会取代人类工作 实际工程实现中的关键技术约束和取舍是什么",
+        "AI 会取代人类工作 有哪些典型应用场景，分别解决什么问题",
+        "AI 会取代人类工作 有哪些可核验的实际案例、产品或用户反馈",
+        "AI 会取代人类工作 这些场景的效果、适用条件和失败边界是什么",
+        "AI 会取代人类工作 当前最主要的问题、失败模式和争议是什么",
+        "AI 会取代人类工作 成本、可靠性、延迟和运维方面有哪些限制",
+        "AI 会取代人类工作 隐私、安全、权限和合规风险如何体现",
+        "AI 会取代人类工作 未来一到三年的主要技术或应用发展方向是什么",
+        "AI 会取代人类工作 哪些条件会加速落地，哪些因素会阻碍发展"
+      ],
+      "executedRoundQueries": [],
+      "blockedBefore": [],
+      "newPlanAction": "search",
+      "newPlanReason": "knowledge_gaps",
+      "newPlanQueries": [
+        "AI 会取代人类工作 还是创造新的工作机会"
+      ],
+      "duplicates": 2
+    },
+    {
+      "experimentId": "p17b-A-B7-r1-ea428c",
+      "benchmarkId": "B7",
+      "arm": "A",
+      "initialQueries": [
+        "iPhone 16 与华为 Mate 70 官方 文档",
+        "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验 比较对象在目标、成本、效果和适用条件上的关键差异是什么",
+        "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验 在不同场景和约束下应如何选择，依据是什么"
+      ],
+      "executedRoundQueries": [],
+      "blockedBefore": [],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 3
+    },
+    {
+      "experimentId": "p17b-B-B1-r1-979e82",
+      "benchmarkId": "B1",
+      "arm": "B",
+      "initialQueries": [
+        "Node js 的模块解析机制 官方 文档",
+        "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 当前主流技术路线和架构由哪些部分组成",
+        "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 工具调用、记忆、规划或执行机制分别如何工作",
+        "Node.js 的模块解析机制（CommonJS 与 ESM）官方说明 实际工程实现中的关键技术约束和取舍是什么"
+      ],
+      "executedRoundQueries": [
+        "Node js 的模块解析机制"
+      ],
+      "blockedBefore": [
+        {
+          "query": "Node js 的模块解析机制",
+          "nearDuplicateOfInitial": true,
+          "maxSimilarityToInitial": 1
+        }
+      ],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 2
+    },
+    {
+      "experimentId": "p17b-B-B2-r1-0b8f8d",
+      "benchmarkId": "B2",
+      "arm": "B",
+      "initialQueries": [
+        "Node js 24 的官方发布说明与性能基准数 官方 文档",
+        "Node.js 24 的官方发布说明与性能基准数据 研究对象的核心定义、范围和边界是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 它与相邻概念、传统方案或替代方案的关键区别是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 这个问题为什么值得研究，当前讨论的主要背景是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 当前主流技术路线和架构由哪些部分组成",
+        "Node.js 24 的官方发布说明与性能基准数据 工具调用、记忆、规划或执行机制分别如何工作",
+        "Node.js 24 的官方发布说明与性能基准数据 实际工程实现中的关键技术约束和取舍是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 有哪些典型应用场景，分别解决什么问题",
+        "Node.js 24 的官方发布说明与性能基准数据 有哪些可核验的实际案例、产品或用户反馈",
+        "Node.js 24 的官方发布说明与性能基准数据 这些场景的效果、适用条件和失败边界是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 当前最主要的问题、失败模式和争议是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 成本、可靠性、延迟和运维方面有哪些限制",
+        "Node.js 24 的官方发布说明与性能基准数据 隐私、安全、权限和合规风险如何体现",
+        "Node.js 24 的官方发布说明与性能基准数据 未来一到三年的主要技术或应用发展方向是什么",
+        "Node.js 24 的官方发布说明与性能基准数据 哪些条件会加速落地，哪些因素会阻碍发展"
+      ],
+      "executedRoundQueries": [
+        "Node js 24 的官方发布说明与性能基准数"
+      ],
+      "blockedBefore": [
+        {
+          "query": "Node js 24 的官方发布说明与性能基准数",
+          "nearDuplicateOfInitial": true,
+          "maxSimilarityToInitial": 1
+        }
+      ],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 2
+    },
+    {
+      "experimentId": "p17b-B-B3-r1-4ce60b",
+      "benchmarkId": "B3",
+      "arm": "B",
+      "initialQueries": [
+        "Python 3 13 free-threadi 官方 文档",
+        "Python 3.13 free-threading 模式的官方说明 研究对象的核心定义、范围和边界是什么",
+        "Python 3.13 free-threading 模式的官方说明 它与相邻概念、传统方案或替代方案的关键区别是什么",
+        "Python 3.13 free-threading 模式的官方说明 这个问题为什么值得研究，当前讨论的主要背景是什么",
+        "Python 3.13 free-threading 模式的官方说明 当前主流技术路线和架构由哪些部分组成",
+        "Python 3.13 free-threading 模式的官方说明 工具调用、记忆、规划或执行机制分别如何工作",
+        "Python 3.13 free-threading 模式的官方说明 实际工程实现中的关键技术约束和取舍是什么",
+        "Python 3.13 free-threading 模式的官方说明 有哪些典型应用场景，分别解决什么问题",
+        "Python 3.13 free-threading 模式的官方说明 有哪些可核验的实际案例、产品或用户反馈",
+        "Python 3.13 free-threading 模式的官方说明 这些场景的效果、适用条件和失败边界是什么",
+        "Python 3.13 free-threading 模式的官方说明 当前最主要的问题、失败模式和争议是什么",
+        "Python 3.13 free-threading 模式的官方说明 成本、可靠性、延迟和运维方面有哪些限制",
+        "Python 3.13 free-threading 模式的官方说明 隐私、安全、权限和合规风险如何体现",
+        "Python 3.13 free-threading 模式的官方说明 未来一到三年的主要技术或应用发展方向是什么",
+        "Python 3.13 free-threading 模式的官方说明 哪些条件会加速落地，哪些因素会阻碍发展"
+      ],
+      "executedRoundQueries": [
+        "Python 3 13 free-threadi"
+      ],
+      "blockedBefore": [
+        {
+          "query": "Python 3 13 free-threadi",
+          "nearDuplicateOfInitial": true,
+          "maxSimilarityToInitial": 1
+        }
+      ],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 3
+    },
+    {
+      "experimentId": "p17b-B-B4-r1-f8984e",
+      "benchmarkId": "B4",
+      "arm": "B",
+      "initialQueries": [
+        "AI Agent 的主要技术架构及其局限性 当前主流技术路线和架构由哪些部分组成",
+        "AI Agent 的主要技术架构及其局限性 官方 文档",
+        "AI Agent 的主要技术架构及其局限性 工具调用、记忆、规划或执行机制分别如何工作",
+        "AI Agent 的主要技术架构及其局限性 实际工程实现中的关键技术约束和取舍是什么",
+        "AI Agent 的主要技术架构及其局限性 关于「AI Agent 的主要技术架构及其局限性」的其局限性，目前有哪些关键信息",
+        "AI Agent 的主要技术架构及其局限性 「AI Agent 的主要技术架构及其局限性」在其局限性方面有哪些不同观点和证据"
+      ],
+      "executedRoundQueries": [
+        "AI Agent 的主要技术架构及其局限性"
+      ],
+      "blockedBefore": [
+        {
+          "query": "AI Agent 的主要技术架构及其局限性",
+          "nearDuplicateOfInitial": true,
+          "maxSimilarityToInitial": 1
+        }
+      ],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 3
+    },
+    {
+      "experimentId": "p17b-B-B5-r1-7cb3f2",
+      "benchmarkId": "B5",
+      "arm": "B",
+      "initialQueries": [
+        "远程办公是否真的提升了生产力？请给出支持与反对两类证据 有哪些典型应用场景，分别解决什么问题",
+        "远程办公是否真的提升了生产力 官方 文档",
+        "远程办公是否真的提升了生产力？请给出支持与反对两类证据 有哪些可核验的实际案例、产品或用户反馈",
+        "远程办公是否真的提升了生产力？请给出支持与反对两类证据 这些场景的效果、适用条件和失败边界是什么"
+      ],
+      "executedRoundQueries": [
+        "远程办公是否真的提升了生产力"
+      ],
+      "blockedBefore": [
+        {
+          "query": "远程办公是否真的提升了生产力",
+          "nearDuplicateOfInitial": true,
+          "maxSimilarityToInitial": 1
+        }
+      ],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 3
+    },
+    {
+      "experimentId": "p17b-B-B6-r1-96780b",
+      "benchmarkId": "B6",
+      "arm": "B",
+      "initialQueries": [
+        "AI 会取代人类工作 研究对象的核心定义、范围和边界是什么",
+        "AI 会取代人类工作 官方 文档",
+        "AI 会取代人类工作 它与相邻概念、传统方案或替代方案的关键区别是什么",
+        "AI 会取代人类工作 这个问题为什么值得研究，当前讨论的主要背景是什么",
+        "AI 会取代人类工作 当前主流技术路线和架构由哪些部分组成",
+        "AI 会取代人类工作 工具调用、记忆、规划或执行机制分别如何工作",
+        "AI 会取代人类工作 实际工程实现中的关键技术约束和取舍是什么",
+        "AI 会取代人类工作 有哪些典型应用场景，分别解决什么问题",
+        "AI 会取代人类工作 有哪些可核验的实际案例、产品或用户反馈",
+        "AI 会取代人类工作 这些场景的效果、适用条件和失败边界是什么",
+        "AI 会取代人类工作 当前最主要的问题、失败模式和争议是什么",
+        "AI 会取代人类工作 成本、可靠性、延迟和运维方面有哪些限制",
+        "AI 会取代人类工作 隐私、安全、权限和合规风险如何体现",
+        "AI 会取代人类工作 未来一到三年的主要技术或应用发展方向是什么",
+        "AI 会取代人类工作 哪些条件会加速落地，哪些因素会阻碍发展"
+      ],
+      "executedRoundQueries": [
+        "AI 会取代人类工作 还是创造新的工作机会 反方 观点"
+      ],
+      "blockedBefore": [
+        {
+          "query": "AI 会取代人类工作 还是创造新的工作机会 反方 观点",
+          "nearDuplicateOfInitial": false,
+          "maxSimilarityToInitial": 0.6666666666666666
+        }
+      ],
+      "newPlanAction": "search",
+      "newPlanReason": "knowledge_gaps",
+      "newPlanQueries": [
+        "AI 会取代人类工作 还是创造新的工作机会 反方 观点"
+      ],
+      "duplicates": 2
+    },
+    {
+      "experimentId": "p17b-B-B7-r1-bd00d2",
+      "benchmarkId": "B7",
+      "arm": "B",
+      "initialQueries": [
+        "iPhone 16 与华为 Mate 70 官方 文档",
+        "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验 比较对象在目标、成本、效果和适用条件上的关键差异是什么",
+        "iPhone 16 与华为 Mate 70 的官方参数、独立评测与用户体验 在不同场景和约束下应如何选择，依据是什么"
+      ],
+      "executedRoundQueries": [
+        "iPhone 16 与华为 Mate 70"
+      ],
+      "blockedBefore": [
+        {
+          "query": "iPhone 16 与华为 Mate 70",
+          "nearDuplicateOfInitial": true,
+          "maxSimilarityToInitial": 1
+        }
+      ],
+      "newPlanAction": "stop",
+      "newPlanReason": "no_new_queries",
+      "newPlanQueries": [],
+      "duplicates": 3
+    }
+  ]
+}

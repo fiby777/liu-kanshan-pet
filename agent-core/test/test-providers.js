@@ -333,12 +333,12 @@ test("GLM：缺少 API Key → PROVIDER_NOT_CONFIGURED，且不会发请求", as
   assert.equal(provider.isConfigured(), false);
 });
 
-test("GLM：HTTP 200 + error.code 1302（限流）→ QUOTA_EXCEEDED", async () => {
+test("GLM：HTTP 200 + error.code 1302（限流）→ RATE_LIMITED（P1.8 精确分类）", async () => {
   const { fetchImpl } = mockFetch(() =>
     jsonResponse({ error: { code: 1302, message: "并发超限" } }),
   );
   const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
-  await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.QUOTA_EXCEEDED);
+  await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.RATE_LIMITED);
 });
 
 test("GLM：HTTP 200 + error.code 1113（欠费）→ QUOTA_EXCEEDED", async () => {
@@ -349,12 +349,12 @@ test("GLM：HTTP 200 + error.code 1113（欠费）→ QUOTA_EXCEEDED", async () 
   await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.QUOTA_EXCEEDED);
 });
 
-test("GLM：HTTP 429 → QUOTA_EXCEEDED", async () => {
+test("GLM：HTTP 429 + 1302 → RATE_LIMITED（不是额度不足）", async () => {
   const { fetchImpl } = mockFetch(() =>
     jsonResponse({ error: { code: 1302, message: "too many requests" } }, 429),
   );
   const provider = createGlmProvider({ fetchImpl, apiKey: "k" });
-  await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.QUOTA_EXCEEDED);
+  await assertRejectsCode(provider.chat({ messages: USER_MESSAGE }), ERROR_CODES.RATE_LIMITED);
 });
 
 test("GLM：HTTP 401（密钥无效）→ PROVIDER_HTTP_ERROR，带状态码", async () => {
