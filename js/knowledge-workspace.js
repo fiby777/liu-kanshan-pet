@@ -1389,6 +1389,13 @@
       const identity = source.canonicalSourceId ? `来源 ${source.canonicalSourceId.slice(4, 12)}` : "来源身份未记录";
       row.appendChild(el("span", "lks-ws-muted", identity));
       if (source.deepLinkUrl) row.appendChild(el("span", "lks-ws-muted", `深链 ${String(source.deepLinkUrl).slice(0, 80)}`));
+      // Stage 41：来源能否进入逐字引用与报告证据，与“是否相关”分开显示，不隐藏限制。
+      if (source.citationAllowed === true) {
+        row.appendChild(badge("可逐字引用", "ok"));
+      } else if (source.citationAllowed === false) {
+        const reason = citationReasonLabel(source.citationReason);
+        row.appendChild(badge(reason ? `仅作背景：${reason}` : "仅作背景", "warn"));
+      }
       if (Array.isArray(evaluation.reasons) && evaluation.reasons.length) {
         row.appendChild(el("span", "lks-ws-muted", evaluation.reasons.slice(0, 2).join("；")));
       }
@@ -1396,6 +1403,22 @@
     }
     if (!rows.length) box.appendChild(el("p", "lks-ws-muted", "没有可展示的来源评估。"));
     detail.appendChild(box);
+  }
+
+  /** Stage 41：引用受限原因用中文解释，避免只显示内部代码。 */
+  function citationReasonLabel(reason) {
+    const map = {
+      summary_only: "仅搜索摘要",
+      content_failed: "正文抓取失败",
+      content_unavailable: "无正文",
+      content_kind_homepage: "首页",
+      content_kind_navigation: "导航页",
+      content_kind_index: "索引页",
+      relevance_uncertain: "相关性待确认",
+      low_relevance: "相关性偏低",
+      irrelevant: "与问题无关",
+    };
+    return map[String(reason || "")] || "";
   }
 
   function renderEvidenceChain(task, detail) {

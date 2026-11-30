@@ -336,6 +336,9 @@ async function startMockAgentCore(options = {}) {
           canonicalSourceIdStatus: "resolved",
           identityVersion: 1,
           deepLinkUrl: "https://www.zhihu.com/question/1/answer/1",
+          citationAllowed: false,
+          quoteEligible: false,
+          citationReason: "summary_only",
         }, {
           id: "src2",
           title: "官方文档来源",
@@ -351,6 +354,9 @@ async function startMockAgentCore(options = {}) {
           canonicalSourceId: "src_fedcba9876543210",
           canonicalSourceIdStatus: "resolved",
           identityVersion: 1,
+          citationAllowed: true,
+          quoteEligible: true,
+          citationReason: "ok",
         }];
         task.sourceAnalyses = {
           src1: {

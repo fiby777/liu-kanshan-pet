@@ -223,7 +223,10 @@ await api.screenshot(path.join(__dirname, "shots", "37-workspace-report.png"));
       }
       assert(assessmentText.includes("来源 01234567"), "来源评估缺少来源身份：" + assessmentText);
       assert(assessmentText.includes("深链 https://www.zhihu.com/question/1/answer/1"), "来源评估缺少深链标记");
-      await api.screenshot(path.join(__dirname, "shots", "37-workspace-source-identity.png"));
+      // Stage 41 第七阶段：引用许可与“是否相关”分开显示，受限来源必须标出原因。
+      assert(assessmentText.includes("仅作背景：仅搜索摘要"), "来源评估应标注仅摘要来源不可逐字引用：" + assessmentText);
+      assert(assessmentText.includes("可逐字引用"), "来源评估应标注可逐字引用来源");
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-citation-policy.png"));
       await api.evalPage('Array.from(document.querySelectorAll("#lks-ws-report-detail h4")).find((node) => node.textContent === "检索统计")?.scrollIntoView({ block: "center" })');
       await sleep(200);
       const statsText = (await api.evalPage('document.querySelector("#lks-ws-report-detail .lks-ws-stats")?.innerText || ""')).replace(/\s+/g, " ");

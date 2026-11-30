@@ -1,0 +1,296 @@
+{
+  "version": "stage41-source-benchmark-1.0",
+  "description": "Stage 41 来源分类标注集。域名与 URL 来自真实站点；正文/标题为人工撰写的参考样本，用于验证分类规则（不用于宣称真实抓取质量）。",
+  "annotation": {
+    "sourceType": "期望的来源类别（sources.js 的 SOURCE_TYPES）",
+    "authority": "期望的权威层级：primary 一手 / secondary 二手（新闻、商业）/ community 社区 / unknown 未知",
+    "eligible": "是否应可作为证据（false = 摘要或首页或商业页，不应直接当证据）",
+    "pageKind": "homepage 或 page"
+  },
+  "samples": [
+    {
+      "id": "s01",
+      "url": "https://docs.python.org/3/library/asyncio.html",
+      "title": "asyncio — Asynchronous I/O",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "official_doc",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "documentation",
+        "authority": "primary",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s02",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API",
+      "title": "Fetch API - MDN Web Docs",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "official_doc",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "official",
+        "authority": "primary",
+        "eligible": true
+      },
+      "note": "官方开发者/学习子站归 official（与项目既有分类一致）"
+    },
+    {
+      "id": "s03",
+      "url": "https://docs.docker.com/engine/reference/commandline/run/",
+      "title": "docker run | Docker Documentation",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "official_doc",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "documentation",
+        "authority": "primary",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s04",
+      "url": "https://kubernetes.io/docs/concepts/overview/",
+      "title": "Kubernetes Overview",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "official_doc",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "documentation",
+        "authority": "primary",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s05",
+      "url": "https://docs.rs/serde/latest/serde/",
+      "title": "serde - Rust",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "official_doc",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "documentation",
+        "authority": "primary",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s06",
+      "url": "https://platform.openai.com/docs/guides/structured-outputs",
+      "title": "Structured Outputs - OpenAI API",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "official_doc",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "official",
+        "authority": "primary",
+        "eligible": true
+      },
+      "note": "官方开发者/学习子站归 official（与项目既有分类一致）"
+    },
+    {
+      "id": "s07",
+      "url": "https://api-docs.deepseek.com/guides/json_mode",
+      "title": "JSON Mode | DeepSeek API Docs",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "official_doc",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "official",
+        "authority": "primary",
+        "eligible": true
+      },
+      "note": "官方开发者/学习子站归 official（与项目既有分类一致）"
+    },
+    {
+      "id": "s08",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/",
+      "title": "Azure Architecture Guide",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "official_doc",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "official",
+        "authority": "primary",
+        "eligible": true
+      },
+      "note": "官方开发者/学习子站归 official（与项目既有分类一致）"
+    },
+    {
+      "id": "s09",
+      "url": "https://www.nature.com/articles/s41586-023-06221-2",
+      "title": "Remote work and productivity",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "article",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "academic",
+        "authority": "primary",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s10",
+      "url": "https://arxiv.org/abs/2304.03442",
+      "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "article",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "academic",
+        "authority": "primary",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s11",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37104581/",
+      "title": "Productivity in remote work: a systematic review",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "article",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "academic",
+        "authority": "primary",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s12",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+      "title": "Apple Inc. Form 10-K",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "official_doc",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "primary",
+        "authority": "primary",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s13",
+      "url": "https://www.stats.gov.cn/sj/zxfb/202401/t20240117_1946633.html",
+      "title": "2023年国民经济运行情况",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "article",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "primary",
+        "authority": "primary",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s14",
+      "url": "https://www.zhihu.com/question/12345678/answer/87654321",
+      "title": "远程办公真的能提升生产力吗？",
+      "provider": "zhihu",
+      "contentType": "answer",
+      "contentKind": "forum_answer",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "user_experience",
+        "authority": "community",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s15",
+      "url": "https://github.com/nodejs/node/issues/51234",
+      "title": "ESM loader regression in 20.x",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "forum_answer",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "community",
+        "authority": "community",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s16",
+      "url": "https://stackoverflow.com/questions/950087/how-do-i-include-a-javascript-file-in-another-javascript-file",
+      "title": "How do I include a JavaScript file in another JavaScript file?",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "forum_answer",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "community",
+        "authority": "community",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s17",
+      "url": "https://www.todesk.com/",
+      "title": "ToDesk 远程桌面",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "homepage",
+      "pageKind": "homepage",
+      "labels": {
+        "sourceType": "unknown",
+        "authority": "unknown",
+        "eligible": false
+      }
+    },
+    {
+      "id": "s18",
+      "url": "https://www.runoob.com/nodejs/nodejs-tutorial.html",
+      "title": "Node.js 教程 | 菜鸟教程",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "article",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "unknown",
+        "authority": "unknown",
+        "eligible": true
+      }
+    },
+    {
+      "id": "s19",
+      "url": "https://item.jd.com/100012043978.html",
+      "title": "Apple iPhone 15 128GB 黑色",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "homepage",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "commercial",
+        "authority": "secondary",
+        "eligible": false
+      }
+    },
+    {
+      "id": "s20",
+      "url": "https://www.ithome.com/0/700/123.htm",
+      "title": "远程办公效率争议再起",
+      "provider": "web",
+      "contentType": "text/html",
+      "contentKind": "article",
+      "pageKind": "page",
+      "labels": {
+        "sourceType": "news",
+        "authority": "secondary",
+        "eligible": true
+      }
+    }
+  ]
+}

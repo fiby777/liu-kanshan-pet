@@ -1,0 +1,103 @@
+{
+  "version": "stage41-relation-benchmark-1.0",
+  "description": "Stage 41 观点关系标注集。观点文本为人工撰写的参考样本，覆盖硬对立、范围不同、前提不同、互补与无关五类；用于验证 relations.js 的分类，不用于宣称真实语料覆盖度。",
+  "annotation": {
+    "conflicts": "同一对象、同一范围、结论方向相反",
+    "different_scope": "讨论对象或适用范围不同，不构成逻辑矛盾",
+    "different_premises": "前提/条件不同（含单侧限定）",
+    "supplements": "互补或扩展",
+    "unrelated": "主题不同"
+  },
+  "samples": [
+    {
+      "id": "r01",
+      "left": { "id": "vp_a1", "claim": "远程办公提升了员工生产力。", "sourceId": "s1" },
+      "right": { "id": "vp_a2", "claim": "远程办公降低了员工生产力。", "sourceId": "s2" },
+      "expected": { "type": "conflicts" }
+    },
+    {
+      "id": "r02",
+      "left": { "id": "vp_b1", "claim": "生成式 AI 会取代大部分人类工作。", "sourceId": "s1" },
+      "right": { "id": "vp_b2", "claim": "生成式 AI 不会取代大部分人类工作。", "sourceId": "s2" },
+      "expected": { "type": "conflicts" }
+    },
+    {
+      "id": "r03",
+      "left": { "id": "vp_c1", "claim": "四天工作制提高了团队效率。", "sourceId": "s1" },
+      "right": { "id": "vp_c2", "claim": "四天工作制降低了团队效率。", "sourceId": "s2" },
+      "expected": { "type": "conflicts" }
+    },
+    {
+      "id": "r04",
+      "left": { "id": "vp_d1", "claim": "OpenAI 的 API 价格提高了。", "sourceId": "s1" },
+      "right": { "id": "vp_d2", "claim": "OpenAI 的 API 价格降低了。", "sourceId": "s2" },
+      "expected": { "type": "conflicts" }
+    },
+    {
+      "id": "r05",
+      "left": { "id": "vp_e1", "claim": "在制造业，远程办公提升了生产力。", "sourceId": "s1" },
+      "right": { "id": "vp_e2", "claim": "在软件开发行业，远程办公降低了生产力。", "sourceId": "s2" },
+      "expected": { "type": "different_scope" }
+    },
+    {
+      "id": "r06",
+      "left": { "id": "vp_f1", "claim": "远程办公适合成熟团队。", "sourceId": "s1" },
+      "right": { "id": "vp_f2", "claim": "远程办公不适合初创团队。", "sourceId": "s2" },
+      "expected": { "type": "different_scope" }
+    },
+    {
+      "id": "r07",
+      "left": { "id": "vp_g1", "claim": "在中国市场，iPhone 16 销量增长了。", "sourceId": "s1" },
+      "right": { "id": "vp_g2", "claim": "在欧洲市场，iPhone 16 销量下降了。", "sourceId": "s2" },
+      "expected": { "type": "different_scope" }
+    },
+    {
+      "id": "r08",
+      "left": { "id": "vp_h1", "claim": "AI 在自主性门槛以上可以取代人类工作。", "sourceId": "s1" },
+      "right": { "id": "vp_h2", "claim": "AI 无法取代人类工作。", "sourceId": "s2" },
+      "expected": { "type": "different_premises" }
+    },
+    {
+      "id": "r09",
+      "left": { "id": "vp_i1", "claim": "如果算力成本持续下降，AI 取代工作会加速。", "sourceId": "s1" },
+      "right": { "id": "vp_i2", "claim": "AI 不会取代工作。", "sourceId": "s2" },
+      "expected": { "type": "different_premises" }
+    },
+    {
+      "id": "r10",
+      "left": { "id": "vp_j1", "claim": "远程办公降低了离职率。", "sourceId": "s1" },
+      "right": { "id": "vp_j2", "claim": "远程办公提升了员工满意度。", "sourceId": "s2" },
+      "expected": { "type": "supplements" }
+    },
+    {
+      "id": "r11",
+      "left": { "id": "vp_k1", "claim": "AI 会替代部分重复性岗位。", "sourceId": "s1" },
+      "right": { "id": "vp_k2", "claim": "AI 会创造新的岗位类型。", "sourceId": "s2" },
+      "expected": { "type": "supplements" }
+    },
+    {
+      "id": "r12",
+      "left": { "id": "vp_l1", "claim": "远程办公节省通勤时间。", "sourceId": "s1" },
+      "right": { "id": "vp_l2", "claim": "远程办公也带来沟通成本。", "sourceId": "s2" },
+      "expected": { "type": "supplements" }
+    },
+    {
+      "id": "r13",
+      "left": { "id": "vp_m1", "claim": "Node.js 的模块解析遵循 CJS 与 ESM 双规则。", "sourceId": "s1" },
+      "right": { "id": "vp_m2", "claim": "Python 的模块解析由 sys.path 决定。", "sourceId": "s2" },
+      "expected": { "type": "unrelated" }
+    },
+    {
+      "id": "r14",
+      "left": { "id": "vp_n1", "claim": "提升团队效率需要减少会议。", "sourceId": "s1" },
+      "right": { "id": "vp_n2", "claim": "提升服务器效率需要优化查询。", "sourceId": "s2" },
+      "expected": { "type": "unrelated" }
+    },
+    {
+      "id": "r15",
+      "left": { "id": "vp_o1", "claim": "四天工作制提高了员工满意度。", "sourceId": "s1" },
+      "right": { "id": "vp_o2", "claim": "四天工作制提高了员工满意度，并降低了离职率。", "sourceId": "s2" },
+      "expected": { "type": "supplements" }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T11:00:10.809Z",
+  "generatedAt": "2026-11-30T14:05:12.804Z",
   "models": [
     {
       "id": "glm",
@@ -16,7 +16,7 @@
     "provider": "glm",
     "finishReason": "stop",
     "finishReasonAvailable": true,
-    "latencyMs": 1306,
+    "latencyMs": 647,
     "textLength": 2,
     "empty": false
   },
@@ -30,9 +30,9 @@
     "attempts": 1,
     "invalid_response_kind": null,
     "selected_model_id": "glm",
-    "viewpoints": 0,
+    "viewpoints": 3,
     "warnings": []
   },
   "errors": [],
-  "elapsedMs": 11956
+  "elapsedMs": 18381
 }

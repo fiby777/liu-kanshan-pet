@@ -20,7 +20,8 @@ import { assessSources, normalizeSourceMeta } from "../exploration/source-qualit
 import { normalizeGap } from "../exploration/schema.js";
 import { ADAPTIVE_LIMITS, decideAfterRound, evaluateRound, judgePositiveEffect, planAdaptiveRound } from "../exploration/adaptive.js";
 import { buildQuality, buildQualityV3, capQualityGrade } from "../exploration/quality.js";
-import { classifySourceType, sourceTypeLabel, sourcePreferenceForGap, planSourceRound, summarizeSourceStats } from "../exploration/sources.js";
+import { classifySource, classifySourceType, sourceTypeLabel, sourcePreferenceForGap, planSourceRound, summarizeSourceStats } from "../exploration/sources.js";
+import { buildWebQueries } from "../exploration/query-templates.js";
 import { mapRelationEvidenceIds, normalizeExcerpt, normalizeForCompare, syncEvidenceChain, unifyReportEvidence } from "./evidence-verify.js";
 import { buildClaimTraces } from "./claim-trace.js";
 import { buildPartialReasons, buildReportSections } from "./report-sections.js";
@@ -102,10 +103,12 @@ export function shapeInitialWebQuery(query, task, options = {}) {
   // Web 检索一律不用整句长问句：长问句会被搜索引擎匹配到门户首页或聚合站。
   // 主题不可得时才保留原查询。
   void PRIMARY_SOURCE_TYPES; void type; void preferredSource;
-  if (text.length <= 24) return text;
+  if (text.length <= 12) return text;
   const topic = topicOf(task?.topic || task?.researchType?.topic || "", task?.researchType || {});
   if (!topic) return text;
-  return type === "academic" ? `${topic} 论文 原文` : `${topic} 官方 文档`;
+  // Stage 41：按研究类型选择“更可能命中一手来源”的查询模板（官方文档 / 仓库 / 论文 / 规范）。
+  const [first] = buildWebQueries({ topic, query: text, researchType: task?.researchType || {}, limit: 1 });
+  return first?.query || (type === "academic" ? `${topic} 论文 原文` : `${topic} 官方 文档`);
 }
 
 /**
@@ -287,7 +290,20 @@ export function createResearchExecutor({
   function reserveWebSlots(limit) {
     if (!initialWebSearch) return 0;
     if (Number(limit) < 4) return 0;
-    return Math.min(2, Math.max(1, Math.floor(Number(limit) / 2)));
+    // Stage 41：一手来源优先级提升，Web 预留随总上限按一半分配（上限 4），
+    // 避免知乎先把 6 个槽位占掉 4 个、Web 只剩 2 个。
+    return Math.min(4, Math.max(1, Math.ceil(Number(limit) / 2)));
+  }
+
+  // 可被 Web 替换的“低价值”来源：仅摘要、无正文引用、且形态是首页/导航/词典或来源类型未知/商业。
+  function isEvictableSource(source) {
+    if (!source) return false;
+    if (source.contentStatus !== "SUMMARY_ONLY") return false;
+    if (source.contentRef) return false;
+    if (source.evidenceEligible === true) return false;
+    // 仅摘要、没有正文引用、且未被判为可作证据：这类来源对“逐字引用”没有贡献，
+    // 让位给 Web 全文的收益高于保留它（首页快照尤其如此）。
+    return true;
   }
 
   function sourceLimitOf(task) {
@@ -295,7 +311,7 @@ export function createResearchExecutor({
   }
 
   function acquisitionMetrics() {
-    return { rejectedByQuota: 0, added: 0, webSearches: 0, zhihuSearches: 0, webFailed: 0 };
+    return { rejectedByQuota: 0, added: 0, webSearches: 0, zhihuSearches: 0, webFailed: 0, replacedSources: 0 };
   }
 
   async function addSources(task, items, subQuestionId, provider = "zhihu", metrics = null) {
@@ -315,8 +331,15 @@ export function createResearchExecutor({
         || (urlKey && [source.url, source.originalUrl, source.homepage?.url]
           .some((row) => row && normalizeSourceUrl(row) === urlKey)));
       if (!known && next.length >= sourceLimit) {
-        if (metrics) metrics.rejectedByQuota += 1;
-        break;
+        // Stage 41：总配额已满时，Web 来源可以替换一条“仅摘要且无正文”的低价值来源，
+        // 让一手全文有机会进入；不替换有正文/已判 evidenceEligible 的来源，也不跨 provider 抢槽。
+        const evictIndex = provider === "web" ? next.findIndex(isEvictableSource) : -1;
+        if (evictIndex === -1) {
+          if (metrics) metrics.rejectedByQuota += 1;
+          break;
+        }
+        next.splice(evictIndex, 1);
+        if (metrics) metrics.replacedSources = (metrics.replacedSources || 0) + 1;
       }
       // 知乎只写到“总上限 - Web 预留”，其余槽位留给 Web；已存在的 URL 仍允许升级内容。
       // 限额要按 provider 自己的来源数算：Web 先入库时，总来源数已经变化，
@@ -328,7 +351,9 @@ export function createResearchExecutor({
       }
       const status = contentStatusOf(item);
       const resolvedProvider = item.sourceProvider || provider;
-      const resolvedType = item.sourceType || classifySourceType({ url, provider: resolvedProvider, contentType: item.contentType });
+      const classified = classifySource({ url, provider: resolvedProvider, contentType: item.contentType, contentKind: item.contentKind });
+      const resolvedType = item.sourceType || classified.sourceType;
+      const resolvedTypeEvidence = item.sourceTypeEvidence || (item.sourceType ? "item" : classified.sourceTypeEvidence);
       const resolvedLabel = item.sourceTypeLabel || sourceTypeLabel(resolvedType);
       const persisted = await persistSourceContent(item, status);
       const contentHash = String(item.contentHash || persisted.contentHash || "");
@@ -379,6 +404,7 @@ export function createResearchExecutor({
         sourceProvider: resolvedProvider,
         sourceType: resolvedType,
         sourceTypeLabel: resolvedLabel,
+        sourceTypeEvidence: resolvedTypeEvidence,
         pageKind: resolvedProvider === "web" && isHomepageUrl(url) ? "homepage" : "page",
         // P1.6-E-C：来源身份新轨（旁挂）。只写新字段，绝不改写 id。
         ...identityFieldsOf({ url }),
@@ -484,26 +510,66 @@ export function createResearchExecutor({
       let webQuery = step.searchQuery;
       try {
         webQuery = shapeInitialWebQuery(step.searchQuery, current, { preferredSource: preference.preferredSource });
-        // 整形后同一主题的 Web 查询在每个步骤都一样，重复请求只会拿到同一批结果；
-        // 成功过一次就不必再搜，失败最多重试一次（避免一次网络抖动把整条 Web 通道熔断）。
-        const prior = (current.searchAttempts || []).filter((row) => row.provider === "web" && String(row.query || "") === String(webQuery || ""));
-        if (prior.length && (prior.some((row) => !row.failed) || prior.length >= 2)) return;
-        metrics.webSearches += 1;
-        const web = await callTool(current, "web_search", { query: webQuery, limit: maxSearchCount }, signal);
-        const webItems = Array.isArray(web.items) ? web.items : [];
-        const before = (current.sources || []).length;
-        const quotaBefore = metrics.rejectedByQuota;
-        current = await addSources(current, webItems, step.relatedSubQuestion, "web", metrics);
-        attempts.push({
-          provider: "web",
-          query: String(webQuery || "").slice(0, 80),
-          returned: webItems.length,
-          added: (current.sources || []).length - before,
-          failed: false,
-          relevanceRejected: Number(web.rejectedByRelevance) || 0,
-          quotaRejected: metrics.rejectedByQuota - quotaBefore,
-          reason,
-        });
+        // Stage 41：首条模板查询没有新增来源时，再试一条“下一优先”候选（仓库/论文/规范），
+        // 上限 2 条、仍受工具预算约束；通用兜底查询留在候选队尾。
+        const topic = topicOf(current.topic || current.originalQuery || "", current.researchType || {});
+        const candidates = buildWebQueries({ topic, query: step.searchQuery, researchType: current.researchType || {}, limit: 3 })
+          .map((row) => row.query)
+          .filter(Boolean);
+        const queue = [];
+        for (const candidate of [webQuery, ...candidates]) {
+          if (!candidate) continue;
+          if (queue.some((row) => row.toLowerCase() === candidate.toLowerCase())) continue;
+          queue.push(candidate);
+          if (queue.length >= 2) break;
+        }
+        outer: for (const query of queue) {
+          // 同一查询失败后允许再试一次（网络抖动），仍失败才换下一优先候选。
+          for (let tryIndex = 0; tryIndex < 2; tryIndex += 1) {
+            if (!canCall(current)) break outer;
+            // 整形后同一主题的 Web 查询在每个步骤都一样，重复请求只会拿到同一批结果；
+            // 成功过一次就不必再搜，失败最多重试一次（避免一次网络抖动把整条 Web 通道熔断）。
+            const prior = (current.searchAttempts || []).filter((row) => row.provider === "web" && String(row.query || "") === String(query || ""));
+            if (prior.length && (prior.some((row) => !row.failed) || prior.length >= 2)) break;
+            metrics.webSearches += 1;
+            let web = null;
+            try {
+              web = await callTool(current, "web_search", { query, limit: maxSearchCount }, signal);
+            } catch (error) {
+              metrics.webFailed += 1;
+              attempts.push({
+                provider: "web",
+                query: String(query || "").slice(0, 80),
+                returned: 0,
+                added: 0,
+                failed: true,
+                error: String(error.message || "工具失败").slice(0, 120),
+                reason,
+              });
+              continue;
+            }
+            const webItems = Array.isArray(web.items) ? web.items : [];
+            const before = (current.sources || []).length;
+            const quotaBefore = metrics.rejectedByQuota;
+            current = await addSources(current, webItems, step.relatedSubQuestion, "web", metrics);
+            const added = (current.sources || []).length - before;
+            attempts.push({
+              provider: "web",
+              query: String(query || "").slice(0, 80),
+              returned: webItems.length,
+              added,
+              failed: false,
+              relevanceRejected: Number(web.rejectedByRelevance) || 0,
+              quotaRejected: metrics.rejectedByQuota - quotaBefore,
+              reason,
+            });
+            if (added > 0) break outer;
+            break;
+          }
+        }
+        if (metrics.webFailed > 0 && !(current.sources || []).some((source) => source.sourceProvider === "web")) {
+          current.warnings = [...current.warnings, "Web 初始检索失败：工具或网络错误（已按候选顺序重试）。"];
+        }
       } catch (error) {
         metrics.webFailed += 1;
         attempts.push({
@@ -615,6 +681,9 @@ export function createResearchExecutor({
     };
     source.evidenceEligible = body ? insight.evidenceEligible : false;
     source.ineligibilityReason = body ? insight.eligibilityReason : "content_unavailable";
+    source.quoteEligible = body ? insight.quoteEligible : false;
+    source.citationAllowed = body ? insight.citationAllowed : false;
+    source.citationReason = body ? insight.citationReason : "content_unavailable";
     return insight;
   }
 
@@ -700,7 +769,10 @@ export function createResearchExecutor({
         // P1.6-E-C：深链采纳后身份跟随真实内容页；历史 id 保持不变，首页快照仍在 homepage。
         source.deepLinkUrl = finalUrl;
         Object.assign(source, identityFieldsOf({ url: finalUrl, finalUrl, deepLinkUrl: finalUrl }));
-        source.sourceType = classifySourceType({ url: finalUrl, provider: "web", contentType: item.contentType });
+        Object.assign(source, (() => {
+          const next = classifySource({ url: finalUrl, provider: "web", contentType: item.contentType, contentKind: item.contentKind });
+          return { sourceType: next.sourceType, sourceTypeEvidence: next.sourceTypeEvidence };
+        })());
         source.sourceTypeLabel = sourceTypeLabel(source.sourceType);
         const persisted = await persistSourceContent(
           { ...item, url: finalUrl, title: source.title, contentOrigin: "web_fetch", isTruncated: false },
@@ -747,7 +819,10 @@ export function createResearchExecutor({
           if (Array.isArray(item.redirectChain) && item.redirectChain.length) {
             source.redirectChain = item.redirectChain.slice(0, 5);
           }
-          source.sourceType = classifySourceType({ url: finalUrl, provider: "web", contentType: item.contentType });
+          Object.assign(source, (() => {
+          const next = classifySource({ url: finalUrl, provider: "web", contentType: item.contentType, contentKind: item.contentKind });
+          return { sourceType: next.sourceType, sourceTypeEvidence: next.sourceTypeEvidence };
+        })());
           source.sourceTypeLabel = sourceTypeLabel(source.sourceType);
           source.pageKind = isHomepageUrl(finalUrl) ? "homepage" : "page";
         }
@@ -1098,7 +1173,10 @@ export function createResearchExecutor({
     const history = Array.isArray(current.adaptiveRounds) ? [...current.adaptiveRounds] : [];
     // P1.7-C P0-1：初始检索真实执行过的查询（含整形后的 Web 查询）必须进入自适应去重集合，
     // 否则第 1 轮会把同一句话再搜一次。只取 searchAttempts 里出现过的 query，未执行的候选不参与。
+    // Stage 41：只有“成功过”的查询才进入去重集合。全失败的查询允许自适应轮次再试一次
+    // （网络抖动不等于这个问题已经被检索过），但仍受每查询重试上限与总预算约束。
     const initialQueries = [...new Set((current.searchAttempts || [])
+      .filter((attempt) => !attempt?.failed)
       .map((attempt) => String(attempt?.query || "").trim())
       .filter(Boolean))];
     let round = Number(current.adaptiveRound || 0);
@@ -1684,6 +1762,11 @@ export function createResearchExecutor({
       contentLength: source.contentLength || 0,
       isTruncated: source.isTruncated === true,
       snippet: source.snippet,
+      // Stage 41：把“能否逐字引用”显式交给报告层，避免模型引用只能作背景的来源。
+      evidenceEligible: source.evidenceEligible !== false,
+      quoteEligible: source.quoteEligible === true,
+      citationAllowed: source.citationAllowed === true,
+      citationReason: source.citationReason || "",
     }));
     let data = null;
     let lastError = null;

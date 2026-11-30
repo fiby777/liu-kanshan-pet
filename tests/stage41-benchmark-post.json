@@ -1,0 +1,217 @@
+{
+  "version": "stage41-benchmark-1.0",
+  "label": "post",
+  "generatedAt": "2026-11-30T12:47:43.014Z",
+  "gitHead": "71adba0",
+  "suites": {
+    "sources": {
+      "suite": "sources",
+      "total": 20,
+      "correct": 20,
+      "accuracy": 1,
+      "coverage": 0.9,
+      "primaryActual": 13,
+      "primaryExpected": 13,
+      "primaryPrecision": 1,
+      "primaryRecall": 1,
+      "perClass": {
+        "primary": {
+          "support": 2,
+          "correct": 2,
+          "accuracy": 1
+        },
+        "documentation": {
+          "support": 4,
+          "correct": 4,
+          "accuracy": 1
+        },
+        "official": {
+          "support": 4,
+          "correct": 4,
+          "accuracy": 1
+        },
+        "academic": {
+          "support": 3,
+          "correct": 3,
+          "accuracy": 1
+        },
+        "community": {
+          "support": 2,
+          "correct": 2,
+          "accuracy": 1
+        },
+        "user_experience": {
+          "support": 1,
+          "correct": 1,
+          "accuracy": 1
+        },
+        "news": {
+          "support": 1,
+          "correct": 1,
+          "accuracy": 1
+        },
+        "commercial": {
+          "support": 1,
+          "correct": 1,
+          "accuracy": 1
+        },
+        "unknown": {
+          "support": 2,
+          "correct": 2,
+          "accuracy": 1
+        }
+      },
+      "failures": []
+    },
+    "citations": {
+      "suite": "citations",
+      "total": 20,
+      "correct": 20,
+      "accuracy": 1,
+      "verifiedRecall": 1,
+      "mismatchRecall": 1,
+      "blockedRecall": 1,
+      "counts": {
+        "verified": 9,
+        "mismatch": 5,
+        "blocked": 6
+      },
+      "failures": []
+    },
+    "relations": {
+      "suite": "relations",
+      "total": 15,
+      "correct": 9,
+      "accuracy": 0.6,
+      "perClass": {
+        "conflicts": {
+          "support": 4,
+          "correct": 4,
+          "recall": 1
+        },
+        "different_scope": {
+          "support": 3,
+          "correct": 0,
+          "recall": 0
+        },
+        "different_premises": {
+          "support": 2,
+          "correct": 1,
+          "recall": 0.5
+        },
+        "supplements": {
+          "support": 4,
+          "correct": 4,
+          "recall": 1
+        },
+        "unrelated": {
+          "support": 2,
+          "correct": 0,
+          "recall": 0
+        }
+      },
+      "failures": [
+        {
+          "id": "r05",
+          "expected": "different_scope",
+          "actual": "conflicts",
+          "ok": false
+        },
+        {
+          "id": "r06",
+          "expected": "different_scope",
+          "actual": "conflicts",
+          "ok": false
+        },
+        {
+          "id": "r07",
+          "expected": "different_scope",
+          "actual": "conflicts",
+          "ok": false
+        },
+        {
+          "id": "r09",
+          "expected": "different_premises",
+          "actual": "conflicts",
+          "ok": false
+        },
+        {
+          "id": "r13",
+          "expected": "unrelated",
+          "actual": "supplements",
+          "ok": false
+        },
+        {
+          "id": "r14",
+          "expected": "unrelated",
+          "actual": "supplements",
+          "ok": false
+        }
+      ]
+    }
+  },
+  "production": {
+    "suite": "production",
+    "available": true,
+    "tasks": 68,
+    "sources": {
+      "total": 414,
+      "typed": 251,
+      "typedCoverage": 0.606,
+      "primary": 24,
+      "primaryShareOfAll": 0.058,
+      "primaryShareOfTyped": 0.096,
+      "fullText": 39,
+      "homepage": 7,
+      "byType": {
+        "community": 148,
+        "user_experience": 17,
+        "unknown": 58,
+        "documentation": 16,
+        "untyped": 163,
+        "official": 8,
+        "commercial": 4
+      }
+    },
+    "citations": {
+      "checked": 193,
+      "verified": 76,
+      "missing_excerpt": 82,
+      "excerpt_mismatch": 25,
+      "content_unavailable": 3,
+      "unsupported_content_type": 1,
+      "summary_only_source": 0,
+      "source_missing": 0,
+      "verifiedRate": 0.394,
+      "missingRate": 0.425,
+      "mismatchRate": 0.13,
+      "unsupportedRate": 0.005
+    },
+    "evidence": {
+      "total": 345,
+      "verified": 5,
+      "unverified": 340,
+      "verifiedRate": 0.014
+    },
+    "adaptive": {
+      "tasks": 49,
+      "rounds": 51,
+      "positive": 0,
+      "zero": 0,
+      "negative": 0,
+      "newSources": 6,
+      "newEvidence": 0,
+      "resolvedGaps": 0,
+      "stopReasons": {
+        "unknown": 51
+      },
+      "positiveRate": 0,
+      "tasksWithRounds": 49
+    }
+  },
+  "notes": [
+    "sources/citations/relations 为人工标注的参考集，正文为人工撰写片段，不能替代真实抓取质量评估。",
+    "production 直接来自 agent-core/.data 的真实任务，缺失字段按 unavailable 处理，不用 0 冒充。",
+    "分母：sources 以样本数、citations 以引用条数、relations 以观点对数、production 以任务/来源/引用条数为准。"
+  ]
+}

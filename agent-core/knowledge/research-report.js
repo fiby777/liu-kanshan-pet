@@ -234,6 +234,7 @@ export function researchReportPrompt({ topic, question, sources, analyses, quali
     `作者：${source.author || "未提供"}`,
     `状态：${source.contentStatus}；长度：${source.contentLength}；截断：${source.isTruncated ? "是" : "否"}`,
     `摘要：${source.snippet || "未提供"}`,
+    `逐字引用：${source.citationAllowed === true ? "允许" : "禁止"}${source.citationReason ? `（${source.citationReason}）` : ""}；正文状态：${source.contentStatus || "未知"}`,
   ].join("\n")).join("\n\n");
   const analysisList = (sources || []).map((source) => analysisLine(source, analyses?.[source.id])).join("\n\n");
   return [
@@ -244,6 +245,7 @@ export function researchReportPrompt({ topic, question, sources, analyses, quali
     "如果只有摘要，只能生成摘要级初步报告，并在限制中说明；绝不能声称完成了全文分析。",
     citeMode === "strict" ? "每个核心发现和证据必须引用来源 ID；未能在原文找到的依据标为 unverified 或 missing_source。" : "",
     "references 的 excerpt 必须是原文逐字片段；无法提供就留空字符串，禁止用“...”或省略号占位。每个分析来源都应进入 references。",
+    "只能对 citation_allowed=true 的来源写 references 摘录与 evidence 引用；citation_allowed=false（仅摘要、首页、导航页或相关性不足）的来源只能作为背景，不得声称其支持结论。",
     "evidence 不得为空：每个核心发现至少给出一条证据，列出 supporting_source_ids；摘录不确定时 excerpt 留空，但 evidence 必须存在。",
     "来源：",
     sourceList || "无来源",

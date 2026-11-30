@@ -1,0 +1,286 @@
+{
+  "version": "stage41-citation-benchmark-1.0",
+  "description": "Stage 41 引用验证标注集。正文为人工撰写的参考片段，覆盖逐字、规范化等价、改写、缺失、不可读与来源缺失六类；用于验证 evidence-verify 的判定与理由，不用于宣称真实网页抓取质量。",
+  "annotation": {
+    "verified": "正文中存在（允许规范化等价）",
+    "excerpt_mismatch": "正文可读但不含摘录（改写/翻译/拼接/数字不符）",
+    "missing_excerpt": "引用没有摘录",
+    "content_unavailable": "来源没有可读正文",
+    "source_missing": "来源 ID 不在 sourcesById",
+    "missing_evidence": "没有任何来源 ID"
+  },
+  "samples": [
+    {
+      "id": "c01",
+      "sourceIds": [
+        "src_py"
+      ],
+      "excerpt": "asyncio is a library to write concurrent code using the async/await syntax.",
+      "body": "asyncio is a library to write concurrent code using the async/await syntax.\nIt is used as a foundation for multiple Python asynchronous frameworks.",
+      "expected": {
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "matchMode": "exact"
+      }
+    },
+    {
+      "id": "c02",
+      "sourceIds": [
+        "src_node"
+      ],
+      "excerpt": "The fs module enables interacting with the file system",
+      "body": "The fs​ module enables​ interacting with the file system in a manner closely modeled around standard POSIX functions.",
+      "expected": {
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "matchMode": "normalized"
+      }
+    },
+    {
+      "id": "c03",
+      "sourceIds": [
+        "src_docker"
+      ],
+      "excerpt": "The docker run command first creates a writeable container layer over the specified image",
+      "body": "The docker run command first creates a writeable container layer over the specified image, and then starts it using the specified command.",
+      "expected": {
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "matchMode": "exact"
+      }
+    },
+    {
+      "id": "c04",
+      "sourceIds": [
+        "src_k8s"
+      ],
+      "excerpt": "Kubernetes gives you the platform to schedule and run containers on physical or virtual machines.",
+      "body": "Kubernetes gives you the platform to schedule and run containers on physical or virtual machines.\r\nIt is a portable, extensible, open source platform.",
+      "expected": {
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "matchMode": "exact"
+      }
+    },
+    {
+      "id": "c05",
+      "sourceIds": [
+        "src_mdn"
+      ],
+      "excerpt": "The Fetch API provides an interface for fetching resources (including across the network).",
+      "body": "Fetch API\n\nThe Fetch API provides an interface for fetching resources (including across the network). It will seem familiar to anyone who has used XMLHttpRequest, but the new API provides a more powerful and flexible feature set.",
+      "expected": {
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "matchMode": "exact"
+      }
+    },
+    {
+      "id": "c06",
+      "sourceIds": [
+        "src_openai"
+      ],
+      "excerpt": "You can supply a JSON schema and the model will return valid JSON.",
+      "body": "Structured Outputs\n\nYou can supply a JSON schema and the model will return valid JSON.\nThis is useful for building reliable integrations.",
+      "expected": {
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "matchMode": "exact"
+      }
+    },
+    {
+      "id": "c07",
+      "sourceIds": [
+        "src_nature"
+      ],
+      "excerpt": "Remote work reduced attrition by 33% and had no effect on productivity.",
+      "body": "Remote work reduced attrition by 33% and had no effect on performance at the individual level.",
+      "expected": {
+        "verificationStatus": "unverified",
+        "verificationReason": "excerpt_mismatch",
+        "extractionStatus": "paraphrased"
+      }
+    },
+    {
+      "id": "c08",
+      "sourceIds": [
+        "src_node"
+      ],
+      "excerpt": "The fs module lets you read files from disk.",
+      "body": "The fs module enables interacting with the file system in a manner closely modeled around standard POSIX functions.",
+      "expected": {
+        "verificationStatus": "unverified",
+        "verificationReason": "excerpt_mismatch",
+        "extractionStatus": "paraphrased"
+      }
+    },
+    {
+      "id": "c09",
+      "sourceIds": [
+        "src_mdn"
+      ],
+      "excerpt": "Fetch is simpler than XMLHttpRequest and works across the network, including with service workers.",
+      "body": "The Fetch API provides an interface for fetching resources (including across the network). It will seem familiar to anyone who has used XMLHttpRequest.\n\nService workers have access to fetch.",
+      "expected": {
+        "verificationStatus": "unverified",
+        "verificationReason": "excerpt_mismatch",
+        "extractionStatus": "paraphrased"
+      }
+    },
+    {
+      "id": "c10",
+      "sourceIds": [
+        "src_search_snippet"
+      ],
+      "excerpt": "Remote work boosted productivity by 13% in 2023.",
+      "body": "本文从多个角度分析远程办公对生产力的影响，未给出统一的百分比结论。",
+      "expected": {
+        "verificationStatus": "unverified",
+        "verificationReason": "excerpt_mismatch",
+        "extractionStatus": "paraphrased"
+      }
+    },
+    {
+      "id": "c11",
+      "sourceIds": [
+        "src_py"
+      ],
+      "excerpt": "",
+      "body": "asyncio is a library to write concurrent code using the async/await syntax.",
+      "expected": {
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt"
+      }
+    },
+    {
+      "id": "c12",
+      "sourceIds": [
+        "src_py"
+      ],
+      "excerpt": "   \n\t ",
+      "body": "asyncio is a library to write concurrent code using the async/await syntax.",
+      "expected": {
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_excerpt"
+      }
+    },
+    {
+      "id": "c13",
+      "sourceIds": [
+        "src_nocache"
+      ],
+      "excerpt": "任意摘录",
+      "body": "",
+      "cacheMissing": true,
+      "expected": {
+        "verificationStatus": "unverified",
+        "verificationReason": "content_unavailable",
+        "extractionStatus": "snippet_unlocated"
+      }
+    },
+    {
+      "id": "c14",
+      "sourceIds": [
+        "src_unreadable"
+      ],
+      "excerpt": "Some sentence that should be checked.",
+      "body": "",
+      "cacheMissing": true,
+      "expected": {
+        "verificationStatus": "unverified",
+        "verificationReason": "content_unavailable",
+        "extractionStatus": "snippet_unlocated"
+      }
+    },
+    {
+      "id": "c15",
+      "sourceIds": [
+        "src_unknown"
+      ],
+      "excerpt": "这个来源不存在。",
+      "body": "",
+      "expected": {
+        "verificationStatus": "missing_source",
+        "verificationReason": "source_missing"
+      },
+      "missingIds": [
+        "src_unknown"
+      ]
+    },
+    {
+      "id": "c16",
+      "sourceIds": [],
+      "excerpt": "没有来源的引用。",
+      "body": "",
+      "expected": {
+        "verificationStatus": "unverified",
+        "verificationReason": "missing_evidence"
+      }
+    },
+    {
+      "id": "c17",
+      "sourceIds": [
+        "src_empty_first",
+        "src_k8s"
+      ],
+      "excerpt": "Kubernetes gives you the platform to schedule and run containers on physical or virtual machines.",
+      "body": "Kubernetes gives you the platform to schedule and run containers on physical or virtual machines.",
+      "multiSourceBodies": {
+        "src_empty_first": "",
+        "src_k8s": "Kubernetes gives you the platform to schedule and run containers on physical or virtual machines."
+      },
+      "cacheMissingFor": [
+        "src_empty_first"
+      ],
+      "expected": {
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "matchMode": "exact"
+      }
+    },
+    {
+      "id": "c18",
+      "sourceIds": [
+        "src_py",
+        "src_node"
+      ],
+      "excerpt": "asyncio is a library to write concurrent code using the async/await syntax.",
+      "body": "The fs module enables interacting with the file system.",
+      "multiSourceBodies": {
+        "src_py": "The fs module enables interacting with the file system.",
+        "src_node": "The fs module enables interacting with the file system."
+      },
+      "expected": {
+        "verificationStatus": "unverified",
+        "verificationReason": "excerpt_mismatch",
+        "extractionStatus": "paraphrased"
+      }
+    },
+    {
+      "id": "c19",
+      "sourceIds": [
+        "src_nbsp"
+      ],
+      "excerpt": "The quick brown fox jumps over the lazy dog.",
+      "body": "The quick brown fox jumps over the lazy dog.",
+      "expected": {
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "matchMode": "normalized"
+      }
+    },
+    {
+      "id": "c20",
+      "sourceIds": [
+        "src_stats"
+      ],
+      "excerpt": "2023年国内生产总值增长5.2%。",
+      "body": "2023年国内生产总值增长5.2%。分季度看，一季度同比增长4.5%。",
+      "expected": {
+        "verificationStatus": "verified",
+        "verificationReason": "exact_excerpt",
+        "matchMode": "exact"
+      }
+    }
+  ]
+}

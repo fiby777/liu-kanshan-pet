@@ -260,7 +260,9 @@ test("初始 Web 检索失败后，自适应轮次会重新尝试 Web 并最终�
   tools.execute = async (name, args) => {
     if (name === "web_search") {
       webAttempts += 1;
-      if (webAttempts === 1) return { ok: false, error: { code: "WEB_FAILED", message: "fetch failed" } };
+      // Stage 41：初始阶段有“首条模板 + 下一优先候选”，每条允许重试一次；全部失败后
+      // 仍要保证自适应轮次能再次尝试 Web（不能因为一次抖动把 Web 通道永久关掉）。
+      if (webAttempts <= 4) return { ok: false, error: { code: "WEB_FAILED", message: "fetch failed" } };
     }
     return base(name, args);
   };

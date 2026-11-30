@@ -7,6 +7,8 @@
  * - 不在此处发起网络请求。
  */
 
+export const SOURCE_CLASSIFICATION_VERSION = "source-classification-2.0";
+
 export const SOURCE_TYPES = Object.freeze([
   "primary",
   "documentation",
@@ -43,7 +45,10 @@ const DOMAIN_RULES = [
   ["documentation", [
     "docs.python.org", "nodejs.org", "react.dev", "vuejs.org", "kubernetes.io",
     "go.dev", "rust-lang.org", "postgresql.org", "redis.io", "docs.docker.com",
-    "nginx.org", "typescriptlang.org",
+    "nginx.org", "typescriptlang.org", "docs.rs", "pkg.go.dev", "docs.npmjs.com",
+    "helm.sh", "pytorch.org", "tensorflow.org", "docs.kernel.org", "kernel.org",
+    "php.net", "docs.oracle.com", "docs.aws.amazon.com", "docs.gitlab.com",
+    "docs.anthropic.com", "man7.org",
   ]],
   ["personal", [
     "substack.com", "medium.com", "github.io", "notion.site",
@@ -79,6 +84,13 @@ const DOMAIN_RULES = [
   ]],
 ];
 
+// contentKind → 来源类别兜底：只用于“域名规则无法识别”的情况，避免把官方文档页记成 unknown。
+// 不根据标题或页面自述判断，只看抓取层已经给出的内容形态。
+const CONTENT_KIND_FALLBACKS = Object.freeze({
+  official_doc: "documentation",
+  forum_answer: "community",
+});
+
 function hostOf(url) {
   try {
     const parsed = new URL(String(url || ""));
@@ -107,6 +119,26 @@ export function classifySourceType({ url = "", provider = "", contentType = "" }
   }
   if (provider === "zhihu") return "community";
   return "unknown";
+}
+
+/**
+ * 来源分类（v2）：域名规则优先，识别不到时用 contentKind 兜底，并返回判定依据。
+ * 分类只表达“来源形态”，不代表内容真实性；真实性仍由证据验证决定。
+ */
+export function classifySource({ url = "", provider = "", contentType = "", contentKind = "" } = {}) {
+  // 先看域名规则本身（不受 provider 兜底影响），才能区分“域名命中”与“provider 兜底”。
+  const byDomainOnly = classifySourceType({ url, contentType });
+  if (byDomainOnly !== "unknown") {
+    return { sourceType: byDomainOnly, sourceTypeEvidence: "domain", version: SOURCE_CLASSIFICATION_VERSION };
+  }
+  const fallback = CONTENT_KIND_FALLBACKS[String(contentKind || "").toLowerCase()];
+  if (fallback) {
+    return { sourceType: fallback, sourceTypeEvidence: "content_kind", version: SOURCE_CLASSIFICATION_VERSION };
+  }
+  if (provider === "zhihu") {
+    return { sourceType: "community", sourceTypeEvidence: "provider", version: SOURCE_CLASSIFICATION_VERSION };
+  }
+  return { sourceType: "unknown", sourceTypeEvidence: "none", version: SOURCE_CLASSIFICATION_VERSION };
 }
 
 export function sourceTypeLabel(type) {

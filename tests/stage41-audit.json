@@ -1,0 +1,165 @@
+{
+  "generatedAt": "2026-11-30T11:59:56.042Z",
+  "tasks": {
+    "total": 68,
+    "completed": 58,
+    "partial": 55,
+    "localFallback": 0
+  },
+  "sources": {
+    "total": 414,
+    "typed": 251,
+    "typeCoverage": 60.6,
+    "primaries": 24,
+    "primaryRatioOfAll": 5.8,
+    "primaryRatioOfTyped": 9.6,
+    "fullText": 39,
+    "fullTextRatio": 9.4,
+    "eligible": 13,
+    "eligibleRatio": 3.1,
+    "types": {
+      "community": 148,
+      "user_experience": 17,
+      "unknown": 58,
+      "documentation": 16,
+      "(missing)": 163,
+      "official": 8,
+      "commercial": 4
+    },
+    "typeByProvider": {
+      "zhihu:community": 147,
+      "zhihu:user_experience": 17,
+      "web:unknown": 58,
+      "web:documentation": 16,
+      "web:official": 8,
+      "web:commercial": 4,
+      "web:community": 1
+    },
+    "contentStatuses": {
+      "PARTIAL_TEXT": 197,
+      "SUMMARY_ONLY": 45,
+      "FULL_TEXT": 39
+    },
+    "contentKinds": {
+      "homepage": 7,
+      "article": 23,
+      "unknown": 4,
+      "official_doc": 4
+    },
+    "relevanceDecisions": {},
+    "eligibility": {
+      "ineligible": 25,
+      "eligible": 13
+    }
+  },
+  "evidence": {
+    "total": 345,
+    "unverified": 320,
+    "verified": 5,
+    "unset": 20,
+    "verifiedRatio": 1.4,
+    "excerptOrigins": {
+      "none": 345
+    },
+    "verificationReasons": {
+      "unverified_unified": 208,
+      "missing_excerpt": 101,
+      "exact_excerpt": 5,
+      "excerpt_mismatch": 11,
+      "none": 20
+    }
+  },
+  "citations": {
+    "tasks": 52,
+    "checked": 193,
+    "verified": 76,
+    "missing_excerpt": 85,
+    "excerpt_mismatch": 28,
+    "source_missing": 0,
+    "content_unavailable": 3,
+    "unsupported_content_type": 1,
+    "summary_only_source": 0,
+    "invalid_source_id": 0,
+    "excerpt_hidden": 0,
+    "evidence_hidden": 0,
+    "verifiedRatio": 39.4,
+    "statuses": {
+      "checked": 52,
+      "missing_excerpt": 23,
+      "ref:unverified": 111,
+      "verified": 22,
+      "content_unavailable": 3,
+      "ref:verified": 76,
+      "excerpt_mismatch": 11,
+      "ref:missing_source": 6,
+      "unsupported_content_type": 1
+    }
+  },
+  "adaptive": {
+    "tasksWithRounds": 49,
+    "rounds": 51,
+    "stopReasons": {
+      "no_new_sources": 16,
+      "no_new_value": 19,
+      "source_quota_exhausted": 14,
+      "marginal_benefit_low": 2
+    },
+    "decisionReasons": {
+      "(none)": 16,
+      "stop": 35
+    },
+    "newSources": 6,
+    "newIndependentSources": 4,
+    "newEvidence": 0,
+    "resolvedGaps": 0,
+    "quotaBlockedRounds": 14,
+    "duplicateRounds": 0,
+    "positive": 0,
+    "judged": 33,
+    "unmet": {
+      "no_new_source_or_evidence": 31,
+      "no_clear_increment": 31,
+      "no_gap_resolved": 33
+    },
+    "qualityDelta": {
+      "positive": 0,
+      "zero": 31,
+      "negative": 2,
+      "missing": 18
+    }
+  },
+  "pilot": {
+    "runs": 14,
+    "byTopic": {
+      "unknown-A": {
+        "status": null,
+        "completion": "partial",
+        "sources": null,
+        "rounds": 0,
+        "newSources": 0,
+        "newEvidence": 0,
+        "resolvedGaps": 0,
+        "stopReason": null,
+        "fallback": null
+      },
+      "unknown-B": {
+        "status": null,
+        "completion": "partial",
+        "sources": null,
+        "rounds": 0,
+        "newSources": 0,
+        "newEvidence": 0,
+        "resolvedGaps": 0,
+        "stopReason": null,
+        "fallback": null
+      }
+    },
+    "quotaBlocked": 0,
+    "duplicates": 0,
+    "newSources": 0,
+    "newEvidence": 0,
+    "resolved": 0,
+    "unmet": {},
+    "rounds": 0
+  }
+}

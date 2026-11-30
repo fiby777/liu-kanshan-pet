@@ -145,6 +145,23 @@ export function classifyContentKind({ url = "", title = "", content = "" } = {})
  * 结合相关性、内容形态与正文完整度，判断来源能否进入正常证据分析。
  * 返回的 `reason` 一律可解释；`degrade` 不等于垃圾，只是“不作强证据”。
  */
+/**
+ * Stage 41 第四阶段：把“能否逐字引用”与“是否与主题相关”解耦。
+ * - quoteEligible：只要正文完整、形态可引用、长度足够，就允许逐字引用（不看相关性）。
+ * - citationAllowed：在 quoteEligible 基础上再要求相关性不是 reject/uncertain（degrade 仍可引用但要标注）。
+ * 原有 evidenceEligible 语义保持不变（严格：低相关即不合格），供历史报告与既有闸门继续使用。
+ */
+export function evaluateQuoteEligibility({ contentStatus = "", contentKind = "unknown", contentLength = 0 } = {}) {
+  if (contentStatus === "SUMMARY_ONLY") return { eligible: false, reason: "summary_only" };
+  if (contentStatus === "FAILED") return { eligible: false, reason: "content_failed" };
+  if (["dictionary", "encyclopedia", "navigation", "homepage"].includes(contentKind)) {
+    return { eligible: false, reason: `content_kind_${contentKind}` };
+  }
+  if (!(Number(contentLength) > 0)) return { eligible: false, reason: "content_unavailable" };
+  if (Number(contentLength) < 200) return { eligible: false, reason: "too_short" };
+  return { eligible: true, reason: "ok" };
+}
+
 export function evaluateEvidenceEligibility({ contentStatus = "", contentKind = "unknown", relevance = null, contentLength = 0 } = {}) {
   if (!relevance) return { eligible: false, reason: "relevance_unavailable" };
   if (relevance.verdict === "reject") return { eligible: false, reason: "irrelevant" };
@@ -183,6 +200,17 @@ export function analyzeSource({
     relevance,
     contentLength: content.length,
   });
+  const quote = evaluateQuoteEligibility({ contentStatus, contentKind: kind.kind, contentLength: content.length });
+  const citationAllowed = quote.eligible && ["accept", "degrade"].includes(relevance.verdict);
+  const quoteReason = !quote.eligible
+    ? quote.reason
+    : relevance.verdict === "reject"
+      ? "irrelevant"
+      : relevance.verdict === "uncertain"
+        ? "relevance_uncertain"
+        : relevance.verdict === "degrade"
+          ? "low_relevance"
+          : "ok";
   return {
     version: CONTENT_KIND_VERSION,
     contentKind: kind.kind,
@@ -194,5 +222,9 @@ export function analyzeSource({
     relevance,
     evidenceEligible: eligibility.eligible,
     eligibilityReason: eligibility.reason,
+    quoteEligible: quote.eligible,
+    citationAllowed,
+    citationReason: quoteReason,
+    relevanceVerdict: relevance.verdict,
   };
 }

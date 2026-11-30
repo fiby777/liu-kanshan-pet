@@ -196,6 +196,7 @@ function normalizeSourceItem(raw) {
     sourceProvider: ["zhihu", "web"].includes(source.sourceProvider) ? source.sourceProvider : "",
     sourceType: text(source.sourceType, 30),
     sourceTypeLabel: text(source.sourceTypeLabel, 40),
+    sourceTypeEvidence: text(source.sourceTypeEvidence, 20),
     availability: statusAvailability(contentStatus),
     contentStatus,
     contentOrigin: text(source.contentOrigin || source.sourceMethod, 40),
@@ -221,6 +222,9 @@ function normalizeSourceItem(raw) {
     contentKindConfidence: clamp01(source.contentKindConfidence),
     relevance: normalizeSourceRelevance(source.relevance),
     evidenceEligible: typeof source.evidenceEligible === "boolean" ? source.evidenceEligible : null,
+    quoteEligible: typeof source.quoteEligible === "boolean" ? source.quoteEligible : null,
+    citationAllowed: typeof source.citationAllowed === "boolean" ? source.citationAllowed : null,
+    citationReason: text(source.citationReason, 40),
     ineligibilityReason: text(source.ineligibilityReason, 60),
     contentUnavailable: source.contentUnavailable === true,
     // P1.6-C P1：原始搜索 URL 与重定向后的最终 URL 必须同时保留。
