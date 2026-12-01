@@ -1,0 +1,81 @@
+{
+  "testedAt": "2026-12-01T06:03:36.971Z",
+  "model": "glm-4-flash",
+  "total": 7,
+  "ok": 7,
+  "providerCounts": {
+    "glm": 7
+  },
+  "contextKept": true,
+  "memoryUsed": true,
+  "avgMs": 2770,
+  "maxMs": 3987,
+  "results": [
+    {
+      "key": "greeting",
+      "httpStatus": 200,
+      "totalMs": 2601,
+      "reply": "你好，我是刘看山，你的桌面小助手。",
+      "source": null,
+      "provider": "glm",
+      "error": null
+    },
+    {
+      "key": "math",
+      "httpStatus": 200,
+      "totalMs": 3742,
+      "reply": "结论：2.4小时注满。\n\n算式：（1-1/5）/ (1/3 - 1/5) = 2.4",
+      "source": null,
+      "provider": "glm",
+      "error": null
+    },
+    {
+      "key": "coding",
+      "httpStatus": 200,
+      "totalMs": 3987,
+      "reply": "当然可以，这是一个简单的JavaScript函数来检测字符串是否是回文：",
+      "source": null,
+      "provider": "glm",
+      "error": null
+    },
+    {
+      "key": "long_input",
+      "length": 2017,
+      "httpStatus": 200,
+      "totalMs": 2797,
+      "reply": "辨事实，查来源，确保知识准确。",
+      "source": null,
+      "provider": "glm",
+      "error": null
+    },
+    {
+      "key": "context_1",
+      "httpStatus": 200,
+      "totalMs": 2732,
+      "reply": "好的，四十二。",
+      "source": null,
+      "provider": "glm",
+      "error": null
+    },
+    {
+      "key": "context_2",
+      "httpStatus": 200,
+      "totalMs": 724,
+      "reply": "42",
+      "source": null,
+      "provider": "glm",
+      "error": null,
+      "keepsContext": true
+    },
+    {
+      "key": "memory_inject",
+      "httpStatus": 200,
+      "totalMs": 2805,
+      "reply": "你最爱的颜色是靛蓝。",
+      "source": null,
+      "provider": "glm",
+      "error": null,
+      "usesMemory": true
+    }
+  ]
+}

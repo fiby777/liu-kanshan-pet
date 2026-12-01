@@ -1,0 +1,195 @@
+{
+  "testedAt": "2026-12-01T06:20:03.339Z",
+  "source": "只读汇总（任务由 /research 真实执行生成，未触发新模型调用）",
+  "model": "glm-4-flash",
+  "total": 3,
+  "completed": 3,
+  "partial": 3,
+  "avgElapsedMs": 495177,
+  "results": [
+    {
+      "key": "basic",
+      "label": "基础研究",
+      "taskId": "research_81b154c73dbe4964962c9210",
+      "status": "completed",
+      "completion": "partial",
+      "elapsedMs": 541850,
+      "createdAt": "2026-12-01T05:53:34.431Z",
+      "updatedAt": "2026-12-01T06:02:36.281Z",
+      "stepCount": 0,
+      "failedSteps": 0,
+      "sources": 2,
+      "sourcesWithUrl": 2,
+      "sourceTypeCount": {
+        "community": 2
+      },
+      "sourceStatusCount": {
+        "unknown": 2
+      },
+      "references": 2,
+      "referencesVerified": 2,
+      "referencesChecked": 2,
+      "evidence": 2,
+      "evidenceVerified": 2,
+      "citationChecks": {
+        "checked": 2,
+        "verified": 2,
+        "missingExcerpt": 0,
+        "excerptMismatch": 0,
+        "contentUnavailable": 0
+      },
+      "qualityScore": 65,
+      "qualityStatus": "partial",
+      "qualityGrade": "基本可用",
+      "viewpoints": 4,
+      "relations": 6,
+      "conflicts": 0,
+      "gaps": 9,
+      "reportTextLength": 19,
+      "partialReasons": [
+        [
+          {
+            "code": "source_partial",
+            "reason": "2 条来源只有部分正文或摘要。",
+            "severity": "medium"
+          },
+          {
+            "code": "sections_optional_insufficient",
+            "reason": "1 个可选章节内容不足：unsolved。",
+            "severity": "low"
+          }
+        ],
+        true,
+        "medium"
+      ],
+      "adaptiveRounds": 0,
+      "stopReason": "no_new_queries"
+    },
+    {
+      "key": "viewpoints",
+      "label": "多观点研究",
+      "taskId": "research_2405f742e1664d6c8d16346d",
+      "status": "completed",
+      "completion": "partial",
+      "elapsedMs": 755025,
+      "createdAt": "2026-12-01T06:02:37.066Z",
+      "updatedAt": "2026-12-01T06:15:12.091Z",
+      "stepCount": 0,
+      "failedSteps": 0,
+      "sources": 2,
+      "sourcesWithUrl": 2,
+      "sourceTypeCount": {
+        "community": 2
+      },
+      "sourceStatusCount": {
+        "unknown": 2
+      },
+      "references": 2,
+      "referencesVerified": 2,
+      "referencesChecked": 2,
+      "evidence": 2,
+      "evidenceVerified": 2,
+      "citationChecks": {
+        "checked": 2,
+        "verified": 2,
+        "missingExcerpt": 0,
+        "excerptMismatch": 0,
+        "contentUnavailable": 0
+      },
+      "qualityScore": 74,
+      "qualityStatus": "partial",
+      "qualityGrade": "基本可用",
+      "viewpoints": 8,
+      "relations": 28,
+      "conflicts": 0,
+      "gaps": 12,
+      "reportTextLength": 19,
+      "partialReasons": [
+        [
+          {
+            "code": "source_partial",
+            "reason": "2 条来源只有部分正文或摘要。",
+            "severity": "medium"
+          },
+          {
+            "code": "sections_optional_insufficient",
+            "reason": "1 个可选章节内容不足：unsolved。",
+            "severity": "low"
+          }
+        ],
+        true,
+        "medium"
+      ],
+      "adaptiveRounds": 0,
+      "stopReason": "no_new_queries"
+    },
+    {
+      "key": "deep",
+      "label": "深度知识探索",
+      "taskId": "research_0a25924a385447f589336e57",
+      "status": "completed",
+      "completion": "partial",
+      "elapsedMs": 188657,
+      "createdAt": "2026-12-01T06:14:40.227Z",
+      "updatedAt": "2026-12-01T06:17:48.884Z",
+      "stepCount": 0,
+      "failedSteps": 0,
+      "sources": 2,
+      "sourcesWithUrl": 2,
+      "sourceTypeCount": {
+        "community": 2
+      },
+      "sourceStatusCount": {
+        "unknown": 2
+      },
+      "references": 2,
+      "referencesVerified": 0,
+      "referencesChecked": 2,
+      "evidence": 1,
+      "evidenceVerified": 0,
+      "citationChecks": {
+        "checked": 2,
+        "verified": 0,
+        "missingExcerpt": 0,
+        "excerptMismatch": 0,
+        "contentUnavailable": 0
+      },
+      "qualityScore": 54,
+      "qualityStatus": "low",
+      "qualityGrade": "质量偏低",
+      "viewpoints": 3,
+      "relations": 3,
+      "conflicts": 0,
+      "gaps": 7,
+      "reportTextLength": 19,
+      "partialReasons": [
+        [
+          {
+            "code": "source_partial",
+            "reason": "2 条来源只有部分正文或摘要。",
+            "severity": "medium"
+          },
+          {
+            "code": "citations_unverified",
+            "reason": "2 条引用均未通过逐字校验。",
+            "severity": "medium"
+          },
+          {
+            "code": "evidence_insufficient",
+            "reason": "证据可信度低于 40 分。",
+            "severity": "medium"
+          },
+          {
+            "code": "sections_optional_insufficient",
+            "reason": "1 个可选章节内容不足：limitations。",
+            "severity": "low"
+          }
+        ],
+        true,
+        "medium"
+      ],
+      "adaptiveRounds": 0,
+      "stopReason": "no_new_queries"
+    }
+  ]
+}

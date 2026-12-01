@@ -1,0 +1,62 @@
+{
+  "startedAt": "2026-12-01T05:53:45.777Z",
+  "instances": [
+    {
+      "user": 1,
+      "port": 50321,
+      "healthy": true,
+      "token": true,
+      "assetId": "kb_0f6181943cbd443d88d3ac79",
+      "createSuccess": true,
+      "assetCount": 1,
+      "dataDir": "C:\\Users\\郑铄林\\AppData\\Local\\Temp\\lks-isolation-IFqd6d\\user-1\\data",
+      "dataDirIsolated": true,
+      "seesOwn": true,
+      "seesOthers": false,
+      "stateFileAssets": 1
+    },
+    {
+      "user": 2,
+      "port": 50322,
+      "healthy": true,
+      "token": true,
+      "assetId": "kb_db2b13ba909846918256fc84",
+      "createSuccess": true,
+      "assetCount": 1,
+      "dataDir": "C:\\Users\\郑铄林\\AppData\\Local\\Temp\\lks-isolation-IFqd6d\\user-2\\data",
+      "dataDirIsolated": true,
+      "seesOwn": true,
+      "seesOthers": false,
+      "stateFileAssets": 1
+    },
+    {
+      "user": 3,
+      "port": 50323,
+      "healthy": true,
+      "token": true,
+      "assetId": "kb_870b626877964a6fbbacbb81",
+      "createSuccess": true,
+      "assetCount": 1,
+      "dataDir": "C:\\Users\\郑铄林\\AppData\\Local\\Temp\\lks-isolation-IFqd6d\\user-3\\data",
+      "dataDirIsolated": true,
+      "seesOwn": true,
+      "seesOthers": false,
+      "stateFileAssets": 1
+    }
+  ],
+  "realData": {
+    "before": {
+      "exists": true,
+      "entries": 19,
+      "mtimeMs": 1796104415708.3574
+    },
+    "after": {
+      "exists": true,
+      "entries": 19,
+      "mtimeMs": 1796104415708.3574
+    },
+    "unchanged": true
+  },
+  "ok": true,
+  "finishedAt": "2026-12-01T05:53:46.250Z"
+}

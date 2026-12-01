@@ -1,0 +1,35 @@
+{
+  "testedAt": "2026-12-01T06:40:16.573Z",
+  "samples": [
+    {
+      "round": 1,
+      "petMs": 1232,
+      "panelMs": 5,
+      "workspaceMs": 152,
+      "heapMB": 3,
+      "domNodes": 802
+    },
+    {
+      "round": 2,
+      "petMs": 1220,
+      "panelMs": 4,
+      "workspaceMs": 138,
+      "heapMB": 5,
+      "domNodes": 802
+    },
+    {
+      "round": 3,
+      "petMs": 1227,
+      "panelMs": 4,
+      "workspaceMs": 139,
+      "heapMB": 5,
+      "domNodes": 802
+    }
+  ],
+  "ok": true,
+  "petMs": 1226,
+  "panelMs": 4,
+  "workspaceMs": 143,
+  "domNodes": 802,
+  "heapMB": 5
+}

@@ -359,16 +359,16 @@ export function createApp(options = {}) {
   const securityBackup = backupManager || createBackupManager({ logger, dataDir: resolveDataDir() });
   const readingEngine = options.readingEngine || createReadingEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const knowledgeEngine = options.knowledgeEngine || createKnowledgeEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
-  const zhihuService = options.zhihuService || createZhihuService({ logger });
+  const zhihuService = options.zhihuService || createZhihuService({ logger, cacheFile: path.join(resolveDataDir(), "zhihu-cache.json") });
   const kb = kbService || createKBService({
-    store: createKBStore({ dir: path.resolve(process.cwd(), ".data", "knowledge-base"), logger }),
+    store: createKBStore({ dir: path.resolve(resolveDataDir(), "knowledge-base"), logger }),
     logger,
   });
   if (typeof kb.init === "function") {
     Promise.resolve(kb.init()).catch((error) => logger.warn?.("知识库初始化失败", { code: error?.code || "KB_INIT_FAILED" }));
   }
   const learning = learningService || createLearningService({
-    store: createLearningStore({ dir: path.resolve(process.cwd(), ".data", "learning"), logger }),
+    store: createLearningStore({ dir: path.resolve(resolveDataDir(), "learning"), logger }),
     kbService: kb,
     logger,
   });
@@ -377,11 +377,11 @@ export function createApp(options = {}) {
   }
   const toolRegistry = options.toolRegistry || createToolRegistry({ logger, zhihuService, knowledgeEngine, kbService: kb, learningService: learning });
   const researchContentStore = options.researchContentStore || createResearchContentStore({
-    dir: path.resolve(process.cwd(), ".data", "research-content"),
+    dir: path.resolve(resolveDataDir(), "research-content"),
     logger,
   });
   const research = researchService || createResearchService({
-    store: createResearchTaskStore({ dir: path.resolve(process.cwd(), ".data", "research-tasks"), logger }),
+    store: createResearchTaskStore({ dir: path.resolve(resolveDataDir(), "research-tasks"), logger }),
     tools: toolRegistry,
     contentStore: researchContentStore,
     logger,
@@ -546,7 +546,7 @@ export function createApp(options = {}) {
   }
   const agentStore = agentRuntime
     ? null
-    : createTaskStore({ file: path.resolve(process.cwd(), ".data", "agent", "tasks.json") });
+    : createTaskStore({ file: path.resolve(resolveDataDir(), "agent", "tasks.json") });
   if (agentStore) agentStore.load();
   const agent = agentRuntime || createAgentRuntime({
     complete: createAgentCompleter({ modelManager, logger }),
@@ -2725,7 +2725,7 @@ export function createApp(options = {}) {
           modelCount: models.length,
           configuredKeyCount: models.filter((item) => item.apiKeyConfigured).length,
           backups: securityBackup.listBackups().slice(0, 20),
-          dataDir: ".data",
+          dataDir: resolveDataDir(),
           backupFormatVersion: 1,
         },
       });
