@@ -89,6 +89,7 @@ import { createAgentRuntime } from "./agent/runtime.js";
 import { createTaskStore } from "./agent/task-store.js";
 import { createToolRegistry } from "./agent/tools.js";
 import { createZhihuService, ZhihuError } from "./zhihu/service.js";
+import { createZhihuAssistant } from "./zhihu/assistant.js";
 import { MEMORY_CATEGORIES } from "./memory.js";
 import {
   analyzeSemanticMemory,
@@ -360,6 +361,18 @@ export function createApp(options = {}) {
   const readingEngine = options.readingEngine || createReadingEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const knowledgeEngine = options.knowledgeEngine || createKnowledgeEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const zhihuService = options.zhihuService || createZhihuService({ logger, cacheFile: path.join(resolveDataDir(), "zhihu-cache.json") });
+  // 阶段四十六：知乎直答是可选辅助服务，独立于通用模型列表；只读状态与 DPAPI 凭证。
+  const zhihuAssistant = options.zhihuAssistant || createZhihuAssistant({
+    dataDir: resolveDataDir(),
+    credentialStore: modelCenter.credentialStore || null,
+    logger,
+  });
+  // 加载已保存的知乎直答凭证（DPAPI），并同步运行时的启用状态。
+  try {
+    zhihuAssistant.init();
+  } catch (error) {
+    logger?.warn?.("知乎直答辅助服务初始化失败", { message: String(error?.message || "").slice(0, 120) });
+  }
   const kb = kbService || createKBService({
     store: createKBStore({ dir: path.resolve(resolveDataDir(), "knowledge-base"), logger }),
     logger,
@@ -642,12 +655,24 @@ export function createApp(options = {}) {
 
     const normalized = normalizeOrigin(origin);
     const explicitlyAllowed = normalized !== null && originSet.has(normalized);
-    const extensionAllowed =
-      !explicitlyAllowed &&
-      normalized !== null &&
-      isAllowedExtensionOrigin(normalized, { allowExtensionOrigins, allowedExtensionIds });
+    // 阶段四十五 P1：扩展 Origin 不再“任意 chrome-extension:// 全放行”。
+    // 显式白名单（ALLOWED_EXTENSION_IDS）优先；未配置时只信任已完成配对过的扩展 ID，
+    // 首次启动的唯一例外是配对接口本身（否则扩展无法完成首次配对）。
+    let extensionAllowed = false;
+    let bootstrapAllowed = false;
+    if (!explicitlyAllowed && normalized !== null && isAllowedExtensionOrigin(normalized, {
+      allowExtensionOrigins,
+      allowedExtensionIds,
+    })) {
+      const decision = securityAuth?.extensionOriginDecision?.(normalized) || "allow";
+      if (decision === "allow") {
+        extensionAllowed = true;
+      } else if (decision === "bootstrap") {
+        bootstrapAllowed = req.method === "POST" && req.path === "/security/pair";
+      }
+    }
 
-    if (!normalized || (!explicitlyAllowed && !extensionAllowed)) {
+    if (!normalized || (!explicitlyAllowed && !extensionAllowed && !bootstrapAllowed)) {
       logger.warn("安全事件：拒绝来源", {
         origin,
         method: req.method,
@@ -1840,6 +1865,38 @@ export function createApp(options = {}) {
       zhihuOk(res, { items: await zhihuService.listCached(Number(req.query.limit) || 20) });
     } catch (error) {
       zhihuFailure(res, error);
+    }
+  });
+
+  // 阶段四十六：知乎直答可选辅助服务的配置、状态与真实连接测试。
+  app.get("/zhihu/assistant", (req, res) => {
+    try {
+      modelOk(res, zhihuAssistant.status());
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.post("/zhihu/assistant", (req, res) => {
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      if (body.accessSecret !== undefined && typeof body.accessSecret !== "string") {
+        return res.status(400).json({ success: false, error: { code: "INVALID_API_KEY", message: "知乎直答密钥不合法", retryable: false } });
+      }
+      if (body.enabled !== undefined && typeof body.enabled !== "boolean") {
+        return res.status(400).json({ success: false, error: { code: "INVALID_REQUEST", message: "enabled 必须是布尔值", retryable: false } });
+      }
+      modelOk(res, zhihuAssistant.save({ accessSecret: body.accessSecret, enabled: body.enabled }));
+    } catch (error) {
+      modelFailure(res, error);
+    }
+  });
+
+  app.post("/zhihu/assistant/test", async (req, res) => {
+    try {
+      modelOk(res, await zhihuAssistant.test());
+    } catch (error) {
+      modelFailure(res, error);
     }
   });
 

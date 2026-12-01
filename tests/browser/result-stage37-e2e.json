@@ -1,5 +1,6 @@
 {
-  "started": "关于「AI Agent 架构的主要争议与证据」的研究\n已创建\n\n任务 research_66b584d8eb48439bb49352fb · 工具 0 次\n\n等待 Agent 生成执行计划…\n\n暂停\n取消研究",
-  "settled": "关于「AI Agent 架构的主要争议与证据」的研究\n部分完成\n\n任务 research_66b584d8eb48439bb49352fb · 工具 17 次\n\n等待 Agent 生成执行计划…\n\n查看研究报告",
-  "reports": "关于「AI Agent 架构的主要争议与证据」的研究\n部分完成 · 11/21 13:10\n关于「Research the current AI Agent architecture and major debates with at least 6 sources」的研究\n部分完成 · 11/21 03:27\n关于「当前AI 的作用和影响」的研究\n部分完成 · 11/20 20:05\n关于「AI 的作用和影响」的研究\n部分完成 · 11/20 00:27"
+  "ok": false,
+  "error": "等待条件超时: document.querySelector(\"#lks-ws-report-list\")?.innerText.includes(\"AI Agent\")",
+  "consoleErrors": [],
+  "exceptions": []
 }

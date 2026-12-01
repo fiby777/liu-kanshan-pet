@@ -91,16 +91,84 @@ async function duckResults(text, limit, options) {
 // Bing 对非浏览器 UA 会返回 302 或长时间不响应；读取公开搜索结果页需要浏览器 UA。
 const BING_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
+const BING_ORIGIN = "https://cn.bing.com";
+
+/**
+ * 阶段四十五 P1：Bing HTML 对“中文词开头 + 3 个以上分词（尤其混排英文）”的查询会退化成
+ * 首词的词典结果（实测：大模型 Agent 工具调用 架构 → 大(汉语文字)_百度百科）。
+ * 这里只做请求侧最小整形：去包裹引号/中文标点、保留原词序、最多 3 个词。
+ * 返回文本仍保留原始查询，整形后的查询单独记录在 searchQuery，不伪造用户意图。
+ */
+export function normalizeSearchQuery(text) {
+  const cleaned = String(text || "")
+    .replace(/["'“”‘’「」『』]/g, " ")
+    .replace(/[，、；：？！]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return "";
+  const tokens = cleaned.split(" ").filter(Boolean);
+  return tokens.slice(0, 3).join(" ");
+}
+
+/**
+ * Bing 偶尔把“首词为多字词 + 3 个以上分词”的查询当成单字词条，返回字典页
+ * （实测：大模型 工具调用 架构 → 大（汉语文字）_百度百科）。这里只做结果形态识别，
+ * 命中后用更短的查询重试一次；重试失败仍返回原始结果，由相关性过滤决定去留。
+ */
+export function looksLikeDictionary(results) {
+  if (!results.length) return false;
+  const dictish = results.filter((item) => {
+    const title = String(item.title || "");
+    const host = String(item.url || "");
+    return /（[^）]{0,20}）\s*_\s*百度百科$/.test(title)
+      || /汉典|字典|笔顺|拼音|读音|意思与解释/.test(title)
+      || /baike\.baidu\.com\/item\/%E[0-9a-f]/i.test(host)
+      || /zdic\.net|hanyuguoxue|hanzipi|odict\.net|51hanyu/.test(host);
+  }).length;
+  return dictish >= Math.max(2, Math.ceil(results.length / 2));
+}
+
+export function bingRetryQueries(query) {
+  const tokens = String(query || "").split(" ").filter(Boolean);
+  const candidates = [];
+  if (tokens.length > 2) candidates.push(tokens.slice(0, 2).join(" "));
+  const cjk = tokens.filter((token) => /[\u4e00-\u9fff]/.test(token));
+  if (cjk.length >= 2 && cjk.length !== tokens.length) candidates.push(cjk.slice(0, 2).join(" "));
+  return [...new Set(candidates)].filter((item) => item && item !== query);
+}
+
 export async function bingSearch(text, limit, options) {
-  const encoded = encodeURIComponent(text);
-  const page = await fetchPublicPage(`https://www.bing.com/search?q=${encoded}&setlang=zh-CN`, {
+  const searchQuery = normalizeSearchQuery(text) || String(text || "").trim();
+  const encoded = encodeURIComponent(searchQuery);
+  // 直连 cn.bing.com：www.bing.com 在本网络会 302 到 cn 站点，多一次跳转且更易失败。
+  const page = await fetchPublicPage(`${BING_ORIGIN}/search?q=${encoded}&setlang=zh-CN`, {
     signal: options.signal,
     timeoutMs: 15_000,
     maxBytes: 900_000,
     maxChars: 250_000,
     userAgent: BING_USER_AGENT,
   });
-  return { results: bingResults(page.html || "", limit), source: "bing_html" };
+  const results = bingResults(page.html || "", limit);
+  if (looksLikeDictionary(results)) {
+    for (const candidate of bingRetryQueries(searchQuery)) {
+      try {
+        const retry = await fetchPublicPage(`${BING_ORIGIN}/search?q=${encodeURIComponent(candidate)}&setlang=zh-CN`, {
+          signal: options.signal,
+          timeoutMs: 15_000,
+          maxBytes: 900_000,
+          maxChars: 250_000,
+          userAgent: BING_USER_AGENT,
+        });
+        const retried = bingResults(retry.html || "", limit);
+        if (retried.length && !looksLikeDictionary(retried)) {
+          return { results: retried, source: "bing_html", searchQuery: candidate, retriedQuery: candidate };
+        }
+      } catch {
+        // 重试失败不影响主流程：保留原始结果，交给相关性过滤。
+      }
+    }
+  }
+  return { results, source: "bing_html", searchQuery };
 }
 
 export async function webSearch(query, options = {}) {
@@ -131,6 +199,7 @@ export async function webSearch(query, options = {}) {
         degradedByRelevance: relevant.filter((item) => item.relevance.verdict === "degrade").length,
         relevanceVersion: RELEVANCE_VERSION,
         source: data.source,
+        searchQuery: data.searchQuery || text,
       };
     } catch (error) {
       if (process.env.LKS_SEARCH_DEBUG === "1") {

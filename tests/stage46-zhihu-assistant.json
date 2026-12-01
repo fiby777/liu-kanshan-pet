@@ -1,0 +1,77 @@
+{
+  "base": "http://127.0.0.1:3213",
+  "startedAt": "2026-12-01T14:28:34.597Z",
+  "steps": [
+    {
+      "name": "initial-status",
+      "ok": true,
+      "data": {
+        "configured": true,
+        "enabled": true,
+        "available": true,
+        "source": "env",
+        "hasSecret": true,
+        "envCompatible": true,
+        "credentialId": "",
+        "credentialStoreAvailable": true,
+        "model": "zhida-fast-1p5",
+        "lastTest": null
+      }
+    },
+    {
+      "name": "save-invalid-secret",
+      "ok": true,
+      "data": {
+        "status": 200,
+        "source": "ui",
+        "configured": true
+      }
+    },
+    {
+      "name": "test-with-invalid-secret",
+      "ok": true,
+      "data": {
+        "ok": false,
+        "status": "FAILED",
+        "errorCode": "PROVIDER_HTTP_ERROR",
+        "message": "知乎额度接口返回 Code=20001：Authorization failed",
+        "latencyMs": 169
+      }
+    },
+    {
+      "name": "disable",
+      "ok": true,
+      "data": {
+        "enabled": false,
+        "available": false
+      }
+    },
+    {
+      "name": "chat-while-zhihu-disabled",
+      "ok": true,
+      "data": {
+        "provider": "glm",
+        "fallback_level": 1
+      }
+    },
+    {
+      "name": "re-enable",
+      "ok": true,
+      "data": {
+        "enabled": true
+      }
+    }
+  ],
+  "savedSecretLeaked": false,
+  "noFakeSuccess": true,
+  "disk": {
+    "dataDir": "C:\\Users\\郑铄林\\Desktop\\liu-kanshan-pet\\agent-core\\.data-zhihu-check",
+    "checked": true,
+    "configExists": true,
+    "credentialExists": true,
+    "plaintextSecretOnDisk": false,
+    "credentialId": "cred_23f058ff1e714aa7bd44fbd2"
+  },
+  "finishedAt": "2026-12-01T14:28:42.486Z",
+  "ok": true
+}

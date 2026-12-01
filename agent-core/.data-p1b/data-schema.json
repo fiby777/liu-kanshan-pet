@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "0.40.0",
+  "updatedAt": "2026-12-01T14:45:06.181Z",
+  "history": [
+    {
+      "from": 0,
+      "to": 1,
+      "appVersion": "0.40.0",
+      "applied": [
+        "001-init-data-layout"
+      ],
+      "backupId": "migration-20261201T144506-a3ea3b6d",
+      "at": "2026-12-01T14:45:06.181Z"
+    }
+  ]
+}

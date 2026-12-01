@@ -240,6 +240,7 @@ const SEVERITY = {
   citations_unverified: "medium",
   evidence_insufficient: "medium",
   source_partial: "medium",
+  source_insufficient: "medium",
   adaptive_stopped: "medium",
   conclusion_missing: "high",
   arguments_empty: "low",
@@ -259,6 +260,22 @@ export function buildPartialReasons(task, report) {
   if (failed.length) add("source_failed", `${failed.length} 条来源获取失败。`);
   const partialText = sources.filter((source) => String(source?.contentStatus || "") === "PARTIAL_TEXT" || source?.isTruncated);
   if (partialText.length) add("source_partial", `${partialText.length} 条来源只有部分正文或摘要。`);
+
+  // 阶段四十五 P1：独立有效来源不足时明确标 source_insufficient，
+  // 不把“2 条摘要级来源”的研究伪装成完整研究。
+  const usable = sources.filter((source) => !["FAILED", "PENDING"].includes(String(source?.contentStatus || "")));
+  const distinctUrls = new Set(usable.map((source) => text(source?.url || source?.finalUrl, 300)).filter(Boolean));
+  const assessedIndependent = Number(safeTask?.sourceAssessment?.summary?.independentCount);
+  const independentCount = Number.isFinite(assessedIndependent) && assessedIndependent > 0
+    ? assessedIndependent
+    : distinctUrls.size;
+  const targetSources = Math.max(1, Number(safeTask?.minIndependentSources) || 4);
+  // 只有真实采集流程产出的任务才带 sourceAssessment；缺少它说明是合成/历史报告，
+  // 不能仅凭 sources 条数判“来源不足”，否则会把完整报告误标为 partial。
+  const hasAssessment = Boolean(safeTask?.sourceAssessment?.summary);
+  if (hasAssessment && sources.length && independentCount < targetSources) {
+    add("source_insufficient", `独立有效来源 ${independentCount} 条，少于目标 ${targetSources} 条。`);
+  }
 
   const analyses = Object.values(safeTask.sourceAnalyses || {});
   const analysisFailed = analyses.filter((entry) => String(entry?.status || "") === "failed");

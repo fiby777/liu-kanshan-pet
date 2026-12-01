@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-01T14:45:43.472Z",
+  "mock": false,
+  "results": [
+    {
+      "name": "干净配置下打开桌宠进入首次配置引导",
+      "status": "FAIL",
+      "durationMs": 8595,
+      "detail": "等待条件超时: document.getElementById(\"lks-firstrun\") && document.getElementById(\"lks-firstrun\").hidden === false"
+    },
+    {
+      "name": "输入真实 GLM Key 后连接并保存",
+      "status": "PASS",
+      "durationMs": 178
+    },
+    {
+      "name": "真实 GLM 普通聊天返回回复并标注主模型",
+      "status": "FAIL",
+      "durationMs": 483,
+      "detail": "模型来源标签不是 GLM：AI 服务未连接"
+    },
+    {
+      "name": "Service Worker 重启后配置与聊天记录恢复",
+      "status": "FAIL",
+      "durationMs": 7620,
+      "detail": "重启后错误地回到首次配置"
+    },
+    {
+      "name": "页面无脚本异常",
+      "status": "PASS",
+      "durationMs": 0
+    }
+  ],
+  "pass": 2,
+  "fail": 3
+}

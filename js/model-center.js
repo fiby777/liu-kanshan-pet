@@ -63,6 +63,9 @@
   let routing = { mode: "default", manualModelId: "", allowFallback: true };
   let routingAvailable = false;
   let credentialStoreAvailable = true;
+  let zhihuEl = null;
+  let zhihuState = null;
+  let zhihuBusy = false;
   let editingId = "";
   let busy = false;
   let initialized = false;
@@ -121,6 +124,7 @@
           <div class="lks-model-status" id="lks-model-list-status" hidden></div>
           <div class="lks-model-list" id="lks-model-list"></div>
           <button class="lks-model-add" id="lks-model-add" type="button">+ 添加模型</button>
+          <div class="lks-model-zhihu" id="lks-model-zhihu" hidden></div>
           <p class="lks-model-note">API Key 只交给本机 Agent Core，保存在独立凭证库中；界面和浏览器存储都不会保留明文。</p>
         </div>
       </div>
@@ -172,6 +176,7 @@
     defaultEl = root.querySelector("#lks-model-default");
     routingEl = root.querySelector("#lks-model-routing");
     listStatusEl = root.querySelector("#lks-model-list-status");
+    zhihuEl = root.querySelector("#lks-model-zhihu");
     credentialBanner = root.querySelector("#lks-model-banner");
     addButton = root.querySelector("#lks-model-add");
     editorTitle = root.querySelector("#lks-model-editor-title");
@@ -225,6 +230,7 @@
     loadModels()
       .then(() => loadRouting())
       .catch(() => {});
+    loadZhihu().catch(() => {});
   }
 
   function close() {
@@ -537,6 +543,115 @@
     }
     card.appendChild(actions);
     return card;
+  }
+
+  /**
+   * 阶段四十六：知乎直答是可选辅助服务。
+   * 它不属于通用模型列表，只在这里单独配置/测试/停用；未配置时不影响 GLM 普通聊天。
+   */
+  async function loadZhihu() {
+    const client = api();
+    if (!zhihuEl || !client || typeof client.getZhihuAssistant !== "function") return;
+    const result = await client.getZhihuAssistant();
+    if (!result?.ok) {
+      zhihuEl.hidden = false;
+      zhihuEl.innerHTML = `<div class="lks-model-zhihu-head"><span>知乎直答（可选辅助服务）</span></div>
+        <div class="lks-model-zhihu-status" data-kind="warn">读取失败：${escapeText(errorMessage(result, "无法连接 Agent Core"))}</div>`;
+      return;
+    }
+    zhihuState = result.data || null;
+    renderZhihuCard();
+  }
+
+  function escapeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+
+  function renderZhihuCard() {
+    if (!zhihuEl || !zhihuState) return;
+    const state = zhihuState;
+    const sourceText = state.source === "ui" ? "已保存到本机凭证库" : state.source === "env" ? "来自 .env 配置（兼容）" : "未配置";
+    const availability = !state.configured ? "未配置" : state.enabled ? "可用" : "已停用";
+    const kind = !state.configured ? "warn" : state.enabled ? "ok" : "muted";
+    const last = state.lastTest
+      ? ` · 最近测试 ${state.lastTest.ok ? "成功" : "失败"}${state.lastTest.latencyMs != null ? `（${state.lastTest.latencyMs}ms）` : ""}`
+      : "";
+    zhihuEl.hidden = false;
+    zhihuEl.innerHTML = `
+      <div class="lks-model-zhihu-head">
+        <span class="lks-model-item-title">知乎直答（可选辅助服务）</span>
+        <span class="lks-model-zhihu-badge" data-kind="${kind}">${escapeText(availability)}</span>
+      </div>
+      <p class="lks-model-zhihu-note">可选：未配置时普通聊天仍使用 GLM 主模型；只有需要知乎直答的功能会提示辅助服务不可用。${escapeText(sourceText)}${escapeText(last)}</p>
+      <div class="lks-model-field lks-model-zhihu-row">
+        <input id="lks-model-zhihu-key" type="password" maxlength="4096" autocomplete="off" spellcheck="false" placeholder="知乎直答 Access Secret（可留空）">
+      </div>
+      <div class="lks-model-zhihu-actions">
+        <button class="lks-model-btn is-primary" type="button" data-zhihu="save"${zhihuBusy ? " disabled" : ""}>保存并测试</button>
+        <button class="lks-model-btn" type="button" data-zhihu="test"${zhihuBusy ? " disabled" : ""}>测试连接</button>
+        <button class="lks-model-btn is-quiet" type="button" data-zhihu="${state.enabled ? "disable" : "enable"}"${zhihuBusy ? " disabled" : ""}>${state.enabled ? "停用知乎直答" : "启用知乎直答"}</button>
+      </div>
+      <div class="lks-model-status lks-model-zhihu-result" data-role="zhihu-result" hidden></div>`;
+    zhihuEl.querySelectorAll("[data-zhihu]").forEach((button) => {
+      button.addEventListener("click", () => onZhihuAction(button.dataset.zhihu));
+    });
+  }
+
+  function setZhihuResult(message, kind = "") {
+    const node = zhihuEl?.querySelector('[data-role="zhihu-result"]');
+    if (!node) return;
+    node.hidden = !message;
+    node.textContent = message || "";
+    node.dataset.kind = kind;
+  }
+
+  async function onZhihuAction(action) {
+    const client = api();
+    if (!client || zhihuBusy) return;
+    const keyInputEl = zhihuEl?.querySelector("#lks-model-zhihu-key");
+    const secret = keyInputEl ? keyInputEl.value.trim() : "";
+    if (action === "save" && !secret) {
+      setZhihuResult("请先填写知乎直答 Access Secret。", "error");
+      return;
+    }
+    zhihuBusy = true;
+    renderZhihuCard();
+    setZhihuResult("正在处理…", "");
+    let saved = null;
+    if (action === "save") {
+      saved = await client.saveZhihuAssistant({ accessSecret: secret });
+    } else if (action === "disable" || action === "enable") {
+      saved = await client.saveZhihuAssistant({ enabled: action === "enable" });
+    }
+    if (saved && saved.ok === false) {
+      zhihuBusy = false;
+      renderZhihuCard();
+      setZhihuResult(errorMessage(saved, "保存失败"), "error");
+      return;
+    }
+    if (saved?.data) zhihuState = saved.data;
+    if (action === "save" || action === "test") {
+      const tested = await client.testZhihuAssistant();
+      zhihuBusy = false;
+      if (tested?.ok && tested.data) {
+        const data = tested.data;
+        zhihuState = { ...zhihuState, ...(saved?.data || {}), lastTest: data };
+        renderZhihuCard();
+        setZhihuResult(
+          data.ok
+            ? `连接成功${data.remaining != null ? ` · 剩余额度 ${data.remaining}` : ""}${data.latencyMs != null ? `（${data.latencyMs}ms）` : ""}`
+            : `${data.message || "连接失败"}${data.errorCode ? `（${data.errorCode}）` : ""}`,
+          data.ok ? "ok" : "error",
+        );
+      } else {
+        renderZhihuCard();
+        setZhihuResult(errorMessage(tested, "连接测试失败"), "error");
+      }
+      return;
+    }
+    zhihuBusy = false;
+    renderZhihuCard();
+    setZhihuResult(action === "disable" ? "已停用：普通聊天继续使用 GLM。" : "已启用。", "ok");
   }
 
   function renderList() {

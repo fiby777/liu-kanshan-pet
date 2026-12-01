@@ -224,6 +224,15 @@ export function buildQuality(task = {}) {
     failedAnalyses: Object.values(analyses).filter((row) => row && row.status === "failed").length,
   };
 
+  // 阶段四十五 P1：把“全文/部分/仅摘要”的缺口直接写进 warnings，
+  // 避免报告读者把“来源数还行”误读成“证据充分”。
+  const sourceNotes = [];
+  if (counts.total === 0) {
+    sourceNotes.push("没有采集到任何来源。");
+  } else if (counts.full === 0) {
+    sourceNotes.push(`没有获取到完整正文（全文 ${counts.full}、部分 ${counts.partial}、仅摘要 ${counts.summary}）。`);
+  }
+
   const completeness = buildCompleteness(task, counts);
   const evidenceReliability = buildEvidenceReliability(task, references, evidence);
   const topicCoverage = buildTopicCoverage(task, sources, analyses, evidence);
@@ -273,7 +282,7 @@ export function buildQuality(task = {}) {
     overall,
     score: overall.score,
     qualityLabel: overall.label,
-    warnings: [...completeness.reasons, ...evidenceReliability.reasons, ...topicCoverage.reasons, ...overall.warnings],
+    warnings: [...completeness.reasons, ...evidenceReliability.reasons, ...topicCoverage.reasons, ...overall.warnings, ...sourceNotes],
   };
 }
 

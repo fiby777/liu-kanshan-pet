@@ -10,6 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
+import { IS_WINDOWS, restrictFileToCurrentUser, verifyAcl } from "./windows-acl.js";
+
 export const AUTH_HEADER = "x-lks-token";
 
 function ensureDir(dir) {
@@ -32,10 +34,28 @@ function readToken(file) {
   }
 }
 
+/** 旧版本或迁移来的 Token 可能仍继承目录 ACL：幂等收紧一次，失败直接抛错。 */
+function ensureTokenAcl(file) {
+  if (!IS_WINDOWS) return;
+  const verdict = verifyAcl(file);
+  if (verdict.ok) return;
+  restrictFileToCurrentUser(file);
+}
+
 function extensionIdOf(origin) {
   if (typeof origin !== "string") return null;
   const match = /^chrome-extension:\/\/([a-p]{32})$/i.exec(origin.trim());
   return match ? match[1].toLowerCase() : null;
+}
+
+function readTrustedIds(file) {
+  try {
+    const data = JSON.parse(fs.readFileSync(file, "utf8"));
+    const ids = Array.isArray(data?.ids) ? data.ids : [];
+    return ids.filter((item) => /^[a-p]{32}$/i.test(String(item))).map((item) => String(item).toLowerCase()).slice(-10);
+  } catch {
+    return [];
+  }
 }
 
 export function createLocalAuth(options = {}) {
@@ -47,11 +67,47 @@ export function createLocalAuth(options = {}) {
     ? options.allowedExtensionIds.map((item) => String(item).toLowerCase())
     : [];
   let token = options.token || readToken(file);
+  // 启动时立即校验/收紧已有 Token 文件的 ACL（旧版本创建的文件可能仍继承目录权限）。
+  if (token) ensureTokenAcl(file);
+  // 阶段四十五 P1：扩展 Origin 采用“显式白名单优先，否则首次配对信任（TOFU）”。
+  // 只信任真正完成过配对的扩展 ID，避免任意 chrome-extension:// 直接调用本机 API。
+  const trustFile = path.join(dataDir, "extension-origins.json");
+  let trustedIds = readTrustedIds(trustFile);
+  function trust(extensionId) {
+    if (!extensionId || trustedIds.includes(extensionId)) return;
+    trustedIds = [...trustedIds, extensionId].slice(-10);
+    try {
+      atomicWrite(trustFile, JSON.stringify({ ids: trustedIds, updatedAt: now() }, null, 2));
+    } catch (error) {
+      logger?.warn?.("扩展信任记录写入失败", { message: error?.message ?? String(error) });
+    }
+  }
+  /**
+   * 返回 "allow"（可直接访问）、"bootstrap"（只允许配对接口）或 "deny"。
+   * - 配置了 ALLOWED_EXTENSION_IDS：只认这份白名单；
+   * - 未配置但有已配对记录：只认这些 ID，新扩展只能先走配对；
+   * - 都没有（首次启动）：允许配对，其余请求一律拒绝。
+   */
+  function extensionOriginDecision(origin) {
+    const extensionId = extensionIdOf(origin);
+    if (!extensionId) return "deny";
+    if (allowedExtensionIds.length > 0) return allowedExtensionIds.includes(extensionId) ? "allow" : "deny";
+    if (trustedIds.length > 0) return trustedIds.includes(extensionId) ? "allow" : "bootstrap";
+    return "bootstrap";
+  }
+  function trustedExtensionIds() {
+    return [...trustedIds];
+  }
 
   function ensureToken() {
-    if (token) return token;
+    if (token) {
+      ensureTokenAcl(file);
+      return token;
+    }
     token = `lks_${crypto.randomBytes(32).toString("hex")}`;
     atomicWrite(file, token);
+    // 创建后立即收紧 ACL；失败直接抛错，绝不静默保留继承来的宽松权限。
+    restrictFileToCurrentUser(file);
     return token;
   }
 
@@ -70,6 +126,7 @@ export function createLocalAuth(options = {}) {
       throw error;
     }
     const value = ensureToken();
+    if (allowedExtensionIds.length === 0) trust(extensionId);
     logger?.info?.("本地扩展配对成功", { extensionId, at: now() });
     return { token: value, pairedAt: now() };
   }
@@ -87,8 +144,14 @@ export function createLocalAuth(options = {}) {
   }
 
   function status() {
-    return { enabled: true, paired: Boolean(token), tokenFile: "api-token" };
+    return {
+      enabled: true,
+      paired: Boolean(token),
+      tokenFile: "api-token",
+      trustedExtensionIds: [...trustedIds],
+      extensionIdAllowlistConfigured: allowedExtensionIds.length > 0,
+    };
   }
 
-  return { ensureToken, pair, middleware, status, file };
+  return { ensureToken, pair, middleware, status, file, extensionOriginDecision, trustedExtensionIds };
 }

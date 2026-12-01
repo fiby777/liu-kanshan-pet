@@ -32,6 +32,23 @@ async function startMockAgentCore(options = {}) {
   let summaryMode = options.summaryMode || "glm";
   let readingMode = options.readingMode || "ok";
   let zhihuMode = options.zhihuMode || "ok";
+  let zhihuAssistantState = null;
+  function zhihuAssistantPayload() {
+  if (!zhihuAssistantState) zhihuAssistantState = { configured: false, enabled: false, credentialId: "", lastTest: null };
+  return {
+    configured: Boolean(zhihuAssistantState.configured),
+    enabled: Boolean(zhihuAssistantState.enabled),
+    available: Boolean(zhihuAssistantState.configured && zhihuAssistantState.enabled),
+    source: zhihuAssistantState.configured ? "ui" : "none",
+    hasSecret: Boolean(zhihuAssistantState.configured),
+    envCompatible: true,
+    credentialId: zhihuAssistantState.credentialId,
+    credentialStoreAvailable: true,
+    model: "zhida-fast-1p5",
+    lastTest: zhihuAssistantState.lastTest,
+  };
+}
+
   let memoryMode = options.memoryMode || "ok";
   let memoryResponse = options.memoryResponse || null;
   let chatResponse = options.chatResponse || null;
@@ -259,6 +276,39 @@ async function startMockAgentCore(options = {}) {
       } else {
         sendJson(200, { success: true, data: { configured: true, verified: true, message: "连接成功" } });
       }
+      return;
+    }
+    if (req.url === "/zhihu/assistant" && req.method === "GET") {
+      sendJson(200, { success: true, data: zhihuAssistantPayload() });
+      return;
+    }
+    if (req.url === "/zhihu/assistant" && req.method === "POST") {
+      const secret = typeof payload?.accessSecret === "string" ? payload.accessSecret.trim() : "";
+      if (secret && secret.length < 8) {
+        sendJson(400, { success: false, error: { code: "INVALID_REQUEST", message: "Access Secret 长度不正确" } });
+        return;
+      }
+      if (secret) {
+        zhihuAssistantState = { configured: true, enabled: true, credentialId: "cred_mock", lastTest: null };
+      } else if (typeof payload?.enabled === "boolean" && zhihuAssistantState) {
+        zhihuAssistantState.enabled = payload.enabled;
+      } else if (typeof payload?.enabled === "boolean") {
+        zhihuAssistantState = { configured: false, enabled: payload.enabled, credentialId: "", lastTest: null };
+      }
+      sendJson(200, { success: true, data: zhihuAssistantPayload() });
+      return;
+    }
+    if (req.url === "/zhihu/assistant/test" && req.method === "POST") {
+      if (!zhihuAssistantState?.configured) {
+        sendJson(200, { success: true, data: { ok: false, status: "CONFIG_INCOMPLETE", configured: false, errorCode: "CONFIG_INCOMPLETE", message: "尚未配置知乎直答", latencyMs: 0 } });
+        return;
+      }
+      if (!zhihuAssistantState.enabled) {
+        sendJson(200, { success: true, data: { ok: false, status: "DISABLED", configured: true, errorCode: "DISABLED", message: "知乎直答已在模型中心停用", latencyMs: 0 } });
+        return;
+      }
+      const record = zhihuAssistantState.lastTest = { ok: true, status: "CONNECTED", errorCode: null, latencyMs: 120, testedAt: Date.now(), remaining: 42 };
+      sendJson(200, { success: true, data: { ...record, configured: true, message: "知乎直答连接成功", remaining: 42 } });
       return;
     }
     if (req.url === "/models/glm-key" && req.method === "DELETE") {

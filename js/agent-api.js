@@ -1040,6 +1040,23 @@
     return modelRequest("models-glm-key-delete", {}, MODEL_MUTATE_TIMEOUT_MS);
   }
 
+  async function getZhihuAssistant() {
+    return modelRequest("zhihu-assistant-status", {}, MODEL_LIST_TIMEOUT_MS);
+  }
+
+  async function saveZhihuAssistant(payload) {
+    const body = payload && typeof payload === "object" ? payload : {};
+    const next = {};
+    if (typeof body.accessSecret === "string" && body.accessSecret.trim()) next.accessSecret = body.accessSecret.trim();
+    if (typeof body.enabled === "boolean") next.enabled = body.enabled;
+    if (!next.accessSecret && next.enabled === undefined) return makeError("INVALID_PARAMS", "没有需要保存的配置。");
+    return modelRequest("zhihu-assistant-save", next, MODEL_TEST_TIMEOUT_MS);
+  }
+
+  async function testZhihuAssistant() {
+    return modelRequest("zhihu-assistant-test", {}, MODEL_TEST_TIMEOUT_MS);
+  }
+
   async function getModelRouting() {
     return modelRequest("models-routing-get", {}, MODEL_LIST_TIMEOUT_MS);
   }
@@ -1344,6 +1361,9 @@
     getAgentTask,
     cancelAgentTask,
     listModels,
+    getZhihuAssistant,
+    saveZhihuAssistant,
+    testZhihuAssistant,
     createModel,
     updateModel,
     deleteModel,

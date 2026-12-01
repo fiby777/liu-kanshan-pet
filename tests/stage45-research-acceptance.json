@@ -1,195 +1,296 @@
 {
-  "testedAt": "2026-12-01T06:20:03.339Z",
-  "source": "只读汇总（任务由 /research 真实执行生成，未触发新模型调用）",
-  "model": "glm-4-flash",
-  "total": 3,
-  "completed": 3,
-  "partial": 3,
-  "avgElapsedMs": 495177,
-  "results": [
+  "generatedAt": "2026-12-01T09:15:01.824Z",
+  "tasks": [
     {
       "key": "basic",
       "label": "基础研究",
-      "taskId": "research_81b154c73dbe4964962c9210",
-      "status": "completed",
-      "completion": "partial",
-      "elapsedMs": 541850,
-      "createdAt": "2026-12-01T05:53:34.431Z",
-      "updatedAt": "2026-12-01T06:02:36.281Z",
-      "stepCount": 0,
-      "failedSteps": 0,
-      "sources": 2,
-      "sourcesWithUrl": 2,
-      "sourceTypeCount": {
-        "community": 2
+      "query": "人工智能 Agent 的基本概念、核心技术和主要应用",
+      "taskId": "research_2e92a7aac3b14fe9b5054862",
+      "startAckMs": 41,
+      "finishedMs": 720995,
+      "summary": {
+        "status": "generating_report",
+        "completion": "complete",
+        "partialReasons": [],
+        "elapsedMs": null,
+        "stepCount": 0,
+        "failedSteps": 0,
+        "sources": 6,
+        "sourcesWithUrl": 6,
+        "sourcesWithContent": 4,
+        "contentStatus": {
+          "PARTIAL_TEXT": 3,
+          "SUMMARY_ONLY": 2,
+          "FULL_TEXT": 1
+        },
+        "independentUrls": 6,
+        "providers": {
+          "zhihu": 3,
+          "web": 3
+        },
+        "sourceTypes": {
+          "community": 5,
+          "unknown": 1
+        },
+        "analyses": 6,
+        "reportSections": 0,
+        "reportLength": 0,
+        "references": 0,
+        "evidence": 0,
+        "evidenceVerified": 0,
+        "citationChecks": {
+          "checked": null,
+          "verified": null,
+          "missingExcerpt": null,
+          "excerptMismatch": null
+        },
+        "qualityScore": null,
+        "qualityMissing": [],
+        "viewpoints": 0,
+        "conflicts": 0,
+        "gaps": 19,
+        "stopReason": null
       },
-      "sourceStatusCount": {
-        "unknown": 2
-      },
-      "references": 2,
-      "referencesVerified": 2,
-      "referencesChecked": 2,
-      "evidence": 2,
-      "evidenceVerified": 2,
-      "citationChecks": {
-        "checked": 2,
-        "verified": 2,
-        "missingExcerpt": 0,
-        "excerptMismatch": 0,
-        "contentUnavailable": 0
-      },
-      "qualityScore": 65,
-      "qualityStatus": "partial",
-      "qualityGrade": "基本可用",
-      "viewpoints": 4,
-      "relations": 6,
-      "conflicts": 0,
-      "gaps": 9,
-      "reportTextLength": 19,
-      "partialReasons": [
-        [
-          {
-            "code": "source_partial",
-            "reason": "2 条来源只有部分正文或摘要。",
-            "severity": "medium"
-          },
-          {
-            "code": "sections_optional_insufficient",
-            "reason": "1 个可选章节内容不足：unsolved。",
-            "severity": "low"
-          }
-        ],
-        true,
-        "medium"
+      "evidenceSources": [
+        {
+          "title": "Agent:一个综述 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2028867937277162870",
+          "type": "community",
+          "status": "",
+          "contentLength": 1131
+        },
+        {
+          "title": "大模型笔记:Agent核心术语汇总 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1986394978998568819",
+          "type": "community",
+          "status": "",
+          "contentLength": 1037
+        },
+        {
+          "title": "AI Agent不是聊天机器人——重新理解\"智能体\"的本质与边界 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2038655818967537252",
+          "type": "community",
+          "status": "",
+          "contentLength": 1044
+        },
+        {
+          "title": "什么是AI Agent ？AI Agent 综述，看这一篇就够了！ - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1895877953453265781",
+          "type": "community",
+          "status": "",
+          "contentLength": 83
+        },
+        {
+          "title": "一文讲清 智能 体（AI Agent ），这是一篇不得不看的干货总结！",
+          "url": "https://zhuanlan.zhihu.com/p/1918763414857159516",
+          "type": "community",
+          "status": "",
+          "contentLength": 71
+        },
+        {
+          "title": "AI Agent ( 智能 体) 教程 | 菜鸟教程",
+          "url": "https://www.runoob.com/ai-agent/ai-agent-tutorial.html",
+          "type": "unknown",
+          "status": "",
+          "contentLength": 8049
+        }
       ],
-      "adaptiveRounds": 0,
-      "stopReason": "no_new_queries"
+      "verdict": "PARTIAL"
     },
     {
       "key": "viewpoints",
       "label": "多观点研究",
-      "taskId": "research_2405f742e1664d6c8d16346d",
-      "status": "completed",
-      "completion": "partial",
-      "elapsedMs": 755025,
-      "createdAt": "2026-12-01T06:02:37.066Z",
-      "updatedAt": "2026-12-01T06:15:12.091Z",
-      "stepCount": 0,
-      "failedSteps": 0,
-      "sources": 2,
-      "sourcesWithUrl": 2,
-      "sourceTypeCount": {
-        "community": 2
+      "query": "AI Agent 是否会改变传统软件开发模式，支持和反对的观点及各自依据",
+      "taskId": "research_76fa71f124d442aa972b4814",
+      "startAckMs": 35,
+      "finishedMs": 722911,
+      "summary": {
+        "status": "generating_report",
+        "completion": "complete",
+        "partialReasons": [],
+        "elapsedMs": null,
+        "stepCount": 0,
+        "failedSteps": 0,
+        "sources": 6,
+        "sourcesWithUrl": 6,
+        "sourcesWithContent": 6,
+        "contentStatus": {
+          "PARTIAL_TEXT": 6
+        },
+        "independentUrls": 6,
+        "providers": {
+          "zhihu": 6
+        },
+        "sourceTypes": {
+          "community": 6
+        },
+        "analyses": 6,
+        "reportSections": 0,
+        "reportLength": 0,
+        "references": 0,
+        "evidence": 0,
+        "evidenceVerified": 0,
+        "citationChecks": {
+          "checked": null,
+          "verified": null,
+          "missingExcerpt": null,
+          "excerptMismatch": null
+        },
+        "qualityScore": null,
+        "qualityMissing": [],
+        "viewpoints": 0,
+        "conflicts": 0,
+        "gaps": 24,
+        "stopReason": null
       },
-      "sourceStatusCount": {
-        "unknown": 2
-      },
-      "references": 2,
-      "referencesVerified": 2,
-      "referencesChecked": 2,
-      "evidence": 2,
-      "evidenceVerified": 2,
-      "citationChecks": {
-        "checked": 2,
-        "verified": 2,
-        "missingExcerpt": 0,
-        "excerptMismatch": 0,
-        "contentUnavailable": 0
-      },
-      "qualityScore": 74,
-      "qualityStatus": "partial",
-      "qualityGrade": "基本可用",
-      "viewpoints": 8,
-      "relations": 28,
-      "conflicts": 0,
-      "gaps": 12,
-      "reportTextLength": 19,
-      "partialReasons": [
-        [
-          {
-            "code": "source_partial",
-            "reason": "2 条来源只有部分正文或摘要。",
-            "severity": "medium"
-          },
-          {
-            "code": "sections_optional_insufficient",
-            "reason": "1 个可选章节内容不足：unsolved。",
-            "severity": "low"
-          }
-        ],
-        true,
-        "medium"
+      "evidenceSources": [
+        {
+          "title": "当软件开始为 AI Agent 而设计 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2103882708279735287",
+          "type": "community",
+          "status": "",
+          "contentLength": 1030
+        },
+        {
+          "title": "Agent 正在重塑软件工程:AI 架构师的第一性原理推演 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2045815737810522871",
+          "type": "community",
+          "status": "",
+          "contentLength": 1017
+        },
+        {
+          "title": "传统软件的开发范式已不再适用agent开发了 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2078758601938691058",
+          "type": "community",
+          "status": "",
+          "contentLength": 429
+        },
+        {
+          "title": "为什么 Agent 是下一代人机交互的关键?一文看懂 Agent、传统编程与 Workflow 的本质区别 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1987101754261780132",
+          "type": "community",
+          "status": "",
+          "contentLength": 1050
+        },
+        {
+          "title": "从Copilot到Agent,编程范式迁移,程序员这行要被颠覆了吗? - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2001314859225202895",
+          "type": "community",
+          "status": "",
+          "contentLength": 1043
+        },
+        {
+          "title": "ChatGPT四周年(上):AI已经改变了世界 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2111135227053659616",
+          "type": "community",
+          "status": "",
+          "contentLength": 1047
+        }
       ],
-      "adaptiveRounds": 0,
-      "stopReason": "no_new_queries"
+      "verdict": "PARTIAL"
     },
     {
       "key": "deep",
       "label": "深度知识探索",
-      "taskId": "research_0a25924a385447f589336e57",
-      "status": "completed",
-      "completion": "partial",
-      "elapsedMs": 188657,
-      "createdAt": "2026-12-01T06:14:40.227Z",
-      "updatedAt": "2026-12-01T06:17:48.884Z",
-      "stepCount": 0,
-      "failedSteps": 0,
-      "sources": 2,
-      "sourcesWithUrl": 2,
-      "sourceTypeCount": {
-        "community": 2
+      "query": "大模型 Agent 的工具调用、上下文管理和任务规划之间的关系与值得进一步学习的知识点",
+      "taskId": "research_7efb874811064963ba1ca8ea",
+      "startAckMs": 122,
+      "finishedMs": 444284,
+      "summary": {
+        "status": "completed",
+        "completion": "partial",
+        "partialReasons": [],
+        "elapsedMs": null,
+        "stepCount": 0,
+        "failedSteps": 0,
+        "sources": 7,
+        "sourcesWithUrl": 7,
+        "sourcesWithContent": 5,
+        "contentStatus": {
+          "PARTIAL_TEXT": 4,
+          "SUMMARY_ONLY": 2,
+          "FULL_TEXT": 1
+        },
+        "independentUrls": 7,
+        "providers": {
+          "zhihu": 4,
+          "web": 3
+        },
+        "sourceTypes": {
+          "community": 6,
+          "unknown": 1
+        },
+        "analyses": 7,
+        "reportSections": 14,
+        "reportLength": 53,
+        "references": 7,
+        "evidence": 1,
+        "evidenceVerified": 0,
+        "citationChecks": {
+          "checked": 7,
+          "verified": 0,
+          "missingExcerpt": 5,
+          "excerptMismatch": 0
+        },
+        "qualityScore": 58,
+        "qualityMissing": [],
+        "viewpoints": 0,
+        "conflicts": 0,
+        "gaps": 11,
+        "stopReason": null
       },
-      "sourceStatusCount": {
-        "unknown": 2
-      },
-      "references": 2,
-      "referencesVerified": 0,
-      "referencesChecked": 2,
-      "evidence": 1,
-      "evidenceVerified": 0,
-      "citationChecks": {
-        "checked": 2,
-        "verified": 0,
-        "missingExcerpt": 0,
-        "excerptMismatch": 0,
-        "contentUnavailable": 0
-      },
-      "qualityScore": 54,
-      "qualityStatus": "low",
-      "qualityGrade": "质量偏低",
-      "viewpoints": 3,
-      "relations": 3,
-      "conflicts": 0,
-      "gaps": 7,
-      "reportTextLength": 19,
-      "partialReasons": [
-        [
-          {
-            "code": "source_partial",
-            "reason": "2 条来源只有部分正文或摘要。",
-            "severity": "medium"
-          },
-          {
-            "code": "citations_unverified",
-            "reason": "2 条引用均未通过逐字校验。",
-            "severity": "medium"
-          },
-          {
-            "code": "evidence_insufficient",
-            "reason": "证据可信度低于 40 分。",
-            "severity": "medium"
-          },
-          {
-            "code": "sections_optional_insufficient",
-            "reason": "1 个可选章节内容不足：limitations。",
-            "severity": "low"
-          }
-        ],
-        true,
-        "medium"
+      "evidenceSources": [
+        {
+          "title": "AI Agent实战笔记 | 第一章 Agent系统架构总览 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2108947145994790422",
+          "type": "community",
+          "status": "",
+          "contentLength": 1014
+        },
+        {
+          "title": "深度拆解 Agent Harness 架构:从组件到底层机制 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2107540367084209662",
+          "type": "community",
+          "status": "",
+          "contentLength": 1051
+        },
+        {
+          "title": "Agent 到底要学什么:吃透 Model+Harness、MCP 与 Skills,拼出科研 AI 系统,完整学习路径就这 30 章 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2108604980991214626",
+          "type": "community",
+          "status": "",
+          "contentLength": 1107
+        },
+        {
+          "title": "7000长文：一文读懂 Agent ， 大模型 的下一站 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/678046050",
+          "type": "community",
+          "status": "",
+          "contentLength": 76
+        },
+        {
+          "title": "一文看完 大模型Agent 技术 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1918573796782240098",
+          "type": "community",
+          "status": "",
+          "contentLength": 72
+        },
+        {
+          "title": "大模型Agent 搭建完整指南：从基础到实战，一篇就够了 ...",
+          "url": "https://blog.csdn.net/2401_85325726/article/details/157763965",
+          "type": "unknown",
+          "status": "",
+          "contentLength": 24237
+        },
+        {
+          "title": "从\"会说话\"到\"会干活\":Agent到底跟大模型、RAG差在哪 - 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/2099796187289216495",
+          "type": "community",
+          "status": "",
+          "contentLength": 1158
+        }
       ],
-      "adaptiveRounds": 0,
-      "stopReason": "no_new_queries"
+      "verdict": "PASS"
     }
   ]
 }

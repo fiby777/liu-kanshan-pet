@@ -1,0 +1,90 @@
+{
+  "at": "2026-12-01T11:20:42.958Z",
+  "taskId": "research_b22a6ec88513430da6255dde",
+  "question": "大模型 Agent 的工具调用架构与主要争议",
+  "durationMs": 332300,
+  "status": "completed",
+  "completion": "partial",
+  "sources": [
+    {
+      "provider": null,
+      "sourceType": "community",
+      "contentStatus": "SUMMARY_ONLY",
+      "url": "https://zhuanlan.zhihu.com/p/678046050",
+      "contentRef": null
+    },
+    {
+      "provider": null,
+      "sourceType": "community",
+      "contentStatus": "SUMMARY_ONLY",
+      "url": "https://zhuanlan.zhihu.com/p/1918573796782240098",
+      "contentRef": null
+    },
+    {
+      "provider": null,
+      "sourceType": "unknown",
+      "contentStatus": "FULL_TEXT",
+      "url": "https://blog.csdn.net/2401_85325726/article/details/157763965",
+      "contentRef": "6cbfd6bbb38964245b06f372cb33e0a2584d9377040f8665febfec5fc9627a47"
+    },
+    {
+      "provider": null,
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "url": "https://zhuanlan.zhihu.com/p/2107540367084209662",
+      "contentRef": "4add462c4e8d722af03668aa725c8c3c8707deefafdefc4c964dc686274bb431"
+    },
+    {
+      "provider": null,
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "url": "https://zhuanlan.zhihu.com/p/2098454301756617959",
+      "contentRef": "3a5250d103443384b33b8a7ebbc025d447cf920d3f65e328fb769137ec4c0edf"
+    },
+    {
+      "provider": null,
+      "sourceType": "community",
+      "contentStatus": "PARTIAL_TEXT",
+      "url": "https://zhuanlan.zhihu.com/p/2098720944680333653",
+      "contentRef": "292436ba9369cbc4cdb366986526253a11c575ff9ae9e96f0c7be818399d3c96"
+    }
+  ],
+  "analyses": 6,
+  "evidence": 19,
+  "evidenceVerified": 0,
+  "citationChecks": {
+    "checked": 6,
+    "verified": 1,
+    "unverified": 5,
+    "missing_source": 0,
+    "missing_excerpt": 1,
+    "content_unavailable": 1,
+    "excerpt_mismatch": 0,
+    "url_mismatch": 0,
+    "excerpt_hidden": 0,
+    "invalid_source_id": 0,
+    "summary_only_source": 1,
+    "unsupported_content_type": 3,
+    "excerpt_borrowed": 0,
+    "evidence_checked": 4,
+    "evidence_hidden": 0,
+    "evidence_verified": 0,
+    "evidence_unverified": 4,
+    "evidence_missing_source": 0,
+    "evidence_missing_evidence": 0,
+    "evidence_invalid_source_id": 0
+  },
+  "references": 6,
+  "quality": {
+    "score": 24,
+    "status": "low",
+    "label": "证据不足",
+    "heuristic": true,
+    "algorithm": "stage40-quality-v2",
+    "warnings": [
+      "证据可信度很低，综合分被限制。"
+    ]
+  },
+  "gaps": 23,
+  "rounds": 0
+}

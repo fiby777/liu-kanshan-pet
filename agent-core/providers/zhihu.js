@@ -23,6 +23,41 @@ import { LIMITS, ZHIHU } from "../config.js";
 
 const PROVIDER = "zhihu";
 
+/**
+ * 阶段四十六：知乎直答作为“可选辅助服务”的运行时配置。
+ *
+ * 背景：知乎直答此前只认 .env 的 ZHIHU_ACCESS_SECRET，模型中心无法配置/停用。
+ * 这里提供进程内可变值：
+ * - runtimeSecret 由模型中心保存（DPAPI 凭证）后注入，优先于环境变量；
+ * - runtimeEnabled=false 时 Provider 直接判定未配置，聊天链会跳过它并如实降级；
+ * - 环境变量始终保留为兜底，兼容既有的 .env 配置。
+ */
+let runtimeSecret = "";
+let runtimeEnabled = true;
+
+export function setRuntimeZhihuSecret(value) {
+  runtimeSecret = String(value ?? "").trim();
+  return runtimeSecret.length > 0;
+}
+
+export function hasRuntimeZhihuSecret() {
+  return runtimeSecret.length > 0;
+}
+
+export function clearRuntimeZhihuSecret() {
+  runtimeSecret = "";
+}
+
+export function setRuntimeZhihuEnabled(value) {
+  runtimeEnabled = Boolean(value);
+  return runtimeEnabled;
+}
+
+export function isRuntimeZhihuEnabled() {
+  return runtimeEnabled;
+}
+
+
 /** 尽力把响应当成 JSON 解析；失败返回 null，由调用方按错误类型处理。 */
 function tryParseJson(raw) {
   if (typeof raw !== "string" || raw.trim() === "") return null;
@@ -55,10 +90,22 @@ export function createZhihuProvider(options = {}) {
     });
   }
 
+  /** 当前生效密钥：模型中心保存的运行时密钥优先，其次环境变量。 */
+  function effectiveSecret() {
+    return runtimeSecret || String(accessSecret || "").trim();
+  }
+
   function assertConfigured() {
-    if (!accessSecret || String(accessSecret).trim() === "") {
+    if (!runtimeEnabled) {
       throw new AppError(
-        "知乎直答未配置：缺少环境变量 ZHIHU_ACCESS_SECRET",
+        "知乎直答已在模型中心停用",
+        ERROR_CODES.PROVIDER_NOT_CONFIGURED,
+        { provider: PROVIDER, disabled: true },
+      );
+    }
+    if (!effectiveSecret()) {
+      throw new AppError(
+        "知乎直答未配置：缺少辅助服务密钥",
         ERROR_CODES.PROVIDER_NOT_CONFIGURED,
         { provider: PROVIDER },
       );
@@ -69,7 +116,7 @@ export function createZhihuProvider(options = {}) {
   function buildHeaders() {
     return {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${accessSecret}`,
+      Authorization: `Bearer ${effectiveSecret()}`,
       "X-Request-Timestamp": Math.floor(now() / 1000).toString(),
     };
   }
@@ -318,7 +365,7 @@ export function createZhihuProvider(options = {}) {
     complete: async ({ messages, signal, timeoutMs } = {}) =>
       chat({ messages, signal, rawText: true, timeoutMs }),
     getQuota,
-    isConfigured: () => Boolean(accessSecret && String(accessSecret).trim() !== ""),
+    isConfigured: () => runtimeEnabled && Boolean(effectiveSecret()),
   };
 }
 

@@ -8,8 +8,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const BASE = "http://127.0.0.1:3210";
+const BASE = process.env.LKS_BASE || "http://127.0.0.1:3210";
 async function readToken() {
   const response = await fetch(`${BASE}/security/pair`, {
     method: "POST",
@@ -20,7 +21,8 @@ async function readToken() {
   return payload?.data?.token || "";
 }
 const token = await readToken();
-const OUT = path.resolve(process.cwd(), "..", "tests", "stage45-research-acceptance.json");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.resolve(HERE, "..", "..", "tests", "stage45-research-acceptance.json");
 const TERMINAL = new Set(["completed", "partial", "failed", "cancelled"]);
 
 const TASKS = [
@@ -28,19 +30,19 @@ const TASKS = [
     key: "basic",
     label: "基础研究",
     query: "人工智能 Agent 的基本概念、核心技术和主要应用",
-    maxSources: 4,
+    maxSources: 6,
   },
   {
     key: "viewpoints",
     label: "多观点研究",
     query: "AI Agent 是否会改变传统软件开发模式，支持和反对的观点及各自依据",
-    maxSources: 4,
+    maxSources: 6,
   },
   {
     key: "deep",
     label: "深度知识探索",
     query: "大模型 Agent 的工具调用、上下文管理和任务规划之间的关系与值得进一步学习的知识点",
-    maxSources: 4,
+    maxSources: 8,
   },
 ];
 
@@ -86,6 +88,17 @@ function summarizeTask(task) {
     sources: sources.length,
     sourcesWithUrl: sources.filter((item) => /^https?:\/\//i.test(item.url || "")).length,
     sourcesWithContent: sources.filter((item) => Number(item.contentLength || item.textLength || 0) > 200).length,
+    contentStatus: sources.reduce((acc, item) => {
+      const key = item.contentStatus || "UNKNOWN";
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {}),
+    independentUrls: new Set(sources.map((item) => String(item.url || "")).filter(Boolean)).size,
+    providers: sources.reduce((acc, item) => {
+      const key = item.sourceProvider || "unknown";
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {}),
     sourceTypes: sources.reduce((acc, item) => {
       const type = item.sourceType || "unknown";
       acc[type] = (acc[type] || 0) + 1;

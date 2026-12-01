@@ -43,16 +43,29 @@ function urlKeyOf(value) {
   }
 }
 
-function verifiedExcerptOf(evidenceChain, sourceId) {
+function evidenceSourceIdsOf(item) {
+  if (!item || typeof item !== "object") return [];
+  const raw = [item.sourceId, ...(item.supportingSourceIds || []), ...(item.opposingSourceIds || []), ...(item.sourceIds || [])];
+  return [...new Set(raw.map((value) => String(value || "").trim()).filter(Boolean))];
+}
+
+// P1：引用摘录优先取“已验证”的证据摘录；没有已验证摘录时退回到证据链上真实存在的摘录，
+// 由统一校验再判定它能不能核实。此前只在 verified 时借用，导致引用永远拿不到摘录、
+// 全部落成 missing_excerpt——那是信息丢失，不是更严格。
+export function evidenceExcerptOf(evidenceChain, sourceIds) {
+  const wanted = new Set((Array.isArray(sourceIds) ? sourceIds : [sourceIds]).map((value) => String(value || "").trim()).filter(Boolean));
   const list = Array.isArray(evidenceChain) ? evidenceChain : [];
+  let fallback = { excerpt: "", evidenceId: "", verified: false };
   for (const item of list) {
-    if (!item || String(item.sourceId || "") !== String(sourceId || "")) continue;
-    if (item.verificationStatus !== "verified") continue;
+    const ids = evidenceSourceIdsOf(item);
+    if (!ids.some((id) => wanted.has(id))) continue;
     const excerpt = text(item.excerpt, 300);
     if (!excerpt) continue;
-    return { excerpt, evidenceId: text(item.evidenceId || item.id, 80) };
+    const record = { excerpt, evidenceId: text(item.evidenceId || item.id, 80) };
+    if (item.verificationStatus === "verified") return { ...record, verified: true };
+    if (!fallback.excerpt) fallback = { ...record, verified: false };
   }
-  return { excerpt: "", evidenceId: "" };
+  return fallback;
 }
 
 /**
@@ -91,7 +104,8 @@ export function buildDeterministicReferences({
       byId.set(sourceId, duplicate);
       continue;
     }
-    const verified = verifiedExcerptOf(evidenceChain, sourceId);
+    // 证据条目可能挂 id、URL 或 canonical id，这里把三种标识都作为匹配键。
+    const borrow = evidenceExcerptOf(evidenceChain, [sourceId, url, text(source.canonicalSourceId, 40)]);
     const reference = {
       sourceId,
       title: text(source.title || hostOf(url), 240),
@@ -103,12 +117,13 @@ export function buildDeterministicReferences({
       contentStatus: text(source.contentStatus, 40),
       canonicalSourceId: text(source.canonicalSourceId, 40),
       retrievedAt: text(source.retrievedAt || source.fetchedAt, 40),
-      excerpt: verified.excerpt,
-      excerptLength: verified.excerpt.length,
-      excerptOrigin: verified.excerpt ? "verified_evidence" : "",
-      excerptEvidenceId: verified.evidenceId,
-      verificationStatus: verified.excerpt ? "verified" : "unverified",
-      verificationReason: verified.excerpt ? "exact_excerpt" : "missing_excerpt",
+      excerpt: borrow.excerpt,
+      excerptLength: borrow.excerpt.length,
+      excerptOrigin: borrow.excerpt ? (borrow.verified ? "verified_evidence" : "evidence_chain") : "",
+      excerptEvidenceId: borrow.evidenceId,
+      // 只有证据链上已判 verified 的摘录才预标 verified；其余留给 unifyReportEvidence 复核。
+      verificationStatus: borrow.verified ? "verified" : "unverified",
+      verificationReason: borrow.verified ? "exact_excerpt" : borrow.excerpt ? "pending_verification" : "missing_excerpt",
     };
     byUrl.set(key, reference);
     byId.set(sourceId, reference);

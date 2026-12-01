@@ -491,10 +491,28 @@ async function requestAgentCore({ requestId, path, method = "GET", body, timeout
     };
 
     let token = await readLocalToken();
-    let response = await fetch(`${API_BASE}${path}`, makeInit(token));
-    if (response.status === 401 && path !== "/security/pair") {
-      token = await pairAgentCore();
-      if (token) response = await fetch(`${API_BASE}${path}`, makeInit(token));
+    let response = null;
+    const send = async (value) => {
+      try {
+        return { response: await fetch(`${API_BASE}${path}`, makeInit(value)), error: null };
+      } catch (error) {
+        return { response: null, error };
+      }
+    };
+    let attempt = await send(token);
+    response = attempt.response;
+    // 网络层失败（含 CORS 拒绝：扩展尚未被本机服务信任时浏览器直接拦掉响应）与 401
+    // 都重新配对一次再重试，避免“信任记录里只有别的扩展”导致永久 403。
+    if (path !== "/security/pair" && (attempt.error || response?.status === 401)) {
+      const fresh = await pairAgentCore();
+      if (fresh) {
+        token = fresh;
+        attempt = await send(token);
+        response = attempt.response;
+      }
+    }
+    if (!response) {
+      return failure("NETWORK_ERROR", "无法连接 Agent Core（可能未启动或来源未被允许）。", { cause: String(attempt.error && attempt.error.message || attempt.error) });
     }
     const raw = await response.text();
 
@@ -648,6 +666,35 @@ async function handleModelGlmKey(requestId, payload) {
 async function handleModelGlmKeyDelete(requestId) {
   const result = await requestAgentCore({
     requestId, path: "/models/glm-key", method: "DELETE", timeoutMs: MODEL_MUTATE_TIMEOUT_MS, body: {},
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleZhihuAssistantStatus(requestId) {
+  const result = await requestAgentCore({
+    requestId, path: "/zhihu/assistant", method: "GET", timeoutMs: MODEL_LIST_TIMEOUT_MS,
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleZhihuAssistantSave(requestId, payload) {
+  const body = {};
+  if (typeof payload?.accessSecret === "string" && payload.accessSecret.trim()) {
+    const secret = payload.accessSecret.trim();
+    if (secret.length < 8 || secret.length > 4096) return failure("INVALID_API_KEY", "请填写有效的知乎直答密钥。");
+    body.accessSecret = secret;
+  }
+  if (typeof payload?.enabled === "boolean") body.enabled = payload.enabled;
+  if (!body.accessSecret && body.enabled === undefined) return failure("INVALID_PARAMS", "没有需要保存的配置。");
+  const result = await requestAgentCore({
+    requestId, path: "/zhihu/assistant", method: "POST", timeoutMs: MODEL_TEST_TIMEOUT_MS, body,
+  });
+  return normalizeModelResponse(result);
+}
+
+async function handleZhihuAssistantTest(requestId) {
+  const result = await requestAgentCore({
+    requestId, path: "/zhihu/assistant/test", method: "POST", timeoutMs: MODEL_TEST_TIMEOUT_MS, body: {},
   });
   return normalizeModelResponse(result);
 }
@@ -1580,6 +1627,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message.action === "models-glm-key-delete") {
     handleModelGlmKeyDelete(requestId).then(respond);
+    return true;
+  }
+  if (message.action === "zhihu-assistant-status") {
+    handleZhihuAssistantStatus(requestId).then(respond);
+    return true;
+  }
+  if (message.action === "zhihu-assistant-save") {
+    handleZhihuAssistantSave(requestId, message.payload).then(respond);
+    return true;
+  }
+  if (message.action === "zhihu-assistant-test") {
+    handleZhihuAssistantTest(requestId).then(respond);
     return true;
   }
   if (message.action === "models-routing-get") {

@@ -306,6 +306,18 @@ export function createResearchExecutor({
     return true;
   }
 
+  // 阶段四十五 P1：Web 检索已真实尝试但没有任何 Web 来源时，不再为 Web 预留槽位，
+  // 否则任务会停在“知乎 2 条”这种明显偏少的状态（真实任务 acceptedSourceCount=2）。
+  function webSlotsUnused(task, list) {
+    const webCount = list.filter((source) => (source.sourceProvider || "zhihu") === "web").length;
+    if (webCount > 0) return false;
+    const accepted = Number(task.sourceStats?.acceptedByProvider?.web || 0);
+    if (accepted > 0) return false;
+    const attempts = Array.isArray(task.searchAttempts) ? task.searchAttempts : [];
+    const webTried = attempts.some((row) => row?.provider === "web");
+    return webTried || Number(task.sourceStats?.webSearches || 0) > 0;
+  }
+
   function sourceLimitOf(task) {
     return Math.min(maxSources, Math.max(3, Number(task.sourceLimit) || 40));
   }
@@ -317,7 +329,7 @@ export function createResearchExecutor({
   async function addSources(task, items, subQuestionId, provider = "zhihu", metrics = null) {
     const next = [...(task.sources || [])];
     const sourceLimit = sourceLimitOf(task);
-    const reserved = provider === "zhihu" ? reserveWebSlots(sourceLimit) : 0;
+    const reserved = provider === "zhihu" && !webSlotsUnused(task, next) ? reserveWebSlots(sourceLimit) : 0;
     const providerLimit = provider === "zhihu" ? Math.max(1, sourceLimit - reserved) : sourceLimit;
     for (const item of items) {
       const url = String(item?.url || "").trim();
@@ -499,8 +511,14 @@ export function createResearchExecutor({
     const preference = initialWebSearch
       ? sourcePreferenceForGap({ description: step.objective, queryCandidates: [step.searchQuery] }, current.researchType || {})
       : { preferredSource: "zhihu" };
-    const webAllowed = initialWebSearch && ["web", "mixed", "any"].includes(preference.preferredSource);
-    const webFirst = webAllowed && preference.preferredSource === "web";
+    // P1：来源偏好全判成知乎时（例如“产品/经验”类问题的候选词都像社区问题），首轮仍要
+    // 至少走一次 Web，否则整项研究的证据全部来自摘要型来源，引用校验必然不可验证。
+    // 只在“从未执行过 Web 检索且尚未开始检索”时触发一次，失败照常记录，不影响后续轮次。
+    const webAttempted = (current.searchAttempts || []).some((row) => row.provider === "web");
+    const alreadyMixed = ["web", "mixed", "any"].includes(preference.preferredSource);
+    const webBootstrap = initialWebSearch && !alreadyMixed && !webAttempted && (current.searchAttempts || []).length === 0;
+    const webAllowed = initialWebSearch && (webBootstrap || ["web", "mixed", "any"].includes(preference.preferredSource));
+    const webFirst = webAllowed && (webBootstrap || preference.preferredSource === "web");
     const attempts = [];
     const metrics = acquisitionMetrics();
 
@@ -1624,6 +1642,68 @@ export function createResearchExecutor({
     return String(value == null ? "" : value).replace(/\r\n?/g, "\n").trim();
   }
 
+
+  /**
+   * 阶段四十五 P1：evidence 链的摘录优先取正文里真实存在的片段。
+   * 来源 snippet 是搜索摘要的截断，常常与正文不一致，直接引用会被校验判为 excerpt_mismatch；
+   * 这里只用正文定位（verified_excerpt / located_snippet / body_sentence），定位不到就保持原状。
+   */
+  async function enrichEvidenceExcerpts(chain, sources) {
+    const list = Array.isArray(chain) ? chain : [];
+    if (!list.length) return { updated: 0, replaced: 0 };
+    const byId = new Map();
+    const byUrl = new Map();
+    for (const source of Array.isArray(sources) ? sources : []) {
+      if (source?.id) byId.set(String(source.id), source);
+      if (source?.url) byUrl.set(String(source.url), source);
+    }
+    let updated = 0;
+    let replaced = 0;
+    for (const item of list) {
+      if (!item || typeof item !== "object") continue;
+      // 证据条目通常用 supportingSourceIds（数组）指向来源，也可能只有 sourceId / sourceUrl。
+      const candidateIds = [
+        item.sourceId,
+        ...(Array.isArray(item.supportingSourceIds) ? item.supportingSourceIds : []),
+        ...(Array.isArray(item.opposingSourceIds) ? item.opposingSourceIds : []),
+        ...(Array.isArray(item.sourceIds) ? item.sourceIds : []),
+      ]
+        .filter(Boolean)
+        .map(String);
+      const candidates = candidateIds.map((id) => byId.get(id)).filter(Boolean);
+      if (!candidates.length && item.sourceUrl) candidates.push(byUrl.get(String(item.sourceUrl)));
+      if (!candidates.length) continue;
+      let source = null;
+      let located = { excerpt: "", excerptOrigin: "content_unavailable" };
+      for (const candidate of candidates) {
+        const attempt = await excerptFromSource(candidate, item.claim || "");
+        if (attempt.excerpt) {
+          source = candidate;
+          located = attempt;
+          break;
+        }
+      }
+      if (!source || !located.excerpt) continue;
+      const current = String(item.excerpt || "").trim();
+      if (!current) {
+        item.excerpt = located.excerpt;
+        item.excerptOrigin = located.excerptOrigin;
+        updated += 1;
+        continue;
+      }
+      const saved = source.contentRef ? await contentStore.get(source.contentRef).catch(() => null) : null;
+      const body = saved && typeof saved.content === "string" ? saved.content : "";
+      if (body && !locateSnippetInBody(body, current, Math.max(EXCERPT_MAX_CHARS, current.length))) {
+        // 原摘录来自搜索摘要而非正文：换成同一条主张下正文里的真实片段，并保留来源信息。
+        item.excerptReplacedFromSnippet = true;
+        item.excerptOrigin = located.excerptOrigin;
+        item.excerpt = located.excerpt;
+        replaced += 1;
+      }
+    }
+    return { updated, replaced };
+  }
+
   async function validateReportCitations(report, sources) {
     const { checks } = await unifyReportEvidence({ report, sources, contentStore, now: () => Date.now() });
     return checks;
@@ -1770,7 +1850,17 @@ export function createResearchExecutor({
     }));
     let data = null;
     let lastError = null;
+    // 阶段四十五 P1：报告阶段必须有总预算，避免队列超时叠加重试把任务卡在 generating_report。
+    const reportStartedAt = Date.now();
+    const REPORT_BUDGET_MS = 240_000;
+    const REPORT_ATTEMPT_TIMEOUT_MS = 120_000;
     for (let attempt = 1; attempt <= 3; attempt += 1) {
+      const elapsed = Date.now() - reportStartedAt;
+      const remaining = REPORT_BUDGET_MS - elapsed;
+      if (remaining < 30_000) {
+        lastError = lastError || new Error("报告阶段超出时间预算");
+        break;
+      }
       try {
         data = await callTool(current, "research_generate_report", {
           topic: current.topic,
@@ -1784,7 +1874,7 @@ export function createResearchExecutor({
           conflicts: (preExploration.argumentAnalysis?.conflicts || []).slice(0, 8),
           partial: quality.partial,
           summaryOnly: quality.summaryOnly,
-        }, signal);
+        }, AbortSignal.any([signal, AbortSignal.timeout(Math.min(REPORT_ATTEMPT_TIMEOUT_MS, remaining))].filter(Boolean)));
         break;
       } catch (error) {
         lastError = error;
@@ -1831,6 +1921,10 @@ export function createResearchExecutor({
       if (report.evidence.length) report.evidenceDerived = "source_analyses";
     }
     {
+      const enriched = await enrichEvidenceExcerpts(current.evidenceChain, sources);
+      if (enriched.replaced) {
+        current.warnings = [...current.warnings, `${enriched.replaced} 条证据摘录来自搜索摘要，已替换为正文中可核实的片段`];
+      }
       // P1.7-C P0-3-A：references 由真实来源确定性生成，模型只贡献“指向哪个来源”和摘录提示。
       const built = buildDeterministicReferences({
         sources,
