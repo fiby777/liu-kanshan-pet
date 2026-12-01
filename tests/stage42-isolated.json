@@ -1,0 +1,40 @@
+{
+  "label": "LOCAL ISOLATED",
+  "workDir": "C:\\Users\\郑铄林\\Desktop\\liu-kanshan-pet\\.tmp-stage42\\隔离 目录 with spaces",
+  "dataDir": "C:\\Users\\郑铄林\\Desktop\\liu-kanshan-pet\\.tmp-stage42\\隔离 目录 with spaces\\data",
+  "environment": {
+    "node": "v24.22.1",
+    "platform": "win32",
+    "hasEnvFile": false
+  },
+  "first": {
+    "health": {
+      "ok": true,
+      "core": true,
+      "configured": false,
+      "providerInitialized": true,
+      "connectionTest": "NOT_TESTED"
+    },
+    "chat": {
+      "status": 200,
+      "provider": "preset",
+      "fallbackLevel": 3
+    },
+    "invalidKey": {
+      "status": 400,
+      "message": "GLM Key 校验失败（HTTP 401），请检查 Key 是否正确、是否已过期"
+    },
+    "diagnostics": {
+      "dataDir": "C:\\Users\\郑铄林\\Desktop\\liu-kanshan-pet\\.tmp-stage42\\隔离 目录 with spaces\\data",
+      "hasCooldown": true
+    }
+  },
+  "restart": {
+    "configured": true,
+    "chatStatus": 200,
+    "provider": "preset",
+    "fallbackLevel": 3
+  },
+  "realApi": "NOT TESTED",
+  "secondMachine": "NOT TESTED"
+}

@@ -3,17 +3,17 @@
     {
       "name": "Agent tab 展示真实多任务、步骤与工具",
       "status": "PASS",
-      "durationMs": 947
+      "durationMs": 554
     },
     {
       "name": "暂停、继续与重试调用真实任务控制接口",
       "status": "PASS",
-      "durationMs": 630
+      "durationMs": 456
     },
     {
       "name": "运行中任务可取消且刷新后保持 cancelled",
       "status": "PASS",
-      "durationMs": 1626
+      "durationMs": 1755
     }
   ],
   "consoleErrors": [],

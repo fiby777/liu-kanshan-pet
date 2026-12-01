@@ -174,6 +174,48 @@ function sharesStanceObject(leftClaim, rightClaim) {
 }
 
 /** 去掉立场词后剩下的“讨论对象”tokens，用于避免“提升效率 vs 降低价格”被误判为冲突。 */
+/** 对象头部是否同一事物：只做包含/相等比较，避免“团队效率 vs 服务器效率”因共享“效率”被当成同对象。 */
+function similarObjectHead(left, right) {
+  const a = normalizeObject(left);
+  const b = normalizeObject(right);
+  if (!a || !b) return true;
+  return a === b || a.includes(b) || b.includes(a);
+}
+
+/** 句首范围短语： “在制造业，” / “在中国市场，” 这类限定的是适用范围，不是结论冲突。 */
+function leadingScopePhrase(value) {
+  const raw = String(value || "").trim().replace(/[。！？!?]+$/u, "");
+  const clause = raw.match(/^在([^，,。；;]{2,14})[，,]/u);
+  if (clause) return clause[1].trim();
+  const fit = raw.match(/(?:不适合|适合|适用于|针对)([^，,。；;]{1,14})$/u);
+  if (fit) return fit[1].trim();
+  return "";
+}
+
+/** 单侧条件句：一方以“如果/若/一旦”为前提，另一方是无条件断言。 */
+function isConditionalClaim(value) {
+  return /^(如果|若|假如|假设|一旦|倘若)/u.test(String(value || "").trim());
+}
+
+/** 拉丁字母主体（Node.js、Python、React…），用于跨领域判定。 */
+const LATIN_STOP = new Set(["ai", "api", "ok", "the", "and"]);
+function latinSubjects(value) {
+  const raw = String(value || "").toLowerCase();
+  const tokens = raw.match(/[a-z][a-z0-9.+_-]{1,}/g) || [];
+  return [...new Set(tokens.filter((token) => !LATIN_STOP.has(token)))];
+}
+
+/** 动词开头的观点（“提升团队效率…”），取动词后的对象短语用于判断对象是否可比。 */
+function leadingVerbObject(value) {
+  const raw = String(value || "").trim();
+  for (const verb of MODAL_VERBS) {
+    if (!raw.startsWith(verb)) continue;
+    const tail = raw.slice(verb.length).split(/[需要能够可以会将要，,。；;]/u)[0];
+    return { verb, object: tail.trim() };
+  }
+  return null;
+}
+
 function coreTokens(value) {
   let raw = String(value || "").toLowerCase();
   for (const word of STANCE_WORDS) raw = raw.split(word).join(" ");
@@ -257,6 +299,57 @@ function classifyPairRule(left, right) {
       premiseDiff: false,
     };
   }
+  // 跨领域：两侧都有拉丁主体且完全不重叠、且双方都没有立场/情态词 → 不是同一讨论对象。
+  const leftLatin = latinSubjects(left.claim);
+  const rightLatin = latinSubjects(right.claim);
+  const latinShared = leftLatin.filter((token) => rightLatin.includes(token));
+  const stanceFree = !opposite && !modalProfile(left.claim).length && !modalProfile(right.claim).length;
+  if (leftLatin.length && rightLatin.length && !latinShared.length && stanceFree) {
+    return normalizeViewpointRelation({
+      from: left.id, to: right.id, type: "unrelated", confidence: "medium",
+      nuance: "unrelated",
+      rationale: "两侧讨论的是不同对象/技术栈，缺少同一比较维度。",
+    });
+  }
+
+  // 动词开头且同方向、对象不同（“提升团队效率” vs “提升服务器效率”）→ 不构成互补或冲突。
+  const leftVerb = leadingVerbObject(left.claim);
+  const rightVerb = leadingVerbObject(right.claim);
+  if (leftVerb && rightVerb && leftVerb.verb === rightVerb.verb &&
+      !similarObjectHead(leftVerb.object, rightVerb.object) &&
+      !hasOpposite(left.claim, right.claim)) {
+    return normalizeViewpointRelation({
+      from: left.id, to: right.id, type: "unrelated", confidence: "medium",
+      nuance: "unrelated",
+      rationale: "两者作用对象不同，不能视为同一主张的补充或冲突。",
+    });
+  }
+
+  // 单侧条件句：一方有“如果…”前提，另一方无条件断言 → 前提不同，不能直接判冲突。
+  if (isConditionalClaim(left.claim) !== isConditionalClaim(right.claim)) {
+    return normalizeViewpointRelation({
+      from: left.id, to: right.id, type: "different_premises", confidence: "medium",
+      nuance: "depends_on", premiseDiff: true,
+      rationale: "一方带有条件前提，另一方是无条件断言，需分别验证前提。",
+    });
+  }
+
+  // 句首/句末的适用范围短语不同（“在制造业，” vs “在软件开发行业，”；“适合成熟团队” vs “不适合初创团队”）。
+  const leftScope = leadingScopePhrase(left.claim);
+  const rightScope = leadingScopePhrase(right.claim);
+  const scopeClauseDiff = Boolean(leftScope && rightScope) &&
+    normalizeObject(leftScope) !== normalizeObject(rightScope) &&
+    !normalizeObject(leftScope).includes(normalizeObject(rightScope)) &&
+    !normalizeObject(rightScope).includes(normalizeObject(leftScope));
+  const scopeSharedCore = overlap(coreTokens(left.claim), coreTokens(right.claim)) >= 1;
+  if (scopeClauseDiff && (opposite || sameObject || sharesStanceObject(left.claim, right.claim) || scopeSharedCore)) {
+    return normalizeViewpointRelation({
+      from: left.id, to: right.id, type: "different_scope", confidence: "medium",
+      nuance: "qualifies", scopeDiff: true,
+      rationale: "双方限定了不同的适用范围，结论在各自范围内都可能成立。",
+    });
+  }
+
   const coreRatio = Math.max(1, Math.min(coreTokens(left.claim).length, coreTokens(right.claim).length));
   const sameSubject = coreShared / coreRatio >= 0.5;
   if (scopeDifferent && (sameObject || sameSubject)) {

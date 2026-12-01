@@ -452,7 +452,9 @@
     );
 
     if (result && result.ok === true && result.data && result.data.ok === true) {
-      return { ok: true, data: { ok: true } };
+      // 阶段四十二：保留分层健康信息（核心/配置/Provider/连接测试），
+      // 上层据此区分“已连接但模型未配置/冷却中”，不再只显示已连接。
+      return { ok: true, data: result.data };
     }
     return normalizeResult(
       result,

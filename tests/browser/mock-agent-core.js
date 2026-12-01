@@ -218,7 +218,15 @@ async function startMockAgentCore(options = {}) {
     }
 
     if (req.url === "/health" && req.method === "GET") {
-      sendJson(200, { ok: true });
+      // 阶段四十二：分层健康——Mock 里模型视为已配置并已通过连接测试。
+      sendJson(200, {
+        ok: true,
+        core: { ok: true, uptimeMs: 123456, node: "v20.0.0" },
+        modelConfig: { configured: true, apiKeyConfigured: true, defaultId: "glm", model: "glm-4-flash", baseUrlValid: true, credentialStoreAvailable: true },
+        provider: { initialized: true, cooling: false, cooldownReason: null, cooldownRemainingMs: 0, allowed: true },
+        connectionTest: { status: "CONNECTED", lastTestedAt: Date.now(), lastError: "" },
+        dataDir: { path: "C:/mock/.data", writable: true },
+      });
       return;
     }
 
@@ -512,6 +520,7 @@ async function startMockAgentCore(options = {}) {
         task.viewpoints = [
           { id: "vp1", claimId: "clm_0123456789ab", claim: "Agent 架构决定成本结构。", subject: "Agent 架构", premises: ["架构是资源分配问题"], arguments: ["不同架构的调用成本不同"], scope: ["通用 Agent"], sourceIds: ["src1"], evidenceIds: [], confidence: "high", limitations: [], viewpointType: "opinion", sourceTitle: "测试来源", sourceUrl: "https://www.zhihu.com/question/1/answer/1" },
           { id: "vp2", claimId: "clm_abcdef012345", claim: "模型能力仍在快速提升。", subject: "模型能力", premises: [], arguments: ["模型迭代数据"], scope: ["通用模型"], sourceIds: ["src1"], evidenceIds: [], confidence: "medium", limitations: [], viewpointType: "fact", sourceTitle: "另一来源", sourceUrl: "https://www.zhihu.com/question/1/answer/2" },
+          { id: "vp3", claimId: "clm_111111111111", claim: "Agent 架构并不会决定成本结构，成本主要来自模型调用。", subject: "Agent 架构", premises: ["模型调用占主要成本"], arguments: ["调用占比数据"], scope: ["通用 Agent"], sourceIds: ["src1"], evidenceIds: ["ev1"], confidence: "medium", limitations: [], viewpointType: "opinion", sourceTitle: "第三个来源", sourceUrl: "https://www.zhihu.com/question/1/answer/3" },
         ];
         task.viewpointRelations = [{
           id: "rel1", relationId: "rel1", from: "vp1", to: "vp2", sourceViewpointId: "vp1", targetViewpointId: "vp2",
@@ -520,6 +529,12 @@ async function startMockAgentCore(options = {}) {
           evidenceScope: "viewpoint_claims", nuance: "qualifies", premiseDiff: ["架构是资源分配问题", "能力提升即成本下降"],
           scopeDiff: ["通用 Agent", "通用模型"], rationale: "一个谈架构成本，一个谈模型能力；关联证据仅支持观点主张。",
           explanation: "一个谈架构成本，一个谈模型能力；关联证据仅支持观点主张。", createdAt: "2025-01-01T00:00:00.000Z",
+        }, {
+          id: "rel2", relationId: "rel2", from: "vp1", to: "vp3", sourceViewpointId: "vp1", targetViewpointId: "vp3",
+          type: "conflicts", relationType: "conflicts", method: "rule", status: "candidate",
+          confidence: "low", confidenceScore: 0.41, confidenceHeuristic: true, evidenceIds: [],
+          evidenceScope: "viewpoint_claims", nuance: "", premiseDiff: ["架构是资源分配问题", "模型调用占主要成本"],
+          scopeDiff: [], rationale: "同一对象的结论方向相反，但证据只有一条。", explanation: "同一对象的结论方向相反，但证据只有一条。", createdAt: "2025-01-01T00:00:00.000Z",
         }];
         task.evidenceChain = [
           { id: "ev1", claim: "架构决定成本结构", sourceId: "src1", sourceTitle: "测试来源", sourceUrl: "https://www.zhihu.com/question/1/answer/1", excerpt: "测试摘要", supportsViewpoints: ["vp1"], opposesViewpoints: [], status: "single_source", type: "opinion" },

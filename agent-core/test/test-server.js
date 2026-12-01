@@ -75,11 +75,21 @@ const VALID_BODY = {
   messages: [{ role: "user", content: "今天有点累" }],
 };
 
-test("GET /health 返回 {ok:true}，不暴露其它信息", async () => {
+test("GET /health 返回分层状态：ok 兼容字段 + 模型/Provider/连接测试，且不暴露密钥", async () => {
   await withApp({}, async ({ base }) => {
     const res = await fetch(`${base}/health`);
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { ok: true });
+    const body = await res.json();
+    // 阶段四十二契约变更：ok 只代表进程可用，模型状态必须分层可见。
+    assert.equal(body.ok, true);
+    assert.equal(body.core?.ok, true);
+    assert.equal(typeof body.modelConfig, "object");
+    assert.equal(typeof body.provider, "object");
+    assert.equal(typeof body.connectionTest, "object");
+    const raw = JSON.stringify(body);
+    for (const needle of ["apiKey\"", "Authorization", "Bearer ", "GLM_API_KEY"]) {
+      assert.equal(raw.includes(needle), false, `健康检查不应出现 ${needle}`);
+    }
     assert.equal(res.headers.get("access-control-allow-origin"), null);
     assert.equal(res.headers.get("x-powered-by"), null);
   });
@@ -515,7 +525,8 @@ test("Host 头为 localhost 时正常放行", async () => {
       headers: { Host: `localhost:${port}` },
     });
     assert.equal(res.status, 200);
-    assert.deepEqual(JSON.parse(res.body), { ok: true });
+    // 阶段四十二：健康检查返回分层结构，兼容字段 ok 仍为 true。
+    assert.equal(JSON.parse(res.body).ok, true);
   });
 });
 

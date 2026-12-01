@@ -139,10 +139,33 @@ function tryParseJson(raw) {
  * 创建一个 GLM Provider 实例。
  * 所有外部依赖都可注入：fetch、队列、超时时间，方便测试而不改全局状态。
  */
+/**
+ * 阶段四十二：用户通过 UI 保存的 GLM Key 运行时注入点。
+ *
+ * 背景：`/chat` 默认仍走 fallback.js 的默认 GLM Provider（模块级单例），
+ * 它只认环境变量，导致“界面显示已保存、聊天却仍报未配置”。
+ * 这里提供进程内可变 Key：Model Center 加载/保存/清除凭证时同步，
+ * Provider 每次请求读取当前值，环境变量保持兜底。
+ */
+let runtimeApiKey = "";
+
+export function setRuntimeGlmApiKey(value) {
+  runtimeApiKey = String(value ?? "").trim();
+  return runtimeApiKey.length > 0;
+}
+
+export function hasRuntimeGlmApiKey() {
+  return runtimeApiKey.length > 0;
+}
+
+export function clearRuntimeGlmApiKey() {
+  runtimeApiKey = "";
+}
+
 export function createGlmProvider(options = {}) {
   const {
     fetchImpl = globalThis.fetch,
-    apiKey = process.env.GLM_API_KEY,
+    apiKey = undefined,
     baseUrl = GLM.baseUrl,
     model = GLM.model,
     requestTimeoutMs = GLM.requestTimeoutMs,
@@ -174,8 +197,18 @@ export function createGlmProvider(options = {}) {
       ...queueOptions,
     });
 
+  /** 当前生效 Key：显式传入优先，其次 UI 运行时 Key，最后环境变量。 */
+  function currentApiKey() {
+    if (typeof apiKey === "function") return String(apiKey() ?? "").trim();
+    const explicit = String(apiKey ?? "").trim();
+    if (explicit) return explicit;
+    const runtime = runtimeApiKey.trim();
+    if (runtime) return runtime;
+    return String(process.env.GLM_API_KEY ?? "").trim();
+  }
+
   function assertConfigured() {
-    if (!apiKey || String(apiKey).trim() === "") {
+    if (currentApiKey() === "") {
       throw new AppError(
         "智谱 GLM 未配置：缺少环境变量 GLM_API_KEY",
         ERROR_CODES.PROVIDER_NOT_CONFIGURED,
@@ -231,7 +264,7 @@ export function createGlmProvider(options = {}) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: `Bearer ${currentApiKey()}`,
         },
         body: JSON.stringify(buildBody(messages, maxTokens)),
         signal: controller.signal,
@@ -516,7 +549,7 @@ export function createGlmProvider(options = {}) {
       chat({ messages, signal, maxTokens, timeoutMs, raw: true }),
     /** 暴露队列实例只用于观察状态/测试，业务代码不应绕过它直接调用 API。 */
     queue,
-    isConfigured: () => Boolean(apiKey && String(apiKey).trim() !== ""),
+    isConfigured: () => currentApiKey() !== "",
   };
 }
 

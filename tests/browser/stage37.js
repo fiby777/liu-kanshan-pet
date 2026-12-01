@@ -83,6 +83,7 @@ let mockAgent;
       await clickText("#lks-ws-onboarding-card button", "进入工作台");
       await api.waitFor('document.getElementById("lks-ws-onboarding")?.hidden === true', 3000);
       assert(await api.evalPage('document.getElementById("lks-ws-header-status")?.textContent.includes("已连接")'), "状态未更新");
+      await api.waitFor('document.getElementById("lks-ws-header-status")?.textContent.includes("模型就绪")', 3000);
     });
 
     await test("工作台提交研究并显示真实任务时间线", async () => {
@@ -126,7 +127,7 @@ let mockAgent;
       await api.waitFor('document.getElementById("lks-ws-report-detail")?.hidden === false', 3000);
       assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("引用")'), "报告缺少引用区");
       assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("测试研究报告")'), "报告标题未显示");
-      assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("多观点对比（2 条）")'), "报告缺少多观点");
+      assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("多观点对比（3 条）")'), "报告缺少多观点");
       assert(!(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("非完整 JSON")')), "解析失败文本被当成报告证据");
       assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText.includes("无摘录")'), "空摘录未标记无摘录");
       for (const label of ["内容完整度", "证据可信度", "主题覆盖度", "启发式，不是概率"]) {
@@ -139,9 +140,12 @@ let mockAgent;
       await api.waitFor('document.querySelectorAll("#lks-ws-report-detail .lks-ws-viewpoint").length === 1', 2000);
       assert(await api.evalPage('document.querySelector("#lks-ws-report-detail")?.innerText.includes("模型能力仍在快速提升")'), "事实筛选未生效");
       await api.evalPage('document.querySelector(".lks-ws-filter[data-vp-filter=\\"all\\"]").click()');
-      await api.waitFor('document.querySelectorAll("#lks-ws-report-detail .lks-ws-viewpoint").length === 2', 2000);
+      await api.waitFor('document.querySelectorAll("#lks-ws-report-detail .lks-ws-viewpoint").length === 3', 2000);
             await api.evalPage('[...document.querySelectorAll("#lks-ws-report-detail h4")].find((node) => node.textContent.includes("多观点"))?.scrollIntoView({ block: "center" })');
       await sleep(200);
+      // 阶段四十三：次要关系（补充/前提/范围）默认折叠，断言前先展开。
+      await api.evalPage('document.querySelectorAll("#lks-ws-report-detail details.lks-ws-viewpoint-more").forEach((node) => { node.open = true; })');
+      await sleep(120);
       const viewpointText = await api.evalPage('document.getElementById("lks-ws-report-detail")?.innerText || ""');
       for (const label of ["规则推断", "证据 1 条"]) assert(viewpointText.includes(label), "缺少关系 provenance：" + label);
       // P1-2：稳定 claimId、结构化论据、论证风险、冲突解释与 nuance

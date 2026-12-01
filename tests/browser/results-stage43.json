@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "name": "报告列表渲染全部真实报告",
+      "status": "PASS",
+      "durationMs": 467
+    },
+    {
+      "name": "点击第一份报告：详情展开、高亮、激活态正确",
+      "status": "PASS",
+      "durationMs": 386
+    },
+    {
+      "name": "点击最后一份报告：滚动容器发生定位且目标正确",
+      "status": "PASS",
+      "durationMs": 820
+    },
+    {
+      "name": "快速连续点击不同报告：不被旧响应覆盖",
+      "status": "PASS",
+      "durationMs": 991
+    },
+    {
+      "name": "点击中间报告：详情与激活态一一对应",
+      "status": "PASS",
+      "durationMs": 112
+    },
+    {
+      "name": "观点卡片：冲突常显、次要信息默认折叠、证据状态可见",
+      "status": "PASS",
+      "durationMs": 1
+    },
+    {
+      "name": "展开折叠区可见前提与范围且保留来源",
+      "status": "PASS",
+      "durationMs": 330
+    }
+  ],
+  "consoleErrors": [],
+  "exceptions": []
+}

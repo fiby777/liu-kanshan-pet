@@ -834,3 +834,52 @@
 
 .lks-ws-stat-label { color: var(--lks-muted, #8a8177); }
 .lks-ws-stat-value { font-variant-numeric: tabular-nums; }
+
+/* 阶段四十三：报告定位与观点卡片信息层级 */
+.lks-ws-report-row.is-active {
+  border-color: rgba(120, 96, 72, 0.45);
+  background: rgba(120, 96, 72, 0.08);
+}
+.lks-ws-report-focus {
+  animation: lks-ws-report-flash 1.6s ease-out;
+}
+@keyframes lks-ws-report-flash {
+  0% { box-shadow: 0 0 0 2px rgba(120, 96, 72, 0.45); }
+  100% { box-shadow: 0 0 0 0 rgba(120, 96, 72, 0); }
+}
+.lks-ws-evidence-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 2px;
+  font-size: 12px;
+  color: var(--lks-muted, #8a7f74);
+}
+.lks-ws-evidence-status .lks-ws-chip {
+  font-size: 11px;
+  padding: 1px 6px;
+}
+.lks-ws-relations-conflict {
+  border-left: 2px solid rgba(180, 92, 72, 0.5);
+  padding-left: 8px;
+}
+.lks-ws-relation-title {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9a5a48;
+}
+.lks-ws-viewpoint-more {
+  margin-top: 6px;
+  border-top: 1px dashed rgba(120, 96, 72, 0.22);
+  padding-top: 4px;
+}
+.lks-ws-viewpoint-more > summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--lks-muted, #8a7f74);
+}
+.lks-ws-viewpoint-more[open] > summary {
+  margin-bottom: 4px;
+}

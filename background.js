@@ -741,7 +741,9 @@ async function handleHealth(requestId) {
   if (!result.data || result.data.ok !== true) {
     return failure("INVALID_RESPONSE", "Agent Core 健康检查返回异常。");
   }
-  return { ok: true, data: { ok: true } };
+  // 阶段四十二：保留分层健康字段（配置/Provider/连接测试），
+  // 让前端能区分“已连接但模型未配置/冷却中”，而不是一律显示已连接。
+  return { ok: true, data: result.data };
 }
 
 async function handleChat(requestId, payload) {

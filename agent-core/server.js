@@ -17,6 +17,7 @@
 import "./env.js";
 
 import { randomUUID } from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -302,6 +303,20 @@ export function generateSemanticAnalysis(input = {}) {
 }
 
 /**
+ * 阶段四十二：统一数据目录解析。
+ *
+ * 凭证/模型配置/路由一直使用 `LKS_DATA_DIR || <安装目录>/.data`，
+ * 研究任务、KB、学习、备份此前用 `process.cwd()/.data`，两者在
+ * 不同工作目录下会分裂。这里统一到同一规则，保证“用户配置写入哪里、
+ * 业务读取哪里”一致；未设置环境变量时保持原有 cwd 行为。
+ */
+function resolveDataDir(root = null) {
+  const fromEnv = String(process.env.LKS_DATA_DIR || "").trim();
+  if (fromEnv) return path.resolve(fromEnv);
+  return root ? path.join(root, ".data") : path.join(process.cwd(), ".data");
+}
+
+/**
  * 创建 Express 应用。
  *
  * 依赖注入（generateReply / logger / allowedOrigins / limits）是为了自动化测试，
@@ -341,7 +356,7 @@ export function createApp(options = {}) {
   const modelCenter = options.modelCenter || createModelCenter({ modelManager, logger });
   if (typeof modelCenter?.init === "function") modelCenter.init();
   const modelRouting = options.modelRouting || createModelRoutingStore({ logger });
-  const securityBackup = backupManager || createBackupManager({ logger, dataDir: path.resolve(process.cwd(), ".data") });
+  const securityBackup = backupManager || createBackupManager({ logger, dataDir: resolveDataDir() });
   const readingEngine = options.readingEngine || createReadingEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const knowledgeEngine = options.knowledgeEngine || createKnowledgeEngine({ modelManager, modelCenter, routingStore: modelRouting, logger });
   const zhihuService = options.zhihuService || createZhihuService({ logger });
@@ -762,13 +777,83 @@ export function createApp(options = {}) {
   );
 
   // 4) 健康检查：不暴露任何环境变量、额度或模型状态。
+  /**
+   * 阶段四十二：分层健康。`ok` 只代表 Agent Core 进程可用，
+   * 模型是否可用必须看 modelConfig / provider / connectionTest。
+   */
+  function modelHealthSnapshot() {
+    try {
+      if (typeof modelCenter?.glmStatus !== "function") return { supported: false };
+      const status = modelCenter.glmStatus();
+      const cooling = sharedCooldownRegistry.get("glm");
+      const now = Date.now();
+      return {
+        supported: true,
+        modelConfig: {
+          configured: status.configured,
+          apiKeyConfigured: status.apiKeyConfigured,
+          defaultId: status.defaultId,
+          model: status.model,
+          baseUrlValid: status.baseUrlValid,
+          credentialStoreAvailable: modelCenter.isCredentialStoreAvailable?.() !== false,
+        },
+        provider: {
+          initialized: status.providerInitialized,
+          cooling: Boolean(cooling),
+          cooldownReason: cooling?.reason || null,
+          cooldownRemainingMs: cooling ? Math.max(0, cooling.untilMs - now) : 0,
+          allowed: !cooling,
+        },
+        connectionTest: {
+          status: status.lastTestStatus,
+          lastTestedAt: status.lastTestedAt,
+          lastError: status.lastError || "",
+        },
+      };
+    } catch (error) {
+      return { supported: false, error: error?.code || "HEALTH_UNAVAILABLE" };
+    }
+  }
+
+  function dataDirHealth() {
+    const dir = resolveDataDir();
+    let writable = false;
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      fs.accessSync(dir, fs.constants.W_OK);
+      writable = true;
+    } catch {
+      writable = false;
+    }
+    return { path: dir, writable };
+  }
+
   app.get("/health", (_req, res) => {
-    res.json({ ok: true });
+    const models = modelHealthSnapshot();
+    res.json({
+      ok: true,
+      core: { ok: true, uptimeMs: Math.round(process.uptime() * 1000), node: process.version },
+      ...models,
+      dataDir: dataDirHealth(),
+    });
+  });
+
+  /** 阶段四十二：可导出的诊断快照（无密钥、无请求头、无正文）。 */
+  app.get("/diagnostics", (_req, res) => {
+    const models = modelHealthSnapshot();
+    res.json({
+      ok: true,
+      generatedAt: new Date().toISOString(),
+      core: { ok: true, node: process.version, platform: process.platform, uptimeMs: Math.round(process.uptime() * 1000) },
+      ...models,
+      dataDir: dataDirHealth(),
+      cooldown: sharedCooldownRegistry.snapshot?.() || null,
+    });
   });
 
   app.get("/version", (_req, res) => {
     const info = getVersionInfo();
-    const migration = migrationStatus({ dataDir: path.resolve(process.cwd(), ".data") });
+    const migration = migrationStatus({ dataDir: resolveDataDir() });
     res.json({
       ok: true,
       softwareVersion: info.softwareVersion,
@@ -1647,9 +1732,13 @@ export function createApp(options = {}) {
   function modelFailure(res, error) {
     const code = String(error?.code || error?.details?.code || "MODEL_ERROR").toUpperCase();
     const retryable = Boolean(error?.retryable);
-    const message = error?.message && !String(error.message).includes("Key")
-      ? String(error.message).slice(0, 200)
-      : "模型操作失败";
+    // 阶段四十二：错误提示要能指导用户排查，但不能回显任何密钥。
+    // 旧逻辑只要消息里出现 "Key" 就统一改成“模型操作失败”，
+    // 反而吞掉了“请检查 Key 是否正确”这类可操作提示。
+    const message = String(error?.message || "")
+      .replace(/sk-[A-Za-z0-9_-]{8,}/g, "***")
+      .replace(/Bearer\s+[A-Za-z0-9._-]{8,}/gi, "Bearer ***")
+      .slice(0, 200) || "模型操作失败";
     const status = ["INVALID_BASE_URL", "INVALID_API_KEY", "INVALID_REQUEST", "MODEL_EXISTS", "MODEL_LIMIT", "INVALID_MODEL"].includes(code)
       ? 400
       : code === "MODEL_NOT_FOUND"
@@ -2809,7 +2898,7 @@ export function startServer(options = {}) {
     statsPath = defaultStatsPath(),
     stats = createStatsRecorder({ filePath: statsPath, logger }),
     securityAuth = createLocalAuth({
-      dataDir: path.resolve(process.cwd(), ".data"),
+      dataDir: resolveDataDir(),
       logger,
       allowedExtensionIds: ALLOWED_EXTENSION_IDS,
     }),
@@ -2863,7 +2952,7 @@ if (isMainModule()) {
   try {
     const versionInfo = assertVersionConsistency();
     runMigrations({
-      dataDir: path.resolve(process.cwd(), ".data"),
+      dataDir: resolveDataDir(),
       appVersion: versionInfo.softwareVersion,
     });
     const server = startServer({ logger });

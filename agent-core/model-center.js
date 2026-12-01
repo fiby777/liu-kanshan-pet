@@ -7,6 +7,7 @@
 
 import { GLM } from "./config.js";
 import { createDefaultModelManager, createProviderAdapter, normalizeCapabilities } from "./model-manager.js";
+import { setRuntimeGlmApiKey } from "./providers/glm.js";
 import { createModelConfigStore } from "./model-config-store.js";
 import { createCredentialStore } from "./credential-store.js";
 import { createGlmProvider } from "./providers/glm.js";
@@ -43,7 +44,17 @@ const ERROR_MESSAGES = Object.freeze({
 function codeOf(error) {
   return String(error?.code || error?.details?.code || "UNKNOWN").toUpperCase();
 }
-function messageOf(code) {
+function messageOf(code, extra = {}) {
+  const status = Number(extra.status || 0);
+  // 阶段四十二：跨环境诊断要求“可操作的下一步”，不能一律显示供应商返回错误。
+  if (code === "PROVIDER_HTTP_ERROR" || code === "AUTH_ERROR") {
+    if (status === 401 || status === 403) {
+      return `GLM Key 校验失败（HTTP ${status}），请检查 Key 是否正确、是否已过期`;
+    }
+    if (status === 429) return "请求被限流（HTTP 429），请稍后再试";
+    if (status >= 500) return `供应商服务异常（HTTP ${status}），请稍后再试`;
+  }
+  if (code === "AUTH_ERROR") return "API Key 无效或未授权，请重新填写";
   return ERROR_MESSAGES[code] || "模型请求失败";
 }
 function testResult(ok, extra = {}) {
@@ -56,7 +67,7 @@ function testResult(ok, extra = {}) {
     model: extra.model || "",
     capabilities: normalizeCapabilities(extra.capabilities || {}),
     errorCode: ok ? null : (extra.errorCode || "UNKNOWN"),
-    message: ok ? "连接成功" : messageOf(extra.errorCode),
+    message: ok ? "连接成功" : messageOf(extra.errorCode, { status: extra.status }),
   };
 }
 function makeId(input) {
@@ -85,6 +96,8 @@ export function createModelCenter(options = {}) {
         glmCredential.credentialId = found.credentialId;
         glmCredential.secret = found.secret;
       }
+      // 阶段四十二：让默认 GLM Provider（fallback 链）也能读到 UI 保存的 Key。
+      setRuntimeGlmApiKey(glmCredential.secret || "");
     } catch (error) {
       logger?.warn?.("GLM 用户密钥读取失败", { code: codeOf(error) });
     }
@@ -138,7 +151,7 @@ export function createModelCenter(options = {}) {
         throw error;
       }
     } catch (error) {
-      const wrapped = new Error(messageOf(codeOf(error)));
+      const wrapped = new Error(messageOf(codeOf(error), { status: error?.status || error?.details?.status }));
       wrapped.code = codeOf(error);
       throw wrapped;
     }
@@ -149,6 +162,7 @@ export function createModelCenter(options = {}) {
     glmTest.status = "CONNECTED";
     glmTest.lastTestedAt = Date.now();
     glmTest.lastError = "";
+    setRuntimeGlmApiKey(key);
     applyGlmAdapter(key);
     return glmInfo();
   }
@@ -162,6 +176,7 @@ export function createModelCenter(options = {}) {
     glmTest.status = "NOT_TESTED";
     glmTest.lastTestedAt = null;
     glmTest.lastError = "";
+    setRuntimeGlmApiKey(process.env.GLM_API_KEY || "");
     applyGlmAdapter(process.env.GLM_API_KEY || "");
     return glmInfo();
   }
@@ -226,7 +241,7 @@ export function createModelCenter(options = {}) {
         manager.registerAdapter(buildAdapter(item), { replace: true });
       } catch (error) {
         logger?.warn?.("模型配置无法加载", { id: item.id, code: codeOf(error) });
-        configStore.setStatus(item.id, "CONFIG_INCOMPLETE", { lastError: messageOf(codeOf(error)) });
+        configStore.setStatus(item.id, "CONFIG_INCOMPLETE", { lastError: messageOf(codeOf(error), { status: error?.status || error?.details?.status }) });
       }
     }
     const defaultId = configStore.getDefaultId();
@@ -264,6 +279,27 @@ export function createModelCenter(options = {}) {
     };
   }
 
+  /**
+   * 阶段四十二：面向健康检查/诊断的只读状态，绝不返回密钥本身。
+   */
+  function glmStatus() {
+    ensureInit();
+    const info = glmInfo();
+    const adapter = manager.getModel("glm");
+    return {
+      configured: Boolean(info.apiKeyConfigured),
+      apiKeyConfigured: Boolean(info.apiKeyConfigured),
+      providerInitialized: Boolean(adapter),
+      model: info.model || GLM.model,
+      baseUrl: GLM.baseUrl,
+      baseUrlValid: /^https?:\/\//i.test(String(GLM.baseUrl || "")),
+      defaultId: configStore.getDefaultId(),
+      lastTestStatus: glmTest.status,
+      lastTestedAt: glmTest.lastTestedAt,
+      lastError: glmTest.lastError || "",
+    };
+  }
+
   function listModels() {
     ensureInit();
     const defaultId = configStore.getDefaultId();
@@ -292,9 +328,10 @@ export function createModelCenter(options = {}) {
         return testResult(true, { latencyMs: Date.now() - started, provider: "glm", model: result.modelId, capabilities: glmInfo().capabilities });
       } catch (error) {
         const code = codeOf(error);
+      const failureStatus = error?.status || error?.details?.status || null;
         glmTest.status = "FAILED";
         glmTest.lastTestedAt = Date.now();
-        glmTest.lastError = messageOf(code);
+        glmTest.lastError = messageOf(code, { status: failureStatus });
         return testResult(false, { latencyMs: Date.now() - started, provider: "glm", model: GLM.model, errorCode: code });
       }
     }
@@ -317,7 +354,7 @@ export function createModelCenter(options = {}) {
       return testResult(true, { latencyMs: Date.now() - started, provider: id, model: config.model, capabilities: result.capabilities || adapter.capabilities });
     } catch (error) {
       const code = codeOf(error);
-      configStore.setStatus(id, "FAILED", { lastTestedAt: Date.now(), lastError: messageOf(code) });
+      configStore.setStatus(id, "FAILED", { lastTestedAt: Date.now(), lastError: messageOf(code, { status: error?.status || error?.details?.status }) });
       return testResult(false, { latencyMs: Date.now() - started, provider: id, model: config.model, errorCode: code });
     }
   }
@@ -490,6 +527,7 @@ export function createModelCenter(options = {}) {
     presets: MODEL_PRESETS, manager, configStore, credentialStore,
     init: ensureInit,
     isCredentialStoreAvailable: () => credentialStore.isAvailable(),
+    glmStatus,
     listModels, getModel, createModel, updateModel, deleteModel, testModel, testDraft,
     setGlmKey, clearGlmKey,
     setDefault, setEnabled,

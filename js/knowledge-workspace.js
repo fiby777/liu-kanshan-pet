@@ -618,6 +618,7 @@
       return;
     }
     state.status = result?.data || null;
+    void loadHealth();
     renderHeaderStatus();
     renderSettingsStatus();
     renderKBStats();
@@ -628,8 +629,41 @@
     const node = root.querySelector("#lks-ws-header-status");
     if (!node) return;
     const configured = state.status?.model?.configured;
-    node.textContent = configured ? "Agent Core 已连接" : "模型未配置";
-    node.dataset.tone = configured ? "ok" : "warn";
+    const health = state.health || null;
+    // 阶段四十二：已连接 ≠ 模型可用，按分层状态给出可操作提示。
+    let text = configured ? "Agent Core 已连接" : "模型未配置";
+    let tone = configured ? "ok" : "warn";
+    if (health) {
+      if (health.provider?.cooling) {
+        const seconds = Math.round((health.provider.cooldownRemainingMs || 0) / 1000);
+        text = `模型冷却中（约 ${seconds}s）`;
+        tone = "warn";
+      } else if (health.modelConfig && health.modelConfig.configured === false) {
+        text = "已连接 · 模型未配置";
+        tone = "warn";
+      } else if (health.modelConfig?.configured && health.connectionTest?.status === "NOT_TESTED") {
+        text = "已连接 · 模型未测试";
+        tone = "warn";
+      } else if (health.modelConfig?.configured) {
+        text = "Agent Core 已连接 · 模型就绪";
+        tone = "ok";
+      }
+    }
+    node.textContent = text;
+    node.dataset.tone = tone;
+    node.title = health
+      ? "模型调用失败时请检查模型配置或网络；可在设置页重新测试连接。"
+      : "";
+  }
+
+  async function loadHealth() {
+    try {
+      const result = await api()?.checkHealth?.();
+      state.health = result?.ok === true ? result.data : null;
+    } catch {
+      state.health = null;
+    }
+    renderHeaderStatus();
   }
 
   function renderSettingsStatus() {
@@ -1527,34 +1561,70 @@
           card.appendChild(el("p", "lks-ws-muted", argument.unavailable));
         }
       }
-      if (item.explanation) card.appendChild(el("p", "lks-ws-muted", item.explanation));
-      if (item.premises?.length) card.appendChild(el("p", "lks-ws-muted", `前提：${item.premises.join("；")}`));
-      if (item.scope?.length) card.appendChild(el("p", "lks-ws-muted", `范围：${item.scope.join("；")}`));
+      // 阶段四十三：核心观点/证据状态常显；补充、前提差异、范围差异与其他关系默认折叠，
+      // 真正对立的关系（conflicts/opposes）不折叠，避免被简化隐藏。
       const relations = (task.viewpointRelations || []).filter((relation) => relation.from === item.id || relation.to === item.id);
+      const conflictRelations = relations.filter((relation) => relation.type === "conflicts" || relation.type === "opposes");
+      const secondaryRelations = relations.filter((relation) => relation.type !== "conflicts" && relation.type !== "opposes");
       if (relations.length) {
-        const relationBox = el("div", "lks-ws-relations");
-        for (const relation of relations.slice(0, 4)) {
-          const otherId = relation.from === item.id ? relation.to : relation.from;
-          const other = (task.viewpoints || []).find((viewpoint) => viewpoint.id === otherId);
-          const row = el("div", "lks-ws-relation-row");
-          const head = el("div", "lks-ws-relation-head");
-          head.appendChild(el("strong", "", `${relationLabel(relation.type)}${other?.claim ? "：" + other.claim.slice(0, 28) : ""}`));
-          head.appendChild(el("span", "lks-ws-chip", relationStatusLabel(relation.status)));
-          if (relation.nuance && RELATION_NUANCE_LABEL[relation.nuance]) {
-            head.appendChild(el("span", "lks-ws-chip", RELATION_NUANCE_LABEL[relation.nuance]));
-          }
-          row.appendChild(head);
-          const confidence = Number.isFinite(relation.confidenceScore) ? ` · 置信度 ${Math.round(relation.confidenceScore * 100)}%` : "";
-          row.appendChild(el("p", "lks-ws-muted", `${relationMethodLabel(relation.method)}${confidence} · 证据 ${Array.isArray(relation.evidenceIds) ? relation.evidenceIds.length : 0} 条`));
-          if (relation.explanation) {
-            const details = el("details", "lks-ws-relation-why");
-            details.appendChild(el("summary", "", "查看依据"));
-            details.appendChild(el("p", "", relation.explanation));
-            row.appendChild(details);
-          }
-          relationBox.appendChild(row);
+        const verified = relations.filter((relation) => relation.status === "verified").length;
+        const candidate = relations.filter((relation) => relation.status === "candidate" || relation.status === "inferred").length;
+        const chips = el("div", "lks-ws-evidence-status");
+        chips.appendChild(el("span", "", "证据状态："));
+        chips.appendChild(el("span", "lks-ws-chip", `已验证 ${verified}`));
+        chips.appendChild(el("span", "lks-ws-chip", `候选/推断 ${candidate}`));
+        chips.appendChild(el("span", "lks-ws-chip", `共 ${relations.length} 条关系`));
+        card.appendChild(chips);
+      }
+      const buildRelationRow = (relation) => {
+        const otherId = relation.from === item.id ? relation.to : relation.from;
+        const other = (task.viewpoints || []).find((viewpoint) => viewpoint.id === otherId);
+        const row = el("div", "lks-ws-relation-row");
+        const head = el("div", "lks-ws-relation-head");
+        head.appendChild(el("strong", "", `${relationLabel(relation.type)}${other?.claim ? "：" + other.claim.slice(0, 40) : ""}`));
+        head.appendChild(el("span", "lks-ws-chip", relationStatusLabel(relation.status)));
+        if (relation.nuance && RELATION_NUANCE_LABEL[relation.nuance]) {
+          head.appendChild(el("span", "lks-ws-chip", RELATION_NUANCE_LABEL[relation.nuance]));
         }
-        card.appendChild(relationBox);
+        row.appendChild(head);
+        const confidence = Number.isFinite(relation.confidenceScore) ? ` · 置信度 ${Math.round(relation.confidenceScore * 100)}%` : "";
+        row.appendChild(el("p", "lks-ws-muted", `${relationMethodLabel(relation.method)}${confidence} · 证据 ${Array.isArray(relation.evidenceIds) ? relation.evidenceIds.length : 0} 条`));
+        if (other?.sourceUrl) {
+          const link = el("a", "lks-ws-link", "对方来源");
+          link.href = other.sourceUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          row.appendChild(link);
+        }
+        if (relation.explanation) {
+          const why = el("details", "lks-ws-relation-why");
+          why.appendChild(el("summary", "", "查看依据"));
+          why.appendChild(el("p", "", relation.explanation));
+          row.appendChild(why);
+        }
+        return row;
+      };
+      if (conflictRelations.length) {
+        const box = el("div", "lks-ws-relations lks-ws-relations-conflict");
+        box.appendChild(el("p", "lks-ws-relation-title", "对立观点"));
+        for (const relation of conflictRelations.slice(0, 2)) box.appendChild(buildRelationRow(relation));
+        card.appendChild(box);
+      }
+      const secondaryNotes = [];
+      if (item.explanation) secondaryNotes.push(item.explanation);
+      if (item.premises?.length) secondaryNotes.push(`前提：${item.premises.join("；")}`);
+      if (item.scope?.length) secondaryNotes.push(`范围：${item.scope.join("；")}`);
+      if (secondaryRelations.length || secondaryNotes.length) {
+        const more = el("details", "lks-ws-viewpoint-more");
+        const count = secondaryRelations.length + secondaryNotes.length;
+        more.appendChild(el("summary", "", `其他关系与补充说明（${count}）`));
+        if (secondaryRelations.length) {
+          const box = el("div", "lks-ws-relations");
+          for (const relation of secondaryRelations.slice(0, 4)) box.appendChild(buildRelationRow(relation));
+          more.appendChild(box);
+        }
+        for (const note of secondaryNotes) more.appendChild(el("p", "lks-ws-muted", note));
+        card.appendChild(more);
       }
       const meta = el("div", "lks-ws-viewpoint-meta");
       if (item.confidence) meta.appendChild(el("span", "", `置信度 ${item.confidence}`));
@@ -1632,14 +1702,76 @@
       const topic = state.topics.find((item) => (item.topicId || item.id) === reportMeta(task).topicId);
       meta.textContent = `${statusLabel(task.status, task.completion)} · ${dateTime(task.updatedAt)}${sourceCount ? ` · ${sourceCount} 个来源` : ""}${topic ? ` · 专题：${topic.name}` : ""}`;
       row.appendChild(meta);
+      const isActive = state.activeReportId === task.taskId;
+      if (isActive) row.classList.add("is-active");
+      row.dataset.reportId = task.taskId || "";
       row.addEventListener("click", async () => {
+        // 阶段四十三：点击的报告必须有唯一定位目标；用序号丢弃过期响应，避免旧请求覆盖新目标。
+        const seq = (state.reportRequestSeq || 0) + 1;
+        state.reportRequestSeq = seq;
+        state.activeReportId = task.taskId || "";
+        for (const node of list.querySelectorAll(".lks-ws-report-row")) {
+          node.classList.toggle("is-active", node === row);
+        }
         const result = await api()?.getResearch?.({ taskId: task.taskId });
-        const full = result?.ok === false ? task : result?.data?.task || task;
+        if (seq !== state.reportRequestSeq) return; // 已被更新的点击取代
+        const failed = result?.ok === false;
+        const full = failed ? task : result?.data?.task || task;
         renderReportDetail(full);
         detail.hidden = false;
+        detail.dataset.reportId = task.taskId || "";
+        if (failed) toastMessage("报告详情加载失败，已显示列表缓存内容，可稍后重试。", "warn");
+        await focusReportDetail(task.taskId, seq);
       });
       list.appendChild(row);
     }
+  }
+
+  function nextFrame() {
+    return new Promise((resolve) => {
+      const view = root.ownerDocument?.defaultView || window;
+      if (typeof view.requestAnimationFrame === "function") view.requestAnimationFrame(() => resolve());
+      else setTimeout(resolve, 16);
+    });
+  }
+
+  function clearReportHighlight() {
+    if (!state.reportHighlightTimer) return;
+    clearTimeout(state.reportHighlightTimer);
+    state.reportHighlightTimer = null;
+    for (const node of root.querySelectorAll(".lks-ws-report-focus")) node.classList.remove("lks-ws-report-focus");
+  }
+
+  /**
+   * 等待真实渲染完成后滚动到报告正文。
+   * 不使用固定延迟：先等两帧，再确认目标已挂载且有布局高度；
+   * 目标被更新的点击替换（seq 过期）时直接放弃。
+   */
+  async function focusReportDetail(reportId, seq) {
+    const main = root.querySelector(".lks-ws-main");
+    const detail = root.querySelector("#lks-ws-report-detail");
+    if (!main || !detail) return false;
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      await nextFrame();
+      if (seq !== state.reportRequestSeq) return false;
+      if (!detail.hidden && detail.isConnected && detail.getBoundingClientRect().height > 0 &&
+          (!reportId || detail.dataset.reportId === reportId)) {
+        break;
+      }
+    }
+    if (seq !== state.reportRequestSeq || detail.hidden) return false;
+    clearReportHighlight();
+    const shift = detail.getBoundingClientRect().top - main.getBoundingClientRect().top;
+    const top = Math.max(0, main.scrollTop + shift - 12);
+    const view = root.ownerDocument?.defaultView || window;
+    if (typeof main.scrollTo === "function") main.scrollTo({ top, behavior: "smooth" });
+    else main.scrollTop = top;
+    detail.classList.add("lks-ws-report-focus");
+    state.reportHighlightTimer = setTimeout(() => {
+      detail.classList.remove("lks-ws-report-focus");
+      state.reportHighlightTimer = null;
+    }, 1600);
+    return true;
   }
 
   function renderReportDetail(task) {
