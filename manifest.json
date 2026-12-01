@@ -52,6 +52,7 @@
         "js/research.js",
         "js/learning-center.js",
         "js/knowledge-workspace.js",
+        "js/first-run.js",
         "js/content.js"
       ],
       "css": [
@@ -65,7 +66,8 @@
         "css/knowledge-space.css",
         "css/research.css",
         "css/learning-center.css",
-        "css/knowledge-workspace.css"
+        "css/knowledge-workspace.css",
+        "css/first-run.css"
       ],
       "run_at": "document_idle"
     }

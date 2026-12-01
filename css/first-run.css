@@ -1,0 +1,195 @@
+/* 阶段四十四：首次启动模型配置引导（只作用于桌宠面板内部覆盖层）。 */
+
+.lks-firstrun {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px 12px;
+  overflow-y: auto;
+  background: rgba(58, 48, 42, 0.28);
+  backdrop-filter: blur(2px);
+  border-radius: inherit;
+}
+
+.lks-firstrun[hidden] {
+  display: none;
+}
+
+.lks-firstrun-card {
+  width: 100%;
+  max-width: 320px;
+  margin: auto;
+  padding: 16px 14px 12px;
+  border-radius: 14px;
+  background: #fffdf9;
+  border: 1px solid #efe3d6;
+  box-shadow: 0 12px 32px rgba(60, 45, 32, 0.18);
+  color: #3c332c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.lks-firstrun-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f6ead9;
+  color: #8a6a4a;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+.lks-firstrun-title {
+  margin: 8px 0 4px;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #33291f;
+}
+
+.lks-firstrun-desc {
+  margin: 0 0 10px;
+  color: #6d5c4d;
+}
+
+.lks-firstrun-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: #7a6858;
+}
+
+.lks-firstrun-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #e2d4c4;
+  background: #fff;
+  font-size: 12px;
+  color: #33291f;
+  outline: none;
+}
+
+.lks-firstrun-field input:focus {
+  border-color: #c79a63;
+  box-shadow: 0 0 0 3px rgba(199, 154, 99, 0.16);
+}
+
+.lks-firstrun-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #8d7a67;
+}
+
+.lks-firstrun-status {
+  margin-top: 10px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  background: #f4f1ec;
+  color: #5d4f42;
+  word-break: break-word;
+}
+
+.lks-firstrun-status[hidden] {
+  display: none;
+}
+
+.lks-firstrun-status.is-ok {
+  background: #eaf6ee;
+  color: #2f6a44;
+}
+
+.lks-firstrun-status.is-warn {
+  background: #fdf3e3;
+  color: #8a6420;
+}
+
+.lks-firstrun-status.is-error {
+  background: #fdeceb;
+  color: #a03a33;
+}
+
+.lks-firstrun-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.lks-firstrun-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #e2d4c4;
+  background: #fff;
+  color: #55483c;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lks-firstrun-btn.is-primary {
+  border-color: #c79a63;
+  background: #c79a63;
+  color: #fff;
+  font-weight: 600;
+}
+
+.lks-firstrun-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.lks-firstrun-link {
+  margin-top: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #9a7a52;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lks-firstrun-foot {
+  margin: 10px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #a08d79;
+}
+
+/* 面板顶部提示条：用户选择稍后配置后仍然可以再次进入。 */
+.lks-firstrun-hintbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 0 10px 6px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #fdf3e3;
+  border: 1px solid #f0dcc0;
+  color: #8a6420;
+  font-size: 11px;
+}
+
+.lks-firstrun-hintbar[hidden] {
+  display: none;
+}
+
+.lks-firstrun-hintbar-btn {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid #d9b884;
+  background: #fff;
+  color: #8a6420;
+  font-size: 11px;
+  cursor: pointer;
+}

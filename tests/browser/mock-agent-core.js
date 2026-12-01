@@ -1710,6 +1710,20 @@ async function startMockAgentCore(options = {}) {
       modelCredentialAvailable = Boolean(value);
     },
     getModelCredentialAvailable: () => modelCredentialAvailable,
+    // 阶段四十四：模拟首次启动的各种模型状态（不写真实配置）。
+    setModelConfigured(configured) {
+      const glm = modelStore.find((item) => item.id === "glm");
+      if (!glm) return;
+      glm.apiKeyConfigured = Boolean(configured);
+      glm.status = configured ? "NOT_TESTED" : "CONFIG_INCOMPLETE";
+      glm.lastError = configured ? "" : "API Key 未配置。";
+    },
+    setModelStatus(status) {
+      const glm = modelStore.find((item) => item.id === "glm");
+      if (!glm) return;
+      glm.status = String(status || "NOT_TESTED");
+      glm.apiKeyConfigured = glm.status !== "CONFIG_INCOMPLETE";
+    },
     close() {
       return new Promise((resolve) => {
         if (!server.listening) {

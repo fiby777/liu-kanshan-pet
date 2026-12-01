@@ -437,6 +437,17 @@
     });
     chatToolbar.appendChild(clearButton);
 
+    // 阶段四十四：从对话直接进入研究 Agent，避免用户误以为研究藏在工作台深处。
+    const researchEntry = createElement("button", "lks-clear lks-chat-research", "深度研究");
+    researchEntry.type = "button";
+    researchEntry.id = "lks-chat-research";
+    researchEntry.title = "打开知识工作台的 Agent，让刘看山分步研究一个问题";
+    researchEntry.setAttribute("aria-label", "打开研究 Agent");
+    researchEntry.addEventListener("click", () => {
+      window.LiuKanshanKnowledgeWorkspace?.open?.({ tab: "agent" });
+    });
+    chatToolbar.appendChild(researchEntry);
+
     const memoryButton = createElement("button", "lks-clear lks-memory-open", "记忆");
     memoryButton.type = "button";
     memoryButton.id = "lks-memory-open";
@@ -2021,6 +2032,7 @@
 
     host.appendChild(panel);
     window.LiuKanshanModelCenter?.mount(panel);
+    window.LiuKanshanFirstRun?.mount(panel);
     window.LiuKanshanSecurityCenter?.mount(panel);
     window.LiuKanshanZhihuExplore?.mount(panel);
     window.LiuKanshanKnowledge?.mount(panel);
@@ -8309,6 +8321,8 @@
       } else {
         if (idleController) idleController.reactToClick({ busy: isSending, pose: "observing" });
         openPanel();
+        // 阶段四十四：首次点击先检查主模型，未配置时直接展示配置引导（不依赖知识工作台）。
+        window.LiuKanshanFirstRun?.ensureBeforeOpen?.().catch(() => {});
       }
     });
 

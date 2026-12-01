@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-12-01T02:14:59.775Z",
+  "steps": [
+    {
+      "step": "server-start",
+      "at": "2026-12-01T02:15:00.172Z",
+      "ok": true
+    },
+    {
+      "step": "models-before",
+      "at": "2026-12-01T02:15:00.176Z",
+      "httpStatus": 200,
+      "configured": false
+    },
+    {
+      "step": "models-glm-key",
+      "at": "2026-12-01T02:15:01.918Z",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "step": "models-after",
+      "at": "2026-12-01T02:15:01.921Z",
+      "httpStatus": 200,
+      "configured": true,
+      "status": "CONNECTED"
+    },
+    {
+      "step": "chat",
+      "at": "2026-12-01T02:15:04.306Z",
+      "httpStatus": 200,
+      "provider": "glm"
+    }
+  ],
+  "checks": {
+    "devKeyAvailable": true,
+    "isolatedDataDir": "C:\\Users\\郑铄林\\AppData\\Local\\Temp\\lks-stage44-7FgTW2",
+    "localTokenAvailable": true,
+    "pairStatus": "PASS",
+    "beforeConfigured": false,
+    "beforeStatus": "CONFIG_INCOMPLETE",
+    "beforeDecision": "unconfigured",
+    "healthBeforeConfigured": false,
+    "saveHttpStatus": 200,
+    "saveOk": true,
+    "saveMessage": "",
+    "afterConfigured": true,
+    "afterStatus": "CONNECTED",
+    "afterConnectionTested": true,
+    "decisionAfterSetup": "ready",
+    "healthAfterConfigured": true,
+    "healthAfterConnection": "CONNECTED",
+    "healthLeaksKey": false,
+    "chatHttpStatus": 200,
+    "chatProvider": "glm",
+    "chatReplyLength": 2,
+    "chatUsedPreset": false,
+    "realSetup": "PASS"
+  }
+}
