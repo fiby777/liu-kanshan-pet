@@ -1,7 +1,7 @@
 {
-  "softwareVersion": "0.40.0",
-  "agentCoreVersion": "0.40.0",
-  "extensionVersion": "0.40.0",
-  "installerVersion": "0.40.0",
+  "softwareVersion": "0.41.0",
+  "agentCoreVersion": "0.41.0",
+  "extensionVersion": "0.41.0",
+  "installerVersion": "0.41.0",
   "dataSchemaVersion": 1
 }

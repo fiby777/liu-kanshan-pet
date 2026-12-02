@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "taskId": "agent_09e8a5e8c7bd405da1",
+  "taskId": "agent_e956cd9b8ec84817a7",
   "before": "planning",
-  "after": "planning"
+  "after": "waiting_tool"
 }

@@ -89,7 +89,7 @@ Copy-Tree (Join-Path $Root "assets\character") (Join-Path $extension "assets\cha
 
 # 2. Backend source (production dependencies installed later)
 $backendOut = Join-Path $Staging "app\agent-core"
-$backendExclude = @("node_modules", ".data", "test", ".git", ".env", "agent-core")
+$backendExclude = @("node_modules", ".data", "test", ".git", ".env", "agent-core", "nohup.out")
 Copy-Tree (Join-Path $Root "agent-core") $backendOut $backendExclude
 Copy-Tree (Join-Path $Root "shared") (Join-Path $Staging "app\shared")
 
@@ -109,7 +109,10 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot "app\welcome.html") -Destination
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "app\README_INSTALL.md") -Destination (Join-Path $Staging "README_INSTALL.md") -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "app\README_DATA.txt") -Destination (Join-Path $Staging "README_DATA.txt") -Force
 foreach ($doc in @("VERSIONING.md", "DATA_MIGRATION.md", "UPGRADE_GUIDE.md", "ROLLBACK_GUIDE.md")) {
-  Copy-Item -LiteralPath (Join-Path $Root $doc) -Destination (Join-Path $Staging $doc) -Force
+  $docSource = Join-Path (Join-Path $Root "docs") $doc
+  if (-not (Test-Path -LiteralPath $docSource)) { $docSource = Join-Path $Root $doc }
+  if (-not (Test-Path -LiteralPath $docSource)) { Fail "Missing delivery doc: $doc" }
+  Copy-Item -LiteralPath $docSource -Destination (Join-Path $Staging $doc) -Force
 }
 Copy-Item -LiteralPath (Join-Path $Root "version.json") -Destination (Join-Path $Staging "version.json") -Force
 Copy-Item -LiteralPath (Join-Path $Root "version.json") -Destination (Join-Path (Join-Path $Staging "app") "version.json") -Force

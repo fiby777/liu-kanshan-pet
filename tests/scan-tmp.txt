@@ -1,0 +1,17 @@
+== 赛道 0
+
+== 提交 1
+
+enderRichText(elements.detailContent, guide.body);     const legacyGuideActions = {       signup: ["报名入口", content.meta.registrationUrl],       submission: ["作品提交", content.meta.registrationUrl]     };     const [legacyLabel, legacyUrl] = legacyGuideActions[guide.id] || ["联系赛事团队", ""];     const guideActions = [{       label: guide.ctaLabel || legacyLabel,    
+
+== 作品 2
+
+.description;     const directionLabel = document.createElement("p");     directionLabel.className = "track-direction-label";     directionLabel.textContent = "作品方向可包括：";     const list = document.createElement("ul");     for (const direction of track.directions || []) {       const item = document.createElement("li");       item.textContent = direction;      
+
+ renderRichText(elements.detailContent, guide.body);     const legacyGuideActions = {       signup: ["报名入口", content.meta.registrationUrl],       submission: ["作品提交", content.meta.registrationUrl]     };     const [legacyLabel, legacyUrl] = legacyGuideActions[guide.id] || ["联系赛事团队", ""];     const guideActions = [{       label: guide.ctaLabel || legacyLabel,  
+
+== 截止 0
+
+== 演示 0
+
+== 视频 0

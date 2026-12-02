@@ -3,46 +3,46 @@
     {
       "name": "演示步骤 1-2：启动桌宠并打开主界面（已配置模型不弹引导）",
       "status": "PASS",
-      "durationMs": 176
+      "durationMs": 174
     },
     {
       "name": "演示步骤 3：普通聊天返回真实渲染消息",
       "status": "PASS",
-      "durationMs": 450
+      "durationMs": 428
     },
     {
       "name": "演示步骤 4-5：对话内进入研究入口并展示 Agent 工作台",
       "status": "PASS",
-      "durationMs": 313
+      "durationMs": 232
     },
     {
       "name": "演示步骤 6-7：任务列表展示步骤与状态",
       "status": "PASS",
-      "durationMs": 422
+      "durationMs": 296
     },
     {
       "name": "演示步骤 8-9：知识库使用真实统计与列表",
       "status": "PASS",
-      "durationMs": 334
+      "durationMs": 299
     },
     {
       "name": "演示步骤 10：360 宽窗口不横向溢出",
       "status": "PASS",
-      "durationMs": 512
+      "durationMs": 679
     }
   ],
   "stepTimes": [
     {
       "step": "pet+panel",
-      "ms": 78
+      "ms": 79
     },
     {
       "step": "chat",
-      "ms": 350
+      "ms": 341
     },
     {
       "step": "agent_open",
-      "ms": 75
+      "ms": 72
     }
   ]
 }

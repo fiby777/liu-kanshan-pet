@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-01T16:58:24.973Z",
+  "extDir": "C:\\Windows\\Temp\\lks-ext-041",
+  "results": [
+    {
+      "name": "发布包扩展可在真实 Edge 中加载并注入桌宠",
+      "ok": true
+    },
+    {
+      "name": "扩展具备稳定 ID",
+      "ok": true
+    },
+    {
+      "name": "面板打开且标签完整",
+      "ok": true
+    },
+    {
+      "name": "安装包扩展 + 真实核心完成一次真实聊天",
+      "ok": true
+    },
+    {
+      "name": "无控制台错误",
+      "ok": true
+    }
+  ]
+}

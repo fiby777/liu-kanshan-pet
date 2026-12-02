@@ -1030,3 +1030,13 @@ npm test
 - [阶段十测试报告](STAGE10_TEST_REPORT.md)
 - [阶段九测试报告](STAGE9_TEST_REPORT.md)
 - [Agent Core 后端说明](agent-core/README.md)
+
+## 競賽交付（阶段四十六 / 0.41.0）
+
+- 安装包：`release/LiuKanshan-Setup-0.41.0-x64.exe`（23,190,932 B，SHA-256 `b19b55c2…`）
+- 扩展包：`release/LiuKanshan-Extension-0.41.0.zip`（Edge 实测通过；Chrome 未安装，兼容性 BLOCKED）
+- 源码包：`release/LiuKanshan-Source-0.41.0.zip`（1223 条目，密钥/数据扫描 0 命中）
+- 校验：`release/0.41.0/SHA256SUMS.txt`；0.39/0.40 产物保留可回滚
+- 文档：`docs/STAGE46_*.md`（官方规则审计、项目审计、定位与创新点、功能证据矩阵、版本发布、交付清单、安全终检、安装测试、视频录制指南、最终测试与交付报告）
+- 演示：`docs/DEMO_SCRIPT.md`（提词器版脚本）；视频按任务书要求由提交者本人录制
+

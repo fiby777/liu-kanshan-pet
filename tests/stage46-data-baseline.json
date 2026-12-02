@@ -1,0 +1,37 @@
+﻿[
+    {
+        "path":  "\\welcome-status.html",
+        "size":  4801,
+        "sha256":  "91c6e66f05d06f88d12d89a4ef731a18506fcc1d996b6d0e5ae29e4d45ecf9c9"
+    },
+    {
+        "path":  "\\.data\\data-schema.json",
+        "size":  341,
+        "sha256":  "f396bbcc6ede56afad873fad5cddf317738c6ce7d2f1fe744025d512c90e21af"
+    },
+    {
+        "path":  "\\.data\\migration-backups\\migration-20261122T073710-8ecdedba\\manifest.json",
+        "size":  124,
+        "sha256":  "013cc7992ea148f7c9e7b48ca8923fcc523762c745ff0ef5eaba02332fb94f59"
+    },
+    {
+        "path":  "\\logs\\agent-core.err.log",
+        "size":  231,
+        "sha256":  "bf8dfe6f20640ee642b700fec5f535e17908b3eb1e1f6bb48648854cc69a412f"
+    },
+    {
+        "path":  "\\logs\\agent-core.out.log",
+        "size":  133,
+        "sha256":  "e0b0edbdb56edd591ff7a12f962b83ed31199db220c7d95af15f4ec07163d04a"
+    },
+    {
+        "path":  "\\logs\\migration.log",
+        "size":  704,
+        "sha256":  "33a4f54968a5f62f3fa98bbec24ef91f48585fb13d7cf48f1afbdf6850bccce1"
+    },
+    {
+        "path":  "\\logs\\stop.log",
+        "size":  1199,
+        "sha256":  "35ea8cd7abe46ef0283811d88acd272b1472a1223e14fb18aa9b3a7843c72bbb"
+    }
+]

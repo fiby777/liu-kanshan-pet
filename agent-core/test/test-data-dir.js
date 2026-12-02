@@ -51,6 +51,28 @@ async function waitHealth(base, timeoutMs = 20000) {
   return false;
 }
 
+async function snapshotBusiness(dir) {
+  // 只对“本测试可能写入”的业务目录取快照：并行执行时其他用例可能改动 .data 根目录 mtime
+  const out = {};
+  for (const name of ["knowledge-base", "research-tasks"]) {
+    const target = path.join(dir, name);
+    try {
+      const { readdir } = await import("node:fs/promises");
+      const entries = await readdir(target);
+      out[name] = entries.sort();
+    } catch {
+      out[name] = [];
+    }
+  }
+  try {
+    const stateFile = await stat(path.join(dir, "knowledge-base", "state.json"));
+    out.stateMtimeMs = stateFile.mtimeMs;
+  } catch {
+    out.stateMtimeMs = 0;
+  }
+  return out;
+}
+
 async function snapshotDir(dir) {
   const out = { exists: false, entries: 0, mtimeMs: 0 };
   try {
@@ -74,7 +96,7 @@ test("LKS_DATA_DIR 统一承载 KB 与研究数据，不写入 cwd/.data", async
     await rm(tempRoot, { recursive: true, force: true }).catch(() => {});
   });
 
-  const before = await snapshotDir(REAL_DATA);
+  const before = await snapshotBusiness(REAL_DATA);
   const child = spawn(process.execPath, ["server.js"], {
     cwd: ROOT,
     env: { ...process.env, LKS_DATA_DIR: dataDir, GLM_API_KEY: "", PORT: String(port) },
@@ -112,7 +134,8 @@ test("LKS_DATA_DIR 统一承载 KB 与研究数据，不写入 cwd/.data", async
   assert.equal(typeof status.data.dataDir, "string", "安全状态缺少数据目录");
   assert.ok(status.data.dataDir.includes("data"), "安全状态数据目录异常：" + status.data.dataDir);
 
-  const after = await snapshotDir(REAL_DATA);
-  assert.equal(after.entries, before.entries, "真实 .data 目录条目数发生变化");
-  assert.equal(after.mtimeMs, before.mtimeMs, "真实 .data 目录被写入");
+  const after = await snapshotBusiness(REAL_DATA);
+  assert.deepEqual(after["knowledge-base"], before["knowledge-base"], "真实知识库目录条目发生变化");
+  assert.deepEqual(after["research-tasks"], before["research-tasks"], "真实研究任务目录条目发生变化");
+  assert.equal(after.stateMtimeMs, before.stateMtimeMs, "真实知识库状态文件被写入");
 });
