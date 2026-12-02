@@ -86,19 +86,43 @@ export function createResearchTaskStore({
     }
   }
 
+  /**
+   * 列表路径的关键优化：此前 75 个任务文件逐个 await 读取，单次 list 约 2.3s（Windows 上每个
+   * 文件约 30ms），而 Agent 页每 2.5s 轮询一次、每次 save 又会触发 prune→list，事件循环被反复占满。
+   * 这里改为有限并发读取，语义（含损坏隔离、规范化、按 updatedAt 排序）保持不变。
+   */
+  const LIST_CONCURRENCY = 8;
+  async function readTasks(names) {
+    const tasks = new Array(names.length).fill(null);
+    let cursor = 0;
+    async function worker() {
+      while (cursor < names.length) {
+        const index = cursor;
+        cursor += 1;
+        tasks[index] = await load(names[index]).catch(() => null);
+      }
+    }
+    const workers = Array.from({ length: Math.min(LIST_CONCURRENCY, names.length) }, () => worker());
+    await Promise.all(workers);
+    return tasks.filter(Boolean);
+  }
+
   async function list() {
     await init();
     const names = await fs.readdir(root).catch(() => []);
-    const tasks = [];
-    for (const name of names) {
-      if (!name.endsWith(".json")) continue;
-      const id = name.slice(0, -5);
-      if (!RESEARCH_ID_PATTERN.test(id)) continue;
-      const task = await load(id).catch(() => null);
-      if (task) tasks.push(task);
-    }
+    const ids = names
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => name.slice(0, -5))
+      .filter((id) => RESEARCH_ID_PATTERN.test(id));
+    const tasks = await readTasks(ids);
     tasks.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
     return tasks;
+  }
+
+  async function count() {
+    await init();
+    const names = await fs.readdir(root).catch(() => []);
+    return names.filter((name) => name.endsWith(".json") && RESEARCH_ID_PATTERN.test(name.slice(0, -5))).length;
   }
 
   async function remove(id) {
@@ -106,12 +130,16 @@ export function createResearchTaskStore({
     await fs.rm(fileFor(id), { force: true });
   }
 
-  async function prune() {
+  async function prune(limit = maxTasks) {
+    const cap = Math.max(1, Math.round(Number(limit) || maxTasks));
+    // 未超上限时只数文件，不再为每次 save 付一次全量 list 的代价。
+    const total = await count();
+    if (total <= cap) return [];
     const tasks = await list();
-    if (tasks.length <= maxTasks) return tasks;
-    const removeList = tasks.slice(maxTasks);
+    if (tasks.length <= cap) return tasks;
+    const removeList = tasks.slice(cap);
     for (const task of removeList) await remove(task.taskId);
-    return tasks.slice(0, maxTasks);
+    return tasks.slice(0, cap);
   }
 
   async function getMeta() {

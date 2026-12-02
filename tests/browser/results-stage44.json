@@ -6,57 +6,57 @@
     {
       "name": "全新用户未配置模型：首次点击桌宠直接进入配置引导",
       "status": "PASS",
-      "durationMs": 2231
+      "durationMs": 2198
     },
     {
       "name": "短 Key 被拦下并给出可操作提示",
       "status": "PASS",
-      "durationMs": 70
+      "durationMs": 78
     },
     {
       "name": "保存并测试成功后关闭引导并记住完成状态",
       "status": "PASS",
-      "durationMs": 803
+      "durationMs": 798
     },
     {
       "name": "完成后刷新页面不会重复弹出引导",
       "status": "PASS",
-      "durationMs": 3350
+      "durationMs": 3348
     },
     {
       "name": "选择稍后配置：关闭引导并保留可再次进入的入口",
       "status": "PASS",
-      "durationMs": 2249
+      "durationMs": 2236
     },
     {
       "name": "跳过后再次点击桌宠不再自动弹窗，提示条可手动打开",
       "status": "PASS",
-      "durationMs": 1871
+      "durationMs": 1884
     },
     {
       "name": "老用户已连接：直接进入桌面，不打扰",
       "status": "PASS",
-      "durationMs": 3456
+      "durationMs": 3450
     },
     {
       "name": "已配置但未测试：提示条提供测试入口，测试后关闭",
       "status": "PASS",
-      "durationMs": 3930
+      "durationMs": 3949
     },
     {
       "name": "上次测试失败：自动进入引导并允许重新测试",
       "status": "PASS",
-      "durationMs": 2188
+      "durationMs": 2182
     },
     {
       "name": "对话内提供深度研究入口并打开工作台 Agent",
       "status": "PASS",
-      "durationMs": 2105
+      "durationMs": 2117
     },
     {
       "name": "本地 Agent Core 未连接：给出服务未连接提示而非模型错误",
       "status": "PASS",
-      "durationMs": 2189
+      "durationMs": 2194
     }
   ]
 }

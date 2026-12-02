@@ -543,7 +543,10 @@ test("GLM：生产队列配置为并发 1、每 1000ms 最多 2 个、strict 计
   assert.equal(GLM.intervalCap, 2);
   assert.equal(GLM.intervalMs, 1000);
   assert.equal(GLM.requestTimeoutMs, 12000);
-  assert.equal(GLM.queueTimeoutMs, 12000);
+  // 阶段四十六 P3：队列等待从 12s 放宽到 20s，避免鉴权变慢时请求在队列里就被判超时。
+  assert.equal(GLM.queueTimeoutMs, 20000);
+  // 聊天路径单独使用 20s 预算，研究与长文仍走 requestTimeoutMs。
+  assert.equal(GLM.chatTimeoutMs, 20000);
 
   const provider = createGlmProvider({ fetchImpl: async () => jsonResponse(chatBody()), apiKey: "k" });
   // p-queue 8.x 只公开 concurrency；限流窗口本身由上面的 QPS 行为测试验证。

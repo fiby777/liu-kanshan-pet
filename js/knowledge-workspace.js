@@ -62,7 +62,7 @@
     return ({
       created: "已创建", understanding: "理解问题", waiting_confirmation: "待确认",
       searching: "检索内容", analyzing: "逐篇分析", evaluating: "质量检查", continuing: "继续探索",
-      generating_report: "生成报告", completed: "已完成", paused: "已暂停",
+      generating_report: "生成报告", completed: "已完成", paused: "已暂停", interrupted: "已中断",
       cancelled: "已取消", failed: "失败",
     })[status] || status || "等待开始";
   }
@@ -833,6 +833,19 @@
         refreshTask(task.taskId);
       }, "lks-ws-danger"));
       card.appendChild(actions);
+    } else if (task.status === "interrupted" || task.status === "paused") {
+      const actions = el("div", "lks-ws-actions");
+      actions.appendChild(button(task.status === "paused" ? "继续研究" : "从中断处继续", async () => {
+        actions.querySelectorAll("button").forEach((node) => { node.disabled = true; });
+        const result = await api()?.resumeResearch?.({ taskId: task.taskId });
+        if (result?.ok === false) {
+          actions.querySelectorAll("button").forEach((node) => { node.disabled = false; });
+          return toastMessage(result.error?.message || "恢复失败。", "warn");
+        }
+        toastMessage("研究任务已恢复。");
+        refreshTask(task.taskId);
+      }, "lks-ws-primary"));
+      card.appendChild(actions);
     }
   }
 
@@ -879,10 +892,12 @@
     window.clearTimeout(state.pollTimer);
     const task = state.focusTask;
     if (!task || !ACTIVE_STATUSES.has(task.status) || !state.open) return;
+    // 页面在后台时降低轮询频率，避免隐藏标签页持续占用 Agent Core 的事件循环。
+    const delay = document.hidden ? 15000 : 1800;
     state.pollTimer = window.setTimeout(async () => {
-      await refreshTask(task.taskId);
+      if (!document.hidden) await refreshTask(task.taskId);
       pollFocus();
-    }, 1800);
+    }, delay);
   }
 
   async function refreshTask(taskId) {
@@ -909,13 +924,27 @@
 
   async function openTask(task) {
     state.reportTask = task;
+    // 让列表在重新渲染时高亮当前报告，避免用户跳转后不知道看的是哪一条。
+    state.activeReportId = task.taskId || "";
     switchTab("reports");
     renderReportDetail(task);
+    const detail = root.querySelector("#lks-ws-report-detail");
+    if (detail) {
+      detail.hidden = false;
+      detail.dataset.reportId = task.taskId || "";
+    }
     const fresh = await api()?.getResearch?.({ taskId: task.taskId });
     if (fresh?.ok !== false) {
       const next = fresh?.data?.task || fresh?.data;
-      if (next) { state.reportTask = next; renderReportDetail(next); }
+      if (next) {
+        state.reportTask = next;
+        renderReportDetail(next);
+        if (detail) detail.dataset.reportId = next.taskId || task.taskId || "";
+      }
     }
+    // 报告详情挂在长长的报告列表下方；从“查看研究报告”跳转时必须直接定位到正文，
+    // 否则用户要继续往下滚很久才能看到报告。
+    await focusReportDetail(state.activeReportId, state.reportRequestSeq || 0);
   }
 
   function isPlaceholderAnalysisText(value) {
@@ -1689,23 +1718,43 @@
       return;
     }
     for (const task of reports) {
-      const row = el("button", "lks-ws-report-row");
-      row.type = "button";
+      // 行本身是可点击区域（div + role=button），删除按钮必须是它的兄弟节点：
+      // 按钮里再嵌按钮是非法 HTML，浏览器会把内层按钮甩到外面，点击行为随之错乱。
+      const row = el("div", "lks-ws-report-row");
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      const body = el("div", "lks-ws-report-body");
       const titleLine = el("strong", "", reportTitle(task));
       if (reportMeta(task).favorite) {
         titleLine.className = "lks-ws-report-title is-favorite";
         titleLine.prepend(el("span", "lks-ws-favorite-badge", "★ 已收藏"));
       }
-      row.appendChild(titleLine);
+      body.appendChild(titleLine);
       const meta = el("span", "lks-ws-muted");
       const sourceCount = task.report?.references?.length || task.sources?.length || 0;
       const topic = state.topics.find((item) => (item.topicId || item.id) === reportMeta(task).topicId);
       meta.textContent = `${statusLabel(task.status, task.completion)} · ${dateTime(task.updatedAt)}${sourceCount ? ` · ${sourceCount} 个来源` : ""}${topic ? ` · 专题：${topic.name}` : ""}`;
-      row.appendChild(meta);
+      body.appendChild(meta);
+      row.appendChild(body);
+      const remove = el("button", "lks-ws-report-delete", "删除");
+      remove.type = "button";
+      remove.title = "删除这份报告（不影响已存入知识库的资产）";
+      remove.setAttribute("aria-label", `删除报告：${reportTitle(task)}`);
+      remove.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        if (remove.disabled) return;
+        remove.disabled = true;
+        try {
+          await deleteTask(task);
+        } finally {
+          remove.disabled = false;
+        }
+      });
+      row.appendChild(remove);
       const isActive = state.activeReportId === task.taskId;
       if (isActive) row.classList.add("is-active");
       row.dataset.reportId = task.taskId || "";
-      row.addEventListener("click", async () => {
+      const openReport = async () => {
         // 阶段四十三：点击的报告必须有唯一定位目标；用序号丢弃过期响应，避免旧请求覆盖新目标。
         const seq = (state.reportRequestSeq || 0) + 1;
         state.reportRequestSeq = seq;
@@ -1722,6 +1771,13 @@
         detail.dataset.reportId = task.taskId || "";
         if (failed) toastMessage("报告详情加载失败，已显示列表缓存内容，可稍后重试。", "warn");
         await focusReportDetail(task.taskId, seq);
+      };
+      row.addEventListener("click", openReport);
+      row.addEventListener("keydown", (event) => {
+        if (event.target !== row) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        openReport();
       });
       list.appendChild(row);
     }

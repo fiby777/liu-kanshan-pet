@@ -65,3 +65,53 @@
 | 静默安装到含空格的英文路径 | NOT TESTED | 默认路径已含中文（更难），未单独构造 |
 | 代码签名与 SmartScreen | NOT TESTED | 未签名 |
 | 多用户共享机器 | NOT TESTED | 单用户安装设计 |
+
+## 6. 0.41.1 复验（2026-12-02，含性能修复与报告行内删除）
+
+| 步骤 | 结果 |
+| --- | --- |
+| 干净安装 0.41.1（改名规避安装器检测） | `Installation process succeeded.`，exit=0 |
+| 安装目录内容比对 | staging 919 文件 vs 安装 921 文件，`mismatch=0 / missing=0` |
+| `version.json` | 四字段均 0.41.1，`dataSchemaVersion=1` |
+| 内置 Node 20.20.2 启动 | `/health` ok（`dataDir.writable=true`）；`/version` 0.41.1、`pendingMigrations=[]` |
+| 0.41.0 → 0.41.1 升级（同一目录） | exit=0；`version.json=0.41.1`；6 个隔离数据标记文件内容全部完好 |
+| 升级后程序文件 | 与 0.41.1 staging 逐文件 SHA-256 比对 `mismatch=0` |
+| 卸载 0.41.1 | 程序文件全部移除（剩余 0 个文件）；真实数据目录 7 个文件未变化 |
+| 卸载残留 | 留下 1 个空目录 `app\`，属 Inno Setup 对运行时创建目录的清理边界（不残留文件） |
+| 0.41.1 扩展（发布 ZIP） | 60 文件、manifest 0.41.1、MV3、33 content script；Edge 加载 PASS；真实核心聊天 PASS（5/5） |
+
+补充说明：解压目录的扩展 ID 由路径决定（本次 `opgdblnejonmkkghgpcdfjiebpnjgphh`），
+正式分发路径固定后 ID 稳定；更换解压目录会被本机服务视为新的扩展来源，需要重新配对一次。
+
+### 0.41.1 最终重建（README 同步后）
+
+第一轮 0.41.1 构建早于 README 的 0.41.1 段落更新，扩展包内 README 仍写着 0.41.0。为保证产物自洽，
+删除 staging 后重新构建并重跑验证：
+
+| 检查 | 结果 |
+| --- | --- |
+| 安装包 | 23,194,807 B，SHA-256 `317b0d63…` |
+| 扩展包 | 2,350,356 B，SHA-256 `832b323f…`（解包后 60 文件，README 含 6 处 0.41.1） |
+| 源码包 | 23,247,865 B，SHA-256 `862e7f28…`（1256 条目） |
+| 干净安装 | `Installation process succeeded.`，921 文件，`version.json` 四字段 0.41.1 |
+| 发布扩展 + 真实核心聊天 | PASS（`stage46-installed-extension` 5/5） |
+
+> 注意：每次更换扩展解压目录都会得到新的扩展 ID（本次 `lmojcbmonhnfpbmpkmikmbnhakahkija`），
+> 本机服务会把它当成新的扩展来源，需要重新配对一次。正式分发时路径固定，ID 稳定。
+
+---
+
+## 0.41.2 安装复验（2026-12-02）
+
+| 项 | 结果 |
+| --- | --- |
+| 干净安装（隔离目录 `C:\Windows\Temp\lks-install-0412\app`） | exit=0，`version.json` 四字段 0.41.2 |
+| 文件一致性 | staging 919 文件 vs 安装 921（多 `unins000.exe/.dat`），逐文件 SHA-256 `mismatch=0` |
+| 内置运行时 | `runtime\node.exe` v20.20.2 启动 `agent-core/server.js`，`/health` ok，`dataDir.writable=true` |
+| `/version` | 四字段 0.41.2，`dataSchemaVersion=1`，`pendingMigrations=[]` |
+| 升级 0.41.1 → 0.41.2（同一目录） | exit=0，`Installation process succeeded.`，数据 6/6 标记文件完好 |
+| 卸载 | exit=0，程序目录被删除，数据目录保留 |
+| 扩展包 | 解压 60 文件，真实 Edge 加载，`stage46-installed-extension.js` **5/5 PASS**（含真实 GLM 对话、无控制台错误） |
+
+安装包与 0.41.1 行为一致：静默安装前需把 exe 改名复制（Windows 安装器检测会拦 Setup 名称），
+本次同样用 `C:\Windows\Temp\lkstest0412.exe` 完成安装。

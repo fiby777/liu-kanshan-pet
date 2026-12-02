@@ -17,6 +17,7 @@ export const RESEARCH_STATUSES = Object.freeze([
   "generating_report",
   "completed",
   "paused",
+  "interrupted",
   "cancelled",
   "failed",
 ]);

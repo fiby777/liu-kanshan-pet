@@ -883,3 +883,42 @@
 .lks-ws-viewpoint-more[open] > summary {
   margin-bottom: 4px;
 }
+
+/* 报告列表行：点击打开 + 行内删除（删除按钮是行的兄弟节点，避免按钮嵌套）。
+   注意选择器必须带 #lks-knowledge-workspace：工作台挂在 body 上，不是 #liu-kanshan-pet 内。 */
+#lks-knowledge-workspace .lks-ws-report-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+#lks-knowledge-workspace .lks-ws-report-row:focus-visible {
+  outline: 2px solid #9db7dc;
+  outline-offset: 1px;
+}
+#lks-knowledge-workspace .lks-ws-report-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+#lks-knowledge-workspace .lks-ws-report-delete {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid #e6d8c6;
+  background: #fffaf3;
+  color: #a05a3c;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+#lks-knowledge-workspace .lks-ws-report-delete:hover {
+  border-color: #d9a08d;
+  background: #fdf1ec;
+  color: #8c3f24;
+}
+#lks-knowledge-workspace .lks-ws-report-delete:disabled { opacity: 0.55; cursor: progress; }

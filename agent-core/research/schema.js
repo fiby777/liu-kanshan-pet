@@ -628,6 +628,14 @@ export function normalizeResearchTask(raw) {
   task.quality = source.quality && typeof source.quality === "object" ? source.quality : null;
   task.usage = source.usage && typeof source.usage === "object" ? source.usage : null;
   task.stopReason = text(source.stopReason, 300);
+  // 服务重启导致的中断记录：保留最近 10 次，供 UI 说明“为什么被中断”。
+  task.interruptions = (Array.isArray(source.interruptions) ? source.interruptions : [])
+    .slice(-10)
+    .map((item) => ({
+      at: iso(item?.at, updatedAt),
+      from: RESEARCH_STATUSES.includes(item?.from) ? item.from : "unknown",
+      reason: text(item?.reason, 60),
+    }));
   task.rounds = Math.max(0, Math.min(5, Math.round(Number(source.rounds) || 0)));
   task.toolCalls = Math.max(0, Math.min(100, Math.round(Number(source.toolCalls) || 0)));
   task.warnings = list(source.warnings, 30);
@@ -651,6 +659,8 @@ export function taskSummary(task) {
     confirmationMode: task.planMeta?.confirmationMode || null,
     progress: task.progress || null,
     completion: task.completion || "complete",
+    stopReason: task.stopReason || "",
+    interruptedAt: task.status === "interrupted" ? task.updatedAt : "",
     hasReport: Boolean(task.report),
     reportTitle: task.reportMeta?.title || task.report?.title || "",
     reportFavorite: Boolean(task.reportMeta?.favorite),

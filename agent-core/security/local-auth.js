@@ -67,8 +67,16 @@ export function createLocalAuth(options = {}) {
     ? options.allowedExtensionIds.map((item) => String(item).toLowerCase())
     : [];
   let token = options.token || readToken(file);
+  // ACL 状态只在一个进程内校验一次：verifyAcl 需要启动 PowerShell（约 1.3s），
+  // 放在每个请求的鉴权中间件里会把所有带鉴权接口拖慢到 2s 以上（聊天超时、按钮卡顿）。
+  let aclVerified = false;
+  function ensureTokenAclOnce() {
+    if (aclVerified || !token) return;
+    ensureTokenAcl(file);
+    aclVerified = true;
+  }
   // 启动时立即校验/收紧已有 Token 文件的 ACL（旧版本创建的文件可能仍继承目录权限）。
-  if (token) ensureTokenAcl(file);
+  ensureTokenAclOnce();
   // 阶段四十五 P1：扩展 Origin 采用“显式白名单优先，否则首次配对信任（TOFU）”。
   // 只信任真正完成过配对的扩展 ID，避免任意 chrome-extension:// 直接调用本机 API。
   const trustFile = path.join(dataDir, "extension-origins.json");
@@ -100,14 +108,12 @@ export function createLocalAuth(options = {}) {
   }
 
   function ensureToken() {
-    if (token) {
-      ensureTokenAcl(file);
-      return token;
-    }
+    if (token) return token;
     token = `lks_${crypto.randomBytes(32).toString("hex")}`;
     atomicWrite(file, token);
     // 创建后立即收紧 ACL；失败直接抛错，绝不静默保留继承来的宽松权限。
     restrictFileToCurrentUser(file);
+    aclVerified = true;
     return token;
   }
 

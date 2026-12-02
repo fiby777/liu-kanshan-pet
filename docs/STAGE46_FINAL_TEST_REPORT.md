@@ -72,3 +72,32 @@
 | 视频成品 | NOT TESTED | 按任务书不生成，由用户录制 |
 | 多用户共享机器隔离 | NOT TESTED | 单用户安装设计 |
 | 真实公网恶意页面注入 | NOT TESTED | 仅构造页与单测 |
+
+---
+
+## 0.41.1 补丁回归（2026-12-02）
+
+| 项 | 结果 |
+| --- | --- |
+| 后端 `cd agent-core && npm test` | **1384 用例 / 1383 PASS / 1 SKIP / 0 FAIL**（`tests/backend-0.41.1.log`） |
+| `stage37`（工作台 + 报告行内删除） | **9/9 PASS**（新增 1 项） |
+| `stage44`（首启引导） | 11/11 |
+| `stage35` / `stage38` / `stage45-demo` | 8/8 / 3/3 / 6/6 |
+| `functional` / `edge-cases` | 28/28 / 7/7 |
+| `stage46-installed-extension`（0.41.1 发布扩展） | 5/5（真实 Edge + 真实核心 + 真实 GLM 对话） |
+| 安装包 0.41.1 干净安装 / 升级 / 卸载 | PASS（详见安装测试报告第 6 节） |
+
+性能：鉴权接口 2.16–2.38 s → 1.9–24.8 ms；`/research/tasks` 2.37 s → 97 ms。
+无新增 NOT TESTED 项；Chrome 仍未安装（BLOCKED），代码签名仍未做。
+
+---
+
+## 0.41.2 复验（2026-12-02）
+
+- 变更范围：仅 `js/knowledge-workspace.js`（`openTask` 滚动定位）与 `tests/browser/stage37.js`（新增用例）；
+  后端代码未改动，因此不重复跑全量后端（0.41.1 的 1384 用例 / 1383 PASS / 1 SKIP 仍代表当前后端）。
+- `stage37`：**10/10 PASS**（新增“工作台「查看研究报告」直接定位到报告正文”，断言 `scrollTop > 0`、
+  详情顶部距可视区 < 60px、列表高亮行与详情 `reportId` 一致）。
+- 安装包：干净安装 + 0.41.1→0.41.2 升级 + 卸载均 exit=0，数据 6/6 保留，staging 919 文件哈希 `mismatch=0`。
+- 扩展包：真实 Edge 加载 60 文件，`stage46-installed-extension` **5/5 PASS**（真实 GLM 对话，无控制台错误）。
+- 未测：Chrome（未安装，BLOCKED）、代码签名、评委机器环境。

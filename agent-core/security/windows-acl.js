@@ -78,7 +78,20 @@ function restrictFileToCurrentUser(file, options = {}) {
 }
 
 /** 读取 ACL 条目：[{ sid, type, inherited, rights }] */
+/**
+ * 诊断计数：readAcl 会启动一次 PowerShell（本机实测约 1.3s）。
+ * 鉴权中间件绝不能在每个请求上调用它，这里用计数器守住这条约束（回归测试会断言）。
+ */
+let aclReadCount = 0;
+function aclReadStats() {
+  return { reads: aclReadCount };
+}
+function resetAclReadStats() {
+  aclReadCount = 0;
+}
+
 function readAcl(file) {
+  aclReadCount += 1;
   if (!IS_WINDOWS) return { ok: false, platform: process.platform, reason: "NOT_WINDOWS", entries: [], raw: "" };
   const script = [
     "[Console]::OutputEncoding=[Text.Encoding]::UTF8",
@@ -124,4 +137,4 @@ function verifyAcl(file, options = {}) {
   return { ok: problems.length === 0, applied: true, problems, sid, entries: acl.entries };
 }
 
-export { IS_WINDOWS, SYSTEM_SID, ADMIN_SID, currentUserSid, readAcl, verifyAcl, restrictFileToCurrentUser };
+export { IS_WINDOWS, SYSTEM_SID, ADMIN_SID, currentUserSid, readAcl, verifyAcl, restrictFileToCurrentUser, aclReadStats, resetAclReadStats };

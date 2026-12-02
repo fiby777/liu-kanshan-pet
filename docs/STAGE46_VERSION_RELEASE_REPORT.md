@@ -64,3 +64,58 @@ cd release\0.41.0 && sha256sum *.exe *.zip > SHA256SUMS.txt
 - 产物已生成并完成本机安装/升级/卸载与真实扩展加载验证（见 `STAGE46_INSTALLATION_TEST_REPORT.md`）。
 - **未上传、未发布**：按任务书要求，发布与上传由用户自行决定。
 - Chrome 未安装 → Chrome 兼容性 BLOCKED（见最终测试报告）。
+
+---
+
+## 0.41.1 补丁版（2026-12-02）
+
+| 项 | 0.41.0 | 0.41.1 |
+| --- | --- | --- |
+| `softwareVersion` | 0.41.0 | **0.41.1** |
+| `agentCoreVersion` | 0.41.0 | 0.41.1 |
+| `extensionVersion` | 0.41.0 | 0.41.1 |
+| `installerVersion` | 0.41.0 | 0.41.1 |
+| `dataSchemaVersion` | 1 | 1（不变） |
+
+补丁内容（全部为缺陷修复与交互优化，无破坏性变更）：
+1. **性能回归修复**：鉴权中间件不再每个请求执行 PowerShell ACL 校验；研究任务列表改为并发读取。
+   鉴权接口从 2.2 s 级降到毫秒级（详见 `docs/STAGE46_PERFORMANCE_REGRESSION_FIX.md`）。
+2. **聊天预算**：GLM 聊天请求与队列等待 12 s → 20 s；调用方显式超时仍然优先。
+3. **僵尸研究任务**：服务启动把残留非终态任务标为 `interrupted`，前端提供“继续研究”，不再无限轮询。
+4. **报告列表行内删除**：每条报告行直接删除，不必进入详情（详见 `docs/STAGE46_REPORT_LIST_DELETE.md`）。
+
+产物（`release/0.41.1/`）：
+
+| 产物 | 文件 | 大小 | SHA-256 |
+| --- | --- | --- | --- |
+| Windows 安装包 | `LiuKanshan-Setup-0.41.1-x64.exe` | 23,194,807 B | `317b0d6352e91d426dc4a1a2bed54155e740eb1e109039eee7a54e2d98061335` |
+| 扩展包 | `LiuKanshan-Extension-0.41.1.zip` | 2,350,356 B | `832b323f677bd7c7085c3cbf9d9e1a37e0baf1a509b8bb6adba9a8197130f89c` |
+| 源码包 | `LiuKanshan-Source-0.41.1.zip` | 23,247,865 B | `862e7f28c985ac836b6317ff6413b399e55f4cb96aa8483d52e0a82477730c93` |
+
+0.41.0 与更早产物保持不变，可回滚。
+
+---
+
+## 0.41.2 补丁版（2026-12-02）
+
+| 项 | 0.41.1 | 0.41.2 |
+| --- | --- | --- |
+| `softwareVersion` | 0.41.1 | **0.41.2** |
+| `agentCoreVersion` | 0.41.1 | 0.41.2 |
+| `extensionVersion` | 0.41.1 | 0.41.2 |
+| `installerVersion` | 0.41.1 | 0.41.2 |
+| `dataSchemaVersion` | 1 | 1（不变） |
+
+补丁内容（仅交互修复，无破坏性变更、无数据迁移）：
+1. **工作台“查看研究报告”直达正文**：报告详情在长列表下方，跳转后自动滚动到正文并高亮该行，
+   不再需要手动往下滚（详见 `docs/STAGE46_REPORT_LIST_DELETE.md` 第 5 节）。
+
+产物（`release/0.41.2/`）：
+
+| 产物 | 文件 | 大小 | SHA-256 |
+| --- | --- | --- | --- |
+| Windows 安装包 | `LiuKanshan-Setup-0.41.2-x64.exe` | 23,195,932 B | `604af61804b9bc99342862f58af26f0b4c38b5c7a46dcade50bda98e6a080e1a` |
+| 扩展包 | `LiuKanshan-Extension-0.41.2.zip` | 2,350,589 B | `ee41f2b4a1d425e55191899bd5ef3758de32bef9b10faaefed924f4381ea8c4c` |
+| 源码包 | `LiuKanshan-Source-0.41.2.zip` | 23,394,654 B | `4df02c5e9ad797321be05a00e0edc2af822fe4b3f5c9da4639f2baa39b000fdd` |
+
+0.41.1 及更早产物保持不变，可回滚。

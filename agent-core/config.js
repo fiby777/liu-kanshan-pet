@@ -62,7 +62,12 @@ export const GLM = Object.freeze({
   /** 单次 API 请求超时：任务已开始执行后计时。 */
   requestTimeoutMs: readInt("GLM_TIMEOUT_MS", 12000),
   /** 队列等待超时：任务进入队列后迟迟没有开始执行时计时。 */
-  queueTimeoutMs: readInt("GLM_QUEUE_TIMEOUT_MS", 12000),
+  queueTimeoutMs: readInt("GLM_QUEUE_TIMEOUT_MS", 20000),
+  /**
+   * 聊天请求超时：默认 20s。聊天是用户等待的前台交互，12s 在免费模型高峰期经常不够，
+   * 会直接触发 fallback 让用户误以为“模型总是超时”。研究与长文仍用 requestTimeoutMs。
+   */
+  chatTimeoutMs: readInt("GLM_CHAT_TIMEOUT_MS", 20000),
   /** 并发上限：同时最多执行 1 个请求。 */
   concurrency: 1,
   /** 限流窗口内最多启动 2 个请求。 */

@@ -169,6 +169,7 @@ export function createGlmProvider(options = {}) {
     baseUrl = GLM.baseUrl,
     model = GLM.model,
     requestTimeoutMs = GLM.requestTimeoutMs,
+    chatTimeoutMs = GLM.chatTimeoutMs,
     queueTimeoutMs = GLM.queueTimeoutMs,
     queueOptions = {},
     maxReplyChars = LIMITS.maxReplyChars,
@@ -441,6 +442,14 @@ export function createGlmProvider(options = {}) {
    */
   async function chat({ messages, scene, signal, maxTokens, raw = false, timeoutMs } = {}) {
     void scene; // Provider 不参与场景决策。
+    // 聊天（非 raw）默认使用更宽松的 chatTimeoutMs（20s）。
+    // 优先级：调用方显式 timeoutMs > Provider 显式配置的 requestTimeoutMs > chatTimeoutMs。
+    // 研究、测试与自定义 Provider 会显式传更短的超时，不能被聊天默认值覆盖。
+    const configuredTimeout = Number(requestTimeoutMs) > 0 ? Number(requestTimeoutMs) : 0;
+    const providerOverridden = configuredTimeout > 0 && configuredTimeout !== GLM.requestTimeoutMs;
+    const effectiveTimeoutMs = Number(timeoutMs) > 0
+      ? Number(timeoutMs)
+      : (raw ? undefined : (providerOverridden ? configuredTimeout : chatTimeoutMs));
     assertConfigured();
 
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -476,7 +485,7 @@ export function createGlmProvider(options = {}) {
           clearTimeout(queueTimer);
           queueTimer = null;
         }
-        return requestWithRetry(messages, { signal, maxTokens, timeoutMs });
+        return requestWithRetry(messages, { signal, maxTokens, timeoutMs: effectiveTimeoutMs });
       },
       { signal: queueController.signal },
     );

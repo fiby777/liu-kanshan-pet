@@ -275,6 +275,57 @@ await api.screenshot(path.join(__dirname, "shots", "37-workspace-report.png"));
       assert(await api.evalPage('document.querySelector("#lks-ws-report-list")?.innerText.includes("专题：测试专题")'), "切页后专题标记丢失");
     });
 
+    await test("工作台「查看研究报告」直接定位到报告正文", async () => {
+      // 报告详情挂在长长的报告列表下方；从工作台跳转必须自动滚到正文，而不是让用户手动往下翻。
+      await api.evalPage('document.querySelector("[data-tab=\\"home\\"]").click()');
+      await api.waitFor('document.querySelector("#lks-ws-active-card .lks-ws-primary")?.textContent === "查看研究报告"', 4000);
+      await api.evalPage('document.querySelector("#lks-ws-report-detail").hidden = true');
+      await api.evalPage('document.querySelector("#lks-ws-active-card .lks-ws-primary").click()');
+      await api.waitFor('document.querySelector("[data-tab=\\"reports\\"]").classList.contains("is-active")', 4000);
+      await api.waitFor(`(() => {
+        const main = document.querySelector(".lks-ws-main");
+        const detail = document.getElementById("lks-ws-report-detail");
+        if (!main || !detail || detail.hidden) return false;
+        const offset = detail.getBoundingClientRect().top - main.getBoundingClientRect().top;
+        return offset >= -4 && offset < 60;
+      })()`, 4000);
+      const state = await api.evalPage(`(() => {
+        const main = document.querySelector(".lks-ws-main");
+        const detail = document.getElementById("lks-ws-report-detail");
+        return {
+          hidden: detail.hidden,
+          offset: Math.round(detail.getBoundingClientRect().top - main.getBoundingClientRect().top),
+          scrollTop: Math.round(main.scrollTop),
+          activeRow: document.querySelector("#lks-ws-report-list .lks-ws-report-row.is-active")?.dataset.reportId || "",
+          detailId: detail.dataset.reportId || "",
+        };
+      })()`);
+      assert(state.hidden === false, "跳转后报告详情未展开");
+      assert(state.scrollTop > 0, "报告详情没有滚动到可视区：" + JSON.stringify(state));
+      assert(state.activeRow && state.activeRow === state.detailId, "跳转后列表未高亮同一条报告：" + JSON.stringify(state));
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-report-jump.png"));
+    });
+
+    await test("报告列表每行可直接删除，不必打开详情", async () => {
+      await api.evalPage("document.querySelector('[data-tab=\"reports\"]').click()");
+      await api.waitFor('document.querySelectorAll("#lks-ws-report-list .lks-ws-report-row").length >= 1', 3000);
+      const before = await api.evalPage('document.querySelectorAll("#lks-ws-report-list .lks-ws-report-row").length');
+      const deleteButtons = await api.evalPage('document.querySelectorAll("#lks-ws-report-list .lks-ws-report-row .lks-ws-report-delete").length');
+      assert(deleteButtons === before, "每条报告都应有行内删除按钮：" + deleteButtons + "/" + before);
+      await api.evalPage('document.getElementById("lks-ws-report-list")?.scrollIntoView({ block: "start" })');
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-report-row-delete.png"));
+      // 内容脚本运行在隔离世界，改写主世界的 window.confirm 无效；确认框必须在 CDP 层自动接受。
+      api.cdp.on("Page.javascriptDialogOpening", () => {
+        api.cdp.send("Page.handleJavaScriptDialog", { accept: true }).catch(() => {});
+      });
+      await api.evalPage('document.querySelector("#lks-ws-report-list .lks-ws-report-row .lks-ws-report-delete").click()');
+      await api.waitFor(`document.querySelectorAll("#lks-ws-report-list .lks-ws-report-row").length === ${before - 1}`, 4000);
+      assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.hidden !== false'), "行内删除后应立即收起详情");
+      // 点击行内删除按钮不应冒泡成“打开报告”。
+      assert(await api.evalPage('document.getElementById("lks-ws-report-detail")?.hidden === true'), "删除按钮冒泡打开了详情");
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-report-deleted.png"));
+    });
+
     await test("知识库与设置页使用真实状态", async () => {
       await api.evalPage("document.querySelector('[data-tab=\"kb\"]').click()");
       await api.waitFor('document.getElementById("lks-ws-kb-stats")?.innerText.length > 0', 3000);

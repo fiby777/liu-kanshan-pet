@@ -42,9 +42,40 @@ export function createResearchService({
     maxToolCalls: Number(process.env.LKS_RESEARCH_MAX_TOOL_CALLS || 64) || 64,
   }) : null);
   const controllers = new Map();
+  const ACTIVE_STATUSES = ["searching", "analyzing", "evaluating", "continuing", "generating_report"];
+
+  /**
+   * 阶段四十六修复：上一进程被杀/重启后，任务文件仍停留在 searching/analyzing 等状态，
+   * 前端会一直显示“运行中”并每 2.5s 轮询，既误导用户又持续占用事件循环。
+   * 启动时（此时 controllers 为空）把这些任务显式标记为 interrupted，由用户点“继续”恢复。
+   */
+  async function interruptStale() {
+    if (controllers.size > 0) return 0;
+    const tasks = await store.list();
+    const stale = tasks.filter((task) => ACTIVE_STATUSES.includes(task.status));
+    for (const task of stale) {
+      const at = new Date(now()).toISOString();
+      await store.save({
+        ...task,
+        status: "interrupted",
+        currentStage: "interrupted",
+        stopReason: "服务重启，任务已中断",
+        interruptions: [
+          ...(Array.isArray(task.interruptions) ? task.interruptions : []),
+          { at, from: task.status, reason: "service_restart" },
+        ].slice(-10),
+        updatedAt: at,
+      });
+    }
+    if (stale.length) {
+      logger.info?.("启动时发现未完成的研究任务，已标记为中断", { count: stale.length });
+    }
+    return stale.length;
+  }
 
   async function init() {
     await store.init();
+    await interruptStale();
   }
 
   async function create(input) {
@@ -194,8 +225,8 @@ export function createResearchService({
 
   async function resume(id) {
     const task = await get(id);
-    if (task.status !== "paused") {
-      throw new ResearchError("RESEARCH_RESUME_CONFLICT", "只有已暂停任务可以恢复", { status: 409 });
+    if (!["paused", "interrupted"].includes(task.status)) {
+      throw new ResearchError("RESEARCH_RESUME_CONFLICT", "只有已暂停或已中断的任务可以恢复", { status: 409 });
     }
     if (controllers.has(id)) {
       throw new ResearchError("RESEARCH_ALREADY_RUNNING", "研究任务正在执行", { status: 409 });
@@ -268,5 +299,5 @@ export function createResearchService({
     return tasks.map(taskSummary);
   }
 
-  return { init, create, get, list, decompose, plan, start, pause, resume, cancel, remove, updateReportMeta };
+  return { init, interruptStale, create, get, list, decompose, plan, start, pause, resume, cancel, remove, updateReportMeta };
 }
