@@ -1,0 +1,39 @@
+{
+  "results": [
+    {
+      "name": "创建研究后立即显示运行状态（不需要刷新）",
+      "status": "PASS",
+      "durationMs": 675
+    },
+    {
+      "name": "step_sync_latency",
+      "status": "PASS",
+      "stepLatencyMs": 843
+    },
+    {
+      "name": "步骤完成与下一步开始会实时推送",
+      "status": "PASS",
+      "durationMs": 995
+    },
+    {
+      "name": "暂停与继续：按钮状态与真实任务状态一致",
+      "status": "PASS",
+      "durationMs": 218
+    },
+    {
+      "name": "报告生成后自动展示正文（不刷新页面）",
+      "status": "PASS",
+      "durationMs": 1745
+    },
+    {
+      "name": "刷新后从后端恢复真实状态，不靠前端缓存",
+      "status": "PASS",
+      "durationMs": 2047
+    },
+    {
+      "name": "没有控制台错误",
+      "status": "PASS",
+      "durationMs": 0
+    }
+  ]
+}

@@ -53,3 +53,73 @@
 **验证**：`tests/browser/stage37.js` 新增用例“工作台「查看研究报告」直接定位到报告正文”，断言
 详情展开、`scrollTop > 0`、详情顶部距可视区顶部 < 60px、列表高亮行与详情 `reportId` 一致；
 `stage37` 全量 **10/10 PASS**，截图 `tests/browser/shots/37-workspace-report-jump.png`。
+
+## 6. 追加：三个报告入口统一（0.41.3）
+
+0.41.2 只修了工作台“查看研究报告”按钮。用户随后指出「最近研究」列表里点报告也要跳转，说明入口
+不止一个。0.41.3 把入口统一到一个函数 `openTask()`，三处行为完全一致：
+
+| 入口 | 有报告 | 无报告（暂停/中断/失败） |
+| --- | --- | --- |
+| 工作台「查看研究报告」按钮 | 报告页 + 定位正文 + 高亮行 | 工作台执行记录 + 继续/取消 |
+| 报告列表行 | 同上 | （列表本身只显示有报告的任务） |
+| 最近研究行 | 同上 | 回到工作台执行记录，不再停在“还没有报告” |
+
+实现要点：
+- `openTask()` 先判断 `report || hasReport`；无报告直接 `state.focusTask = task` + `switchTab("home")`
+  + `renderActiveTask()` 并滚回顶部，用既有时间线展示“等待计划/步骤 + 继续研究/取消研究”。
+- 有报告时先 `getResearch` 拉完整任务再渲染，避免摘要任务先闪一下“该任务还没有报告”。
+- 滚动定位复用 `focusReportDetail()`（等两帧、确认高度、滚动到顶部 12px、1.6s 高亮）。
+
+测试：`tests/browser/stage37.js` 新增两条用例——
+1. “最近研究点击报告行也直达报告正文”：断言跳到报告页、`scrollTop > 0`、详情贴顶、列表高亮同一 `reportId`；
+2. “最近研究点击无报告的任务回到执行记录”：Mock 注入 `paused` 任务（新增 `seedResearchTasks`），
+   断言停留在工作台、详情保持收起、卡片显示任务名与“已暂停”、有“继续研究”按钮。
+
+`stage37` 现 **12/12 PASS**；截图 `37-workspace-recent-jump.png`、`37-workspace-recent-timeline.png`。
+
+## 7. 追加：真机跳转失败的真正原因（0.41.4）
+
+0.41.2 / 0.41.3 都说“已修复”，但用户真机点「查看研究报告」和「最近研究」仍停在报告列表顶部。
+复盘后确认：**当时的测试是假通过**。
+
+### 为什么 Mock 测试会假通过
+Mock 里只有 1 份报告，列表很短，报告正文本来就在首屏附近；断言只看“详情是否展开”和
+`detail.top < 60px`，即使完全不滚动也可能成立。真机有 55 份报告，正文被推到 3600px 之后，
+才暴露出滚动根本没发生。
+
+### 真机根因（两处，缺一不可）
+1. **序号比较用了 undefined**：`state.reportRequestSeq` 只在点击报告行时才自增，初始是
+   `undefined`。`openTask()` 传入 `state.reportRequestSeq || 0`（=0），而
+   `focusReportDetail()` 内部判断 `if (seq !== state.reportRequestSeq) return false;`
+   → `0 !== undefined` 成立，**函数第一步就放弃**，滚动永远不执行。
+2. **滚动与列表刷新抢跑**：`switchTab("reports")` 会异步 `loadTasks()`，刷新时先清空列表再重建；
+   长度瞬间变短会把 `scrollTop` 夹回 0。原来用 smooth 滚动，正好被这次重建打断。
+
+### 修复
+- `state` 增加 `reportRequestSeq: 0`；三处比较统一改成
+  `Number(seq) !== Number(state.reportRequestSeq || 0)`，不再受 `undefined` 影响。
+- `openTask()` 先 `switchTab("reports", { skipLoad: true })` 再 `await loadTasks()`，
+  等列表重建完成才渲染详情、才定位。
+- `focusReportDetail()` 改用**即时滚动**（`main.scrollTop = top`）并在每次滚动后重新测量，
+  偏差 > 24px 就重试，最多 10 次，专门兜住“重建把位置夹回”的竞态。
+- 工作台的「查看研究报告」按钮补了 `id="lks-ws-open-report"`，便于确定性测试。
+
+### 真实环境回归（新增，不是 Mock）
+`tests/browser/stage46p2-report-jump.js`：真实 Agent Core + 真实 55 份报告 + 发布包扩展，
+**11/11 PASS**：
+
+| 用例 | 结果 |
+| --- | --- |
+| 最近研究先有任务可点 | PASS |
+| 查看研究报告 → 切到报告页 / 详情展开 | PASS |
+| 查看研究报告 → 正文滚到顶部（`detailTop=12`，`scrollTop=3610`） | PASS |
+| 查看研究报告 → 列表高亮同一条报告 | PASS |
+| 最近研究 → 切到报告页 / 正文滚到顶部 | PASS |
+| 最近研究 → 列表高亮同一条报告 | PASS |
+| 无报告任务（中断）→ 回到工作台执行记录 | PASS |
+| 无报告任务 → 卡片出现「从中断处继续」 | PASS |
+| 无控制台错误 | PASS |
+
+截图：`tests/browser/shots/46p2-real-open-report.png`（正文贴顶、无引导遮罩）、
+`46p2-real-recent-jump.png`、`46p2-real-no-report-task.png`。

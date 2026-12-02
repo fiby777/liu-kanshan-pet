@@ -6,7 +6,7 @@
   const ONBOARD_KEY = "lks_workspace_onboarded_v1";
   const ACTIVE_STATUSES = new Set([
     "created", "understanding", "waiting_confirmation", "searching", "analyzing",
-    "evaluating", "continuing", "generating_report",
+    "evaluating", "continuing", "generating_report", "pausing", "resuming",
   ]);
   const state = {
     open: false,
@@ -26,9 +26,14 @@
     discover: { mode: "search", query: "", items: [], filter: "all", loading: false, error: "" },
     detail: null,
     reportTask: null,
+    reportRequestSeq: 0,
     reportViewpointFilter: "all",
     topics: [],
     onboarding: { visible: false, step: 0, key: "", busy: false, error: "" },
+    // 阶段四十七：研究事件增量同步状态。
+    eventSeq: 0,
+    syncBusy: false,
+    terminalHandled: "",
   };
   let root = null;
   let shell = null;
@@ -63,6 +68,7 @@
       created: "已创建", understanding: "理解问题", waiting_confirmation: "待确认",
       searching: "检索内容", analyzing: "逐篇分析", evaluating: "质量检查", continuing: "继续探索",
       generating_report: "生成报告", completed: "已完成", paused: "已暂停", interrupted: "已中断",
+      pausing: "暂停中", resuming: "恢复中",
       cancelled: "已取消", failed: "失败",
     })[status] || status || "等待开始";
   }
@@ -815,14 +821,26 @@
     }
     card.appendChild(timeline);
     if (task.report) {
-      card.appendChild(button("查看研究报告", () => openTask(task), "lks-ws-primary"));
+      const openReportButton = button("查看研究报告", () => openTask(task), "lks-ws-primary");
+      openReportButton.id = "lks-ws-open-report";
+      card.appendChild(openReportButton);
     }
     if (ACTIVE_STATUSES.has(task.status)) {
       const actions = el("div", "lks-ws-actions");
-      actions.appendChild(button("暂停", async () => {
+      actions.appendChild(button(task.status === "pausing" ? "暂停中…" : "暂停", async (event) => {
+        const node = event.currentTarget;
+        if (node.disabled) return;
+        node.disabled = true;
+        node.textContent = "暂停中…";
         const result = await api()?.pauseResearch?.({ taskId: task.taskId });
-        if (result?.ok === false) return toastMessage(result.error?.message || "暂停失败。", "warn");
-        toastMessage("研究任务已暂停。");
+        if (result?.ok === false) {
+          node.disabled = false;
+          node.textContent = "暂停";
+          return toastMessage(result.error?.message || "暂停失败。", "warn");
+        }
+        const paused = result?.data?.task || result?.data;
+        if (paused?.status) { task.status = paused.status; task.pausedAt = paused.pausedAt || task.pausedAt; }
+        toastMessage("研究任务已暂停。正在等待当前步骤安全结束。");
         refreshTask(task.taskId);
       }, "lks-ws-outline"));
       actions.appendChild(button("取消研究", async () => {
@@ -842,7 +860,8 @@
           actions.querySelectorAll("button").forEach((node) => { node.disabled = false; });
           return toastMessage(result.error?.message || "恢复失败。", "warn");
         }
-        toastMessage("研究任务已恢复。");
+        const resumed = result?.data?.task || result?.data;
+        toastMessage(resumed?.resumeQueued ? "已排队恢复：正在等待当前步骤安全结束。" : "研究任务已恢复。");
         refreshTask(task.taskId);
       }, "lks-ws-primary"));
       card.appendChild(actions);
@@ -888,16 +907,109 @@
     }
   }
 
+  function hasActiveTask() {
+    return Boolean(state.focusTask && ACTIVE_STATUSES.has(state.focusTask.status));
+  }
+
+  /**
+   * 阶段四十七：研究状态同步。
+   * 有事件通道就只拉增量（通常 <1KB/次）；旧核心没有该接口时退回详情轮询。
+   */
   function pollFocus() {
     window.clearTimeout(state.pollTimer);
-    const task = state.focusTask;
-    if (!task || !ACTIVE_STATUSES.has(task.status) || !state.open) return;
-    // 页面在后台时降低轮询频率，避免隐藏标签页持续占用 Agent Core 的事件循环。
-    const delay = document.hidden ? 15000 : 1800;
+    if (!state.open) return;
+    const delay = document.hidden ? 15000 : hasActiveTask() ? 1000 : 4000;
     state.pollTimer = window.setTimeout(async () => {
-      if (!document.hidden) await refreshTask(task.taskId);
+      if (!document.hidden) await syncResearchEvents();
       pollFocus();
     }, delay);
+  }
+
+  function applyEvent(event) {
+    const patch = (task) => {
+      if (!task || task.taskId !== event.taskId) return false;
+      if (event.taskStatus) { task.status = event.taskStatus; task.currentStage = event.taskStatus; }
+      if (event.progress) {
+        const total = Number(event.progress.total) || 0;
+        const completed = Number(event.progress.completed) || 0;
+        task.progress = {
+          ...(task.progress || {}),
+          completed,
+          total,
+          percent: total ? Math.round((completed / total) * 100) : (task.progress?.percent || 0),
+        };
+      }
+      if (event.stepId && event.stepStatus) {
+        // 执行计划和工作台时间线是两份数据，都要更新，否则界面会停在旧状态。
+        const lists = [task.explorationPlan, task.steps].filter(Array.isArray);
+        for (const list of lists) {
+          const step = list.find((item) => (item.stepId || item.id) === event.stepId);
+          if (step) step.status = event.stepStatus;
+        }
+      }
+      if (event.timestamp) task.updatedAt = new Date(event.timestamp).toISOString();
+      return true;
+    };
+    let affected = patch(state.focusTask);
+    for (const task of state.tasks) affected = patch(task) || affected;
+    if (state.reportTask) patch(state.reportTask);
+    return affected;
+  }
+
+  async function syncResearchEvents() {
+    if (state.syncBusy) return;
+    const apiRef = api();
+    if (!apiRef?.researchChanges) {
+      if (hasActiveTask()) await refreshTask(state.focusTask.taskId);
+      return;
+    }
+    state.syncBusy = true;
+    try {
+      const result = await apiRef.researchChanges({ since: state.eventSeq });
+      if (result?.ok === false) return;
+      const data = result?.data || {};
+      const events = (Array.isArray(data.events) ? data.events : []).slice()
+        .sort((a, b) => (Number(a.sequence) || 0) - (Number(b.sequence) || 0));
+      let touched = false;
+      for (const event of events) {
+        const seq = Number(event.sequence) || 0;
+        if (seq <= state.eventSeq) continue;
+        state.eventSeq = seq;
+        touched = applyEvent(event) || touched;
+      }
+      const latest = Number(data.sequence);
+      if (Number.isFinite(latest) && latest > state.eventSeq) state.eventSeq = latest;
+      if (!touched) return;
+      if (state.tab === "home") renderActiveTask();
+      renderRecentTasks();
+      if (hasActiveTask()) return;
+      await finishTerminal(state.focusTask?.taskId || "");
+    } finally {
+      state.syncBusy = false;
+    }
+  }
+
+  /** 终态：拉一次真实详情，并把报告自动展示出来（不需要刷新页面）。 */
+  async function finishTerminal(taskId) {
+    if (!taskId || state.terminalHandled === taskId) return;
+    state.terminalHandled = taskId;
+    const result = await api()?.getResearch?.({ taskId });
+    const task = result?.data?.task || result?.data;
+    if (result?.ok === false || !task) return;
+    state.focusTask = task;
+    state.tasks = state.tasks.map((item) => (item.taskId === task.taskId ? task : item));
+    if (state.reportTask?.taskId === task.taskId) state.reportTask = task;
+    renderActiveTask();
+    renderRecentTasks();
+    loadTasks();
+    showAgentStatus(task);
+    if (["completed", "partial"].includes(task.status) && task.report) {
+      state.activeReportId = task.taskId;
+      state.reportTask = task;
+      renderReports();
+      renderReportDetail(task);
+      toastMessage("研究报告已生成，已为你打开。", "ok");
+    }
   }
 
   async function refreshTask(taskId) {
@@ -922,27 +1034,44 @@
     if (task.status === "failed") toastMessage(task.stopReason || "研究任务失败，请查看执行记录。", "warn");
   }
 
+  /**
+   * 打开一个研究任务：有报告的去报告页并直接定位正文，没有报告的回到工作台看执行记录。
+   * 报告列表和“最近研究”列表都走这里，保证两个入口行为一致。
+   */
   async function openTask(task) {
+    if (!task) return;
+    const hasReport = Boolean(task.report || task.hasReport);
+    if (!hasReport) {
+      // 暂停/中断/失败的任务没有报告；直接打开报告页只会看到“还没有报告”，
+      // 反而把用户挡在门外，所以定位到工作台的执行记录（含继续/取消操作）。
+      state.focusTask = task;
+      switchTab("home");
+      renderActiveTask();
+      const main = root.querySelector(".lks-ws-main");
+      if (main && typeof main.scrollTo === "function") main.scrollTo({ top: 0, behavior: "smooth" });
+      else if (main) main.scrollTop = 0;
+      return;
+    }
     state.reportTask = task;
     // 让列表在重新渲染时高亮当前报告，避免用户跳转后不知道看的是哪一条。
     state.activeReportId = task.taskId || "";
-    switchTab("reports");
-    renderReportDetail(task);
+    // 报告页的列表刷新是异步的，刷新时会把列表清空重建；如果先滚动再等它刷新，
+    // 滚动位置会被重建过程中的“内容变短”夹回顶部（真机 55 条报告时必现）。
+    // 所以先等列表加载完，再渲染详情并定位。
+    switchTab("reports", { skipLoad: true });
+    await loadTasks();
+    // 列表接口只带摘要，先拉完整任务再渲染，避免先闪一下“该任务还没有报告”。
+    const fresh = await api()?.getResearch?.({ taskId: task.taskId });
+    const next = fresh?.ok === false ? null : (fresh?.data?.task || fresh?.data);
+    const full = next || task;
+    state.reportTask = full;
+    renderReportDetail(full);
     const detail = root.querySelector("#lks-ws-report-detail");
     if (detail) {
       detail.hidden = false;
-      detail.dataset.reportId = task.taskId || "";
+      detail.dataset.reportId = full.taskId || task.taskId || "";
     }
-    const fresh = await api()?.getResearch?.({ taskId: task.taskId });
-    if (fresh?.ok !== false) {
-      const next = fresh?.data?.task || fresh?.data;
-      if (next) {
-        state.reportTask = next;
-        renderReportDetail(next);
-        if (detail) detail.dataset.reportId = next.taskId || task.taskId || "";
-      }
-    }
-    // 报告详情挂在长长的报告列表下方；从“查看研究报告”跳转时必须直接定位到正文，
+    // 报告详情挂在长长的报告列表下方；跳转时必须直接定位到正文，
     // 否则用户要继续往下滚很久才能看到报告。
     await focusReportDetail(state.activeReportId, state.reportRequestSeq || 0);
   }
@@ -1809,19 +1938,26 @@
     if (!main || !detail) return false;
     for (let attempt = 0; attempt < 6; attempt += 1) {
       await nextFrame();
-      if (seq !== state.reportRequestSeq) return false;
+      if (Number(seq) !== Number(state.reportRequestSeq || 0)) return false;
       if (!detail.hidden && detail.isConnected && detail.getBoundingClientRect().height > 0 &&
           (!reportId || detail.dataset.reportId === reportId)) {
         break;
       }
     }
-    if (seq !== state.reportRequestSeq || detail.hidden) return false;
+    if (Number(seq) !== Number(state.reportRequestSeq || 0) || detail.hidden) return false;
     clearReportHighlight();
-    const shift = detail.getBoundingClientRect().top - main.getBoundingClientRect().top;
-    const top = Math.max(0, main.scrollTop + shift - 12);
-    const view = root.ownerDocument?.defaultView || window;
-    if (typeof main.scrollTo === "function") main.scrollTo({ top, behavior: "smooth" });
-    else main.scrollTop = top;
+    // 用即时滚动而不是 smooth：列表/详情可能在下一帧重建，平滑动画会被打断在中间位置。
+    // 每次滚动后再量一次，偏差大于 24px 就重试，覆盖“重建后位置被夹回”的竞态。
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      if (Number(seq) !== Number(state.reportRequestSeq || 0) || detail.hidden) return false;
+      const mainRect = main.getBoundingClientRect();
+      const shift = detail.getBoundingClientRect().top - mainRect.top;
+      const maxTop = Math.max(0, main.scrollHeight - main.clientHeight);
+      const top = Math.max(0, Math.min(main.scrollTop + shift - 12, maxTop));
+      main.scrollTop = top;
+      await nextFrame();
+      if (Math.abs(detail.getBoundingClientRect().top - main.getBoundingClientRect().top - 12) <= 24) break;
+    }
     detail.classList.add("lks-ws-report-focus");
     state.reportHighlightTimer = setTimeout(() => {
       detail.classList.remove("lks-ws-report-focus");
@@ -1835,6 +1971,7 @@
     if (!detail) return;
     clear(detail);
     detail.hidden = false;
+    detail.dataset.reportId = task?.taskId || "";
     const report = task.report;
     if (!report) {
       detail.appendChild(empty("该任务还没有报告。可以先查看执行记录，或在研究页面重试。"));

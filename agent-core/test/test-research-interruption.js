@@ -86,7 +86,7 @@ test("已中断任务可以恢复，其他状态仍拒绝", async () => {
     await service.init();
 
     const resumed = await service.resume("research_dddddddd");
-    assert.equal(resumed.status, "continuing");
+    assert.equal(resumed.status, "resuming");
     assert.equal(resumed.stopReason, "");
 
     await assert.rejects(

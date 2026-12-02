@@ -128,6 +128,29 @@ const PLAN_STEP_STATUSES = new Set(["pending", "running", "completed", "failed",
 const STEP_ID_PATTERN = /^s[1-9]\d{0,2}$/;
 const QUESTION_ID_PATTERN = /^q[1-9]\d{0,2}$/;
 
+function normalizeStepTimings(raw) {
+  const source = raw && typeof raw === "object" ? raw : {};
+  const iso = (value) => {
+    if (!value) return "";
+    const time = Date.parse(String(value));
+    return Number.isFinite(time) ? new Date(time).toISOString() : "";
+  };
+  const ms = (value) => {
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0 ? Math.round(number) : 0;
+  };
+  const result = {
+    queuedAt: iso(source.queuedAt),
+    startedAt: iso(source.startedAt),
+    completedAt: iso(source.completedAt),
+    waitingDurationMs: ms(source.waitingDurationMs),
+    executionDurationMs: ms(source.executionDurationMs),
+    durationMs: ms(source.durationMs),
+    resultStatus: text(source.resultStatus, 24),
+  };
+  return Object.values(result).some(Boolean) ? result : null;
+}
+
 export function normalizePlanStep(raw, index) {
   const source = raw && typeof raw === "object" ? raw : {};
   const stepType = PLAN_STEP_TYPES.has(source.stepType) ? source.stepType : "search";
@@ -154,6 +177,8 @@ export function normalizePlanStep(raw, index) {
     expectedInformation: text(source.expectedInformation, 600),
     priority: Math.max(1, Math.min(99, Math.round(Number(source.priority) || index + 1))),
     status: PLAN_STEP_STATUSES.has(source.status) ? source.status : "pending",
+    // 阶段四十七：步骤计时。只接受数值/ISO 字符串，其它一律丢弃，避免脏数据污染任务文件。
+    timings: normalizeStepTimings(source.timings),
     dependencies,
     inputFrom: Array.isArray(source.inputFrom) ? source.inputFrom.map((item) => text(item, 160)).filter(Boolean).slice(0, 8) : [],
   };
@@ -583,7 +608,21 @@ export function normalizeResearchTask(raw) {
     ? source.sourceAnalyses
     : {};
   task.evidenceMatrix = Array.isArray(source.evidenceMatrix) ? source.evidenceMatrix.slice(0, 80) : [];
-  task.report = source.report && typeof source.report === "object" ? source.report : null;
+  task.report = source.report && typeof source.report === "object" ? source.report : null;
+  // 阶段四十七：暂停检查点（新增字段，历史任务缺省为空，不影响旧数据）。
+  task.pausedAt = (() => {
+    if (!source.pausedAt) return "";
+    const time = Date.parse(String(source.pausedAt));
+    return Number.isFinite(time) ? new Date(time).toISOString() : "";
+  })();
+  task.checkpoint = source.checkpoint && typeof source.checkpoint === "object"
+    ? {
+        completedSteps: Math.max(0, Math.round(Number(source.checkpoint.completedSteps) || 0)),
+        totalSteps: Math.max(0, Math.round(Number(source.checkpoint.totalSteps) || 0)),
+        stepId: text(source.checkpoint.stepId, 32),
+        at: source.checkpoint.at ? String(source.checkpoint.at).slice(0, 40) : "",
+      }
+    : null;
   task.researchType = source.researchType && typeof source.researchType === "object" ? source.researchType : null;
   task.viewpoints = Array.isArray(source.viewpoints) ? source.viewpoints.slice(0, 80) : [];
   task.viewpointRelations = Array.isArray(source.viewpointRelations) ? source.viewpointRelations.slice(0, 120) : [];
@@ -659,7 +698,9 @@ export function taskSummary(task) {
     confirmationMode: task.planMeta?.confirmationMode || null,
     progress: task.progress || null,
     completion: task.completion || "complete",
-    stopReason: task.stopReason || "",
+    stopReason: task.stopReason || "",
+    pausedAt: task.pausedAt || "",
+    checkpoint: task.checkpoint || null,
     interruptedAt: task.status === "interrupted" ? task.updatedAt : "",
     hasReport: Boolean(task.report),
     reportTitle: task.reportMeta?.title || task.report?.title || "",

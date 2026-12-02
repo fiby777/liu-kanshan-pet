@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "0.41.2"
+  #define AppVersion "0.42.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\build\staging"

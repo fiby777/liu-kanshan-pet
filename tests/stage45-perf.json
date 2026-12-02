@@ -1,35 +1,35 @@
 {
-  "testedAt": "2026-12-01T06:40:16.573Z",
+  "testedAt": "2026-12-02T06:53:51.021Z",
   "samples": [
     {
       "round": 1,
-      "petMs": 1232,
-      "panelMs": 5,
-      "workspaceMs": 152,
+      "petMs": 1239,
+      "panelMs": 13,
+      "workspaceMs": 164,
       "heapMB": 3,
-      "domNodes": 802
+      "domNodes": 803
     },
     {
       "round": 2,
-      "petMs": 1220,
-      "panelMs": 4,
-      "workspaceMs": 138,
+      "petMs": 1240,
+      "panelMs": 10,
+      "workspaceMs": 136,
       "heapMB": 5,
-      "domNodes": 802
+      "domNodes": 803
     },
     {
       "round": 3,
-      "petMs": 1227,
-      "panelMs": 4,
+      "petMs": 1228,
+      "panelMs": 6,
       "workspaceMs": 139,
-      "heapMB": 5,
-      "domNodes": 802
+      "heapMB": 4,
+      "domNodes": 803
     }
   ],
   "ok": true,
-  "petMs": 1226,
-  "panelMs": 4,
-  "workspaceMs": 143,
-  "domNodes": 802,
+  "petMs": 1236,
+  "panelMs": 10,
+  "workspaceMs": 146,
+  "domNodes": 803,
   "heapMB": 5
 }

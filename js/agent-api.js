@@ -1316,6 +1316,22 @@
   const resumeResearch = (payload = {}) => researchRequest("research-resume", payload);
   const cancelResearch = (payload = {}) => researchRequest("research-cancel", payload);
   const deleteResearch = (payload = {}) => researchRequest("research-delete", payload);
+  // 阶段四十七：研究事件增量同步。since 是前端最后确认的 sequence。
+  const researchChanges = (payload = {}) => (async () => {
+    const requestId = createRequestId();
+    const result = await sendToBackground({
+      type: REQUEST_TYPE,
+      requestId,
+      action: "research-changes",
+      payload: {
+        since: Math.max(0, Number(payload.since) || 0),
+        taskId: String(payload.taskId || "").slice(0, 80),
+        limit: Math.min(1000, Math.max(1, Number(payload.limit) || 200)),
+      },
+    }, 8000);
+    if (result && result.ok === false) return normalizeResult(result, "研究状态同步暂时不可用。", "RESEARCH_CHANGES_UNAVAILABLE");
+    return { ok: true, data: result?.data };
+  })();
   const updateResearchReport = (payload = {}) => researchRequest("research-report-meta", payload);
 
   window.LiuKanshanAgent = {
@@ -1354,6 +1370,7 @@
     resumeResearch,
     cancelResearch,
     deleteResearch,
+    researchChanges,
     updateResearchReport,
     runAgent,
     listAgentTasks,

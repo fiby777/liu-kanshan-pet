@@ -1,6 +1,10 @@
 /**
- * 研究任务服务：34.1 只负责目标理解、任务创建、读取与列表。
- * 不在本批启动搜索或模型循环。
+ * 研究任务服务：目标理解、任务创建、读取、列表，以及执行生命周期（启动/暂停/继续/取消）。
+ *
+ * 阶段四十七改动：
+ * - 暂停不再依赖“步骤之间轮询磁盘”，而是显式进入 pausing → paused，并记录检查点；
+ * - 继续在旧执行尚未退出时排队（pendingResume），不再直接 409；
+ * - 每次真实状态变化写一条事件，供前端增量同步（events.js）。
  */
 import { randomUUID } from "node:crypto";
 
@@ -18,11 +22,15 @@ function queryOf(input) {
   return String(input.query || input.goal || input.topic || input.originalQuery || "").trim();
 }
 
+const ACTIVE_STATUSES = ["searching", "analyzing", "evaluating", "continuing", "generating_report", "pausing"];
+const PAUSABLE_STATUSES = [...ACTIVE_STATUSES, "resuming"];
+
 export function createResearchService({
   store,
   tools = null,
   executor = null,
   contentStore = null,
+  events = null,
   now = () => new Date(),
   parseGoal = parseResearchGoal,
   logger = console,
@@ -34,6 +42,7 @@ export function createResearchService({
     store,
     tools,
     contentStore,
+    events,
     now,
     logger,
     adaptive: true,
@@ -42,7 +51,36 @@ export function createResearchService({
     maxToolCalls: Number(process.env.LKS_RESEARCH_MAX_TOOL_CALLS || 64) || 64,
   }) : null);
   const controllers = new Map();
-  const ACTIVE_STATUSES = ["searching", "analyzing", "evaluating", "continuing", "generating_report"];
+  const pendingResume = new Set();
+
+  function nowIso() {
+    return new Date(now()).toISOString();
+  }
+
+  function progressOf(task) {
+    const plan = Array.isArray(task?.explorationPlan) ? task.explorationPlan : [];
+    const completed = plan.filter((step) => ["completed", "skipped"].includes(step.status)).length;
+    return { completed, total: plan.length };
+  }
+
+  function emit(task, eventType, extra = {}) {
+    if (!events || typeof events.append !== "function") return null;
+    try {
+      return events.append({
+        taskId: task.taskId,
+        eventType,
+        taskStatus: extra.taskStatus || task.status,
+        stepId: extra.stepId || "",
+        stepStatus: extra.stepStatus || "",
+        progress: progressOf(task),
+        message: extra.message || "",
+        timestamp: Date.parse(task.updatedAt || "") || Date.now(),
+      });
+    } catch (error) {
+      logger.warn?.("研究事件写入失败", { taskId: task.taskId, message: error?.message || "" });
+      return null;
+    }
+  }
 
   /**
    * 阶段四十六修复：上一进程被杀/重启后，任务文件仍停留在 searching/analyzing 等状态，
@@ -54,8 +92,8 @@ export function createResearchService({
     const tasks = await store.list();
     const stale = tasks.filter((task) => ACTIVE_STATUSES.includes(task.status));
     for (const task of stale) {
-      const at = new Date(now()).toISOString();
-      await store.save({
+      const at = nowIso();
+      const updated = await store.save({
         ...task,
         status: "interrupted",
         currentStage: "interrupted",
@@ -66,6 +104,7 @@ export function createResearchService({
         ].slice(-10),
         updatedAt: at,
       });
+      emit(updated, "task_interrupted", { message: "服务重启，任务已中断" });
     }
     if (stale.length) {
       logger.info?.("启动时发现未完成的研究任务，已标记为中断", { count: stale.length });
@@ -100,6 +139,7 @@ export function createResearchService({
       : 12;
     const task = createResearchTask(parsed, { id, now, maxSources });
     await store.save(task);
+    emit(task, "task_created", { message: "研究任务已创建" });
     logger.info?.("研究任务已创建", { taskId: task.taskId, subQuestions: task.subQuestions.length });
     return task;
   }
@@ -130,13 +170,14 @@ export function createResearchService({
       },
       status: "understanding",
       currentStage: "understanding",
-      updatedAt: new Date(now()).toISOString(),
+      updatedAt: nowIso(),
     };
     await store.save(updated);
+    emit(updated, "stage_changed", { message: "已完成问题拆解" });
     logger.info?.("研究任务已完成问题拆解", {
       taskId: updated.taskId,
-      directions: result.directions.length,
-      subQuestions: result.subQuestions.length,
+      directions: updated.directions.length,
+      subQuestions: updated.subQuestions.length,
     });
     return updated;
   }
@@ -159,9 +200,10 @@ export function createResearchService({
       planMeta: result.planMeta,
       status: "waiting_confirmation",
       currentStage: "waiting_confirmation",
-      updatedAt: new Date(now()).toISOString(),
+      updatedAt: nowIso(),
     };
     await store.save(updated);
+    emit(updated, "stage_changed", { message: "研究计划已生成" });
     logger.info?.("研究计划已保存", {
       taskId: updated.taskId,
       steps: updated.explorationPlan.length,
@@ -174,6 +216,7 @@ export function createResearchService({
     if (!execution) {
       throw new ResearchError("RESEARCH_UNAVAILABLE", "研究执行器未启用", { status: 503 });
     }
+    if (controllers.has(id)) return false;
     const controller = new AbortController();
     controllers.set(id, controller);
     Promise.resolve()
@@ -184,7 +227,14 @@ export function createResearchService({
           code: error?.code || "RESEARCH_EXECUTION_FAILED",
         });
       })
-      .finally(() => controllers.delete(id));
+      .finally(() => {
+        controllers.delete(id);
+        // 暂停时点了“继续”：等旧执行真正退出后再启动，避免两个执行实例并行。
+        if (pendingResume.delete(id)) {
+          launch(id);
+        }
+      });
+    return true;
   }
 
   async function start(id) {
@@ -200,47 +250,101 @@ export function createResearchService({
       status: "searching",
       currentStage: "searching",
       stopReason: "",
-      updatedAt: new Date(now()).toISOString(),
+      pausedAt: "",
+      updatedAt: nowIso(),
     };
     await store.save(updated);
+    emit(updated, "task_started", { message: "研究开始执行" });
     launch(id);
     return updated;
   }
 
+  /**
+   * 暂停：只阻止“下一步”，不强行中断正在执行的步骤。
+   *
+   * 已暂停的任务再次暂停直接返回当前状态（幂等），不再抛 409。
+   */
   async function pause(id) {
     const task = await get(id);
-    if (!["searching", "analyzing", "evaluating", "continuing", "generating_report"].includes(task.status)) {
+    if (task.status === "paused") return task;
+    if (task.status === "pausing") return task;
+    if (["waiting_confirmation", "created", "understanding"].includes(task.status)) {
+      // 还没开始执行：直接标记暂停，避免“暂停一个未开始的任务”报错。
+      const idle = {
+        ...task,
+        status: "paused",
+        currentStage: "paused",
+        stopReason: "用户暂停",
+        pausedAt: nowIso(),
+        checkpoint: { completedSteps: progressOf(task).completed, totalSteps: progressOf(task).total, stepId: "" },
+        updatedAt: nowIso(),
+      };
+      await store.save(idle);
+      emit(idle, "task_paused", { message: "任务已暂停（尚未开始执行）" });
+      return idle;
+    }
+    if (!PAUSABLE_STATUSES.includes(task.status)) {
       throw new ResearchError("RESEARCH_PAUSE_CONFLICT", "当前状态不能暂停", { status: 409 });
     }
-    const updated = {
+    const running = controllers.has(id);
+    const at = nowIso();
+    const progress = progressOf(task);
+    const currentStep = (task.explorationPlan || []).find((step) => step.status === "running" || step.status === "in_progress");
+    const paused = {
       ...task,
       status: "paused",
       currentStage: "paused",
       stopReason: "用户暂停",
-      updatedAt: new Date(now()).toISOString(),
+      pausedAt: at,
+      checkpoint: {
+        completedSteps: progress.completed,
+        totalSteps: progress.total,
+        stepId: currentStep?.stepId || "",
+        at,
+      },
+      updatedAt: at,
     };
-    await store.save(updated);
-    return updated;
+    await store.save(paused);
+    emit(paused, "task_paused", {
+      message: running ? "已暂停；正在等待当前步骤安全结束" : "任务已暂停",
+      stepId: currentStep?.stepId || "",
+    });
+    return paused;
   }
 
+  /**
+   * 继续：旧执行还占着 controller 时排队，等它退出后自动重新启动。
+   * 重复调用是幂等的（只排一次队）。
+   */
   async function resume(id) {
     const task = await get(id);
+    if (["completed", "cancelled", "failed"].includes(task.status)) {
+      throw new ResearchError("RESEARCH_RESUME_CONFLICT", "只有已暂停或已中断的任务可以恢复", { status: 409 });
+    }
+    if (task.status === "resuming" || pendingResume.has(id)) {
+      return { ...task, resumeQueued: true };
+    }
     if (!["paused", "interrupted"].includes(task.status)) {
       throw new ResearchError("RESEARCH_RESUME_CONFLICT", "只有已暂停或已中断的任务可以恢复", { status: 409 });
     }
-    if (controllers.has(id)) {
-      throw new ResearchError("RESEARCH_ALREADY_RUNNING", "研究任务正在执行", { status: 409 });
-    }
-    const updated = {
+    const at = nowIso();
+    const next = {
       ...task,
-      status: "continuing",
-      currentStage: "continuing",
+      status: "resuming",
+      currentStage: "resuming",
       stopReason: "",
-      updatedAt: new Date(now()).toISOString(),
+      resumedAt: at,
+      updatedAt: at,
     };
-    await store.save(updated);
+    await store.save(next);
+    if (controllers.has(id)) {
+      pendingResume.add(id);
+      emit(next, "task_resumed", { message: "恢复已排队，等待当前步骤安全结束后继续" });
+      return { ...next, resumeQueued: true };
+    }
+    emit(next, "task_resumed", { message: "研究已恢复" });
     launch(id);
-    return updated;
+    return next;
   }
 
   async function cancel(id) {
@@ -255,10 +359,12 @@ export function createResearchService({
       stopReason: "用户取消",
       // 被用户取消的任务不等于“研究完成”，不能保留旧的 completion=complete。
       completion: "partial",
-      cancelledAt: new Date(now()).toISOString(),
-      updatedAt: new Date(now()).toISOString(),
+      cancelledAt: nowIso(),
+      updatedAt: nowIso(),
     };
     await store.save(updated);
+    emit(updated, "task_cancelled", { message: "研究已取消" });
+    pendingResume.delete(id);
     const controller = controllers.get(id);
     if (controller) controller.abort();
     return updated;
@@ -266,7 +372,7 @@ export function createResearchService({
 
   async function remove(id) {
     const task = await get(id);
-    if (controllers.has(id) || ["created", "understanding", "searching", "analyzing", "evaluating", "continuing", "generating_report"].includes(task.status)) {
+    if (controllers.has(id) || ["created", "understanding", "searching", "analyzing", "evaluating", "continuing", "generating_report", "pausing", "resuming"].includes(task.status)) {
       throw new ResearchError("RESEARCH_DELETE_ACTIVE", "请先取消正在执行的研究任务，再删除", { status: 409 });
     }
     await store.remove(id);
@@ -282,13 +388,13 @@ export function createResearchService({
     const reportMeta = normalizeReportMeta({
       ...current,
       ...patch,
-      updatedAt: new Date(now()).toISOString(),
-      savedAt: current.savedAt || new Date(now()).toISOString(),
+      updatedAt: nowIso(),
+      savedAt: current.savedAt || nowIso(),
     }, now());
     const updated = {
       ...task,
       reportMeta,
-      updatedAt: new Date(now()).toISOString(),
+      updatedAt: nowIso(),
     };
     await store.save(updated);
     return updated;
@@ -299,5 +405,30 @@ export function createResearchService({
     return tasks.map(taskSummary);
   }
 
-  return { init, interruptStale, create, get, list, decompose, plan, start, pause, resume, cancel, remove, updateReportMeta };
+  /** 前端增量同步入口：since 之后的事件。 */
+  function changes(since = 0, options = {}) {
+    if (!events || typeof events.read !== "function") {
+      return { sequence: 0, events: [], truncated: false };
+    }
+    return events.read(since, options);
+  }
+
+  return {
+    init,
+    interruptStale,
+    create,
+    get,
+    list,
+    decompose,
+    plan,
+    start,
+    pause,
+    resume,
+    cancel,
+    remove,
+    updateReportMeta,
+    changes,
+    emit,
+    isRunning: (id) => controllers.has(id),
+  };
 }

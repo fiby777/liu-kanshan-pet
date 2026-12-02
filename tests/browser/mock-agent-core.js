@@ -67,6 +67,93 @@ async function startMockAgentCore(options = {}) {
   const researchTasks = new Map();
   let researchSeq = 0;
   let researchMode = options.researchMode || "ok";
+  // 阶段四十七：研究事件流（与真实 Agent Core 的 /research/changes 对齐）。
+  let researchEventSeq = 0;
+  const researchEventLog = [];
+  let researchProgressive = Boolean(options.researchProgressive);
+
+  function emitResearchEvent(task, eventType, extra = {}) {
+    researchEventSeq += 1;
+    const plan = Array.isArray(task.explorationPlan) ? task.explorationPlan : [];
+    const event = {
+      eventId: "evt_mock" + String(researchEventSeq).padStart(6, "0"),
+      taskId: task.taskId,
+      sequence: researchEventSeq,
+      eventType,
+      timestamp: Date.now(),
+      taskStatus: extra.taskStatus || task.status,
+      stepId: extra.stepId || "",
+      stepStatus: extra.stepStatus || "",
+      progress: {
+        completed: plan.filter((step) => step.status === "completed").length,
+        total: plan.length,
+      },
+      message: extra.message || "",
+    };
+    researchEventLog.push(event);
+    return event;
+  }
+
+  /**
+   * 阶段四十七测试用：把当前“运行中”的步骤推进到完成，并启动下一步。
+   * 这是 Mock 内部的状态机推进，不是定时器伪造进度。
+   */
+  function advanceResearch(taskId) {
+    const task = researchTasks.get(taskId);
+    if (!task) return null;
+    const plan = Array.isArray(task.explorationPlan) ? task.explorationPlan : [];
+    const current = plan.find((step) => step.status === "running");
+    if (!current) return null;
+    const now = Date.now();
+    current.status = "completed";
+    current.timings = {
+      ...(current.timings || {}),
+      completedAt: new Date(now).toISOString(),
+      durationMs: 1500,
+      executionDurationMs: 1500,
+      resultStatus: "completed",
+    };
+    task.steps = plan.map((step) => ({
+      id: step.stepId,
+      title: step.objective || step.stepType || "执行步骤",
+      tool: step.selectedTool || "整理",
+      status: step.status,
+    }));
+    emitResearchEvent(task, "step_completed", { stepId: current.stepId, stepStatus: "completed", message: "步骤完成" });
+    const next = plan.find((step) => step.status === "pending");
+    if (!next) {
+      task.status = "completed";
+      task.report = {
+        title: "测试研究报告",
+        summary: "测试研究摘要。",
+        sections: {
+          version: "report-sections-1.1",
+          sections: [{ id: "summary", title: "研究摘要", content: "测试研究摘要。" }],
+        },
+        quality: { overall: { score: 62, grade: "basic" } },
+        references: [],
+        evidence: [],
+        partial: false,
+      };
+      task.reportMeta = task.reportMeta || {};
+      task.updatedAt = new Date().toISOString();
+      emitResearchEvent(task, "report_ready", { stepId: current.stepId, message: "研究报告已生成" });
+      emitResearchEvent(task, "task_completed", { message: "研究完成" });
+      return task;
+    }
+    next.status = "running";
+    next.timings = { queuedAt: new Date().toISOString(), startedAt: new Date().toISOString(), resultStatus: "running" };
+    task.steps = plan.map((step) => ({
+      id: step.stepId,
+      title: step.objective || step.stepType || "执行步骤",
+      tool: step.selectedTool || "整理",
+      status: step.status,
+    }));
+    task.updatedAt = new Date().toISOString();
+    emitResearchEvent(task, "step_started", { stepId: next.stepId, stepStatus: "running", message: next.objective || "" });
+    return task;
+  }
+
   const securityBackups = [];
   const kb = { assets: [], topics: [], tags: [], relations: [], seq: 0 };
   const learningMock = { tasks: [], plans: [], reviews: [], records: [], seq: 0, focus: { status: "idle", taskId: "", minutes: 0 } };
@@ -315,6 +402,15 @@ async function startMockAgentCore(options = {}) {
       sendJson(200, { success: true, data: { configured: true, cleared: true } });
       return;
     }
+    if (req.url.startsWith("/research/changes") && req.method === "GET") {
+      const url = new URL(req.url, "http://127.0.0.1");
+      const since = Number(url.searchParams.get("since")) || 0;
+      const taskId = url.searchParams.get("taskId") || "";
+      const events = researchEventLog.filter((event) => event.sequence > since && (!taskId || event.taskId === taskId));
+      sendJson(200, { success: true, data: { sequence: researchEventSeq, events, truncated: false } });
+      return;
+    }
+
     const researchMatch = req.url.match(/^\/research\/tasks(?:\/([A-Za-z0-9_-]+))?(?:\/([a-z-]+))?$/);
     if (researchMatch) {
       const id = researchMatch[1] || "";
@@ -368,6 +464,26 @@ async function startMockAgentCore(options = {}) {
         ];
       }
       if (req.method === "POST" && action === "start") {
+        if (researchProgressive) {
+          task.status = "searching";
+          task.explorationPlan = (task.explorationPlan || []).map((step, index) => ({
+            ...step,
+            status: index === 0 ? "running" : "pending",
+            timings: index === 0 ? { startedAt: new Date().toISOString(), queuedAt: new Date().toISOString() } : null,
+          }));
+          task.steps = task.explorationPlan.map((step) => ({
+            id: step.stepId,
+            title: step.objective || step.stepType || "执行步骤",
+            tool: step.selectedTool || "整理",
+            status: step.status,
+          }));
+          task.updatedAt = new Date().toISOString();
+          emitResearchEvent(task, "task_started", { message: "研究开始执行" });
+          const first = task.explorationPlan[0];
+          emitResearchEvent(task, "step_started", { stepId: first.stepId, stepStatus: "running", message: first.objective || "" });
+          sendJson(200, { success: true, data: { task: researchTaskPayload(task) } });
+          return;
+        }
         task.status = "completed";
         task.explorationPlan = (task.explorationPlan || []).map((step) => ({ ...step, status: "completed" }));
         task.steps = task.explorationPlan.map((step) => ({
@@ -676,9 +792,19 @@ async function startMockAgentCore(options = {}) {
           { id: "gap2", gapId: "gap2", type: "missing_price", description: "缺少实时价格", priority: "high", preferredSource: "blocked", sourceReason: "价格需要实时电商接口", blockedReason: "没有电商价格接口，不可伪造价格", status: "blocked", confidence: 0.5, provenance: { detector: "missing_price", observed: false, observedAt: "2026-11-26T08:00:00.000Z", basis: ["来源中未出现价格文本"] } },
         ];
       }
-      if (req.method === "POST" && action === "pause") task.status = "paused";
-      if (req.method === "POST" && action === "resume") task.status = "searching";
-      if (req.method === "POST" && action === "cancel") task.status = "cancelled";
+      if (req.method === "POST" && action === "pause") {
+        task.status = "paused";
+        emitResearchEvent(task, "task_paused", { message: "任务已暂停" });
+      }
+      if (req.method === "POST" && action === "resume") {
+        const running = task.status === "paused" && researchProgressive;
+        task.status = "searching";
+        emitResearchEvent(task, "task_resumed", { message: "研究已恢复" });
+      }
+      if (req.method === "POST" && action === "cancel") {
+        task.status = "cancelled";
+        emitResearchEvent(task, "task_cancelled", { message: "研究已取消" });
+      }
       if (req.method === "PATCH" && action === "report-meta") {
         if (!task.report) {
           sendJson(404, { success: false, error: { code: "RESEARCH_REPORT_NOT_FOUND", message: "该任务还没有可管理的报告" } });
@@ -1709,6 +1835,10 @@ async function startMockAgentCore(options = {}) {
     },
     getResearchMode: () => researchMode,
     setResearchMode(next) { researchMode = next; },
+    setResearchProgressive(next) { researchProgressive = Boolean(next); },
+    advanceResearch,
+    getResearchEvents: () => researchEventLog.slice(),
+    getResearchSequence: () => researchEventSeq,
     getMemoryMode: () => memoryMode,
     setMemoryMode(next) {
       memoryMode = next;
@@ -1739,6 +1869,25 @@ async function startMockAgentCore(options = {}) {
       agentMode = next;
     },
     getAgentTasks: () => Array.from(agentTasks.values()).map((item) => item.task),
+    seedResearchTasks(tasks) {
+      for (const task of Array.isArray(tasks) ? tasks : []) {
+        if (!task || !task.taskId) continue;
+        const now = new Date().toISOString();
+        researchTasks.set(task.taskId, {
+          title: task.title || task.topic || "测试研究",
+          topic: task.topic || task.title || "测试研究",
+          status: "paused",
+          subQuestions: [],
+          directions: [],
+          explorationPlan: [],
+          sources: [],
+          warnings: [],
+          createdAt: now,
+          updatedAt: now,
+          ...task,
+        });
+      }
+    },
     seedAgentTasks(tasks) {
       for (const task of Array.isArray(tasks) ? tasks : []) {
         if (!task || !task.id) continue;

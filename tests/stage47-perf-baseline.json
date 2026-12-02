@@ -1,0 +1,87 @@
+{
+  "measuredAt": "2026-12-02T06:51:13.189Z",
+  "base": "http://127.0.0.1:3210",
+  "samples": 5,
+  "endpoints": {
+    "/health": {
+      "samples": 5,
+      "min": 1,
+      "p50": 2,
+      "p95": 4,
+      "max": 4,
+      "avg": 2,
+      "bytes": 522,
+      "status": 200
+    },
+    "/research/tasks": {
+      "samples": 5,
+      "min": 63,
+      "p50": 64,
+      "p95": 91,
+      "max": 91,
+      "avg": 70,
+      "bytes": 65976,
+      "status": 200
+    },
+    "/kb/stats": {
+      "samples": 5,
+      "min": 2,
+      "p50": 2,
+      "p95": 3,
+      "max": 3,
+      "avg": 2,
+      "bytes": 732,
+      "status": 200
+    },
+    "/workspace/status": {
+      "samples": 5,
+      "min": 58,
+      "p50": 61,
+      "p95": 76,
+      "max": 76,
+      "avg": 64,
+      "bytes": 1028,
+      "status": 200
+    },
+    "/agent/tasks": {
+      "samples": 5,
+      "min": 1,
+      "p50": 1,
+      "p95": 1,
+      "max": 1,
+      "avg": 1,
+      "bytes": 1867,
+      "status": 200
+    }
+  },
+  "detail": {
+    "taskId": "research_e8b832c2253f4a56bc3bf537",
+    "samples": 5,
+    "min": 3,
+    "p50": 3,
+    "p95": 3,
+    "max": 3,
+    "avg": 3,
+    "bytes": 78034,
+    "planSteps": 9,
+    "stepsWithTiming": 0,
+    "reportSections": 14
+  },
+  "data": {
+    "taskFiles": 73,
+    "taskBytes": 13871919,
+    "avgTaskBytes": 190026,
+    "statuses": {
+      "completed": 62,
+      "cancelled": 7,
+      "paused": 1,
+      "created": 1,
+      "interrupted": 2
+    }
+  },
+  "notes": [
+    "端点耗时含 HTTP 与 JSON 序列化；不含前端解析与渲染。",
+    "本研究全部历史步骤都缺少 timings 字段，无法据实给出排队/执行耗时，只能给出端到端总耗时。",
+    "基线只读：未创建、未修改、未删除任何研究任务。"
+  ]
+}

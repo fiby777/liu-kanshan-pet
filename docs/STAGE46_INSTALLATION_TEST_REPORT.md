@@ -115,3 +115,29 @@
 
 安装包与 0.41.1 行为一致：静默安装前需把 exe 改名复制（Windows 安装器检测会拦 Setup 名称），
 本次同样用 `C:\Windows\Temp\lkstest0412.exe` 完成安装。
+
+---
+
+## 0.41.3 安装复验（2026-12-02）
+
+| 项 | 结果 |
+| --- | --- |
+| 干净安装（隔离目录） | exit=0，`Installation process succeeded.`，`version.json` 四字段 0.41.3 |
+| 文件一致性 | staging 919 vs 安装 921（多 `unins000.exe/.dat`），逐文件 SHA-256 **mismatch=0** |
+| 内置运行时 | `runtime\node.exe` v20.20.2，`/version` 0.41.3，`pendingMigrations=[]`，`/health` ok |
+| 升级 0.41.2 → 0.41.3（同目录） | exit=0，6 个数据标记文件 **6/6 完好** |
+| 卸载 | exit=0，程序目录删除、数据保留 |
+| 扩展包 | 60 文件，真实 Edge 加载，`stage46-installed-extension.js` **5/5 PASS**（真实 GLM 对话、无控制台错误） |
+
+---
+
+## 0.41.4 安装复验（2026-12-02）
+
+| 项 | 结果 |
+| --- | --- |
+| 干净安装（`C:\Windows\Temp\lks-install-0414`） | exit=0，`version.json` 四字段 0.41.4 |
+| 文件一致性 | staging 919 / 安装 921（多 `unins000.exe/.dat`），逐文件 SHA-256 **mismatch=0、missing=0** |
+| 内置运行时 | `app/runtime/node.exe` v20.20.2，`/version` 0.41.4、`pendingMigrations=[]`、`currentDataSchemaVersion=1` |
+| 升级 0.41.3 → 0.41.4（同目录） | exit=0，`version.json` 变 0.41.4，7 个数据标记文件 **7/7 完好** |
+| 卸载 | exit=0，程序目录清空，隔离数据保留 |
+| 扩展包 | 60 文件，真实 Edge 加载，`stage46-installed-extension.js` **5/5 PASS**、`stage46p2-report-jump.js` **11/11 PASS** |

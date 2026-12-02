@@ -1,0 +1,637 @@
+{
+  "base": "http://127.0.0.1:3210",
+  "taskId": "research_bfe72e7dcb8348978b1684fe",
+  "query": "桌面 AI 助手的实时进度与任务暂停恢复，用户最在意什么",
+  "status": "completed",
+  "completion": "partial",
+  "elapsedMs": 267236,
+  "elapsedMinutes": 4.5,
+  "sources": 4,
+  "analyses": 4,
+  "report": true,
+  "reportAtCompletion": true,
+  "reportBeforeCompletedEvent": true,
+  "events": [
+    {
+      "sequence": 1,
+      "type": "task_created",
+      "status": "created",
+      "at": 1796196830511,
+      "stepId": ""
+    },
+    {
+      "sequence": 2,
+      "type": "stage_changed",
+      "status": "understanding",
+      "at": 1796196830528,
+      "stepId": ""
+    },
+    {
+      "sequence": 3,
+      "type": "stage_changed",
+      "status": "waiting_confirmation",
+      "at": 1796196830547,
+      "stepId": ""
+    },
+    {
+      "sequence": 4,
+      "type": "task_started",
+      "status": "searching",
+      "at": 1796196830559,
+      "stepId": ""
+    },
+    {
+      "sequence": 5,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196830590,
+      "stepId": "s1"
+    },
+    {
+      "sequence": 6,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196874466,
+      "stepId": "s1"
+    },
+    {
+      "sequence": 7,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196874475,
+      "stepId": "s2"
+    },
+    {
+      "sequence": 8,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196875121,
+      "stepId": "s2"
+    },
+    {
+      "sequence": 9,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196875134,
+      "stepId": "s3"
+    },
+    {
+      "sequence": 10,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196875675,
+      "stepId": "s3"
+    },
+    {
+      "sequence": 11,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196875688,
+      "stepId": "s4"
+    },
+    {
+      "sequence": 12,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196876331,
+      "stepId": "s4"
+    },
+    {
+      "sequence": 13,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196876351,
+      "stepId": "s5"
+    },
+    {
+      "sequence": 14,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196877116,
+      "stepId": "s5"
+    },
+    {
+      "sequence": 15,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196877134,
+      "stepId": "s6"
+    },
+    {
+      "sequence": 16,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196877709,
+      "stepId": "s6"
+    },
+    {
+      "sequence": 17,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196877723,
+      "stepId": "s7"
+    },
+    {
+      "sequence": 18,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196878271,
+      "stepId": "s7"
+    },
+    {
+      "sequence": 19,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196878282,
+      "stepId": "s8"
+    },
+    {
+      "sequence": 20,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196878897,
+      "stepId": "s8"
+    },
+    {
+      "sequence": 21,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196878909,
+      "stepId": "s9"
+    },
+    {
+      "sequence": 22,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196879453,
+      "stepId": "s9"
+    },
+    {
+      "sequence": 23,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196879468,
+      "stepId": "s10"
+    },
+    {
+      "sequence": 24,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196880039,
+      "stepId": "s10"
+    },
+    {
+      "sequence": 25,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196880056,
+      "stepId": "s11"
+    },
+    {
+      "sequence": 26,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196880714,
+      "stepId": "s11"
+    },
+    {
+      "sequence": 27,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196880725,
+      "stepId": "s12"
+    },
+    {
+      "sequence": 28,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196881358,
+      "stepId": "s12"
+    },
+    {
+      "sequence": 29,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196881377,
+      "stepId": "s13"
+    },
+    {
+      "sequence": 30,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196881987,
+      "stepId": "s13"
+    },
+    {
+      "sequence": 31,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196882000,
+      "stepId": "s14"
+    },
+    {
+      "sequence": 32,
+      "type": "step_completed",
+      "status": "searching",
+      "at": 1796196882614,
+      "stepId": "s14"
+    },
+    {
+      "sequence": 33,
+      "type": "step_started",
+      "status": "searching",
+      "at": 1796196882631,
+      "stepId": "s15"
+    },
+    {
+      "sequence": 34,
+      "type": "step_completed",
+      "status": "analyzing",
+      "at": 1796197015912,
+      "stepId": "s15"
+    },
+    {
+      "sequence": 35,
+      "type": "step_started",
+      "status": "analyzing",
+      "at": 1796197015933,
+      "stepId": "s16"
+    },
+    {
+      "sequence": 36,
+      "type": "step_completed",
+      "status": "analyzing",
+      "at": 1796197015979,
+      "stepId": "s16"
+    },
+    {
+      "sequence": 37,
+      "type": "step_started",
+      "status": "analyzing",
+      "at": 1796197016000,
+      "stepId": "s17"
+    },
+    {
+      "sequence": 38,
+      "type": "step_completed",
+      "status": "analyzing",
+      "at": 1796197016052,
+      "stepId": "s17"
+    },
+    {
+      "sequence": 39,
+      "type": "step_started",
+      "status": "analyzing",
+      "at": 1796197016067,
+      "stepId": "s18"
+    },
+    {
+      "sequence": 40,
+      "type": "step_completed",
+      "status": "analyzing",
+      "at": 1796197016109,
+      "stepId": "s18"
+    },
+    {
+      "sequence": 41,
+      "type": "step_started",
+      "status": "analyzing",
+      "at": 1796197016130,
+      "stepId": "s19"
+    },
+    {
+      "sequence": 42,
+      "type": "step_completed",
+      "status": "analyzing",
+      "at": 1796197016183,
+      "stepId": "s19"
+    },
+    {
+      "sequence": 43,
+      "type": "step_started",
+      "status": "analyzing",
+      "at": 1796197016219,
+      "stepId": "s20"
+    },
+    {
+      "sequence": 44,
+      "type": "step_completed",
+      "status": "generating_report",
+      "at": 1796197094318,
+      "stepId": "s20"
+    },
+    {
+      "sequence": 45,
+      "type": "report_ready",
+      "status": "generating_report",
+      "at": 1796197094318,
+      "stepId": "s20"
+    },
+    {
+      "sequence": 46,
+      "type": "task_partial",
+      "status": "completed",
+      "at": 1796197095998,
+      "stepId": ""
+    }
+  ],
+  "eventCount": 46,
+  "eventBytesPolled": 23463,
+  "avgBytesPerPoll": 510,
+  "timings": [
+    {
+      "stepId": "s1",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:33:50.573Z",
+        "startedAt": "2026-12-02T07:33:50.586Z",
+        "completedAt": "2026-12-02T07:34:34.452Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 43866,
+        "durationMs": 43866,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s2",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:34.452Z",
+        "startedAt": "2026-12-02T07:34:34.472Z",
+        "completedAt": "2026-12-02T07:34:35.101Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 629,
+        "durationMs": 629,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s3",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:35.101Z",
+        "startedAt": "2026-12-02T07:34:35.131Z",
+        "completedAt": "2026-12-02T07:34:35.662Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 531,
+        "durationMs": 531,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s4",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:35.662Z",
+        "startedAt": "2026-12-02T07:34:35.685Z",
+        "completedAt": "2026-12-02T07:34:36.322Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 637,
+        "durationMs": 637,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s5",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:36.322Z",
+        "startedAt": "2026-12-02T07:34:36.348Z",
+        "completedAt": "2026-12-02T07:34:37.096Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 748,
+        "durationMs": 748,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s6",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:37.096Z",
+        "startedAt": "2026-12-02T07:34:37.131Z",
+        "completedAt": "2026-12-02T07:34:37.699Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 568,
+        "durationMs": 568,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s7",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:37.699Z",
+        "startedAt": "2026-12-02T07:34:37.720Z",
+        "completedAt": "2026-12-02T07:34:38.258Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 538,
+        "durationMs": 538,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s8",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:38.258Z",
+        "startedAt": "2026-12-02T07:34:38.278Z",
+        "completedAt": "2026-12-02T07:34:38.883Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 605,
+        "durationMs": 605,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s9",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:38.883Z",
+        "startedAt": "2026-12-02T07:34:38.905Z",
+        "completedAt": "2026-12-02T07:34:39.442Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 537,
+        "durationMs": 537,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s10",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:39.442Z",
+        "startedAt": "2026-12-02T07:34:39.465Z",
+        "completedAt": "2026-12-02T07:34:40.022Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 557,
+        "durationMs": 557,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s11",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:40.022Z",
+        "startedAt": "2026-12-02T07:34:40.054Z",
+        "completedAt": "2026-12-02T07:34:40.703Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 649,
+        "durationMs": 649,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s12",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:40.703Z",
+        "startedAt": "2026-12-02T07:34:40.722Z",
+        "completedAt": "2026-12-02T07:34:41.346Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 624,
+        "durationMs": 624,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s13",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:41.346Z",
+        "startedAt": "2026-12-02T07:34:41.374Z",
+        "completedAt": "2026-12-02T07:34:41.972Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 598,
+        "durationMs": 598,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s14",
+      "type": "search",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:41.972Z",
+        "startedAt": "2026-12-02T07:34:41.996Z",
+        "completedAt": "2026-12-02T07:34:42.604Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 608,
+        "durationMs": 608,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s15",
+      "type": "analysis",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:34:42.604Z",
+        "startedAt": "2026-12-02T07:34:42.628Z",
+        "completedAt": "2026-12-02T07:36:55.895Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 133267,
+        "durationMs": 133267,
+        "resultStatus": "completed"
+      }
+    },
+    {
+      "stepId": "s16",
+      "type": "analysis",
+      "status": "failed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:36:55.895Z",
+        "startedAt": "2026-12-02T07:36:55.929Z",
+        "completedAt": "2026-12-02T07:36:55.968Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 39,
+        "durationMs": 39,
+        "resultStatus": "failed"
+      }
+    },
+    {
+      "stepId": "s17",
+      "type": "analysis",
+      "status": "failed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:36:55.968Z",
+        "startedAt": "2026-12-02T07:36:55.996Z",
+        "completedAt": "2026-12-02T07:36:56.031Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 35,
+        "durationMs": 35,
+        "resultStatus": "failed"
+      }
+    },
+    {
+      "stepId": "s18",
+      "type": "analysis",
+      "status": "failed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:36:56.031Z",
+        "startedAt": "2026-12-02T07:36:56.062Z",
+        "completedAt": "2026-12-02T07:36:56.090Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 28,
+        "durationMs": 28,
+        "resultStatus": "failed"
+      }
+    },
+    {
+      "stepId": "s19",
+      "type": "analysis",
+      "status": "failed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:36:56.090Z",
+        "startedAt": "2026-12-02T07:36:56.126Z",
+        "completedAt": "2026-12-02T07:36:56.169Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 43,
+        "durationMs": 43,
+        "resultStatus": "failed"
+      }
+    },
+    {
+      "stepId": "s20",
+      "type": "report",
+      "status": "completed",
+      "timings": {
+        "queuedAt": "2026-12-02T07:36:56.169Z",
+        "startedAt": "2026-12-02T07:36:56.214Z",
+        "completedAt": "2026-12-02T07:38:14.303Z",
+        "waitingDurationMs": 0,
+        "executionDurationMs": 78089,
+        "durationMs": 78089,
+        "resultStatus": "completed"
+      }
+    }
+  ],
+  "eventSequenceMonotonic": true,
+  "eventTypes": [
+    "task_created",
+    "stage_changed",
+    "task_started",
+    "step_started",
+    "step_completed",
+    "report_ready",
+    "task_partial"
+  ],
+  "reportTerminalOrder": {
+    "reportReadySequence": 45,
+    "terminalSequence": 46
+  }
+}

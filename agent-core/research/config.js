@@ -14,6 +14,8 @@ export const RESEARCH_STATUSES = Object.freeze([
   "analyzing",
   "evaluating",
   "continuing",
+  "pausing",
+  "resuming",
   "generating_report",
   "completed",
   "paused",

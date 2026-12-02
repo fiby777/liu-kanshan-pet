@@ -78,3 +78,29 @@ unins000.exe            卸载入口
 | 校验文件 | `release/0.41.2/SHA256SUMS.txt`、`release/SHA256SUMS.txt` | — | 三条，与上表一致 |
 
 `release/0.41.0/`、`release/0.41.1/` 与更早版本全部保留，可回滚。
+
+---
+
+## 0.41.3 交付物（2026-12-02）
+
+| 交付物 | 路径 | 大小 | SHA-256 |
+| --- | --- | --- | --- |
+| Windows 安装包 | `release/LiuKanshan-Setup-0.41.3-x64.exe` | 23,197,394 B | `2f92c5765a83babc63bb9234cdde4d32eb403c7c3deb65188c068d8c39894e2d` |
+| 浏览器扩展 | `release/LiuKanshan-Extension-0.41.3.zip` | 2,350,959 B | `2a5da4e10a0a1c4815f357c8fb3603b46368add9ac266070f5f15b24cb4cdfc8` |
+| 源码包 | `release/LiuKanshan-Source-0.41.3.zip` | 23,699,583 B | `b2a18c3aaf619aa816c5c4470391d240a1ccd01853b4a8bf94ca025d8848c8ec` |
+| 校验文件 | `release/0.41.3/SHA256SUMS.txt`、`release/SHA256SUMS.txt` | — | 三条，与上表一致 |
+
+`release/0.41.0/`、`0.41.1/`、`0.41.2/` 与更早版本全部保留，可回滚。
+
+---
+
+## 0.41.4 交付物（2026-12-02）
+
+| 交付物 | 路径 | 大小 | SHA-256 |
+| --- | --- | --- | --- |
+| Windows 安装包 | `release/LiuKanshan-Setup-0.41.4-x64.exe` | 23,195,155 B | `3e6c2dff08d260232708c839d722a3d90ed9682f7f97f4708d3fb68619bdc01c` |
+| 浏览器扩展 | `release/LiuKanshan-Extension-0.41.4.zip` | 2,351,395 B | `b234dd33e8a7799beda2c21125c27afdce033aa7ef688356a4c3a5c2a27d3745` |
+| 源码包 | `release/LiuKanshan-Source-0.41.4.zip` | 24,361,349 B | `e2d1fbe022bbbf0c8ccb2bc91909b2e3df121bb45842bc882531a0d184219b65` |
+| 校验文件 | `release/0.41.4/SHA256SUMS.txt`、`release/SHA256SUMS.txt` | — | 三条，与上表一致 |
+
+`release/0.41.0/`、`0.41.1/`、`0.41.2/`、`0.41.3/` 与更早版本全部保留，可回滚。

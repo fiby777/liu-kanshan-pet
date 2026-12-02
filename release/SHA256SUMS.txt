@@ -1,3 +1,3 @@
-ee41f2b4a1d425e55191899bd5ef3758de32bef9b10faaefed924f4381ea8c4c  LiuKanshan-Extension-0.41.2.zip
-604af61804b9bc99342862f58af26f0b4c38b5c7a46dcade50bda98e6a080e1a  LiuKanshan-Setup-0.41.2-x64.exe
-4df02c5e9ad797321be05a00e0edc2af822fe4b3f5c9da4639f2baa39b000fdd  LiuKanshan-Source-0.41.2.zip
+5520b16d9a9b34ea82870da9ed8761ae9177089022e8752b30b8510625467cdd  LiuKanshan-Setup-0.42.0-x64.exe
+634caf679ae7641978f4a1f59c99cf32db58a9ddddb62ea4310d95048e222443  LiuKanshan-Extension-0.42.0.zip
+7b6d9b128a387803254046b5b052c5f0c85aae07805c19cf8fb356185ce7c895  LiuKanshan-Source-0.42.0.zip

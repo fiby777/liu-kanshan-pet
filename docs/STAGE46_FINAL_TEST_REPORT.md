@@ -101,3 +101,28 @@
 - 安装包：干净安装 + 0.41.1→0.41.2 升级 + 卸载均 exit=0，数据 6/6 保留，staging 919 文件哈希 `mismatch=0`。
 - 扩展包：真实 Edge 加载 60 文件，`stage46-installed-extension` **5/5 PASS**（真实 GLM 对话，无控制台错误）。
 - 未测：Chrome（未安装，BLOCKED）、代码签名、评委机器环境。
+
+---
+
+## 0.41.3 复验（2026-12-02）
+
+- 变更范围：`js/knowledge-workspace.js`（`openTask` 统一入口）、`tests/browser/stage37.js`（两条新用例）、
+  `tests/browser/mock-agent-core.js`（新增 `seedResearchTasks` 测试注入）。后端未改动。
+- `stage37`：**12/12 PASS**（新增“最近研究点击报告行也直达报告正文”“最近研究点击无报告的任务回到执行记录”）。
+- 安装包：干净安装 / 0.41.2→0.41.3 升级 / 卸载均 exit=0，数据 6/6 保留，919 文件哈希 `mismatch=0`。
+- 扩展包：真实 Edge 加载 60 文件，`stage46-installed-extension` **5/5 PASS**（真实 GLM 对话，无控制台错误）。
+- 未测：Chrome（未安装，BLOCKED）、代码签名、评委机器环境。
+
+---
+
+## 0.41.4 复验（2026-12-02）
+
+- 变更范围：`js/knowledge-workspace.js`（序号初始化、加载顺序、即时滚动 + 重试、按钮 id）、
+  `tests/browser/stage46p2-report-jump.js`（新增真实环境用例）。
+- 真实环境（真实 Agent Core 0.41.4 + 发布包扩展 + 本机 55 份真实报告）：
+  `stage46p2-report-jump` **11/11 PASS**；`stage46-installed-extension` **5/5 PASS**。
+- Mock 回归：`stage37` 12/12、`stage44` 11/11、`stage35` 8/8、`stage38` 3/3、
+  `stage45-demo` 6/6、`functional` 28/28、`edge-cases` 7/7（合计 75/75）。
+- 安装包：干净安装 / 0.41.3→0.41.4 升级（数据 7/7）/ 卸载均 exit=0；919 个文件哈希 `mismatch=0`。
+- 后端未改动（沿用 0.41.1 的 1384 用例 / 1383 PASS / 1 SKIP）。
+- 未测：Chrome（未安装，BLOCKED）、代码签名、评委机器环境。

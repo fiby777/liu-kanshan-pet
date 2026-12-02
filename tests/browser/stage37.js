@@ -306,6 +306,73 @@ await api.screenshot(path.join(__dirname, "shots", "37-workspace-report.png"));
       await api.screenshot(path.join(__dirname, "shots", "37-workspace-report-jump.png"));
     });
 
+    await test("最近研究点击报告行也直达报告正文", async () => {
+      await api.evalPage('document.querySelector("[data-tab=\\"home\\"]").click()');
+      await api.waitFor('document.querySelectorAll("#lks-ws-recent-list .lks-ws-task-row").length >= 1', 4000);
+      await api.evalPage('document.querySelector("#lks-ws-report-detail").hidden = true');
+      await api.evalPage('document.querySelector("#lks-ws-recent-list .lks-ws-task-row").click()');
+      await api.waitFor('document.querySelector("[data-tab=\\"reports\\"]").classList.contains("is-active")', 4000);
+      await api.waitFor(`(() => {
+        const main = document.querySelector(".lks-ws-main");
+        const detail = document.getElementById("lks-ws-report-detail");
+        if (!main || !detail || detail.hidden) return false;
+        const offset = detail.getBoundingClientRect().top - main.getBoundingClientRect().top;
+        return offset >= -4 && offset < 60;
+      })()`, 4000);
+      const state = await api.evalPage(`(() => {
+        const main = document.querySelector(".lks-ws-main");
+        const detail = document.getElementById("lks-ws-report-detail");
+        return {
+          text: detail.innerText.slice(0, 40),
+          offset: Math.round(detail.getBoundingClientRect().top - main.getBoundingClientRect().top),
+          scrollTop: Math.round(main.scrollTop),
+          activeRow: document.querySelector("#lks-ws-report-list .lks-ws-report-row.is-active")?.dataset.reportId || "",
+          detailId: detail.dataset.reportId || "",
+        };
+      })()`);
+      assert(state.activeRow && state.activeRow === state.detailId, "最近研究跳转后列表未高亮同一条报告：" + JSON.stringify(state));
+      assert(state.scrollTop > 0, "最近研究跳转后没有滚动到正文：" + JSON.stringify(state));
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-recent-jump.png"));
+    });
+
+    await test("最近研究点击无报告的任务回到执行记录", async () => {
+      // 暂停/中断的任务没有报告：点它应回到工作台时间线（可继续/取消），而不是停在“还没有报告”。
+      mockAgent.seedResearchTasks([{
+        taskId: "research_paused_mock",
+        title: "尚未开始的研究问题",
+        topic: "尚未开始的研究问题",
+        status: "paused",
+        updatedAt: new Date().toISOString(),
+      }]);
+      await api.evalPage('document.querySelector("[data-tab=\\"reports\\"]").click()');
+      await api.evalPage('document.querySelector("[data-tab=\\"home\\"]").click()');
+      await api.waitFor(`[...document.querySelectorAll("#lks-ws-recent-list .lks-ws-task-row")]
+        .some((node) => node.innerText.includes("尚未开始的研究问题"))`, 5000);
+      await api.evalPage('document.querySelector("#lks-ws-report-detail").hidden = true');
+      const clicked = await api.evalPage(`(() => {
+        const row = [...document.querySelectorAll("#lks-ws-recent-list .lks-ws-task-row")]
+          .find((node) => node.innerText.includes("尚未开始的研究问题"));
+        if (!row) return "no-row";
+        row.click();
+        return "clicked";
+      })()`);
+      await sleep(600);
+      const view = await api.evalPage(`(() => ({
+        click: ${JSON.stringify("")},
+        activeTabs: [...document.querySelectorAll("#lks-knowledge-workspace .lks-ws-nav-btn.is-active")].map((n) => n.dataset.tab),
+        card: document.getElementById("lks-ws-active-card")?.innerText || "",
+        reportHidden: document.getElementById("lks-ws-report-detail")?.hidden !== false,
+        recent: [...document.querySelectorAll("#lks-ws-recent-list .lks-ws-task-row")].map((n) => n.innerText.replace(/\\n/g, " | ")),
+        formStatus: document.getElementById("lks-ws-form-status")?.innerText || "",
+      }))()`);
+      const detail = JSON.stringify({ clicked, ...view });
+      assert(view.activeTabs.includes("home"), "无报告任务应停留在工作台：" + detail);
+      assert(view.reportHidden, "无报告任务不应打开报告详情：" + detail);
+      assert(view.card.includes("尚未开始的研究问题"), "工作台未展示该任务执行记录：" + detail);
+      assert(view.card.includes("暂停"), "执行记录未标明任务已暂停：" + detail);
+      await api.screenshot(path.join(__dirname, "shots", "37-workspace-recent-timeline.png"));
+    });
+
     await test("报告列表每行可直接删除，不必打开详情", async () => {
       await api.evalPage("document.querySelector('[data-tab=\"reports\"]').click()");
       await api.waitFor('document.querySelectorAll("#lks-ws-report-list .lks-ws-report-row").length >= 1', 3000);

@@ -119,3 +119,58 @@ cd release\0.41.0 && sha256sum *.exe *.zip > SHA256SUMS.txt
 | 源码包 | `LiuKanshan-Source-0.41.2.zip` | 23,394,654 B | `4df02c5e9ad797321be05a00e0edc2af822fe4b3f5c9da4639f2baa39b000fdd` |
 
 0.41.1 及更早产物保持不变，可回滚。
+
+---
+
+## 0.41.3 补丁版（2026-12-02）
+
+| 项 | 0.41.2 | 0.41.3 |
+| --- | --- | --- |
+| `softwareVersion` | 0.41.2 | **0.41.3** |
+| `agentCoreVersion` | 0.41.2 | 0.41.3 |
+| `extensionVersion` | 0.41.2 | 0.41.3 |
+| `installerVersion` | 0.41.2 | 0.41.3 |
+| `dataSchemaVersion` | 1 | 1（不变） |
+
+补丁内容（交互统一，无破坏性变更、无数据迁移）：
+1. **三个报告入口统一**：工作台按钮、报告列表行、最近研究行都由 `openTask()` 处理，
+   有报告就直达正文并高亮；没有报告的任务回到工作台执行记录（可继续/取消）。
+2. **去掉空报告闪烁**：改为先拉完整任务再渲染详情。
+
+产物（`release/0.41.3/`）：
+
+| 产物 | 文件 | 大小 | SHA-256 |
+| --- | --- | --- | --- |
+| Windows 安装包 | `LiuKanshan-Setup-0.41.3-x64.exe` | 23,197,394 B | `2f92c5765a83babc63bb9234cdde4d32eb403c7c3deb65188c068d8c39894e2d` |
+| 扩展包 | `LiuKanshan-Extension-0.41.3.zip` | 2,350,959 B | `2a5da4e10a0a1c4815f357c8fb3603b46368add9ac266070f5f15b24cb4cdfc8` |
+| 源码包 | `LiuKanshan-Source-0.41.3.zip` | 23,699,583 B | `b2a18c3aaf619aa816c5c4470391d240a1ccd01853b4a8bf94ca025d8848c8ec` |
+
+0.41.2 及更早产物保持不变，可回滚。
+
+---
+
+## 0.41.4 补丁版（2026-12-02）
+
+| 项 | 0.41.3 | 0.41.4 |
+| --- | --- | --- |
+| `softwareVersion` | 0.41.3 | **0.41.4** |
+| `agentCoreVersion` | 0.41.3 | 0.41.4 |
+| `extensionVersion` | 0.41.3 | 0.41.4 |
+| `installerVersion` | 0.41.3 | 0.41.4 |
+| `dataSchemaVersion` | 1 | 1（不变） |
+
+补丁内容（真机 bug 修复，无数据结构变更、无迁移）：
+1. 报告跳转序号比较修正（`undefined` → 统一按数字比较）。
+2. 先等报告列表加载完再定位正文，避免列表重建把滚动位置夹回顶部。
+3. 即时滚动 + 偏差重试（最多 10 次），覆盖渲染竞态。
+4. 「查看研究报告」按钮补 `id`，配套真实环境回归用例。
+
+产物（`release/0.41.4/`）：
+
+| 产物 | 文件 | 大小 | SHA-256 |
+| --- | --- | --- | --- |
+| Windows 安装包 | `LiuKanshan-Setup-0.41.4-x64.exe` | 23,195,155 B | `3e6c2dff08d260232708c839d722a3d90ed9682f7f97f4708d3fb68619bdc01c` |
+| 扩展包 | `LiuKanshan-Extension-0.41.4.zip` | 2,351,395 B | `b234dd33e8a7799beda2c21125c27afdce033aa7ef688356a4c3a5c2a27d3745` |
+| 源码包 | `LiuKanshan-Source-0.41.4.zip` | 24,361,349 B | `e2d1fbe022bbbf0c8ccb2bc91909b2e3df121bb45842bc882531a0d184219b65` |
+
+0.41.3 及更早产物保持不变，可回滚。

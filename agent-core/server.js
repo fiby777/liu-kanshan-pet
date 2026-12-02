@@ -70,6 +70,7 @@ import { createKnowledgeEngine } from "./knowledge/engine.js";
 import { createResearchTaskStore } from "./research/task-store.js";
 import { createResearchContentStore } from "./research/content-store.js";
 import { createResearchService } from "./research/service.js";
+import { createResearchEventStore } from "./research/events.js";
 import { createKBStore } from "./kb/store.js";
 import { createKBService } from "./kb/service.js";
 import { isKBError } from "./kb/errors.js";
@@ -393,10 +394,18 @@ export function createApp(options = {}) {
     dir: path.resolve(resolveDataDir(), "research-content"),
     logger,
   });
+  // 阶段四十七：研究事件流（增量同步）。与任务文件分目录无关，写同一个 dataDir。
+  const researchEvents = options.researchEvents || createResearchEventStore({
+    dir: resolveDataDir(),
+    file: path.resolve(resolveDataDir(), "research-events.jsonl"),
+    limit: Number(process.env.LKS_RESEARCH_EVENT_LIMIT || 2000) || 2000,
+    logger,
+  });
   const research = researchService || createResearchService({
     store: createResearchTaskStore({ dir: path.resolve(resolveDataDir(), "research-tasks"), logger }),
     tools: toolRegistry,
     contentStore: researchContentStore,
+    events: researchEvents,
     logger,
   });
   if (typeof research.init === "function") {
@@ -2016,6 +2025,25 @@ export function createApp(options = {}) {
       const tasks = await research.list();
       res.set("Cache-Control", "no-store");
       return res.json({ success: true, data: { tasks, total: tasks.length } });
+    } catch (error) {
+      return researchFailure(res, error);
+    }
+  });
+
+  /**
+   * 阶段四十七：研究任务增量同步。
+   * 前端带着最后确认的 sequence 来，只拿新事件，避免每 1.8s 重新下载 66KB 列表 + 78KB 详情。
+   */
+  app.get("/research/changes", async (req, res) => {
+    try {
+      const since = Number(req.query.since) || 0;
+      const taskId = typeof req.query.taskId === "string" ? req.query.taskId : "";
+      const limit = Math.max(1, Math.min(1000, Number(req.query.limit) || 200));
+      const result = typeof research.changes === "function"
+        ? research.changes(since, { taskId, limit })
+        : { sequence: 0, events: [], truncated: false };
+      res.set("Cache-Control", "no-store");
+      return res.json({ success: true, data: result });
     } catch (error) {
       return researchFailure(res, error);
     }

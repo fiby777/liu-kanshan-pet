@@ -1,0 +1,73 @@
+{
+  "base": "http://127.0.0.1:3215",
+  "startedAt": "2026-12-02T07:22:39.966Z",
+  "steps": [
+    {
+      "name": "start",
+      "status": 202,
+      "taskStatus": "searching"
+    },
+    {
+      "name": "event_step_started",
+      "ok": true
+    },
+    {
+      "name": "pause",
+      "status": 200,
+      "taskStatus": "paused",
+      "hasCheckpoint": true,
+      "checkpoint": {
+        "completedSteps": 0,
+        "totalSteps": 5,
+        "stepId": "s1",
+        "at": "2026-12-02T07:22:41.042Z"
+      },
+      "latencyMs": 6
+    },
+    {
+      "name": "pause_twice",
+      "status": 200,
+      "taskStatus": "paused"
+    },
+    {
+      "name": "paused_stays_paused",
+      "taskStatus": "paused",
+      "hasReport": false
+    },
+    {
+      "name": "resume",
+      "status": 202,
+      "taskStatus": "resuming",
+      "resumeQueued": false
+    },
+    {
+      "name": "resume_twice",
+      "status": 202,
+      "resumeQueued": false
+    },
+    {
+      "name": "cancel",
+      "status": 200,
+      "taskStatus": "cancelled"
+    },
+    {
+      "name": "resume_after_cancel",
+      "status": 409,
+      "code": "RESEARCH_RESUME_CONFLICT"
+    }
+  ],
+  "taskId": "research_68e5ae5a8b984a7fbd92d6e0",
+  "eventSequenceMonotonic": true,
+  "eventTypes": [
+    "task_created",
+    "stage_changed",
+    "task_started",
+    "step_started",
+    "task_paused",
+    "task_resumed",
+    "task_cancelled"
+  ],
+  "eventCount": 8,
+  "sequence": 8,
+  "pauseEventCount": 1
+}

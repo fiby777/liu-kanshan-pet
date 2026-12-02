@@ -1269,12 +1269,17 @@ function unwrapResearchResult(result) {
 
 async function handleResearch(requestId, payload = {}, action) {
   const taskId = String(payload.taskId || "").trim();
-  if (action !== "research-create" && action !== "research-list" && !taskId) {
+  if (action !== "research-create" && action !== "research-list" && action !== "research-changes" && !taskId) {
     return failure("INVALID_PARAMS", "缺少研究任务 ID。");
   }
   const routes = {
     "research-create": { path: "/research/tasks", method: "POST", body: { query: String(payload.query || "").slice(0, 2000), maxSources: Math.min(40, Math.max(3, Number(payload.maxSources) || 6)) } },
     "research-list": { path: "/research/tasks", method: "GET" },
+    // 阶段四十七：增量事件（sequence 由前端带上）。
+    "research-changes": {
+      path: `/research/changes?since=${Math.max(0, Number(payload?.since) || 0)}&taskId=${encodeURIComponent(String(payload?.taskId || ""))}&limit=${Math.min(1000, Math.max(1, Number(payload?.limit) || 200))}`,
+      method: "GET",
+    },
     "research-get": { path: `/research/tasks/${encodeURIComponent(taskId)}`, method: "GET" },
     "research-decompose": { path: `/research/tasks/${encodeURIComponent(taskId)}/decompose`, method: "POST", body: {} },
     "research-plan": { path: `/research/tasks/${encodeURIComponent(taskId)}/plan`, method: "POST", body: { confirmationMode: payload.confirmationMode === "auto" ? "auto" : "confirm" } },
@@ -1576,7 +1581,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     handleKnowledgeMulti(requestId, message.payload, "evidence").then(respond);
     return true;
   }
-  if (message.action === "research-create" || message.action === "research-list" || message.action === "research-get" || message.action === "research-decompose" || message.action === "research-plan" || message.action === "research-start" || message.action === "research-pause" || message.action === "research-resume" || message.action === "research-cancel" || message.action === "research-delete" || message.action === "research-report-meta") {
+  if (message.action === "research-create" || message.action === "research-list" || message.action === "research-changes" || message.action === "research-get" || message.action === "research-decompose" || message.action === "research-plan" || message.action === "research-start" || message.action === "research-pause" || message.action === "research-resume" || message.action === "research-cancel" || message.action === "research-delete" || message.action === "research-report-meta") {
     handleResearch(requestId, message.payload, message.action).then(respond);
     return true;
   }

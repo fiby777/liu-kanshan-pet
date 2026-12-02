@@ -189,10 +189,31 @@ export function bestBodySentence(body, claim, { minScore = 0.35, maxChars = 300 
   return bestScore >= minScore ? best.slice(0, maxChars) : "";
 }
 
+/**
+ * 阶段四十七：外部状态优先。
+ * 运行中的步骤用内存快照写盘，若用户在此期间暂停/取消/任务被中断，
+ * 快照里的 searching/analyzing 不允许覆盖磁盘上的新状态。
+ */
+export const FROZEN_STATUSES = Object.freeze(["paused", "cancelled", "interrupted"]);
+
+export function preserveFrozenStatus(stored, next = {}) {
+  if (!stored || !FROZEN_STATUSES.includes(stored.status)) return {};
+  if (FROZEN_STATUSES.includes(next.status)) return {};
+  const patch = {
+    status: stored.status,
+    currentStage: stored.currentStage || stored.status,
+  };
+  if (stored.stopReason) patch.stopReason = stored.stopReason;
+  if (stored.pausedAt) patch.pausedAt = stored.pausedAt;
+  if (stored.checkpoint) patch.checkpoint = stored.checkpoint;
+  return patch;
+}
+
 export function createResearchExecutor({
   store,
   tools,
   contentStore = null,
+  events = null,
   logger = console,
   now = () => new Date(),
   maxToolCalls = 64,
@@ -256,8 +277,39 @@ export function createResearchExecutor({
 
   async function save(task, patch = {}) {
     const next = { ...task, ...patch, updatedAt: nowIso() };
+    // 阶段四十七：运行中的步骤用的是“开始时的任务快照”，如果用户在这期间暂停/取消/被中断，
+    // 快照里的 searching/analyzing 会把磁盘上的新状态覆盖掉。保存前读一次真实状态，
+    // 外部状态优先，避免“点了暂停但任务继续跑”。
+    if (!FROZEN_STATUSES.includes(next.status)) {
+      const stored = await store.load(next.taskId).catch(() => null);
+      if (stored) Object.assign(next, preserveFrozenStatus(stored, next));
+    }
     await store.save(next);
     return next;
+  }
+
+  function progressOf(task) {
+    const plan = Array.isArray(task?.explorationPlan) ? task.explorationPlan : [];
+    const completed = plan.filter((step) => ["completed", "skipped"].includes(step.status)).length;
+    return { completed, total: plan.length };
+  }
+
+  function emit(task, eventType, extra = {}) {
+    if (!events || typeof events.append !== "function") return null;
+    try {
+      return events.append({
+        taskId: task.taskId,
+        eventType,
+        taskStatus: extra.taskStatus || task.status,
+        stepId: extra.stepId || "",
+        stepStatus: extra.stepStatus || "",
+        progress: progressOf(task),
+        message: extra.message || "",
+      });
+    } catch (error) {
+      logger?.warn?.("研究事件写入失败", { taskId: task.taskId, message: error?.message || "" });
+      return null;
+    }
   }
 
   async function progress(task, phase, message, currentStep = "") {
@@ -2113,7 +2165,7 @@ export function createResearchExecutor({
       if (!task.explorationPlan.length) {
         throw new ResearchError("RESEARCH_PLAN_REQUIRED", "请先生成研究计划", { status: 409 });
       }
-      if (!["waiting_confirmation", "searching", "paused", "continuing"].includes(task.status)) {
+      if (!["waiting_confirmation", "searching", "paused", "continuing", "resuming"].includes(task.status)) {
         throw new ResearchError("RESEARCH_START_CONFLICT", "当前状态不能开始研究", { status: 409 });
       }
       task = await save(task, {
@@ -2130,10 +2182,41 @@ export function createResearchExecutor({
         if (planned.status !== "pending") continue;
         const step = latest.explorationPlan.find((item) => item.stepId === planned.stepId);
         if (!step || step.status !== "pending") continue;
+        // 阶段四十七：每一步记录真实计时（排队/开始/完成/耗时），并广播起点事件。
+        const stepStartedAt = Date.now();
+        const queuedAt = Date.parse(step.timings?.queuedAt || latest.updatedAt || "") || stepStartedAt;
+        task = await save(markStep(latest, step.stepId, {
+          status: "running",
+          timings: {
+            queuedAt: new Date(queuedAt).toISOString(),
+            startedAt: new Date(stepStartedAt).toISOString(),
+            completedAt: "",
+            waitingDurationMs: Math.max(0, stepStartedAt - queuedAt),
+            executionDurationMs: 0,
+            durationMs: 0,
+            resultStatus: "running",
+          },
+        }));
+        emit(task, "step_started", { stepId: step.stepId, stepStatus: "running", message: step.objective || step.stepType });
         try {
           if (step.stepType === "search") task = await executeSearch(latest, step, signal);
           else if (step.stepType === "analysis") task = await executeAnalysis(latest, step, signal);
           else if (step.stepType === "report") task = await executeReport(latest, step, signal);
+          const stepFinishedAt = Date.now();
+          const finishedStep = task.explorationPlan.find((item) => item.stepId === step.stepId);
+          task = await save(markStep(task, step.stepId, {
+            timings: {
+              ...(finishedStep?.timings || { queuedAt: new Date(queuedAt).toISOString(), startedAt: new Date(stepStartedAt).toISOString() }),
+              completedAt: new Date(stepFinishedAt).toISOString(),
+              durationMs: stepFinishedAt - stepStartedAt,
+              executionDurationMs: stepFinishedAt - stepStartedAt,
+              resultStatus: finishedStep?.status || "completed",
+            },
+          }));
+          emit(task, "step_completed", { stepId: step.stepId, stepStatus: finishedStep?.status || "completed", message: "步骤完成" });
+          if (step.stepType === "report" && task.report) {
+            emit(task, "report_ready", { stepId: step.stepId, message: "研究报告已生成" });
+          }
         } catch (error) {
           if (error.name === "AbortError" || error.code === "ABORT_ERR") {
             return save(await get(id), { status: "cancelled", stopReason: "用户取消" });
@@ -2144,6 +2227,7 @@ export function createResearchExecutor({
           });
           // 预算判断以任务状态为准：工具层错误可能被包装，错误码不可依赖。
           const afterFailure = await get(id);
+          emit(afterFailure, "step_failed", { stepId: step.stepId, stepStatus: "failed", message: error.message || "步骤失败" });
           if (error.code === "RESEARCH_BUDGET_EXHAUSTED" || !canCall(afterFailure)) {
             budgetStopped = true;
             break;
@@ -2193,11 +2277,15 @@ export function createResearchExecutor({
         completion: evaluation.partial ? "partial" : "complete",
       });
       task = await progress(task, "completed", evaluation.partial ? "研究部分完成" : "研究完成", "");
+      emit(task, evaluation.partial ? "task_partial" : "task_completed", {
+        message: evaluation.partial ? "研究部分完成" : "研究完成",
+      });
       return task;
     } catch (error) {
       const current = await get(id).catch(() => null);
       if (current && current.status !== "cancelled") {
-        await save(current, { status: "failed", stopReason: error.message || "研究执行失败" }).catch(() => {});
+        const failed = await save(current, { status: "failed", stopReason: error.message || "研究执行失败" }).catch(() => null);
+        if (failed) emit(failed, "task_failed", { message: failed.stopReason || "研究执行失败" });
       }
       throw error;
     } finally {
