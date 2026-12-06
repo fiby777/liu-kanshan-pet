@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="刘看山 AI 桌宠 · 知乎黑客松 S3 赛道一参赛作品展示页：作品介绍、全部公开参赛资料、安装包与扩展包下载。">
+<meta name="robots" content="index,follow">
+<title>刘看山 AI 桌宠 · 知乎黑客松 S3 参赛作品</title>
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2326231d'/%3E%3Ccircle cx='16' cy='14' r='7' fill='%23f6f2e9'/%3E%3Ccircle cx='13' cy='13' r='1.4' fill='%2326231d'/%3E%3Ccircle cx='19' cy='13' r='1.4' fill='%2326231d'/%3E%3Cpath d='M6 28c2-5 6-7 10-7s8 2 10 7z' fill='%232b59c3'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="topbar" id="top">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="刘看山 AI 桌宠首页">
+      <span class="brand-mark" aria-hidden="true">看</span>
+      <span class="brand-text">
+        <strong>刘看山 AI 桌宠</strong>
+        <small>知乎黑客松 S3 · 赛道一「AI × 知识与探索」</small>
+      </span>
+    </a>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#overview">作品概览</a>
+      <a href="#features">核心能力</a>
+      <a href="#shots">截图</a>
+      <a href="#downloads">下载</a>
+      <a class="nav-strong" href="#library">全部资料</a>
+      <a href="#glm">模型配置</a>
+      <a href="#repo">源码仓库</a>
+      <a href="#notes">边界说明</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="overview">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">知乎黑客松 S3 · 湾区共创季 · 赛道一</p>
+        <h1>一只住在浏览器里的刘看山，<br>把「读、问、研究」串成一条可核验的链路。</h1>
+        <p class="lede">
+          它不是一个只陪你聊天的桌宠。它在知乎页面上阅读、提取、总结；把问题拆成研究任务，
+          跨来源检索、逐篇分析、生成带引用与证据链的报告，并沉淀进本地知识库。
+          所有结论都要么能回到原文，要么被明确标成「部分完成 / 未验证」。
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" id="cta-installer" href="#downloads">下载 Windows 安装包</a>
+          <a class="btn btn-ghost" href="#library">浏览全部参赛资料</a>
+        </div>
+        <dl class="facts" id="hero-facts">
+          <div><dt>交付版本</dt><dd>0.42.0</dd></div>
+          <div><dt>运行形态</dt><dd>Windows 桌面端 + Chrome/Edge 扩展</dd></div>
+          <div><dt>模型链路</dt><dd>GLM-4-Flash 主模型 → 知乎直答可选辅助 → 本地预设</dd></div>
+          <div><dt>公开资料</dt><dd id="fact-files">—</dd></div>
+        </dl>
+      </div>
+      <figure class="hero-shot">
+        <img src="submission/screenshots/06-research-report.png" width="1246" height="703"
+             alt="刘看山 AI 桌宠的研究报告页：研究质量卡与部分完成原因" loading="eager">
+        <figcaption>真实任务截图：一份 6 来源的研究报告，质量卡如实说明「部分完成」的原因</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <header class="section-head">
+        <h2>核心能力</h2>
+        <p>以下每一项都对应仓库里可运行的实现与真实测试记录，说明文档中标注了各自的状态。</p>
+      </header>
+      <div class="cards">
+        <article class="card">
+          <h3>知乎内容统一提取</h3>
+          <p>问答、回答、专栏、想法、视频页与选中文字统一成一套内容结构，区分正文、标题、作者与截断状态；无法提取时明确告警，而不是给出一段看起来像总结的猜测。</p>
+          <p class="meta">实现：<code>js/zhihu-content.js</code> · 测试：stage9 16/16</p>
+        </article>
+        <article class="card">
+          <h3>长文分块总结</h3>
+          <p>6000 字符以上自动走分块管道，逐块总结后再聚合；超时或模型不可用时降级为本地结构化摘要，并标注 <em>partial / local</em>。</p>
+          <p class="meta">实现：<code>agent-core/summary/*</code> · 接口：<code>POST /summary</code></p>
+        </article>
+        <article class="card">
+          <h3>自主研究任务</h3>
+          <p>问题拆解 → 检索计划 → 跨来源执行 → 逐篇分析 → 报告生成。任务有真实进度、可暂停/继续/取消，服务重启后未完成任务标记为「已中断」而不是假装还在跑。</p>
+          <p class="meta">实现：<code>agent-core/research/*</code> · 测试：真实任务 4.5 分钟完成</p>
+        </article>
+        <article class="card">
+          <h3>引用与证据链</h3>
+          <p>报告里的每条引用都要能对上原文片段；摘要型来源不允许被当成逐字引用。摘录不匹配、来源读不到、内容类型不支持，都会被写进报告的质量说明。</p>
+          <p class="meta">实现：<code>agent-core/research/evidence-verify.js</code> · 测试：evidence 17/17</p>
+        </article>
+        <article class="card">
+          <h3>本地知识库</h3>
+          <p>收藏、卡片、专题、标签与图谱都保存在本机；研究结论可一键沉淀为知识资产，证据链与来源保持一致。数据不经过云端账号。</p>
+          <p class="meta">实现：<code>agent-core/kb/*</code> · 测试：KB 182 用例</p>
+        </article>
+        <article class="card">
+          <h3>本地优先与隐私</h3>
+          <p>模型 Key 用 Windows DPAPI 加密保存，前端永远拿不到明文；服务只监听 <code>127.0.0.1</code>，接口需要本地 Token；聊天、记忆与研究数据都留在本机。</p>
+          <p class="meta">实现：<code>agent-core/security/*</code> · 测试：安全 4/4、CORS/ACL 专项</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="shots">
+    <div class="wrap">
+      <header class="section-head">
+        <h2>真实运行截图</h2>
+        <p>下列截图来自本机真实运行的扩展与本地后端（真实 GLM 调用、真实研究任务），未使用 Mock 数据；原始文件也可在「全部资料」的 <code>screenshots/</code> 中下载。</p>
+      </header>
+      <div class="shots">
+        <figure class="shot">
+          <img src="submission/screenshots/04-workspace-home.png" alt="知识探索工作台" loading="lazy">
+          <figcaption>知识探索工作台：工作台 / 发现 / 报告 / Agent / 知识库 / 设置</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="submission/screenshots/05-agent-tasks.png" alt="Agent 任务列表与真实步骤" loading="lazy">
+          <figcaption>Agent 任务：真实步骤、工具调用与状态</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="submission/screenshots/07-evidence-chain.png" alt="报告中的证据链" loading="lazy">
+          <figcaption>证据链：每条引用的来源、摘录与校验状态</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="submission/screenshots/08-settings-security.png" alt="设置与安全中心" loading="lazy">
+          <figcaption>设置与安全：本地 Token、备份与隐私边界</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="downloads">
+    <div class="wrap">
+      <header class="section-head">
+        <h2>下载中心</h2>
+        <p>下列文件全部来自仓库 <code>submission/</code> 的真实扫描结果，链接与文件一一对应，未上传的文件不会出现在这里。</p>
+      </header>
+      <div class="download-grid" id="download-grid" aria-live="polite">
+        <p class="loading">正在读取文件清单…</p>
+      </div>
+      <p class="hint">
+        安装包为 Windows x64，未做代码签名，首次运行可能出现 SmartScreen 提示；扩展包是同一份 MV3 包，Chrome 与 Edge 通用。
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="library">
+    <div class="wrap">
+      <header class="section-head">
+        <h2>全部参赛资料</h2>
+        <p>保持 <code>submission/</code> 的原始目录与文件名，未做筛选；可搜索、展开收起，点击文件名预览或下载。</p>
+      </header>
+
+      <div class="toolbar">
+        <label class="search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="file-search" type="search" placeholder="搜索文件名或路径，例如：计划书、USER_GUIDE、screenshots" autocomplete="off">
+        </label>
+        <div class="toolbar-right">
+          <span class="count" id="library-count">—</span>
+          <button class="btn btn-small" type="button" id="expand-all">全部展开</button>
+          <button class="btn btn-small" type="button" id="collapse-all">全部收起</button>
+        </div>
+      </div>
+
+      <div class="tree" id="file-tree" role="tree" aria-label="submission 文件目录">
+        <p class="loading">正在读取文件清单…</p>
+      </div>
+      <p class="hint" id="library-hint"></p>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="glm">
+    <div class="wrap narrow">
+      <header class="section-head">
+        <h2>GLM-4-Flash 怎么体验</h2>
+        <p>本页是纯静态站点，不代管任何密钥，也不提供云端代理调用，因此不会产生额外费用。</p>
+      </header>
+      <div class="steps">
+        <article class="step">
+          <h3>1. 安装并启动</h3>
+          <p>安装 Windows 安装包后，用开始菜单的「Start LiuKanshan」启动本地 Agent Core；它会监听 <code>127.0.0.1:3210</code>，只对本机开放。</p>
+        </article>
+        <article class="step">
+          <h3>2. 加载扩展</h3>
+          <p>解压扩展包，在 <code>chrome://extensions</code> 或 <code>edge://extensions</code> 打开开发者模式，选择「加载已解压的扩展程序」指向解压目录。</p>
+        </article>
+        <article class="step">
+          <h3>3. 首次配置模型</h3>
+          <p>点击桌宠打开面板，首次会进入配置引导：填入你自己的智谱 GLM API Key，保存后立即做真实连通性测试，状态显示「已连接」才算完成。</p>
+        </article>
+        <article class="step">
+          <h3>4. 可选：知乎直答</h3>
+          <p>知乎直答是可选辅助服务，在「模型中心」里单独配置或停用；不配置不影响 GLM 聊天。它是辅助能力，不是主模型。</p>
+        </article>
+      </div>
+      <div class="callout">
+        <strong>为什么不做一个「免 Key 试用」的网页？</strong>
+        <p>
+          现有 Agent Core 只监听 <code>127.0.0.1:3210</code>，API Key 由 Windows DPAPI 加密保存在本机，
+          没有公网入口、没有访客身份、也没有多租户隔离。把它直接映射到公网，等于把本机后端连同模型额度一起暴露，
+          不能接受。要做安全的公开体验，必须另建一个受控代理（服务端持 Key、按 IP 限流、每日预算、不存聊天内容、只暴露固定的
+          <code>/chat</code> 转发）。本次没有部署这类服务，也没有产生任何费用；方案与成本需要你确认后再单独实施。
+        </p>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="repo">
+    <div class="wrap narrow">
+      <header class="section-head">
+        <h2>源码仓库与在线部署</h2>
+        <p>仓库地址取自本机 <code>git remote -v</code> 的真实配置，没有猜测；部署状态按实际检测结果标注。</p>
+      </header>
+      <div class="repo-box">
+        <div class="repo-main">
+          <h3>GitHub 源码仓库</h3>
+          <p><a class="repo-link" href="https://github.com/fiby777/liu-kanshan-pet" target="_blank" rel="noopener noreferrer">github.com/fiby777/liu-kanshan-pet</a></p>
+          <p class="fine">公开仓库 · 默认分支 <code>main</code> · 包含扩展源码、<code>agent-core</code> 本地后端、测试与 <code>submission/</code> 原始资料。</p>
+        </div>
+        <div class="repo-side">
+          <h3>在线站点</h3>
+          <ul class="status-list">
+            <li><span class="dot dot-warn" aria-hidden="true"></span><span class="status-text"><strong>GitHub Pages 未启用。</strong>2026-12-06 实际请求 <code>/repos/fiby777/liu-kanshan-pet/pages</code> 返回 404，需要在仓库设置里手动开启。</span></li>
+            <li><span class="dot dot-ok" aria-hidden="true"></span><span class="status-text"><strong>本页也可直接托管。</strong>构建产物 <code>competition-site/dist.zip</code> 可拖入 Cloudflare Pages 的 Direct Upload，与 Pages 共用同一份源码。</span></li>
+          </ul>
+          <p class="fine">两种托管都由仓库里的同一份构建脚本生成，不改动 <code>submission/</code> 原始结构。</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>GitHub Pages 发布方式</strong>
+        <p>
+          仓库已包含 <code>.github/workflows/pages.yml</code>：在 Settings → Pages 把 Source 选为「GitHub Actions」后，
+          推送到 <code>main</code> 会构建 <code>competition-site/dist</code> 并发布。构建只复制 <code>submission/</code> 的公开文件，
+          不复制 <code>.env</code>、凭据、日志与聊天数据。当前没有启用，也没有已上线的 Pages 链接。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="notes">
+    <div class="wrap narrow">
+      <header class="section-head">
+        <h2>边界说明</h2>
+        <p>以下内容如实标注，不用「已完成」掩盖没有验证过的部分。</p>
+      </header>
+      <ul class="notes">
+        <li><strong>无代码签名</strong>：安装包未做数字签名，Windows SmartScreen 可能提示「未知发布者」。</li>
+        <li><strong>仅 Windows 桌面端</strong>：桌面端为 Windows x64；扩展本身是标准 MV3，可加载到 Chrome/Edge，但真实自动化测试主要跑在 Edge。</li>
+        <li><strong>Chrome 未做真机回归</strong>：开发机未安装 Chrome，Chrome 下的行为标记为未测试，Edge 已覆盖。</li>
+        <li><strong>研究结论可能是 partial</strong>：来源不足、正文只拿到摘要、引用无法逐字核对时，报告会明确写成「部分完成」并列出原因，这属于设计行为。</li>
+        <li><strong>知乎直答额度有限</strong>：免费额度会耗尽，耗尽后相关能力会提示不可用，不影响 GLM 主链路。</li>
+        <li><strong>数据只在本机</strong>：删除安装目录不会删除 <code>%LOCALAPPDATA%\LiuKanshan\.data</code>，需要手动清理。</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div>
+      <strong>刘看山 AI 桌宠</strong>
+      <p>知乎黑客松 S3 · 湾区共创季 · 赛道一「AI × 知识与探索」参赛作品。</p>
+      <p class="fine">本页面为静态展示站，文件来自仓库 <code>submission/</code> 的真实扫描结果；不托管模型密钥，不收集访问者数据。</p>
+    </div>
+    <div class="footer-links">
+      <a href="#downloads">下载</a>
+      <a href="#library">全部资料</a>
+      <a href="#glm">模型配置</a>
+      <a href="https://github.com/fiby777/liu-kanshan-pet" target="_blank" rel="noopener noreferrer">源码仓库</a>
+      <a href="#top">回到顶部</a>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="回到顶部" hidden>↑</button>
+
+<div class="modal" id="preview" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <header class="modal-head">
+      <div>
+        <h3 id="preview-title">预览</h3>
+        <p id="preview-meta" class="modal-meta"></p>
+      </div>
+      <div class="modal-actions">
+        <a class="btn btn-small" id="preview-download" href="#" download>下载</a>
+        <button class="btn btn-small btn-ghost" type="button" data-close="1">关闭</button>
+      </div>
+    </header>
+    <div class="modal-body" id="preview-body"></div>
+  </div>
+</div>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

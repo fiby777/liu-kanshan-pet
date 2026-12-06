@@ -1,0 +1,309 @@
+{
+  "generatedAt": "2026-12-06T16:11:53.789Z",
+  "root": "submission",
+  "counts": {
+    "dirs": 5,
+    "files": 22,
+    "publicFiles": 22,
+    "excluded": 0,
+    "totalBytes": 26408690,
+    "publicBytes": 26408690
+  },
+  "dirs": [
+    "demo",
+    "documents",
+    "reports",
+    "screenshots",
+    "video"
+  ],
+  "duplicates": [],
+  "excluded": [],
+  "categories": {
+    "installer": [
+      "demo/LiuKanshan-Setup-0.42.0-x64.exe"
+    ],
+    "extensionZip": [
+      "demo/LiuKanshan-Extension-0.42.0.zip"
+    ],
+    "otherZip": [],
+    "plan": [
+      "documents/PRODUCT_PLAN.md"
+    ],
+    "pdf": [],
+    "markdown": [
+      "demo/RUNNING_GUIDE.md",
+      "demo/USER_GUIDE.md",
+      "documents/PRODUCT_PLAN.md",
+      "FINAL_SUBMISSION_REPORT.md",
+      "README.md",
+      "reports/SUBMISSION_AUDIT_REPORT.md",
+      "reports/SUBMISSION_TEST_REPORT.md",
+      "screenshots/README.md",
+      "SUBMISSION_CHECKLIST.md",
+      "video/DEMO_VIDEO_GUIDE.md"
+    ],
+    "images": [
+      "screenshots/01-pet-home.png",
+      "screenshots/02-chat-real.png",
+      "screenshots/03-panel-home.png",
+      "screenshots/04-workspace-home.png",
+      "screenshots/05-agent-tasks.png",
+      "screenshots/06-research-report.png",
+      "screenshots/07-evidence-chain.png",
+      "screenshots/08-settings-security.png",
+      "screenshots/10-report-direct.png"
+    ],
+    "video": [],
+    "docs": []
+  },
+  "files": [
+    {
+      "rel": "demo/LiuKanshan-Extension-0.42.0.zip",
+      "name": "LiuKanshan-Extension-0.42.0.zip",
+      "ext": ".zip",
+      "type": "zip",
+      "bytes": 2353022,
+      "sha256": "634caf679ae7641978f4a1f59c99cf32db58a9ddddb62ea4310d95048e222443",
+      "preview": "download",
+      "flags": [],
+      "secretHit": null,
+      "zip": {
+        "entries": 60,
+        "bad": 0,
+        "readable": true
+      }
+    },
+    {
+      "rel": "demo/LiuKanshan-Setup-0.42.0-x64.exe",
+      "name": "LiuKanshan-Setup-0.42.0-x64.exe",
+      "ext": ".exe",
+      "type": "pe",
+      "bytes": 23198213,
+      "sha256": "5520b16d9a9b34ea82870da9ed8761ae9177089022e8752b30b8510625467cdd",
+      "preview": "download",
+      "flags": [],
+      "secretHit": null,
+      "exeHeader": true
+    },
+    {
+      "rel": "demo/RUNNING_GUIDE.md",
+      "name": "RUNNING_GUIDE.md",
+      "ext": ".md",
+      "type": "text",
+      "bytes": 8100,
+      "sha256": "2de0cb50bbccc4dd0a0a3871f92f1e9a4f8e8ae756c2b0f48f1f88e17280e3d3",
+      "preview": "markdown",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "demo/USER_GUIDE.md",
+      "name": "USER_GUIDE.md",
+      "ext": ".md",
+      "type": "text",
+      "bytes": 18586,
+      "sha256": "fdbbeb437d4b51e0c5193035accf817578206a9851ff75bf06f6e8535aa955d5",
+      "preview": "markdown",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "documents/PRODUCT_PLAN.md",
+      "name": "PRODUCT_PLAN.md",
+      "ext": ".md",
+      "type": "text",
+      "bytes": 15927,
+      "sha256": "5f15b3bee1a022a9a640da5ba54177682c64e3a0173135073a4fd0191ddd54f5",
+      "preview": "markdown",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "FINAL_SUBMISSION_REPORT.md",
+      "name": "FINAL_SUBMISSION_REPORT.md",
+      "ext": ".md",
+      "type": "text",
+      "bytes": 6617,
+      "sha256": "7028d8753135f9f590d2387005ca5cdf2721a5b73ca169cb2c4a93f44df63eca",
+      "preview": "markdown",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "README.md",
+      "name": "README.md",
+      "ext": ".md",
+      "type": "text",
+      "bytes": 3193,
+      "sha256": "8671dd817c5245afeb6fad05c33b7b9b58290b6e8ab94e90689abb7610d6b4d3",
+      "preview": "markdown",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "reports/SUBMISSION_AUDIT_REPORT.md",
+      "name": "SUBMISSION_AUDIT_REPORT.md",
+      "ext": ".md",
+      "type": "text",
+      "bytes": 10040,
+      "sha256": "5f250bb2374faa508f92754a4d93e6c8256dfbe84cfa22dcda09386653f2f54a",
+      "preview": "markdown",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "reports/SUBMISSION_TEST_REPORT.md",
+      "name": "SUBMISSION_TEST_REPORT.md",
+      "ext": ".md",
+      "type": "text",
+      "bytes": 7106,
+      "sha256": "0f457693f606ad3eb0e122ac854920dbcdc563a53eadacf12aa8f32d9305aea4",
+      "preview": "markdown",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "screenshots/01-pet-home.png",
+      "name": "01-pet-home.png",
+      "ext": ".png",
+      "type": "png",
+      "bytes": 27399,
+      "sha256": "76a6a53f1a003e3186d18ebed558e929bbdb21095e5afd401fb5d9ef1ae2de8e",
+      "preview": "image",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "screenshots/02-chat-real.png",
+      "name": "02-chat-real.png",
+      "ext": ".png",
+      "type": "png",
+      "bytes": 46152,
+      "sha256": "6b3a4274c7c39e11f420ebdda8b0245bfaa8f94539f70fac9e1e77e024ef4376",
+      "preview": "image",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "screenshots/03-panel-home.png",
+      "name": "03-panel-home.png",
+      "ext": ".png",
+      "type": "png",
+      "bytes": 58111,
+      "sha256": "fdcecb9e817b35887399705cee6cf72597c1039d84cb1df825abc5e2b1ba30ff",
+      "preview": "image",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "screenshots/04-workspace-home.png",
+      "name": "04-workspace-home.png",
+      "ext": ".png",
+      "type": "png",
+      "bytes": 78906,
+      "sha256": "c3e5b6f706347d2de7625694f6d8c3e865d40400e570948cdd522b49cce6da30",
+      "preview": "image",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "screenshots/05-agent-tasks.png",
+      "name": "05-agent-tasks.png",
+      "ext": ".png",
+      "type": "png",
+      "bytes": 79055,
+      "sha256": "e735e1b345cf11af51f571a9b34a1296c5c9683785c9be2c9b38c3da1a6fe965",
+      "preview": "image",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "screenshots/06-research-report.png",
+      "name": "06-research-report.png",
+      "ext": ".png",
+      "type": "png",
+      "bytes": 124819,
+      "sha256": "1aee65c9deed5647a44a61e7ac640d3433d817c428077f298d96cf57c91472d2",
+      "preview": "image",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "screenshots/07-evidence-chain.png",
+      "name": "07-evidence-chain.png",
+      "ext": ".png",
+      "type": "png",
+      "bytes": 126982,
+      "sha256": "c81bf0221a7fff54814f257fed80984cc25057e6794a4b4823252638d76632d3",
+      "preview": "image",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "screenshots/08-settings-security.png",
+      "name": "08-settings-security.png",
+      "ext": ".png",
+      "type": "png",
+      "bytes": 97926,
+      "sha256": "ee94526c7e65808fef6a852a2612024d67ff4f98a7bdbe45831068c607aa7bfe",
+      "preview": "image",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "screenshots/10-report-direct.png",
+      "name": "10-report-direct.png",
+      "ext": ".png",
+      "type": "png",
+      "bytes": 136215,
+      "sha256": "fd838b070507ab28f1f9eb06103598517a6c114a255da23bed3328aeed89d911",
+      "preview": "image",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "screenshots/capture-meta.json",
+      "name": "capture-meta.json",
+      "ext": ".json",
+      "type": "json",
+      "bytes": 121,
+      "sha256": "5c7d0b627cf59b7c909a809f0b53a48e4aa55a06ea12c675c433ee79289f03bd",
+      "preview": "text",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "screenshots/README.md",
+      "name": "README.md",
+      "ext": ".md",
+      "type": "text",
+      "bytes": 2085,
+      "sha256": "12d160a048510a349710020ea11a7b4734a12e359c2dcb7ac496cc4b4ce47909",
+      "preview": "markdown",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "SUBMISSION_CHECKLIST.md",
+      "name": "SUBMISSION_CHECKLIST.md",
+      "ext": ".md",
+      "type": "text",
+      "bytes": 4752,
+      "sha256": "b4f86a523f138ea9774f8c5c91b6fe148ba53b4276a6c817f5c675a2c226643c",
+      "preview": "markdown",
+      "flags": [],
+      "secretHit": null
+    },
+    {
+      "rel": "video/DEMO_VIDEO_GUIDE.md",
+      "name": "DEMO_VIDEO_GUIDE.md",
+      "ext": ".md",
+      "type": "text",
+      "bytes": 5363,
+      "sha256": "0488132a84abc1dacae1d588fc34b77ac31ef855552c054cd47bc76a29161f68",
+      "preview": "markdown",
+      "flags": [],
+      "secretHit": null
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-12-06T16:11:54.371Z",
+  "repository": "fiby777/liu-kanshan-pet",
+  "checks": [
+    {
+      "id": "repo",
+      "status": "PASS",
+      "detail": "仓库公开，可启用 GitHub Pages（免费计划支持公开仓库）",
+      "evidence": {
+        "private": false,
+        "default_branch": "main",
+        "size_kb": 354725
+      }
+    },
+    {
+      "id": "branch",
+      "status": "PASS",
+      "detail": "默认分支 main，工作流只监听 main",
+      "evidence": "main"
+    },
+    {
+      "id": "pages-enabled",
+      "status": "BLOCKED",
+      "detail": "Pages 未启用（GET /repos/{owner}/{repo}/pages 返回 404）；需要在 Settings → Pages 选择 Source: GitHub Actions",
+      "evidence": 404
+    },
+    {
+      "id": "file:submission/demo/LiuKanshan-Setup-0.42.0-x64.exe",
+      "status": "PASS",
+      "detail": "仓库中存在（22.12 MB）",
+      "evidence": {
+        "bytes": 23198213,
+        "sha": "58d3cc8c2b25"
+      }
+    },
+    {
+      "id": "file:submission/demo/LiuKanshan-Extension-0.42.0.zip",
+      "status": "PASS",
+      "detail": "仓库中存在（2.24 MB）",
+      "evidence": {
+        "bytes": 2353022,
+        "sha": "effade1b8a18"
+      }
+    },
+    {
+      "id": "file:submission/documents/PRODUCT_PLAN.md",
+      "status": "PASS",
+      "detail": "仓库中存在（0.02 MB）",
+      "evidence": {
+        "bytes": 15927,
+        "sha": "44ea23a39f63"
+      }
+    },
+    {
+      "id": "file:competition-site/build.mjs",
+      "status": "FAIL",
+      "detail": "仓库中缺失：HTTP 404；CI 构建会失败",
+      "evidence": "Not Found"
+    },
+    {
+      "id": "file:.github/workflows/pages.yml",
+      "status": "FAIL",
+      "detail": "仓库中缺失：HTTP 404；CI 构建会失败",
+      "evidence": "Not Found"
+    }
+  ],
+  "status": "BLOCKED",
+  "repoUrl": "https://github.com/fiby777/liu-kanshan-pet",
+  "defaultBranch": "main"
+}

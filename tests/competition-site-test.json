@@ -1,0 +1,167 @@
+{
+  "generatedAt": "2026-12-06T16:10:25.231Z",
+  "pass": 32,
+  "fail": 0,
+  "results": [
+    {
+      "name": "首页返回 200 且为 HTML",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "首页包含项目名与赛道信息",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "清单可访问且与构建一致",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "22 个公开文件均可下载且大小一致",
+      "status": "PASS",
+      "detail": "22/22"
+    },
+    {
+      "name": "安装包可下载、MZ 头正确、带 attachment",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "扩展包可下载且为 ZIP",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "不存在的文件返回 404",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "_headers 不会被当作页面内容外泄",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "dist 中无真实 API Key 形态字符串",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "dist 中无本机绝对路径",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "dist 中无 .env/凭据/日志文件",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "GitHub Pages 工作流存在且配置正确",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Pages 真实检查结果已落盘（含未启用证据）",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "页面标题正确",
+      "status": "PASS",
+      "detail": "刘看山 AI 桌宠 · 知乎黑客松 S3 参赛作品"
+    },
+    {
+      "name": "文件树渲染 22 个文件",
+      "status": "PASS",
+      "detail": "22"
+    },
+    {
+      "name": "文件树渲染 5 个目录节点",
+      "status": "PASS",
+      "detail": "6"
+    },
+    {
+      "name": "下载中心渲染 6 张卡片（安装包/Chrome/Edge/计划书/教程/测试报告）",
+      "status": "PASS",
+      "detail": "6"
+    },
+    {
+      "name": "下载卡片指向真实安装包路径",
+      "status": "PASS",
+      "detail": "/submission/demo/LiuKanshan-Setup-0.42.0-x64.exe"
+    },
+    {
+      "name": "Chrome 与 Edge 扩展卡片各一张，指向同一份真实 MV3 包",
+      "status": "PASS",
+      "detail": "[\"/submission/demo/LiuKanshan-Extension-0.42.0.zip\",\"/submission/demo/LiuKanshan-Extension-0.42.0.zip\"]"
+    },
+    {
+      "name": "源码仓库入口使用真实仓库地址",
+      "status": "PASS",
+      "detail": "https://github.com/fiby777/liu-kanshan-pet"
+    },
+    {
+      "name": "部署状态如实标注未启用且没有伪造线上链接",
+      "status": "PASS",
+      "detail": "源码仓库与在线部署\n\n仓库地址取自本机 git remote -v 的真实配置，没有猜测；部署状态按实际检测结果标注。\n\nGitHub 源码仓库\n\ngithub"
+    },
+    {
+      "name": "导航包含源码仓库入口",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "搜索「计划书」只命中 1 个文件",
+      "status": "PASS",
+      "detail": "visible=1 count=1 / 22 个文件"
+    },
+    {
+      "name": "清空搜索恢复全部文件",
+      "status": "PASS",
+      "detail": "22"
+    },
+    {
+      "name": "点击 Markdown 打开预览并渲染内容",
+      "status": "PASS",
+      "detail": "modal=true len=6298"
+    },
+    {
+      "name": "关闭预览后弹层隐藏",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "点击图片打开预览且图片真实加载",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "滚动后出现返回顶部按钮",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "390px 视口无横向溢出",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "移动端下载卡片在视口内",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "浏览器控制台无错误",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "页面无失败网络请求",
+      "status": "PASS",
+      "detail": "0"
+    }
+  ]
+}
