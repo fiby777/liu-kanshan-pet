@@ -14,7 +14,8 @@ submission/
 ├── demo/
 │   ├── LiuKanshan-Setup-0.42.0-x64.exe    ← Windows 安装包（内置 Node 20 运行时）
 │   ├── LiuKanshan-Extension-0.42.0.zip    ← Chrome / Edge 通用 MV3 扩展
-│   └── RUNNING_GUIDE.md                   ← 评委运行指南（先读这个）
+│   ├── RUNNING_GUIDE.md                   ← 评委运行指南（先读这个）
+│   └── USER_GUIDE.md                      ← 每个功能的点击路径与上手指引
 ├── documents/
 │   └── PRODUCT_PLAN.md           ← 产品说明计划书（正式参赛文档）
 ├── screenshots/                  ← 真实运行截图 + 来源说明
@@ -31,7 +32,8 @@ submission/
 2. 打开 `edge://extensions`（或 `chrome://extensions`）→ 开发人员模式 → 加载 `demo/LiuKanshan-Extension-0.42.0.zip` 解压后的目录。
 3. 打开知乎 → 点右下角刘看山 → 填智谱 **GLM-4-Flash** API Key → 开始对话与研究。
 
-详细步骤、常见问题、干净演示环境（`LKS_HOME`）见 [`demo/RUNNING_GUIDE.md`](demo/RUNNING_GUIDE.md)。
+详细步骤、常见问题、干净演示环境（`LKS_HOME`）见 [`demo/RUNNING_GUIDE.md`](demo/RUNNING_GUIDE.md)；
+每个按钮点哪里、每个功能怎么用，见 [`demo/USER_GUIDE.md`](demo/USER_GUIDE.md)。
 
 ## 事实边界（请评委注意）
 

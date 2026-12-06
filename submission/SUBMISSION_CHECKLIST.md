@@ -10,6 +10,7 @@
 - [x] Windows 安装包：`demo/LiuKanshan-Setup-0.42.0-x64.exe`（23,198,213 B，SHA-256 `5520b16d…`，内置 Node 20.20.2）
 - [x] 浏览器扩展包（Chrome/Edge 通用 MV3）：`demo/LiuKanshan-Extension-0.42.0.zip`（2,353,022 B，SHA-256 `634caf67…`）
 - [x] Agent Core 启动说明：`demo/RUNNING_GUIDE.md`（开始菜单 Start/Stop/Diagnostics）
+- [x] 功能使用说明：`demo/USER_GUIDE.md`（4 个一级入口、每个功能的点击路径、功能索引表）
 - [x] 环境要求：Windows 10/11 x64，Edge 或 Chrome，需要网络与 GLM API Key，无需预装 Node
 - [x] API Key 配置说明：首次点击桌宠即进入引导；模型中心可随时改
 - [x] 浏览器安装说明：开发者模式 → 加载解压缩扩展

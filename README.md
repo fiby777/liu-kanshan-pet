@@ -18,6 +18,7 @@
 | --- | --- |
 | 产品计划书（正式参赛文档） | [`submission/documents/PRODUCT_PLAN.md`](submission/documents/PRODUCT_PLAN.md) |
 | 运行指南（安装 → 启动 → 加载扩展 → 配置 Key） | [`submission/demo/RUNNING_GUIDE.md`](submission/demo/RUNNING_GUIDE.md) |
+| 功能使用说明（每个按钮点哪里） | [`submission/demo/USER_GUIDE.md`](submission/demo/USER_GUIDE.md) |
 | 交付测试报告（真实 / Mock 分离） | [`submission/reports/SUBMISSION_TEST_REPORT.md`](submission/reports/SUBMISSION_TEST_REPORT.md) |
 | 交付前审计 | [`submission/reports/SUBMISSION_AUDIT_REPORT.md`](submission/reports/SUBMISSION_AUDIT_REPORT.md) |
 | 最终交付报告 | [`submission/FINAL_SUBMISSION_REPORT.md`](submission/FINAL_SUBMISSION_REPORT.md) |
