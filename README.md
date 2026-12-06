@@ -6,9 +6,38 @@
 - **形态**：Chrome / Edge Manifest V3 浏览器扩展 + 本机 Agent Core 后端
 - **后端**：Node.js 20+，只监听 `127.0.0.1:3210`
 - **模型路由**：智谱 GLM（主）→ 知乎直答（备用）→ 本地预设（兜底）；通用模型层默认只注册 GLM，知乎直答保持独立
-- **发布目录**：`release/liu-kanshan-2.0-personal/`；扩展在 `extension/`，后端在 `agent-core/`
+- **目录**：仓库根目录即扩展源码（`manifest.json`、`background.js`、`js/`、`css/`、`assets/`）；后端在 `agent-core/`；安装包/扩展包/源码包在 `release/`（0.42.0 见 `release/SHA256SUMS.txt`）；参赛交付见 `submission/`
 
 > 本项目为非知乎官方产品，仅用于学习和 Hackathon 展示。刘看山相关角色形象及知识产权归原权利人所有。本项目不代表知乎官方立场，不得擅自用于商业用途。
+
+## 评委快速开始（知乎黑客松 S3 · 赛道一：AI × 知识与探索）
+
+**刘看山是什么**：常驻知乎网页的知识探索 Agent——理解问题 → 规划步骤 → 检索知乎与全网 → 逐篇分析 → 建立可核实证据链 → 生成带引用的研究报告 → 沉淀为个人知识资产。桌宠是入口，不是全部。
+
+| 30 秒了解 | 链接 |
+| --- | --- |
+| 产品计划书（正式参赛文档） | [`submission/documents/PRODUCT_PLAN.md`](submission/documents/PRODUCT_PLAN.md) |
+| 运行指南（安装 → 启动 → 加载扩展 → 配置 Key） | [`submission/demo/RUNNING_GUIDE.md`](submission/demo/RUNNING_GUIDE.md) |
+| 交付测试报告（真实 / Mock 分离） | [`submission/reports/SUBMISSION_TEST_REPORT.md`](submission/reports/SUBMISSION_TEST_REPORT.md) |
+| 交付前审计 | [`submission/reports/SUBMISSION_AUDIT_REPORT.md`](submission/reports/SUBMISSION_AUDIT_REPORT.md) |
+| 最终交付报告 | [`submission/FINAL_SUBMISSION_REPORT.md`](submission/FINAL_SUBMISSION_REPORT.md) |
+| 目录结构与调用链 | [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md) |
+
+**三步体验**：① 安装 `release/LiuKanshan-Setup-0.42.0-x64.exe`（内置 Node，无需预装）→ 开始菜单 **Start LiuKanshan**；② `edge://extensions` 开发者模式加载 `release/LiuKanshan-Extension-0.42.0.zip` 解压目录；③ 打开知乎 → 点右下角刘看山 → 填智谱 GLM-4-Flash Key → 开始聊天或研究。
+
+**真实证据（非 Mock）**：后端 1384 用例（1383 通过 / 1 跳过 / 0 失败）；发布包扩展真实加载 + 真实 GLM 对话 5/5；真实研究任务 4.5 分钟、46 条事件、报告生成（`partial`）；安装 927 文件哈希全一致。
+
+**已知限制**：安装包未签名；Chrome 未在测试机实测（Edge 已测）；知乎正文抓取、超长文本总结、跨进程续跑为 PARTIAL，报告会如实标注；演示视频需本人录制。
+
+**截图**（真实运行，详见 [`submission/screenshots/README.md`](submission/screenshots/README.md)）：
+
+| 桌宠入口 | 真实聊天 | 研究报告（如实标注不足） |
+| --- | --- | --- |
+| ![桌宠](submission/screenshots/01-pet-home.png) | ![聊天](submission/screenshots/02-chat-real.png) | ![报告](submission/screenshots/06-research-report.png) |
+
+---
+
+## 项目概览（历史说明）
 
 ## 阶段四十：通用知识探索引擎
 
