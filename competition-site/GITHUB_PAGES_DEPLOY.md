@@ -1,7 +1,7 @@
 # GitHub Pages 部署清单（比赛作品统一入口）
 
 > 本文只描述**需要你本人执行**的步骤。Agent 不执行任何 Git 写操作，也不会启用/修改远端仓库设置。
-> 当前状态：仓库公开、`main` 分支正常、GitHub Pages **未启用**（`GET /repos/fiby777/liu-kanshan-pet/pages` → 404，检测于 2026-12-06）。
+> 当前状态：**已上线** —— `https://fiby777.github.io/liu-kanshan-pet/`，2026-12-07 部署成功（workflow run `47724489326`，commit `d362909`）。仓库公开、`main` 分支正常。
 
 ## 0. 为什么用 Actions 而不是提交 dist
 

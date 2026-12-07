@@ -213,7 +213,7 @@ async function main() {
       check("源码仓库入口使用真实仓库地址", repoHref === "https://github.com/fiby777/liu-kanshan-pet", String(repoHref));
 
       const pagesClaim = await evaluate(cdp, "document.querySelector('#repo')?.innerText || ''");
-      check("部署状态如实标注未启用且没有伪造线上链接", /未启用/.test(pagesClaim) && !/https:\/\/[a-z0-9-]+\.(pages\.dev|github\.io)/i.test(pagesClaim), pagesClaim.slice(0, 80));
+      check("部署状态如实标注已上线的公开地址", /已上线/.test(pagesClaim) && /https:\/\/fiby777\.github\.io\/liu-kanshan-pet\//.test(pagesClaim) && !/https:\/\/[a-z0-9-]+\.pages\.dev/i.test(pagesClaim), pagesClaim.slice(0, 120));
 
       const navRepo = await evaluate(cdp, "!!document.querySelector('nav a[href=\"#repo\"]')");
       check("导航包含源码仓库入口", navRepo === true);

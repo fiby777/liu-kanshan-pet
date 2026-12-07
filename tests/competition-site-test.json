@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T17:04:55.146Z",
+  "generatedAt": "2026-12-07T00:55:27.769Z",
   "pass": 32,
   "fail": 0,
   "results": [
@@ -104,9 +104,9 @@
       "detail": "https://github.com/fiby777/liu-kanshan-pet"
     },
     {
-      "name": "部署状态如实标注未启用且没有伪造线上链接",
+      "name": "部署状态如实标注已上线的公开地址",
       "status": "PASS",
-      "detail": "源码仓库与在线部署\n\n仓库地址取自本机 git remote -v 的真实配置，没有猜测；部署状态按实际检测结果标注。\n\nGitHub 源码仓库\n\ngithub"
+      "detail": "源码仓库与在线部署\n\n仓库地址取自本机 git remote -v 的真实配置，没有猜测；部署状态按实际检测结果标注。\n\nGitHub 源码仓库\n\ngithub.com/fiby777/liu-kanshan-pet\n\n公开仓库 · 默认分"
     },
     {
       "name": "导航包含源码仓库入口",
