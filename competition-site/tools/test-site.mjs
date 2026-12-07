@@ -101,7 +101,7 @@ async function main() {
 
     let bad = [];
     for (const file of manifest.files) {
-      const res = await fetch(base + file.path);
+      const res = await fetch(base + "/" + file.path);
       const body = Buffer.from(await res.arrayBuffer());
       if (res.status !== 200 || body.length !== file.bytes) {
         bad.push(`${file.rel} status=${res.status} bytes=${body.length}/${file.bytes}`);
@@ -110,13 +110,13 @@ async function main() {
     check("22 个公开文件均可下载且大小一致", bad.length === 0, bad.join("; ") || "22/22");
 
     const exe = manifest.files.find((f) => f.category === "installer");
-    const exeRes = await fetch(base + exe.path);
+    const exeRes = await fetch(base + "/" + exe.path);
     const disp = exeRes.headers.get("content-disposition") || "";
     const mz = Buffer.from(await exeRes.arrayBuffer()).subarray(0, 2).toString("latin1");
     check("安装包可下载、MZ 头正确、带 attachment", exeRes.status === 200 && mz === "MZ" && /attachment/.test(disp));
 
     const zip = manifest.files.find((f) => f.category === "extension");
-    const zipRes = await fetch(base + zip.path);
+    const zipRes = await fetch(base + "/" + zip.path);
     const pk = Buffer.from(await zipRes.arrayBuffer()).subarray(0, 2).toString("latin1");
     check("扩展包可下载且为 ZIP", zipRes.status === 200 && pk === "PK");
 
@@ -204,7 +204,7 @@ async function main() {
       check("下载中心渲染 6 张卡片（安装包/Chrome/Edge/计划书/教程/测试报告）", dlCards === 6, String(dlCards));
 
       const installHref = await evaluate(cdp, "document.querySelector('#download-grid a[download]')?.getAttribute('href')");
-      check("下载卡片指向真实安装包路径", /^\/submission\/demo\/LiuKanshan-Setup-0\.42\.0-x64\.exe$/.test(installHref || ""), installHref);
+      check("下载卡片指向真实安装包路径", /^submission\/demo\/LiuKanshan-Setup-0\.42\.0-x64\.exe$/.test(installHref || ""), installHref);
 
       const extHrefs = await evaluate(cdp, "Array.from(document.querySelectorAll('#download-grid .download')).filter(c => /扩展包/.test(c.innerText)).map(a => a.querySelector('a[download]')?.getAttribute('href'))");
       check("Chrome 与 Edge 扩展卡片各一张，指向同一份真实 MV3 包", Array.isArray(extHrefs) && extHrefs.length === 2 && extHrefs[0] === extHrefs[1] && /LiuKanshan-Extension-0\.42\.0\.zip$/.test(extHrefs[0] || ""), JSON.stringify(extHrefs));

@@ -69,7 +69,7 @@ for (const file of publicFiles) {
 }
 
 const files = publicFiles.map((file) => ({
-  path: "/submission/" + file.rel.split(path.sep).join("/"),
+  path: "submission/" + file.rel.split(path.sep).join("/"),
   rel: file.rel.split(path.sep).join("/"),
   name: file.name,
   ext: file.ext,

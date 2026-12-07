@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T16:10:25.231Z",
+  "generatedAt": "2026-12-06T17:04:55.146Z",
   "pass": 32,
   "fail": 0,
   "results": [
@@ -91,12 +91,12 @@
     {
       "name": "下载卡片指向真实安装包路径",
       "status": "PASS",
-      "detail": "/submission/demo/LiuKanshan-Setup-0.42.0-x64.exe"
+      "detail": "submission/demo/LiuKanshan-Setup-0.42.0-x64.exe"
     },
     {
       "name": "Chrome 与 Edge 扩展卡片各一张，指向同一份真实 MV3 包",
       "status": "PASS",
-      "detail": "[\"/submission/demo/LiuKanshan-Extension-0.42.0.zip\",\"/submission/demo/LiuKanshan-Extension-0.42.0.zip\"]"
+      "detail": "[\"submission/demo/LiuKanshan-Extension-0.42.0.zip\",\"submission/demo/LiuKanshan-Extension-0.42.0.zip\"]"
     },
     {
       "name": "源码仓库入口使用真实仓库地址",
